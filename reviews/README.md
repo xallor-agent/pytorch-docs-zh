@@ -4,6 +4,8 @@
 
 `manual_queue.tsv` 是适合分发给独立评审人的扁平队列，包含页面、程序状态、机器信号和翻译来源。
 
+`link_check.json` 和 `link_check_details.json` 是全站离线导航与资源检查结果。
+
 重新生成记录：
 
 ```powershell

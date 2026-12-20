@@ -21,11 +21,15 @@ python fetch.py en zh old
 python build.py --clean
 python translate_missing.py
 python translate_generated.py
+python fix_links.py
+python fetch_images.py
 python search.py
 python review.py
 ```
 
 构建结果写入 `site/`。逐页独立审查结果写入 `reviews/pages.jsonl` 和 `reviews/summary.json`，每一行对应一个页面，分别记录代码、签名、公式、锚点、数字和版本检查。语言质量仍标记为 `manual_required`，需要独立人工评审后才能发布；机器信号不会被当作人工翻译结论。
+
+`reviews/link_check.json` 记录全站离线链接和资源检查结果；最终构建要求内部资源断链数为 0。
 
 ## 版本说明
 
