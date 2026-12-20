@@ -5,6 +5,7 @@ html
 </p><div><p>html
 </p><div><p>html
 </p><div><p>html
+</p><div><p>html
 
 
   </p>
@@ -5850,27 +5851,27 @@ document.write(`
                   
   <p class="translation-status">本页基于 PyTorch 2.16 官方页面重新翻译，已进入独立人工审校队列。</p><section class="tex2jax_ignore mathjax_ignore" id="module-torch.distributed.elastic.agent">
 <span id="elastic-agent"></span><h1>Elastic Agent<a class="headerlink" href="#module-torch.distributed.elastic.agent" title="Link to this heading">#</a></h1>
-<p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">Created On: May 04, 2021 | Last Updated On: Oct 15, 2026</p>
+<p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建于：2021 年 5 月 4 日 |最后更新日期：2026 年 10 月 15 日</p>
 <section id="module-torch.distributed.elastic.agent.server">
 <span id="server"></span><h2>Server<a class="headerlink" href="#module-torch.distributed.elastic.agent.server" title="Link to this heading">#</a></h2>
-<p>The elastic agent is the control plane of torchelastic.</p>
-<p>It is a process that launches and manages underlying worker processes.
-The agent is responsible for:</p>
+<p>弹性体是torelastic的控制平面。</p>
+<p>它是一个启动和管理底层工作进程的进程。
+代理人负责：</p>
 <ol class="arabic simple">
-<li><p>Working with distributed torch: the workers are started with all the
-necessary information to successfully and trivially call
+<li><p>使用分布式火炬工作：工作人员从所有
+成功而轻松地通话所需的信息
 <code class="docutils literal notranslate"><span class="pre">torch.distributed.init_process_group()</span></code>.</p></li>
-<li><p>Fault tolerance: monitors workers and upon detecting worker failures
-or unhealthiness, tears down all workers and restarts everyone.</p></li>
-<li><p>Elasticity: Reacts to membership changes and restarts workers with the new
-members.</p></li>
+<li><p>容错：监视工作人员并检测工作人员故障
+或不健康，拆除所有工人并重新启动每个人。</p></li>
+<li><p>弹性：对成员资格变化做出反应并用新的成员资格重新启动工作人员
+成员。</p></li>
 </ol>
-<p>The simplest agents are deployed per node and work with local processes.
-A more advanced agent can launch and manage workers remotely. Agents can
-be completely decentralized, making decisions based on the workers it manages.
-Or can be coordinated, communicating to other agents (that manage workers
-in the same job) to make a collective decision.</p>
-<p>Below is a diagram of an agent that manages a local group of workers.</p>
+<p>最简单的代理部署在每个节点上并与本地进程一起工作。
+更先进的代理可以远程启动和管理工作人员。代理可以
+完全去中心化，根据其管理的员工做出决策。
+或者可以进行协调，与其他代理（管理工人
+在同一工作中）做出集体决定。</p>
+<p>下面是管理本地工作人员组的代理的图。</p>
 <img alt="../../_images/agent_diagram.jpg" src="../../_images/agent_diagram.jpg">
 </section>
 <section id="concepts">
@@ -5879,25 +5880,25 @@ in the same job) to make a collective decision.</p>
 are relevant to understanding the role of the <code class="docutils literal notranslate"><span class="pre">agent</span></code> in torchelastic.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.ElasticAgent">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server.</span></span><span class="sig-name descname"><span class="pre">ElasticAgent</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L391"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.ElasticAgent" title="Link to this definition">#</a></dt>
-<dd><p>An agent process responsible for managing one or more worker processes.</p>
-<p>The worker processes are assumed to be regular distributed PyTorch scripts.
-When the worker process is created by the agent, the agent provides the
-necessary information for the worker processes to properly initialize
-a torch process group.</p>
-<p>The exact deployment topology and ratio of agent-to-worker is dependent
-on the specific implementation of the agent and the user’s job placement
-preferences. For instance, to run a distributed training job on GPU with
-8 trainers (one per GPU) one can:</p>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server。</span></span><span class="sig-name descname"><span class="pre">ElasticAgent</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L391"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.ElasticAgent" title="Link to this definition">#</a></dt>
+<dd><p>代理进程，负责管理一个或多个工作进程。</p>
+<p>假定工作进程是常规分布式 PyTorch 脚本。
+当代理创建工作进程时，代理提供
+工作进程正确初始化的必要信息
+火炬工艺组。</p>
+<p>确切的部署拓扑和代理与工作人员的比例取决于
+关于代理及用户岗位安置的具体实施
+偏好。例如，要在 GPU 上运行分布式训练作业
+8 个训练器（每个 GPU 一个），每个训练器可以：</p>
 <ol class="arabic simple">
-<li><p>Use 8 x single GPU instances, place an agent per instance, managing
-1 worker per agent.</p></li>
-<li><p>Use 4 x double GPU instances, place an agent per instance, managing
-2 workers per agent.</p></li>
-<li><p>Use 2 x quad GPU instances, place an agent per instance, managing
-4 workers per agent.</p></li>
-<li><p>Use 1 x 8 GPU instance, place an agent per instance, managing
-8 workers per agent.</p></li>
+<li><p>使用 8 个单 GPU 实例，每个实例放置一个代理，管理
+每个代理 1 名工人。</p></li>
+<li><p>使用 4 个双 GPU 实例，每个实例放置一个代理，管理
+每个代理 2 名工作人员。</p></li>
+<li><p>使用 2 个四核 GPU 实例，每个实例放置一个代理，管理
+每个代理 4 名工作人员。</p></li>
+<li><p>使用 1 x 8 GPU 实例，每个实例放置一个代理，管理
+每个代理 8 名工人。</p></li>
 </ol>
 <p>用法</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">group_result</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
@@ -5928,14 +5929,14 @@ a defensive read-only copy.</p>
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.ElasticAgent.run">
 <em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">run</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">role</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'default'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L426"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.ElasticAgent.run" title="Link to this definition">#</a></dt>
 <dd><p>Run the agent.</p>
-<p>Supports retrying the worker group on failures up to <code class="docutils literal notranslate"><span class="pre">max_restarts</span></code>.</p>
+<p>支持在失败时重试工作组最多 <code class="docutils literal notranslate"><span class="pre">max_restarts</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">退货<span class="colon">:</span></dt>
-<dd class="field-odd"><p>The result of the execution, containing the return values or
-failure details for each worker mapped by the worker’s global rank.</p>
+<dd class="field-odd"><p>执行结果，包含返回值或
+由工作人员的全局排名映射的每个工作人员的故障详细信息。</p>
 </dd>
 <dt class="field-even">提高<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>Exception - any other failures NOT related to worker process</strong> – </p>
+<dd class="field-even"><p><strong>例外 - 与工作进程无关的任何其他故障</strong> – </p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#torch.distributed.elastic.agent.server.api.RunResult" title="torch.distributed.elastic.agent.server.api.RunResult"><em>RunResult</em></a></p>
@@ -5947,37 +5948,37 @@ failure details for each worker mapped by the worker’s global rank.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.WorkerSpec">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server.</span></span><span class="sig-name descname"><span class="pre">WorkerSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">role</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">local_world_size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rdzv_handler</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">号</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entrypoint</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">参数</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_restarts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monitor_interval</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">master_port</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">master_addr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">local_addr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">event_log_handler</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'null'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numa_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duplicate_stdout_filters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duplicate_stderr_filters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">virtual_local_rank</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">错误的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L49"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.WorkerSpec" title="Link to this definition">#</a></dt>
-<dd><p>Blueprint information about a particular type of worker.</p>
-<p>For a given role, there must only exist a single worker spec.
-Worker spec is expected to be homogeneous across all nodes (machine),
-that is each node runs the same number of workers for a particular spec.</p>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server。</span></span><span class="sig-name descname"><span class="pre">WorkerSpec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">role</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">local_world_size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rdzv_handler</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">号</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entrypoint</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">参数</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_restarts</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monitor_interval</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">master_port</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">master_addr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">local_addr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">event_log_handler</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'null'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">numa_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duplicate_stdout_filters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">duplicate_stderr_filters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">virtual_local_rank</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">错误的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L49"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.WorkerSpec" title="Link to this definition">#</a></dt>
+<dd><p>有关特定类型工人的蓝图信息。</p>
+<p>对于给定的角色，必须只存在一个工作规范。
+工作人员规范预计在所有节点（机器）上是同质的，
+也就是说，每个节点针对特定规范运行相同数量的工作线程。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>role</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – user-defined role for the workers with this spec</p></li>
-<li><p><strong>local_world_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – number local workers to run</p></li>
-<li><p><strong>号</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>Callable</em></a><em> | </em><em>没有任何</em>) – (deprecated use entrypoint instead)</p></li>
-<li><p><strong>entrypoint</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>Callable</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> | </em><em>没有任何</em>) – worker function or command</p></li>
-<li><p><strong>参数</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>元组</em></a>) – arguments to pass to <code class="docutils literal notranslate"><span class="pre">entrypoint</span></code></p></li>
-<li><p><strong>rdzv_handler</strong> (<a class="reference internal" href="/distributed/elastic/rendezvous.html#torch.distributed.elastic.rendezvous.RendezvousHandler" title="torch.distributed.elastic.rendezvous.api.RendezvousHandler"><em>RendezvousHandler</em></a>) – handles rdzv for this set of workers</p></li>
-<li><p><strong>max_restarts</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – number of max retries for the workers</p></li>
-<li><p><strong>monitor_interval</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a>) – monitor status of workers every <code class="docutils literal notranslate"><span class="pre">n</span></code> seconds</p></li>
-<li><p><strong>master_port</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a><em> | </em><em>没有任何</em>) – fixed port to run the c10d store on rank 0
-if not specified then will choose a random free port</p></li>
-<li><p><strong>master_addr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> | </em><em>没有任何</em>) – fixed master_addr to run the c10d store on rank 0
-if not specified then will choose hostname on agent rank 0</p></li>
-<li><p><strong>local_addr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> | </em><em>没有任何</em>) – address of the local node, informational only; the agent
-does not read it. The address advertised during rendezvous
-comes from <code class="docutils literal notranslate"><span class="pre">RendezvousParameters.local_addr</span></code> (defaults to
+<li><p><strong>role</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 具有此规范的工作人员的用户定义角色</p></li>
+<li><p><strong>local_world_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 运行的本地工人数量</p></li>
+<li><p><strong>号</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>Callable</em></a><em> | </em><em>没有任何</em>) – （不推荐使用入口点代替）</p></li>
+<li><p><strong>entrypoint</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>Callable</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> | </em><em>没有任何</em>) – 工作函数或命令</p></li>
+<li><p><strong>参数</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>元组</em></a>) – 要传递给的参数 <code class="docutils literal notranslate"><span class="pre">entrypoint</span></code></p></li>
+<li><p><strong>rdzv_handler</strong> (<a class="reference internal" href="/distributed/elastic/rendezvous.html#torch.distributed.elastic.rendezvous.RendezvousHandler" title="torch.distributed.elastic.rendezvous.api.RendezvousHandler"><em>RendezvousHandler</em></a>) – 处理这组工作人员的 rdzv</p></li>
+<li><p><strong>max_restarts</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 工作线程的最大重试次数</p></li>
+<li><p><strong>monitor_interval</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a>) – 每隔一段时间监控工人的状态 <code class="docutils literal notranslate"><span class="pre">n</span></code> seconds</p></li>
+<li><p><strong>master_port</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a><em> | </em><em>没有任何</em>) – 修复了在 0 级上运行 c10d 存储的端口
+如果未指定则将选择一个随机的空闲端口</p></li>
+<li><p><strong>master_addr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> | </em><em>没有任何</em>) – 修复了 master_addr 以在 0 级上运行 c10d 存储
+如果未指定，则将选择代理等级 0 上的主机名</p></li>
+<li><p><strong>local_addr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> | </em><em>没有任何</em>) – 本地节点的地址，仅供参考；代理人
+不读它。集合地点公布的地址
+来自 <code class="docutils literal notranslate"><span class="pre">RendezvousParameters.local_addr</span></code> (defaults to
 the local FQDN)</p></li>
-<li><p><strong>event_log_handler</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – name of the event logging handler as registered in
-<a class="reference external" href="https://docs.pytorch.org/docs/stable/elastic/events.html">elastic/events/handlers.py</a>.</p></li>
-<li><p><strong>numa_options</strong> (<a class="reference internal" href="/distributed/elastic/numa.html#torch.numa.binding.NumaOptions" title="torch.numa.binding.NumaOptions"><em>NumaOptions</em></a><em> | </em><em>没有任何</em>) – NUMA binding options for the workers (see <a class="reference internal" href="/distributed/elastic/numa.html#numa-api"><span class="std std-ref">NUMA Binding</span></a>)</p></li>
-<li><p><strong>duplicate_stdout_filters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>列表</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>] </em><em>| </em><em>没有任何</em>) – If non-empty, duplicates stdout to a file containing only lines
-that match _any_ of the filter strings.</p></li>
-<li><p><strong>duplicate_stderr_filters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>列表</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>] </em><em>| </em><em>没有任何</em>) – If non-empty, duplicates stderr to a file containing only lines
-that match _any_ of the filter strings.</p></li>
+<li><p><strong>event_log_handler</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 注册的事件日志处理程序的名称
+<a class="reference external" href="https://docs.pytorch.org/docs/stable/elastic/events.html">弹性/事件/handlers.py</a>.</p></li>
+<li><p><strong>numa_options</strong> (<a class="reference internal" href="/distributed/elastic/numa.html#torch.numa.binding.NumaOptions" title="torch.numa.binding.NumaOptions"><em>NumaOptions</em></a><em> | </em><em>没有任何</em>) – 工作线程的 NUMA 绑定选项（参见 <a class="reference internal" href="/distributed/elastic/numa.html#numa-api"><span class="std std-ref">NUMA Binding</span></a>)</p></li>
+<li><p><strong>duplicate_stdout_filters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>列表</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>] </em><em>| </em><em>没有任何</em>) – 如果非空，则将 stdout 复制到仅包含行的文件
+匹配_任何_过滤器字符串。</p></li>
+<li><p><strong>duplicate_stderr_filters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>列表</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>] </em><em>| </em><em>没有任何</em>) – 如果非空，则将 stderr 复制到仅包含行的文件
+匹配_任何_过滤器字符串。</p></li>
 <li><p><strong>virtual_local_rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – Enable virtual local rank mode for workers (defaults to False).
 When enabled, LOCAL_RANK is set to 0 for all workers and
 CUDA_VISIBLE_DEVICES is adjusted so each worker accesses its
@@ -5988,8 +5989,8 @@ assigned GPU at device 索引 0.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.WorkerSpec.get_entrypoint_name">
 <span class="sig-name descname"><span class="pre">get_entrypoint_name</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L123"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.WorkerSpec.get_entrypoint_name" title="Link to this definition">#</a></dt>
-<dd><p>Get the entry point name.</p>
-<p>If the entrypoint is a function (e.g. <code class="docutils literal notranslate"><span class="pre">Callable</span></code>) returns its <code class="docutils literal notranslate"><span class="pre">__qualname__</span></code>
+<dd><p>获取入口点名称。</p>
+<p>如果入口点是一个函数（例如 <code class="docutils literal notranslate"><span class="pre">Callable</span></code>) returns its <code class="docutils literal notranslate"><span class="pre">__qualname__</span></code>
 else if the entrypoint is a binary (e.g. <code class="docutils literal notranslate"><span class="pre">str</span></code>), returns the binary name.</p>
 </dd></dl>
 
@@ -5997,10 +5998,10 @@ else if the entrypoint is a binary (e.g. <code class="docutils literal notransla
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.WorkerState">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server.</span></span><span class="sig-name descname"><span class="pre">WorkerState</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">价值</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">module</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qualname</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">boundary</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L210"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.WorkerState" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server。</span></span><span class="sig-name descname"><span class="pre">WorkerState</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">价值</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">module</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qualname</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">boundary</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L210"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.WorkerState" title="Link to this definition">#</a></dt>
 <dd><p>A state of the <code class="docutils literal notranslate"><span class="pre">WorkerGroup</span></code>.</p>
-<p>Workers in a worker group change state as a unit. If a single worker
-in a worker group fails the entire set is considered failed:</p>
+<p>工作组中的工作人员作为一个单元更改状态。如果一个工人
+在工作组失败时，整个集合都被视为失败：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>UNKNOWN - agent lost track of worker group state, unrecoverable
 INIT - worker group object created not yet started
 HEALTHY - workers running and healthy
@@ -6010,31 +6011,31 @@ SUCCEEDED - workers finished running (exit 0)
 FAILED - workers failed to successfully finish (exit !0)
 </pre></div>
 </div>
-<p>A worker group starts from an initial <code class="docutils literal notranslate"><span class="pre">INIT</span></code> state,
+<p>一个工作组从最初的 <code class="docutils literal notranslate"><span class="pre">INIT</span></code> state,
 then progresses to <code class="docutils literal notranslate"><span class="pre">HEALTHY</span></code> or <code class="docutils literal notranslate"><span class="pre">UNHEALTHY</span></code> states,
 and finally reaches a terminal <code class="docutils literal notranslate"><span class="pre">SUCCEEDED</span></code> or <code class="docutils literal notranslate"><span class="pre">FAILED</span></code> state.</p>
-<p>Worker groups can be interrupted and temporarily put into <code class="docutils literal notranslate"><span class="pre">STOPPED</span></code> state
+<p>工人小组可以被打断并暂时投入 <code class="docutils literal notranslate"><span class="pre">STOPPED</span></code> state
 by the agent. Workers in <code class="docutils literal notranslate"><span class="pre">STOPPED</span></code> state are scheduled to be restarted
 in the near future by the agent. Some examples of workers being put into
 <code class="docutils literal notranslate"><span class="pre">STOPPED</span></code> state are:</p>
 <ol class="arabic simple">
-<li><p>Worker group failure|unhealthy observed</p></li>
+<li><p>工人组失败|观察到不健康</p></li>
 <li><p>Membership change detected</p></li>
 </ol>
-<p>When actions (start, stop, rdzv, retry, etc) on worker group fail
-and results in the action being partially applied to the worker group
-the state will be <code class="docutils literal notranslate"><span class="pre">UNKNOWN</span></code>. Typically this happens on uncaught/unhandled
+<p>当工作组上的操作（启动、停止、rdzv、重试等）失败时
+并导致该操作部分应用于工人组
+国家将会 <code class="docutils literal notranslate"><span class="pre">UNKNOWN</span></code>. Typically this happens on uncaught/unhandled
 exceptions during state change events on the agent. The agent is not
 expected to recover worker groups in <code class="docutils literal notranslate"><span class="pre">UNKNOWN</span></code> state and is better off
 self terminating and allowing the job manager to retry the node.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.WorkerState.is_running">
 <em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">is_running</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L253"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.WorkerState.is_running" title="Link to this definition">#</a></dt>
-<dd><p>Return the state of the Worker.</p>
+<dd><p>返回 Worker 的状态。</p>
 <dl class="field-list simple">
 <dt class="field-odd">退货<span class="colon">:</span></dt>
-<dd class="field-odd"><p>True if the worker state represents workers still running
-(e.g. that the process exists but not necessarily healthy).</p>
+<dd class="field-odd"><p>如果工作状态表示工作人员仍在运行，则为 True
+（例如，该过程存在但不一定是健康的）。</p>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">布尔值</a></p>
@@ -6046,7 +6047,7 @@ self terminating and allowing the job manager to retry the node.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.Worker">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server.</span></span><span class="sig-name descname"><span class="pre">Worker</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">local_rank</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">global_rank</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">role_rank</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">world_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">role_world_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L137"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.Worker" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server。</span></span><span class="sig-name descname"><span class="pre">Worker</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">local_rank</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">global_rank</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">role_rank</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">world_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">role_world_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L137"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.Worker" title="Link to this definition">#</a></dt>
 <dd><p>A worker instance.</p>
 <p>Contrast this with <code class="docutils literal notranslate"><span class="pre">WorkerSpec</span></code> that represents the specifications of a
 worker. A <code class="docutils literal notranslate"><span class="pre">Worker</span></code> is created from a <code class="docutils literal notranslate"><span class="pre">WorkerSpec</span></code>. A <code class="docutils literal notranslate"><span class="pre">Worker</span></code> is to
@@ -6058,11 +6059,11 @@ agent it could be encoded as <code class="docutils literal notranslate"><span cl
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>local_rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – local rank of the worker</p></li>
-<li><p><strong>global_rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – global rank of the worker</p></li>
-<li><p><strong>role_rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – rank of the worker across all workers that have the same role</p></li>
-<li><p><strong>world_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – number of workers (globally)</p></li>
-<li><p><strong>role_world_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – number of workers that have the same role</p></li>
+<li><p><strong>local_rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 工人的当地等级</p></li>
+<li><p><strong>global_rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 工人的全球排名</p></li>
+<li><p><strong>role_rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 该工人在具有相同角色的所有工人中的排名</p></li>
+<li><p><strong>world_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 工人数量（全球）</p></li>
+<li><p><strong>role_world_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 具有相同角色的工人数量</p></li>
 </ul>
 </dd>
 </dl>
@@ -6070,9 +6071,9 @@ agent it could be encoded as <code class="docutils literal notranslate"><span cl
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.WorkerGroup">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server.</span></span><span class="sig-name descname"><span class="pre">WorkerGroup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L264"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.WorkerGroup" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server。</span></span><span class="sig-name descname"><span class="pre">WorkerGroup</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L264"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.WorkerGroup" title="Link to this definition">#</a></dt>
 <dd><p>A set of <code class="docutils literal notranslate"><span class="pre">Worker</span></code> instances.</p>
-<p>The class defines a set of <code class="docutils literal notranslate"><span class="pre">Worker</span></code> instances for the given <code class="docutils literal notranslate"><span class="pre">WorkerSpec</span></code> managed by <code class="docutils literal notranslate"><span class="pre">ElasticAgent</span></code>. Whether the worker
+<p>该类定义了一组 <code class="docutils literal notranslate"><span class="pre">Worker</span></code> instances for the given <code class="docutils literal notranslate"><span class="pre">WorkerSpec</span></code> managed by <code class="docutils literal notranslate"><span class="pre">ElasticAgent</span></code>. Whether the worker
 group contains cross instance workers or not depends on the implementation of the agent.</p>
 <dl class="field-list simple">
 </dl>
@@ -6081,21 +6082,21 @@ group contains cross instance workers or not depends on the implementation of th
 </section>
 <section id="implementations">
 <h2>Implementations<a class="headerlink" href="#implementations" title="Link to this heading">#</a></h2>
-<p>Below are the agent implementations provided by torchelastic.</p>
+<p>以下是 torchelastic 提供的代理实现。</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.local_elastic_agent.LocalElasticAgent">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server.local_elastic_agent.</span></span><span class="sig-name descname"><span class="pre">LocalElasticAgent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logs_specs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'spawn'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exit_barrier_timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_line_prefix_template</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shutdown_timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">health_check_server</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">uninterruptible_state_timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/local_elastic_agent.py#L118"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.local_elastic_agent.LocalElasticAgent" title="Link to this definition">#</a></dt>
-<dd><p>An implementation of <a class="reference internal" href="#torch.distributed.elastic.agent.server.ElasticAgent" title="torch.distributed.elastic.agent.server.ElasticAgent"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.elastic.agent.server.ElasticAgent</span></code></a> that handles host-local workers.</p>
-<p>This agent is deployed per host and is configured to spawn <code class="docutils literal notranslate"><span class="pre">n</span></code> workers.
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server.local_elastic_agent。</span></span><span class="sig-name descname"><span class="pre">LocalElasticAgent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">logs_specs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'spawn'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exit_barrier_timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">日志行前缀模板</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shutdown_timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">health_check_server</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">uninterruptible_state_timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/local_elastic_agent.py#L118"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.local_elastic_agent.LocalElasticAgent" title="Link to this definition">#</a></dt>
+<dd><p>An implementation of <a class="reference internal" href="#torch.distributed.elastic.agent.server.ElasticAgent" title="torch.distributed.elastic.agent.server.ElasticAgent"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.elastic.agent.server.ElasticAgent</span></code></a> 处理主机本地工人。</p>
+<p>该代理按主机部署并配置为生成 <code class="docutils literal notranslate"><span class="pre">n</span></code> workers.
 When using GPUs, <code class="docutils literal notranslate"><span class="pre">n</span></code> maps to the number of GPUs available on the host.</p>
-<p>The local agent does not communicate to other local agents deployed on
-other hosts, even if the workers may communicate inter-host. The worker id
-is interpreted to be a local process. The agent starts and stops all worker
-processes as a single unit.</p>
-<p>The worker function and argument passed to the worker function must be
-python multiprocessing compatible. To pass multiprocessing data structures
-to the workers you may create the data structure in the same multiprocessing
-context as the specified <code class="docutils literal notranslate"><span class="pre">start_method</span></code> and pass it as a function argument.</p>
+<p>本地代理不与部署在其上的其他本地代理进行通信
+其他主机，即使工作人员可以进行主机间通信。工人编号
+被解释为本地进程。代理启动和停止所有工作人员
+作为一个单元进行处理。</p>
+<p>工作函数和传递给工作函数的参数必须是
+python 多处理兼容。传递多处理数据结构
+对于工作人员，您可以在同一多处理中创建数据结构
+指定的上下文 <code class="docutils literal notranslate"><span class="pre">start_method</span></code> and pass it as a function argument.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">exit_barrier_timeout</span></code> specifies the amount of time (in seconds) to wait
 for other agents to finish. This acts as a safety net to handle cases where
 workers finish at different times, to prevent agents from viewing workers
@@ -6104,7 +6105,7 @@ user code deal with ensuring that workers are terminated in a synchronous
 manner rather than relying on the exit_barrier_timeout. The default value of
 300 seconds can be overridden via the <code class="docutils literal notranslate"><span class="pre">TORCH_ELASTIC_EXIT_BARRIER_TIMEOUT</span></code>
 environment variable or by passing <code class="docutils literal notranslate"><span class="pre">exit_barrier_timeout</span></code> explicitly.</p>
-<p>A named pipe based watchdog can be enabled in <code class="docutils literal notranslate"><span class="pre">`LocalElasticAgent`</span></code> if an
+<p>可以在以下位置启用基于命名管道的看门狗 <code class="docutils literal notranslate"><span class="pre">`LocalElasticAgent`</span></code> if an
 environment variable <code class="docutils literal notranslate"><span class="pre">TORCHELASTIC_ENABLE_FILE_TIMER</span></code> with value 1 has
 been defined in the <code class="docutils literal notranslate"><span class="pre">`LocalElasticAgent`</span></code> process.
 Optionally, another environment variable <code class="docutils literal notranslate"><span class="pre">`TORCHELASTIC_TIMER_FILE`</span></code>
@@ -6120,8 +6121,8 @@ to a positive number of seconds, a worker that stays in Linux uninterruptible
 sleep (D-state) for that long marks the worker group <code class="docutils literal notranslate"><span class="pre">UNHEALTHY</span></code>, which is
 handled like a worker failure. The constructor argument takes precedence;
 the check is disabled by default.</p>
-<p>Logs are written to the specified log directory. Each log line will be by default
-prefixed by <code class="docutils literal notranslate"><span class="pre">[${role_name}${local_rank}]:</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">[trainer0]:</span> <span class="pre">foobar</span></code>).
+<p>日志写入指定的日志目录。默认情况下，每个日志行
+前缀为 <code class="docutils literal notranslate"><span class="pre">[${role_name}${local_rank}]:</span></code> (e.g. <code class="docutils literal notranslate"><span class="pre">[trainer0]:</span> <span class="pre">foobar</span></code>).
 Log prefixes can be customized by passing a <a class="reference external" href="https://docs.python.org/3/library/string.html#template-strings">template string</a> as the
 <code class="docutils literal notranslate"><span class="pre">log_line_prefix_template</span></code> argument.
 The following macros (identifiers) are substituted at runtime:
@@ -6179,13 +6180,13 @@ identifies the offending node in a multi-node job; for example
 </section>
 <section id="extending-the-agent">
 <h2>Extending the Agent<a class="headerlink" href="#extending-the-agent" title="Link to this heading">#</a></h2>
-<p>To extend the agent you can implement <code class="docutils literal notranslate"><span class="pre">ElasticAgent</span></code> directly, however
+<p>要扩展代理，您可以实施 <code class="docutils literal notranslate"><span class="pre">ElasticAgent</span></code> directly, however
 we recommend you extend <code class="docutils literal notranslate"><span class="pre">SimpleElasticAgent</span></code> instead, which provides
 most of the scaffolding and leaves you with a few specific abstract methods
 to implement.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.SimpleElasticAgent">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server.</span></span><span class="sig-name descname"><span class="pre">SimpleElasticAgent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exit_barrier_timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shutdown_timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L453"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.SimpleElasticAgent" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server。</span></span><span class="sig-name descname"><span class="pre">SimpleElasticAgent</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">spec</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exit_barrier_timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shutdown_timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L453"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.SimpleElasticAgent" title="Link to this definition">#</a></dt>
 <dd><p>An <code class="docutils literal notranslate"><span class="pre">ElasticAgent</span></code> that manages one particular type of worker role.</p>
 <p>An <code class="docutils literal notranslate"><span class="pre">ElasticAgent</span></code> that manages workers (<code class="docutils literal notranslate"><span class="pre">WorkerGroup</span></code>) for a single <code class="docutils literal notranslate"><span class="pre">WorkerSpec</span></code>
 such as one particular type of worker role.</p>
@@ -6194,32 +6195,32 @@ such as one particular type of worker role.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.SimpleElasticAgent._assign_worker_ranks">
 <span class="sig-name descname"><span class="pre">_assign_worker_ranks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">store</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group_rank</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group_world_size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spec</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L589"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.SimpleElasticAgent._assign_worker_ranks" title="Link to this definition">#</a></dt>
-<dd><p>Determine proper ranks for worker processes.</p>
-<p>Fast Path: when all workers have the same role and world size. We calculate
-the global rank to be group_rank * group_world_size + local_rank. And the
-<cite>role_world_size</cite> is the same as <cite>global_world_size</cite>. No TCP store is used in
-this case. This is only enabled when users set the environment variable
+<dd><p>确定工作进程的适当等级。</p>
+<p>快速路径：当所有工人具有相同的角色和世界规模时。我们计算
+全局排名为 group_rank * group_world_size + local_rank。还有
+<cite>role_world_size</cite> is the same as <cite>global_world_size</cite>。没有使用 TCP 存储
+这个案例。仅当用户设置环境变量时才启用
 <cite>TORCH_ELASTIC_WORKER_IDENTICAL</cite> to 1.</p>
-<p>Time complexity: each worker O(1), overall O(1)</p>
-<p>Slow Path: when workers have different roles and world sizes. We use the
-following algorithm:</p>
+<p>时间复杂度：每个worker O(1)，整体O(1)</p>
+<p>慢速路径：当工人扮演不同的角色和世界规模时。我们使用
+以下算法：</p>
 <ol class="arabic simple">
-<li><p>Each agent writes its configuration(group_rank, group_world_size
-, num_workers) to the common store.</p></li>
-<li><p>The rank 0 agent reads all the role_info from the store and
-determines each agent’s worker ranks.</p></li>
-<li><p>Determine the global rank: the global rank of the workers is computed
-by cumulative sum of the local_world_size for all workers in front of it.
-For efficiency reasons each worker is assigned a base global rank
-such that its workers are in the range [base_global_rank,
-base_global_rank + local_world_size).</p></li>
-<li><p>Determine the role rank: The role rank is determined using the algorithms
-in the point 3 with the exception that the ranks are calculated with
-respect to the role name.</p></li>
-<li><p>The rank 0 agent writes the assigned ranks to the store.</p></li>
-<li><p>Each agent reads the assigned ranks from the store.</p></li>
+<li><p>每个代理写入其配置（group_rank，group_world_size
+, num_workers) 到公共存储。</p></li>
+<li><p>排名 0 的代理从存储中读取所有的 role_info 并
+决定每个代理的工人等级。</p></li>
+<li><p>确定全局排名：计算工人的全局排名
+通过其前面的所有工作人员的 local_world_size 的累积总和。
+出于效率原因，每个工人都被分配了一个基本的全球排名
+使其工作人员处于 [base_global_rank,
+基本全球排名 + 本地世界大小）。</p></li>
+<li><p>确定角色等级：角色等级是使用算法确定的
+在第 3 点中，除了排名的计算方式为
+尊重角色名称。</p></li>
+<li><p>等级 0 代理将分配的等级写入存储。</p></li>
+<li><p>每个代理从商店读取分配的等级。</p></li>
 </ol>
-<p>Time complexity: each worker O(1), rank0 O(n), overall O(n)</p>
+<p>时间复杂度：每个worker O(1)，rank0 O(n)，整体O(n)</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">列表</a>[<a class="reference internal" href="#torch.distributed.elastic.agent.server.Worker" title="torch.distributed.elastic.agent.server.api.Worker"><em>Worker</em></a>]</p>
@@ -6230,7 +6231,7 @@ respect to the role name.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.SimpleElasticAgent._exit_barrier">
 <span class="sig-name descname"><span class="pre">_exit_barrier</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L981"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.SimpleElasticAgent._exit_barrier" title="Link to this definition">#</a></dt>
-<dd><p>Define a barrier that keeps the agent process alive until all workers finish.</p>
+<dd><p>定义一个屏障，使代理进程保持活动状态，直到所有工作人员完成为止。</p>
 <p>Wait for <code class="docutils literal notranslate"><span class="pre">exit_barrier_timeout</span></code> seconds for all agents to finish
 executing their local workers (either successfully or not). This
 acts as a safety guard against user scripts that terminate at different
@@ -6240,12 +6241,12 @@ times.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.SimpleElasticAgent._initialize_workers">
 <span class="sig-name descname"><span class="pre">_initialize_workers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">worker_group</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L699"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.SimpleElasticAgent._initialize_workers" title="Link to this definition">#</a></dt>
-<dd><p>Start a fresh set of workers for the worker_group.</p>
-<p>Essentially, a rendezvous followed by a <code class="docutils literal notranslate"><span class="pre">start_workers</span></code>.
+<dd><p>为worker_group启动一组新的worker。</p>
+<p>本质上，先会合，然后 <code class="docutils literal notranslate"><span class="pre">start_workers</span></code>.
 The caller should first call <code class="docutils literal notranslate"><span class="pre">_stop_workers()</span></code> to stop running workers
 prior to calling this method.</p>
-<p>Optimistically sets the state of the worker group that
-just started as <code class="docutils literal notranslate"><span class="pre">HEALTHY</span></code> and delegates the actual monitoring
+<p>乐观地设置工作组的状态
+刚刚开始作为 <code class="docutils literal notranslate"><span class="pre">HEALTHY</span></code> and delegates the actual monitoring
 of state to <code class="docutils literal notranslate"><span class="pre">_monitor_workers()</span></code> method</p>
 <dl class="field-list simple">
 </dl>
@@ -6254,7 +6255,7 @@ of state to <code class="docutils literal notranslate"><span class="pre">_monito
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.SimpleElasticAgent._monitor_workers">
 <em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">_monitor_workers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">worker_group</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L503"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.SimpleElasticAgent._monitor_workers" title="Link to this definition">#</a></dt>
-<dd><p>Check on the workers for the <code class="docutils literal notranslate"><span class="pre">worker_group</span></code>.</p>
+<dd><p>检查工人的情况 <code class="docutils literal notranslate"><span class="pre">worker_group</span></code>.</p>
 <p>This function also 返回值 the new state of the worker group.</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
@@ -6266,9 +6267,9 @@ of state to <code class="docutils literal notranslate"><span class="pre">_monito
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.SimpleElasticAgent._rendezvous">
 <span class="sig-name descname"><span class="pre">_rendezvous</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">worker_group</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L523"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.SimpleElasticAgent._rendezvous" title="Link to this definition">#</a></dt>
-<dd><p>Run rendezvous for the workers specified by the worker spec.</p>
-<p>Assigns workers a new global rank and world size.
-Updates the rendezvous store for the worker group.</p>
+<dd><p>为工作人员规范指定的工作人员运行集合点。</p>
+<p>为工人分配新的全球排名和世界规模。
+更新工作组的集合点存储。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -6276,7 +6277,7 @@ Updates the rendezvous store for the worker group.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.SimpleElasticAgent._restart_workers">
 <span class="sig-name descname"><span class="pre">_restart_workers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">worker_group</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L734"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.SimpleElasticAgent._restart_workers" title="Link to this definition">#</a></dt>
-<dd><p>Restart (stops, rendezvous, starts) all local workers in the group.</p>
+<dd><p>重新启动（停止、会合、启动）组中的所有本地工作人员。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -6284,12 +6285,12 @@ Updates the rendezvous store for the worker group.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.SimpleElasticAgent._shutdown">
 <em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">_shutdown</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">death_sig</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">Signals.SIGTERM</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L511"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.SimpleElasticAgent._shutdown" title="Link to this definition">#</a></dt>
-<dd><p>Clean up any resources that were allocated during the agent’s work.</p>
+<dd><p>清理代理工作期间分配的所有资源。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>death_sig</strong> (<a class="reference external" href="https://docs.python.org/3/library/signal.html#signal.Signals" title="(in Python v3.15)"><em>Signals</em></a>) – Signal to send to the child process, SIGTERM is default</p></li>
-<li><p><strong>timeout</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – Time to wait for graceful shutdown before sending SIGKILL</p></li>
+<li><p><strong>death_sig</strong> (<a class="reference external" href="https://docs.python.org/3/library/signal.html#signal.Signals" title="(in Python v3.15)"><em>Signals</em></a>) – 发送给子进程的信号，默认为SIGTERM</p></li>
+<li><p><strong>timeout</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 发送 SIGKILL 之前等待正常关闭的时间</p></li>
 </ul>
 </dd>
 </dl>
@@ -6311,8 +6312,8 @@ Updates the rendezvous store for the worker group.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.SimpleElasticAgent._stop_workers">
 <em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">_stop_workers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">worker_group</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L493"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.SimpleElasticAgent._stop_workers" title="Link to this definition">#</a></dt>
-<dd><p>Stop all workers in the given worker group.</p>
-<p>Implementers must deal with workers in all states defined by
+<dd><p>停止给定工作组中的所有工作人员。</p>
+<p>实施者必须与以下定义的所有州的工人打交道
 <code class="docutils literal notranslate"><span class="pre">WorkerState</span></code>. That is, it must gracefully handle stopping
 non-existent workers, unhealthy (stuck) workers, etc.</p>
 <dl class="field-list simple">
@@ -6323,11 +6324,11 @@ non-existent workers, unhealthy (stuck) workers, etc.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.api.RunResult">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server.api.</span></span><span class="sig-name descname"><span class="pre">RunResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_values=&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">failures=&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L353"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.api.RunResult" title="Link to this definition">#</a></dt>
-<dd><p>Return results of the worker executions.</p>
-<p>Run results follow an “all-or-nothing” policy where the run is successful if and
-only if ALL local workers managed by this agent complete successfully.</p>
-<p>If the result is successful (e.g. <code class="docutils literal notranslate"><span class="pre">is_failed()</span> <span class="pre">=</span> <span class="pre">False</span></code>) then the <code class="docutils literal notranslate"><span class="pre">return_values</span></code>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server.api。</span></span><span class="sig-name descname"><span class="pre">RunResult</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_values=&lt;factory&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">failures=&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L353"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.api.RunResult" title="Link to this definition">#</a></dt>
+<dd><p>返回worker执行的结果。</p>
+<p>运行结果遵循“全有或全无”策略，如果满足以下条件，则运行成功
+仅当此代理管理的所有本地工作人员成功完成时。</p>
+<p>如果结果成功（例如 <code class="docutils literal notranslate"><span class="pre">is_failed()</span> <span class="pre">=</span> <span class="pre">False</span></code>) then the <code class="docutils literal notranslate"><span class="pre">return_values</span></code>
 field contains the outputs (return values) of the workers managed by THIS agent mapped
 by their GLOBAL ranks. That is <code class="docutils literal notranslate"><span class="pre">result.return_values[0]</span></code> is the return value of
 global rank 0.</p>
@@ -6350,8 +6351,8 @@ in either <code class="docutils literal notranslate"><span class="pre">return_va
 
 </section>
 <section id="watchdog-in-the-agent">
-<h2>Watchdog in the Agent<a class="headerlink" href="#watchdog-in-the-agent" title="Link to this heading">#</a></h2>
-<p>A named pipe based watchdog can be enabled in <code class="docutils literal notranslate"><span class="pre">LocalElasticAgent</span></code> if an
+<h2>代理中的看门狗<a class="headerlink" href="#watchdog-in-the-agent" title="Link to this heading">#</a></h2>
+<p>可以在以下位置启用基于命名管道的看门狗 <code class="docutils literal notranslate"><span class="pre">LocalElasticAgent</span></code> if an
 environment variable <code class="docutils literal notranslate"><span class="pre">TORCHELASTIC_ENABLE_FILE_TIMER</span></code> with value 1 has
 been defined in the <code class="docutils literal notranslate"><span class="pre">LocalElasticAgent</span></code> process.
 Optionally, another environment variable <code class="docutils literal notranslate"><span class="pre">TORCHELASTIC_TIMER_FILE</span></code>
@@ -6364,7 +6365,7 @@ named pipe that <code class="docutils literal notranslate"><span class="pre">Loc
 </section>
 <section id="health-check-server">
 <h2>Health Check Server<a class="headerlink" href="#health-check-server" title="Link to this heading">#</a></h2>
-<p>A health check monitoring server can be enabled in <code class="docutils literal notranslate"><span class="pre">LocalElasticAgent</span></code>
+<p>可以在以下位置启用健康检查监控服务器 <code class="docutils literal notranslate"><span class="pre">LocalElasticAgent</span></code>
 if an environment variable <code class="docutils literal notranslate"><span class="pre">TORCHELASTIC_HEALTH_CHECK_PORT</span></code> has been defined
 in the <code class="docutils literal notranslate"><span class="pre">LocalElasticAgent</span></code> process.
 Adding interface for health check server which can be extended by starting tcp/http
@@ -6372,22 +6373,22 @@ server on the specified port number.
 Additionally, health check server will have callback to check watchdog is alive.</p>
 <dl class="py class" id="module-torch.distributed.elastic.agent.server.health_check_server">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.health_check_server.HealthCheckServer">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server.health_check_server.</span></span><span class="sig-name descname"><span class="pre">HealthCheckServer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alive_callback</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">port</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/health_check_server.py#L19"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.health_check_server.HealthCheckServer" title="Link to this definition">#</a></dt>
-<dd><p>Interface for health check monitoring server, which can be extended
-by starting tcp/http server on the specified port.</p>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server.health_check_server。</span></span><span class="sig-name descname"><span class="pre">HealthCheckServer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alive_callback</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">port</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/health_check_server.py#L19"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.health_check_server.HealthCheckServer" title="Link to this definition">#</a></dt>
+<dd><p>健康检查监控服务器接口，可扩展
+通过在指定端口上启动 tcp/http 服务器。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>alive_callback</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>Callable</em></a><em>[</em><em>[</em><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a><em>]</em>) – Callable[[], int], callback to last progress time of agent</p></li>
-<li><p><strong>port</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – int, port number to start tcp/http server</p></li>
-<li><p><strong>timeout</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – int, timeout seconds to decide agent is alive/dead</p></li>
+<li><p><strong>alive_callback</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>Callable</em></a><em>[</em><em>[</em><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a><em>]</em>) – Callable[[], int], 回调到代理的最后进度时间</p></li>
+<li><p><strong>port</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – int, 启动 tcp/http 服务器的端口号</p></li>
+<li><p><strong>timeout</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – int，超时秒数来决定代理是否存活</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.health_check_server.HealthCheckServer.start">
 <span class="sig-name descname"><span class="pre">start</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/health_check_server.py#L44"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.health_check_server.HealthCheckServer.start" title="Link to this definition">#</a></dt>
-<dd><p>Unsupported functionality for PyTorch, doesn’t start any health check server</p>
+<dd><p>PyTorch 不受支持的功能，不会启动任何运行状况检查服务器</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -6395,7 +6396,7 @@ by starting tcp/http server on the specified port.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.health_check_server.HealthCheckServer.stop">
 <span class="sig-name descname"><span class="pre">stop</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/health_check_server.py#L50"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.health_check_server.HealthCheckServer.stop" title="Link to this definition">#</a></dt>
-<dd><p>Function to stop health check server</p>
+<dd><p>停止健康检查服务器的功能</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -6404,8 +6405,8 @@ by starting tcp/http server on the specified port.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.health_check_server.create_healthcheck_server">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server.health_check_server.</span></span><span class="sig-name descname"><span class="pre">create_healthcheck_server</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alive_callback</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">port</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/health_check_server.py#L61"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.health_check_server.create_healthcheck_server" title="Link to this definition">#</a></dt>
-<dd><p>creates health check server object</p>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server.health_check_server。</span></span><span class="sig-name descname"><span class="pre">create_healthcheck_server</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">alive_callback</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">port</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/health_check_server.py#L61"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.health_check_server.create_healthcheck_server" title="Link to this definition">#</a></dt>
+<dd><p>创建健康检查服务器对象</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#torch.distributed.elastic.agent.server.health_check_server.HealthCheckServer" title="torch.distributed.elastic.agent.server.health_check_server.HealthCheckServer"><em>HealthCheckServer</em></a></p>
@@ -6824,4 +6825,4 @@ by starting tcp/http server on the specified port.</p>
      }
  </script>
   <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d00f70adc84ea5',t:'MTc5Nzc4NDUyNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d00f70adc84ea5',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
-</div></div></div></div></div></div>
+</div></div></div></div></div></div></div>

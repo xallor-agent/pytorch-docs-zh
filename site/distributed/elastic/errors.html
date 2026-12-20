@@ -5,6 +5,7 @@ html
 </p><div><p>html
 </p><div><p>html
 </p><div><p>html
+</p><div><p>html
 
 
   </p>
@@ -5850,14 +5851,14 @@ document.write(`
                   
   <p class="translation-status">本页基于 PyTorch 2.16 官方页面重新翻译，已进入独立人工审校队列。</p><section class="tex2jax_ignore mathjax_ignore" id="module-torch.distributed.elastic.multiprocessing.errors">
 <span id="error-propagation"></span><span id="elastic-errors-api"></span><h1>Error Propagation<a class="headerlink" href="#module-torch.distributed.elastic.multiprocessing.errors" title="Link to this heading">#</a></h1>
-<p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">Created On: May 04, 2021 | Last Updated On: Oct 15, 2026</p>
-<p>Each host in a distributed PyTorch job runs with a single TorchElastic agent,
-and multiple workers (as children processes of the TorchElastic agent).
-Since the workers are user-provided (your PyTorch script/job), TorchElastic
-has a way to propagate errors on the trainers through the agent and up to the
-scheduler, which ultimately informs the end-user about the state of the job
-and applies any retry policies.</p>
-<p>TorchElastic categorizes errors into 3 categories:</p>
+<p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建于：2021 年 5 月 4 日 |最后更新日期：2026 年 10 月 15 日</p>
+<p>分布式 PyTorch 作业中的每个主机都使用单个 TorchElastic 代理运行，
+和多个工作人员（作为 TorchElastic 代理的子进程）。
+由于工作人员是用户提供的（您的 PyTorch 脚本/作业），TorchElastic
+有一种方法可以通过代理向训练器传播错误，直至
+调度程序，最终通知最终用户作业的状态
+并应用任何重试策略。</p>
+<p>TorchElastic 将错误分为 3 类：</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Category</p></th>
@@ -5868,45 +5869,45 @@ and applies any retry policies.</p>
 <tbody>
 <tr class="row-even"><td rowspan="2"><p>User Error</p></td>
 <td><p>Input Error</p></td>
-<td><p>invalid inputs to TorchElastic APIs (e.g. min &gt; max nodes)</p></td>
+<td><p>TorchElastic API 的输入无效（例如最小 &gt; 最大节点）</p></td>
 </tr>
 <tr class="row-odd"><td><p>Worker Failure</p></td>
-<td><p>any failures on the worker child process</p></td>
+<td><p>工作子进程上的任何失败</p></td>
 </tr>
 <tr class="row-even"><td><p>Platform Error</p></td>
 <td><p>n/a</p></td>
-<td><p>failures caused by the agent</p></td>
+<td><p>代理造成的故障</p></td>
 </tr>
 <tr class="row-odd"><td><p>Infra Error</p></td>
 <td><p>n/a</p></td>
-<td><p>failures outside the domain of the agent and workers
-(e.g. host failures)</p></td>
+<td><p>代理和工作人员范围之外的故障
+（例如主机故障）</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>All errors other than “Worker Failure” are either raised canonically from the
-agent process or implicitly or explicitly crash the agent process. So the
-standard language (python) provided exception handling strategies apply.</p>
-<p>Worker Failures are special because the exception/failure originates on a different
-process from the agent so the error needs to be propagated inter-process
-(e.g. the agent cannot simply <code class="docutils literal notranslate"><span class="pre">try-catch</span></code> an exception raised on the worker process).</p>
+<p>除了“Worker Failure”之外的所有错误都是从规范中引发的
+代理进程或隐式或显式地使代理进程崩溃。所以
+标准语言（python）提供的异常处理策略适用。</p>
+<p>工作人员故障很特殊，因为异常/故障源于不同的
+来自代理的进程，因此错误需要在进程间传播
+（例如，代理人不能简单地 <code class="docutils literal notranslate"><span class="pre">try-catch</span></code> an exception raised on the worker process).</p>
 <p>TorchElastic agents use <a class="reference internal" href="/distributed/elastic/multiprocessing.html#torch.distributed.elastic.multiprocessing.start_processes" title="torch.distributed.elastic.multiprocessing.start_processes"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.distributed.elastic.multiprocessing.start_processes()</span></code></a>
 to launch the workers which has a simple file based inter-process error propagation
 内置.</p>
-<p>Any function or binary entrypoint decorated with <a class="reference internal" href="#torch.distributed.elastic.multiprocessing.errors.record" title="torch.distributed.elastic.multiprocessing.errors.record"><code class="xref py py-func docutils literal notranslate"><span class="pre">record()</span></code></a>
-will write uncaught exceptions (with the trace information) to a file specified by the
-environment variable <code class="docutils literal notranslate"><span class="pre">TORCHELASTIC_ERROR_FILE</span></code>. The parent process (e.g. agent)
+<p>任何用以下修饰的函数或二进制入口点 <a class="reference internal" href="#torch.distributed.elastic.multiprocessing.errors.record" title="torch.distributed.elastic.multiprocessing.errors.record"><code class="xref py py-func docutils literal notranslate"><span class="pre">record()</span></code></a>
+会将未捕获的异常（带有跟踪信息）写入由
+环境变量 <code class="docutils literal notranslate"><span class="pre">TORCHELASTIC_ERROR_FILE</span></code>. The parent process (e.g. agent)
 sets this env var on each child it launches, then aggregates the error files for all
 children, and propagates the one with the <strong>smallest</strong> timestamp (e.g. the <strong>first</strong> error).</p>
 <section id="methods-and-classes">
 <h2>方法 and 类<a class="headerlink" href="#methods-and-classes" title="Link to this heading">#</a></h2>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.elastic.multiprocessing.errors.record">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.multiprocessing.errors.</span></span><span class="sig-name descname"><span class="pre">record</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">号</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_handler</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/multiprocessing/errors/__init__.py#L331"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.multiprocessing.errors.record" title="Link to this definition">#</a></dt>
-<dd><p>Syntactic sugar to record errors/exceptions that happened in the decorated
-function using the provided <code class="docutils literal notranslate"><span class="pre">error_handler</span></code>.</p>
-<p>Using this decorator is equivalent to:</p>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.multiprocessing.errors。</span></span><span class="sig-name descname"><span class="pre">record</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">号</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_handler</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/multiprocessing/errors/__init__.py#L331"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.multiprocessing.errors.record" title="Link to this definition">#</a></dt>
+<dd><p>记录装饰中发生的错误/异常的语法糖
+使用提供的函数 <code class="docutils literal notranslate"><span class="pre">error_handler</span></code>.</p>
+<p>使用这个装饰器相当于：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">error_handler</span> <span class="o">=</span> <span class="n">get_error_handler</span><span class="p">()</span>
 <span class="n">error_handler</span><span class="o">.</span><span class="n">set_entrypoint_fn_name</span><span class="p">(</span><span class="n">foobar</span><span class="o">.</span><span class="vm">__qualname__</span><span class="p">)</span>
 <span class="n">error_handler</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
@@ -5923,8 +5924,8 @@ function using the provided <code class="docutils literal notranslate"><span cla
 </div>
 <div class="admonition important">
 <p class="admonition-title">Important</p>
-<p>use this decorator once per process at the top level method,
-typically this is the main method.</p>
+<p>在顶层方法的每个进程中使用此装饰器一次，
+通常这是主要方法。</p>
 </div>
 <p>例子</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nd">@record</span>
@@ -5945,19 +5946,19 @@ typically this is the main method.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.multiprocessing.errors.ChildFailedError">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.multiprocessing.errors.</span></span><span class="sig-name descname"><span class="pre">ChildFailedError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">姓名</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">failures</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/multiprocessing/errors/__init__.py#L205"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.multiprocessing.errors.ChildFailedError" title="Link to this definition">#</a></dt>
-<dd><p>Special exception type that can be raised from a function annotated with the
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.multiprocessing.errors。</span></span><span class="sig-name descname"><span class="pre">ChildFailedError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">姓名</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">failures</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/multiprocessing/errors/__init__.py#L205"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.multiprocessing.errors.ChildFailedError" title="Link to this definition">#</a></dt>
+<dd><p>可以从用注释的函数引发的特殊异常类型
 <code class="docutils literal notranslate"><span class="pre">@record</span></code> decorator to have the child process’ (root exception) propagate
 up the stack as-is (e.g. without being wrapped in the parent’s traceback).</p>
-<p>Useful in cases where the parent is a simple nanny process
-and the child (worker) processes are actually doing meaningful compute.
-In this case, errors typically occur on the child process as the parent
-is not doing anything non-trivial, and child errors should be propagated
-to the scheduler for accurate root cause diagnostics.</p>
+<p>在父进程是简单保姆进程的情况下很有用
+子（工作）进程实际上正在执行有意义的计算。
+在这种情况下，子进程通常会像父进程一样发生错误
+没有做任何不平凡的事情，并且应该传播子错误
+发送给调度程序以进行准确的根本原因诊断。</p>
 <div class="admonition note">
 <p class="admonition-title">笔记</p>
-<p>The propagation relies on error files rather than exception handling to
-support both function and binary launches.</p>
+<p>传播依赖于错误文件而不是异常处理
+支持函数和二进制启动。</p>
 </div>
 <p>例子：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># process tree on a host (container)</span>
@@ -5971,9 +5972,9 @@ support both function and binary launches.</p>
            <span class="o">|-</span> <span class="o">...</span>
 </pre></div>
 </div>
-<p>In the example above, trainer 1’s failure (written into error.json) is
-the root cause and should be reported to the scheduler’s init process.
-The torchelastic agent raises a <code class="docutils literal notranslate"><span class="pre">ChildFailedError("trainer",</span> <span class="pre">{1:</span> <span class="pre">"trainer_1/error.json"})</span></code>
+<p>在上面的示例中，训练器 1 的失败（写入 error.json）是
+根本原因，应报告给调度程序的 init 进程。
+火炬弹性剂提高了 <code class="docutils literal notranslate"><span class="pre">ChildFailedError("trainer",</span> <span class="pre">{1:</span> <span class="pre">"trainer_1/error.json"})</span></code>
 upon detecting trainer 1’s failure which would propagate the contents
 of trainer 1’s error file to the scheduler’s init process.</p>
 <dl class="field-list simple">
@@ -5982,21 +5983,21 @@ of trainer 1’s error file to the scheduler’s init process.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.multiprocessing.errors.ErrorHandler">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.multiprocessing.errors.</span></span><span class="sig-name descname"><span class="pre">ErrorHandler</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/multiprocessing/errors/error_handler.py#L24"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.multiprocessing.errors.ErrorHandler" title="Link to this definition">#</a></dt>
-<dd><p>Write the provided exception object along with some other metadata about
-the error in a structured way in JSON format to an error file specified by the
-environment variable: <code class="docutils literal notranslate"><span class="pre">TORCHELASTIC_ERROR_FILE</span></code>. If this environment
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.multiprocessing.errors。</span></span><span class="sig-name descname"><span class="pre">ErrorHandler</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/multiprocessing/errors/error_handler.py#L24"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.multiprocessing.errors.ErrorHandler" title="Link to this definition">#</a></dt>
+<dd><p>编写提供的异常对象以及一些其他元数据
+将错误以 JSON 格式结构化方式发送到指定的错误文件
+环境变量： <code class="docutils literal notranslate"><span class="pre">TORCHELASTIC_ERROR_FILE</span></code>. If this environment
 variable is not set, then simply logs the contents of what would have been
 written to the error file.</p>
-<p>This handler may be subclassed to customize the handling of the error.
-Subclasses should override <code class="docutils literal notranslate"><span class="pre">initialize()</span></code> and <code class="docutils literal notranslate"><span class="pre">record_exception()</span></code>.</p>
+<p>该处理程序可以被子类化以定制错误的处理。
+子类应该重写 <code class="docutils literal notranslate"><span class="pre">initialize()</span></code> and <code class="docutils literal notranslate"><span class="pre">record_exception()</span></code>.</p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.multiprocessing.errors.ProcessFailure">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.multiprocessing.errors.</span></span><span class="sig-name descname"><span class="pre">ProcessFailure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">local_rank</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exitcode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_file</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/multiprocessing/errors/__init__.py#L91"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.multiprocessing.errors.ProcessFailure" title="Link to this definition">#</a></dt>
-<dd><p>Represent the failed process result. When the worker process fails, it may record failure root cause into the file.</p>
-<p>Tries to read the failure timestamp from the provided <code class="docutils literal notranslate"><span class="pre">error_file</span></code>,
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.multiprocessing.errors。</span></span><span class="sig-name descname"><span class="pre">ProcessFailure</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">local_rank</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pid</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exitcode</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">error_file</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/multiprocessing/errors/__init__.py#L91"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.multiprocessing.errors.ProcessFailure" title="Link to this definition">#</a></dt>
+<dd><p>表示失败的过程结果。当工作进程发生故障时，它可以将故障根本原因记录到文件中。</p>
+<p>尝试从提供的失败时间戳中读取 <code class="docutils literal notranslate"><span class="pre">error_file</span></code>,
 if the <code class="docutils literal notranslate"><span class="pre">error_file</span></code> does not exist, the timestamp is the current
 timestamp (seconds since epoch).</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">message</span></code> field is a concise explanation of the failure. If
@@ -6004,7 +6005,7 @@ the error file exists then the message is obtained from the error file.
 Otherwise one is generated based on the failure signature.</p>
 <div class="admonition note">
 <p class="admonition-title">笔记</p>
-<p>It is assumed that the <code class="docutils literal notranslate"><span class="pre">error_file</span></code> is written by
+<p>假设 <code class="docutils literal notranslate"><span class="pre">error_file</span></code> is written by
 <code class="docutils literal notranslate"><span class="pre">torch.distributed.elastic.multiprocessing.errors.error_handler.ErrorHandler</span></code>.
 Otherwise the behavior is undefined.</p>
 </div>
@@ -6381,4 +6382,4 @@ Otherwise the behavior is undefined.</p>
      }
  </script>
   <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d00f74585450ba',t:'MTc5Nzc4NDUyOA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d00f74585450ba',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
-</div></div></div></div></div></div>
+</div></div></div></div></div></div></div>

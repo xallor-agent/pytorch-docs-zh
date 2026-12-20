@@ -5,6 +5,7 @@ html
 </p><div><p>html
 </p><div><p>html
 </p><div><p>html
+</p><div><p>html
 
 
   </p>
@@ -5850,15 +5851,15 @@ document.write(`
                   
   <p class="translation-status">本页基于 PyTorch 2.16 官方页面重新翻译，已进入独立人工审校队列。</p><section class="tex2jax_ignore mathjax_ignore" id="customization">
 <h1>Customization<a class="headerlink" href="#customization" title="Link to this heading">#</a></h1>
-<p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">Created On: May 04, 2021 | Last Updated On: Oct 15, 2026</p>
-<p>This section describes how to customize TorchElastic to fit your needs.</p>
+<p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建于：2021 年 5 月 4 日 |最后更新日期：2026 年 10 月 15 日</p>
+<p>本节介绍如何自定义 TorchElastic 以满足您的需求。</p>
 <section id="launcher">
 <h2>Launcher<a class="headerlink" href="#launcher" title="Link to this heading">#</a></h2>
-<p>The launcher program that ships with TorchElastic
-should be sufficient for most use-cases (see <a class="reference internal" href="/distributed/elastic/run.html#launcher-api"><span class="std std-ref">torchrun (Elastic Launch)</span></a>).
-You can implement a custom launcher by
-programmatically creating an agent and passing it specs for your workers as
-shown below.</p>
+<p>TorchElastic 附带的启动程序
+对于大多数用例来说应该足够了（参见 <a class="reference internal" href="/distributed/elastic/run.html#launcher-api"><span class="std std-ref">torchrun (Elastic Launch)</span></a>）。
+您可以通过以下方式实现自定义启动器
+以编程方式创建代理并将其规范传递给您的工作人员
+如下所示。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># my_launcher.py</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span>
@@ -5908,7 +5909,7 @@ shown below.</p>
 </section>
 <section id="rendezvous-handler">
 <h2>Rendezvous Handler<a class="headerlink" href="#rendezvous-handler" title="Link to this heading">#</a></h2>
-<p>To implement your own rendezvous, extend <code class="docutils literal notranslate"><span class="pre">torch.distributed.elastic.rendezvous.RendezvousHandler</span></code>
+<p>要实现您自己的集合点，请扩展 <code class="docutils literal notranslate"><span class="pre">torch.distributed.elastic.rendezvous.RendezvousHandler</span></code>
 and implement its methods.</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
@@ -5916,8 +5917,8 @@ and implement its methods.</p>
 make sure you completely understand the 属性 of rendezvous.
 Please refer to <a class="reference internal" href="/distributed/elastic/rendezvous.html#rendezvous-api"><span class="std std-ref">Rendezvous</span></a> for more information.</p>
 </div>
-<p>Once implemented you can pass your custom rendezvous handler to the worker
-spec when creating the agent.</p>
+<p>实施后，您可以将自定义集合点处理程序传递给工作人员
+创建代理时的规范。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">spec</span> <span class="o">=</span> <span class="n">WorkerSpec</span><span class="p">(</span>
     <span class="n">role</span><span class="o">=</span><span class="s2">"trainer"</span><span class="p">,</span>
     <span class="n">rdzv_handler</span><span class="o">=</span><span class="n">MyRendezvousHandler</span><span class="p">(</span><span class="n">params</span><span class="p">),</span>
@@ -5927,7 +5928,7 @@ spec when creating the agent.</p>
 <span class="n">elastic_agent</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">role</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>To create it by name with <code class="docutils literal notranslate"><span class="pre">get_rendezvous_handler</span></code>, register a <code class="docutils literal notranslate"><span class="pre">creator</span></code>
+<p>通过名称创建它 <code class="docutils literal notranslate"><span class="pre">get_rendezvous_handler</span></code>, register a <code class="docutils literal notranslate"><span class="pre">creator</span></code>
 that takes a <code class="docutils literal notranslate"><span class="pre">RendezvousParameters</span></code> and returns the handler with
 <code class="docutils literal notranslate"><span class="pre">torch.distributed.elastic.rendezvous.rendezvous_handler_registry.register(name,</span> <span class="pre">creator)</span></code>.
 The handler’s <code class="docutils literal notranslate"><span class="pre">get_backend()</span></code> must return <code class="docutils literal notranslate"><span class="pre">name</span></code>.</p>
@@ -5943,8 +5944,8 @@ function that returns the <code class="docutils literal notranslate"><span class
 </section>
 <section id="metric-handler">
 <h2>Metric Handler<a class="headerlink" href="#metric-handler" title="Link to this heading">#</a></h2>
-<p>TorchElastic emits platform level metrics (see <a class="reference internal" href="/distributed/elastic/metrics.html#metrics-api"><span class="std std-ref">Metrics</span></a>).
-By default metrics are emitted to <code class="docutils literal notranslate"><span class="pre">/dev/null</span></code> so you will not see them.
+<p>TorchElastic 发出平台级别指标（请参阅 <a class="reference internal" href="/distributed/elastic/metrics.html#metrics-api"><span class="std std-ref">Metrics</span></a>）。
+默认情况下，指标会发送到 <code class="docutils literal notranslate"><span class="pre">/dev/null</span></code> so you will not see them.
 To have the metrics pushed to a metric handling service in your infrastructure,
 implement a <code class="docutils literal notranslate"><span class="pre">torch.distributed.elastic.metrics.MetricHandler</span></code> and <code class="docutils literal notranslate"><span class="pre">configure</span></code> it in your
 custom launcher.</p>
@@ -5969,7 +5970,7 @@ custom launcher.</p>
 </section>
 <section id="events-handler">
 <h2>Events Handler<a class="headerlink" href="#events-handler" title="Link to this heading">#</a></h2>
-<p>TorchElastic records events (see <a class="reference internal" href="/distributed/elastic/events.html#events-api"><span class="std std-ref">Events</span></a>) through Python <code class="docutils literal notranslate"><span class="pre">logging</span></code>.
+<p>TorchElastic 记录事件（请参阅 <a class="reference internal" href="/distributed/elastic/events.html#events-api"><span class="std std-ref">Events</span></a>) through Python <code class="docutils literal notranslate"><span class="pre">logging</span></code>.
 The destination is chosen by name with <code class="docutils literal notranslate"><span class="pre">torchrun</span> <span class="pre">--event-log-handler</span></code> or
 <code class="docutils literal notranslate"><span class="pre">WorkerSpec.event_log_handler</span></code>; <code class="docutils literal notranslate"><span class="pre">null</span></code> (default) drops events and <code class="docutils literal notranslate"><span class="pre">console</span></code>
 prints them. Each event is logged as a JSON string to the logger
@@ -6367,4 +6368,4 @@ default); attaching a handler to the logger alone is not enough.</p>
      }
  </script>
   <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d00f734a9e5121',t:'MTc5Nzc4NDUyNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d00f734a9e5121',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
-</div></div></div></div></div></div>
+</div></div></div></div></div></div></div>

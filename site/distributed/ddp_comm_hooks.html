@@ -5,6 +5,7 @@ html
 </p><div><p>html
 </p><div><p>html
 </p><div><p>html
+</p><div><p>html
 
 
   </p>
@@ -5839,34 +5840,34 @@ document.write(`
                   
   <p class="translation-status">本页基于 PyTorch 2.16 官方页面重新翻译，已进入独立人工审校队列。</p><section class="tex2jax_ignore mathjax_ignore" id="ddp-communication-hooks">
 <h1>DDP Communication Hooks<a class="headerlink" href="#ddp-communication-hooks" title="Link to this heading">#</a></h1>
-<p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">Created On: Jun 06, 2025 | Last Updated On: Oct 15, 2026</p>
-<p>DDP communication hook is a generic interface to control how to communicate
-gradients across workers by overriding the vanilla allreduce in
+<p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建于：2025 年 6 月 6 日 |最后更新日期：2026 年 10 月 15 日</p>
+<p>DDP通信钩子是控制如何通信的通用接口
+通过覆盖原版 allreduce 来实现跨工人的梯度
 <a class="reference external" href="https://pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html#torch.nn.parallel.DistributedDataParallel.">DistributedDataParallel</a>.
 A few 内置 communication hooks are provided,
 and users can easily apply any of these hooks to optimize communication.
 Besides, the hook interface can also support user-defined communication
 strategies for more advanced use cases.</p>
 <section id="how-to-use-a-communication-hook">
-<h2>How to Use a Communication Hook?<a class="headerlink" href="#how-to-use-a-communication-hook" title="Link to this heading">#</a></h2>
-<p>To use a communication hook, the user just needs to let the DDP model register
-the hook before the training loop as below.</p>
+<h2>如何使用通信钩子？<a class="headerlink" href="#how-to-use-a-communication-hook" title="Link to this heading">#</a></h2>
+<p>要使用通信钩子，用户只需让DDP模型注册即可
+训练循环之前的钩子如下。</p>
 <p><a class="reference internal" href="/generated/torch.nn.parallel.DistributedDataParallel.html#torch.nn.parallel.DistributedDataParallel.register_comm_hook" title="torch.nn.parallel.DistributedDataParallel.register_comm_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.nn.parallel.DistributedDataParallel.register_comm_hook()</span></code></a></p>
 </section>
 <section id="what-does-a-communication-hook-operate-on">
-<h2>What Does a Communication Hook Operate On?<a class="headerlink" href="#what-does-a-communication-hook-operate-on" title="Link to this heading">#</a></h2>
-<p>A communication hook provides a flexible way to allreduce gradients.
-Therefore, it mainly operates on the gradients on each replica before allreduce,
-which are bucketized to increase the overlap between communication and computation.
-Particularly, <a class="reference internal" href="#torch.distributed.GradBucket" title="torch.distributed.GradBucket"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.GradBucket</span></code></a> represents a bucket of gradient tensors to be allreduced.</p>
+<h2>通信钩子的作用是什么？<a class="headerlink" href="#what-does-a-communication-hook-operate-on" title="Link to this heading">#</a></h2>
+<p>通信钩子提供了一种灵活的方法来减少梯度。
+因此，它主要对allreduce之前每个副本上的梯度进行操作，
+它们被分桶以增加通信和计算之间的重叠。
+特别， <a class="reference internal" href="#torch.distributed.GradBucket" title="torch.distributed.GradBucket"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.GradBucket</span></code></a> 表示要全部归约的一桶梯度张量。</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.GradBucket">
 <em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.</span></span><span class="sig-name descname"><span class="pre">GradBucket</span></span><a class="headerlink" href="#torch.distributed.GradBucket" title="Link to this definition">#</a></dt>
-<dd><p>This class mainly passes a flattened gradient tensor
-(returned by <a class="reference internal" href="#torch.distributed.GradBucket.buffer" title="torch.distributed.GradBucket.buffer"><code class="xref py py-meth docutils literal notranslate"><span class="pre">buffer()</span></code></a>)
-to DDP communication hook.
-This tensor can be further decomposed into a list of per-parameter tensors within this bucket
-(returned by <code class="xref py py-meth docutils literal notranslate"><span class="pre">get_per_parameter_tensors()</span></code>)
+<dd><p>该类主要传递一个展平的梯度张量
+（由返回 <a class="reference internal" href="#torch.distributed.GradBucket.buffer" title="torch.distributed.GradBucket.buffer"><code class="xref py py-meth docutils literal notranslate"><span class="pre">buffer()</span></code></a>）
+到 DDP 通信挂钩。
+该张量可以进一步分解为该存储桶内的每个参数张量的列表
+（由返回 <code class="xref py py-meth docutils literal notranslate"><span class="pre">get_per_parameter_tensors()</span></code>)
 to apply layer-wise operations.</p>
 </dd></dl>
 
@@ -5875,7 +5876,7 @@ to apply layer-wise operations.</p>
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.GradBucket.</span></span><span class="sig-name descname"><span class="pre">索引</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.GradBucket" title="torch._C._distributed_c10d.GradBucket"><span class="pre">torch._C._distributed_c10d.GradBucket</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">整数</span></a></span></span><a class="headerlink" href="#torch.distributed.GradBucket.index" title="Link to this definition">#</a></dt>
 <dd><div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>Since the buckets are rebuilt after the first iteration, should not rely on the indices at the beginning of training.</p>
+<p>由于存储桶是在第一次迭代后重建的，因此不应依赖训练开始时的索引。</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">退货<span class="colon">:</span></dt>
@@ -5911,8 +5912,8 @@ which can be further decomposed into a list of per-parameter tensors within this
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.GradBucket.</span></span><span class="sig-name descname"><span class="pre">is_last</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.GradBucket" title="torch._C._distributed_c10d.GradBucket"><span class="pre">torch._C._distributed_c10d.GradBucket</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">布尔值</span></a></span></span><a class="headerlink" href="#torch.distributed.GradBucket.is_last" title="Link to this definition">#</a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">退货<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Whether this bucket is the last bucket to allreduce in an iteration.
-This also means that this bucket corresponds to the first few layers in the forward pass.</p>
+<dd class="field-odd"><p>该存储桶是否是迭代中最后一个进行 allreduce 的存储桶。
+这也意味着该桶对应于前向传递中的前几层。</p>
 </dd>
 </dl>
 </dd></dl>
@@ -5920,7 +5921,7 @@ This also means that this bucket corresponds to the first few layers in the forw
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.GradBucket.set_buffer">
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.GradBucket.</span></span><span class="sig-name descname"><span class="pre">set_buffer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.GradBucket" title="torch._C._distributed_c10d.GradBucket"><span class="pre">torch._C._distributed_c10d.GradBucket</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">buffer</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><span class="pre">torch.Tensor</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">没有任何</span></a></span></span><a class="headerlink" href="#torch.distributed.GradBucket.set_buffer" title="Link to this definition">#</a></dt>
-<dd><p>Replaces the tensor in the bucket with the input tensor buffer.</p>
+<dd><p>将存储桶中的张量替换为输入张量缓冲区。</p>
 </dd></dl>
 
 <dl class="py function">
@@ -5939,9 +5940,9 @@ parameter.</p>
 <h2>Register Communication Hook<a class="headerlink" href="#register-communication-hook" title="Link to this heading">#</a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.ddp_comm_hooks.DDPCommHookType">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.</span></span><span class="sig-name descname"><span class="pre">DDPCommHookType</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">价值</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">module</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qualname</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">boundary</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/__init__.py#L52"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.DDPCommHookType" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks。</span></span><span class="sig-name descname"><span class="pre">DDPCommHookType</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">价值</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">module</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qualname</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">boundary</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/__init__.py#L52"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.DDPCommHookType" title="Link to this definition">#</a></dt>
 <dd><p>Enumerate <code class="docutils literal notranslate"><span class="pre">ddp_comm_hooks</span></code> and <code class="docutils literal notranslate"><span class="pre">ddp_comm_hook_wrapper</span></code> communication hook types.</p>
-<p>DDPCommHookType enumerates the hooks of <code class="docutils literal notranslate"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks</span></code>
+<p>DDPCommHookType 枚举的钩子 <code class="docutils literal notranslate"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks</span></code>
 as names and <code class="docutils literal notranslate"><span class="pre">ddp_comm_hook_wrapper</span></code> partials with hook specified. As an example,
 you can register allreduce hook by
 <code class="docutils literal notranslate"><span class="pre">DDPCommHookType.ALLREDUCE.value(model=model,</span> <span class="pre">state=process_group)</span></code>.</p>
@@ -5949,9 +5950,9 @@ you can register allreduce hook by
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.ddp_comm_hooks.register_ddp_comm_hook">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.</span></span><span class="sig-name descname"><span class="pre">register_ddp_comm_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">comm_hook_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/__init__.py#L120"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.register_ddp_comm_hook" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks。</span></span><span class="sig-name descname"><span class="pre">注册ddp_comm_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">comm_hook_type</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/__init__.py#L120"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.register_ddp_comm_hook" title="Link to this definition">#</a></dt>
 <dd><p>登记 <code class="docutils literal notranslate"><span class="pre">ddp_comm_hooks</span></code> to DDP model.</p>
-<p>Registers the hooks of <code class="docutils literal notranslate"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks</span></code>
+<p>注册钩子 <code class="docutils literal notranslate"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks</span></code>
 to the DDP model. User can specify the type of hook as an enum
 <code class="docutils literal notranslate"><span class="pre">DDPCommHookType</span></code> type using <code class="docutils literal notranslate"><span class="pre">comm_hook_type</span></code> input. State input will
 be passed to the model.
@@ -5968,9 +5969,9 @@ Uses Python comm hook implementations.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.ddp_comm_hooks.post_localSGD_hook.PostLocalSGDState">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.post_localSGD_hook.</span></span><span class="sig-name descname"><span class="pre">PostLocalSGDState</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">process_group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">subgroup</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_localSGD_iter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">post_local_gradient_allreduce</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/post_localSGD_hook.py#L13"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.post_localSGD_hook.PostLocalSGDState" title="Link to this definition">#</a></dt>
-<dd><p>Store state for all-reducing gradients globally until given step, then locally after.</p>
-<p>Stores the state for all-reducing gradients globally using <code class="docutils literal notranslate"><span class="pre">process_group</span></code> until step <code class="docutils literal notranslate"><span class="pre">start_localSGD_iter</span></code>,
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.post_localSGD_hook。</span></span><span class="sig-name descname"><span class="pre">PostLocalSGDState</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">process_group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">subgroup</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_localSGD_iter</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">post_local_gradient_allreduce</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/post_localSGD_hook.py#L13"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.post_localSGD_hook.PostLocalSGDState" title="Link to this definition">#</a></dt>
+<dd><p>在给定步骤之前全局存储全归约梯度的状态，然后在局部存储。</p>
+<p>使用全局存储全归约梯度的状态 <code class="docutils literal notranslate"><span class="pre">process_group</span></code> until step <code class="docutils literal notranslate"><span class="pre">start_localSGD_iter</span></code>,
 and all-reducing gradients locally using <code class="docutils literal notranslate"><span class="pre">subgroup</span></code> afterwards.</p>
 <p>如果 <code class="docutils literal notranslate"><span class="pre">process_group</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>, the global process group will be used.
 If <code class="docutils literal notranslate"><span class="pre">subgroup</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>, the intra-node process group on each machine will be used.</p>
@@ -5980,24 +5981,24 @@ because both true and false may give a faster convergence.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.ddp_comm_hooks.post_localSGD_hook.post_localSGD_hook">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.post_localSGD_hook.</span></span><span class="sig-name descname"><span class="pre">post_localSGD_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/post_localSGD_hook.py#L69"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.post_localSGD_hook.post_localSGD_hook" title="Link to this definition">#</a></dt>
-<dd><p>Run post-localSGD algorithm.</p>
-<p>This DDP communication hook is used for running post-localSGD algorithm,
-by combining with a model averaging component (e.g.,
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.post_localSGD_hook。</span></span><span class="sig-name descname"><span class="pre">post_localSGD_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/post_localSGD_hook.py#L69"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.post_localSGD_hook.post_localSGD_hook" title="Link to this definition">#</a></dt>
+<dd><p>运行 post-localSGD 算法。</p>
+<p>该 DDP 通信挂钩用于运行 post-localSGD 算法，
+通过与模型平均组件相结合（例如，
 <code class="xref py py-class docutils literal notranslate"><span class="pre">PeriodicModelAverager</span></code>)
 that runs after the optimizer step.</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>state</strong> (<a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.post_localSGD_hook.PostLocalSGDState" title="torch.distributed.algorithms.ddp_comm_hooks.post_localSGD_hook.PostLocalSGDState"><em>PostLocalSGDState</em></a>) – State information to run post-localSGD.
-Users mainly need to tune <code class="docutils literal notranslate"><span class="pre">start_localSGD_iter</span></code> to determine when to start local SGD.</p></li>
+<li><p><strong>state</strong> (<a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.post_localSGD_hook.PostLocalSGDState" title="torch.distributed.algorithms.ddp_comm_hooks.post_localSGD_hook.PostLocalSGDState"><em>PostLocalSGDState</em></a>) – 运行 post-localSGD 的状态信息。
+用户主要需要调 <code class="docutils literal notranslate"><span class="pre">start_localSGD_iter</span></code> to determine when to start local SGD.</p></li>
 <li><p><strong>bucket</strong> (<em>dist.GradBucket</em>) – Bucket that stores a 1D flattened gradient tensor that batches multiple per-variable tensors.
 注意 that since DDP comm hook only supports single process single device mode,
 only exactly one tensor is stored in this bucket.</p></li>
 </ul>
 </dd>
 <dt class="field-even">退货<span class="colon">:</span></dt>
-<dd class="field-even"><p>Future handler of the communication, which updates the gradients in place.</p>
+<dd class="field-even"><p>通信的未来处理程序，它更新适当的梯度。</p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="/futures.html#torch.futures.Future" title="torch.jit.Future"><em>Future</em></a>[<a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>]</p>
@@ -6017,21 +6018,21 @@ only exactly one tensor is stored in this bucket.</p></li>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.ddp_comm_hooks.ddp_zero_hook.hook_with_zero_step">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.ddp_zero_hook.</span></span><span class="sig-name descname"><span class="pre">hook_with_zero_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">钩</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ddp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zero</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shard_buckets</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">错误的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/ddp_zero_hook.py#L183"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.ddp_zero_hook.hook_with_zero_step" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.ddp_zero_hook。</span></span><span class="sig-name descname"><span class="pre">hook_with_zero_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">钩</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ddp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zero</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shard_buckets</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">错误的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/ddp_zero_hook.py#L183"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.ddp_zero_hook.hook_with_zero_step" title="Link to this definition">#</a></dt>
 <dd><p>Modify <code class="docutils literal notranslate"><span class="pre">hook</span></code> to overlap <code class="xref py py-class docutils literal notranslate"><span class="pre">ZeroRedundancyOptimizer</span></code> optimizer step with <code class="xref py py-class docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code> backward pass.</p>
-<p>This approach overlaps the optimizer computation and communication with the
-backward communication. In particular, the backward computation proceeds
-contiguously, and the optimizer computation follows, overlapping with
-outstanding backward communication (i.e. all-reduces) and possibly other
-optimizer communication (i.e. broadcasts).
-The optimizer step computation begins after the last gradient bucket computation has finished.</p>
-<p>This approach may be preferred over <a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.ddp_zero_hook.hook_with_zero_step_interleaved" title="torch.distributed.algorithms.ddp_comm_hooks.ddp_zero_hook.hook_with_zero_step_interleaved"><code class="xref py py-meth docutils literal notranslate"><span class="pre">hook_with_zero_step_interleaved()</span></code></a>
-if communication is relatively slow compared to computation.</p>
+<p>这种方法重叠了优化器的计算和通信
+落后的沟通。特别地，向后计算进行
+连续，优化器计算如下，与
+出色的后向通信（即全部归约）以及可能的其他
+优化器通信（即广播）。
+优化器步骤计算在最后一个梯度桶计算完成后开始。</p>
+<p>这种方法可能比 <a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.ddp_zero_hook.hook_with_zero_step_interleaved" title="torch.distributed.algorithms.ddp_comm_hooks.ddp_zero_hook.hook_with_zero_step_interleaved"><code class="xref py py-meth docutils literal notranslate"><span class="pre">hook_with_zero_step_interleaved()</span></code></a>
+与计算相比，通信是否相对较慢。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>钩</strong> (<em>Callable</em><em>[</em><em>[</em><em>任何</em><em>, </em><em>dist.GradBucket</em><em>]</em><em>, </em><a class="reference internal" href="/futures.html#torch.futures.Future" title="torch.futures.Future"><em>torch.futures.Future</em></a><em>]</em>) – the hook
-to modify.</p></li>
+<li><p><strong>钩</strong> (<em>Callable</em><em>[</em><em>[</em><em>任何</em><em>, </em><em>dist.GradBucket</em><em>]</em><em>, </em><a class="reference internal" href="/futures.html#torch.futures.Future" title="torch.futures.Future"><em>torch.futures.Future</em></a><em>]</em>) – 钩子
+修改。</p></li>
 <li><p><strong>ddp</strong> (<a class="reference internal" href="/generated/torch.nn.parallel.DistributedDataParallel.html#torch.nn.parallel.DistributedDataParallel" title="torch.nn.parallel.DistributedDataParallel"><em>DistributedDataParallel</em></a>) – the <code class="xref py py-class docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code>
 instance to use.</p></li>
 <li><p><strong>zero</strong> (<a class="reference internal" href="/distributed/optim.html#torch.distributed.optim.ZeroRedundancyOptimizer" title="torch.distributed.optim.ZeroRedundancyOptimizer"><em>ZeroRedundancyOptimizer</em></a>) – the <code class="xref py py-class docutils literal notranslate"><span class="pre">ZeroRedundancyOptimizer</span></code>
@@ -6050,8 +6051,8 @@ across possibly multiple ranks) to approximate uniformity; if
 <dt class="field-odd">提高<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <code class="docutils literal notranslate"><span class="pre">zero</span></code> was constructed with <code class="docutils literal notranslate"><span class="pre">overlap_with_ddp=False</span></code>.</p></li>
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>运行时错误</strong></a> – if using any backend other than NCCL/HCCL since currently
-    Gloo may hang.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>运行时错误</strong></a> – 如果自当前以来使用除 NCCL/HCCL 之外的任何后端
+    Gloo 可能会挂起。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
@@ -6060,7 +6061,7 @@ across possibly multiple ranks) to approximate uniformity; if
 </dl>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>Given the way that overlapping <code class="xref py py-class docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code> with
+<p>鉴于重叠的方式 <code class="xref py py-class docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code> with
 <code class="xref py py-class docutils literal notranslate"><span class="pre">ZeroRedundancyOptimizer</span></code> is currently implemented, the first
 two or three training iterations do not perform parameter updates in
 the optimizer step, depending on if <code class="docutils literal notranslate"><span class="pre">static_graph=False</span></code> or
@@ -6074,21 +6075,21 @@ forward pass if <code class="docutils literal notranslate"><span class="pre">sta
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.ddp_comm_hooks.ddp_zero_hook.hook_with_zero_step_interleaved">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.ddp_zero_hook.</span></span><span class="sig-name descname"><span class="pre">hook_with_zero_step_interleaved</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">钩</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ddp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zero</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shard_buckets</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">错误的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/ddp_zero_hook.py#L344"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.ddp_zero_hook.hook_with_zero_step_interleaved" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.ddp_zero_hook。</span></span><span class="sig-name descname"><span class="pre">hook_with_zero_step_interleaved</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">钩</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ddp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zero</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shard_buckets</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">错误的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/ddp_zero_hook.py#L344"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.ddp_zero_hook.hook_with_zero_step_interleaved" title="Link to this definition">#</a></dt>
 <dd><p>Modify <code class="docutils literal notranslate"><span class="pre">hook</span></code> to overlap <code class="xref py py-class docutils literal notranslate"><span class="pre">ZeroRedundancyOptimizer</span></code> optimizer step with <code class="xref py py-class docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code> backward pass</p>
-<p>This approach overlaps the optimizer computation and communication with the
-backward computation and communication. In particular, once a bucket’s
-gradients have been computed, the optimizer computation using those
-gradients is launched (though the actual computation must wait for the
-bucket’s all-reduce to complete). This yields an interleaving of all-
-reduces and broadcasts in the communication stream.</p>
-<p>This approach may be preferred over <a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.ddp_zero_hook.hook_with_zero_step" title="torch.distributed.algorithms.ddp_comm_hooks.ddp_zero_hook.hook_with_zero_step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">hook_with_zero_step()</span></code></a> if
-communication is relatively fast compared to computation.</p>
+<p>这种方法重叠了优化器的计算和通信
+向后计算和通信。特别是，一旦一个桶
+梯度已经计算，优化器计算使用这些
+梯度已启动（尽管实际计算必须等待
+桶的全部归约完成）。这产生了所有的交错
+减少并在通信流中广播。</p>
+<p>这种方法可能比 <a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.ddp_zero_hook.hook_with_zero_step" title="torch.distributed.algorithms.ddp_comm_hooks.ddp_zero_hook.hook_with_zero_step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">hook_with_zero_step()</span></code></a> 如果
+与计算相比，通信相对较快。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>钩</strong> (<em>Any * dist.GradBucket -&gt; torch.futures.Future</em>) – the hook to
-modify.</p></li>
+<li><p><strong>钩</strong> (<em>任意 * dist.GradBucket -&gt; torch.futures.Future</em>) – 钩子
+修改。</p></li>
 <li><p><strong>ddp</strong> (<a class="reference internal" href="/generated/torch.nn.parallel.DistributedDataParallel.html#torch.nn.parallel.DistributedDataParallel" title="torch.nn.parallel.DistributedDataParallel"><em>DistributedDataParallel</em></a>) – the <code class="xref py py-class docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code>
 instance to use.</p></li>
 <li><p><strong>zero</strong> (<a class="reference internal" href="/distributed/optim.html#torch.distributed.optim.ZeroRedundancyOptimizer" title="torch.distributed.optim.ZeroRedundancyOptimizer"><em>ZeroRedundancyOptimizer</em></a>) – the <code class="xref py py-class docutils literal notranslate"><span class="pre">ZeroRedundancyOptimizer</span></code>
@@ -6107,8 +6108,8 @@ across possibly multiple ranks) to approximate uniformity; if
 <dt class="field-odd">提高<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – if <code class="docutils literal notranslate"><span class="pre">zero</span></code> was constructed with <code class="docutils literal notranslate"><span class="pre">overlap_with_ddp=False</span></code>.</p></li>
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>运行时错误</strong></a> – if using any backend other than NCCL since currently
-    Gloo may hang.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>运行时错误</strong></a> – 如果自当前以来使用 NCCL 以外的任何后端
+    Gloo 可能会挂起。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
@@ -6117,7 +6118,7 @@ across possibly multiple ranks) to approximate uniformity; if
 </dl>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>Given the way that overlapping <code class="xref py py-class docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code> with
+<p>鉴于重叠的方式 <code class="xref py py-class docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code> with
 <code class="xref py py-class docutils literal notranslate"><span class="pre">ZeroRedundancyOptimizer</span></code> is currently implemented, the first
 two or three training iterations do not perform parameter updates in
 the optimizer step, depending on if <code class="docutils literal notranslate"><span class="pre">static_graph=False</span></code> or
@@ -6131,12 +6132,12 @@ forward pass if <code class="docutils literal notranslate"><span class="pre">sta
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.ddp_comm_hooks.quantization_hooks.quantization_perchannel_hook">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.quantization_hooks.</span></span><span class="sig-name descname"><span class="pre">quantization_perchannel_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">process_group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">512</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/quantization_hooks.py#L125"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.quantization_hooks.quantization_perchannel_hook" title="Link to this definition">#</a></dt>
-<dd><p>Apply``torch.quantize_per_channel`` logic to DDP using <code class="docutils literal notranslate"><span class="pre">allgather</span></code> protocol.</p>
-<p>Compared to per-tensor, the main motivation of per-channel is
-for considerably large tensors such as a tensor that contains 6 million
-elements quantizing per a bucket size of 512 (or 128) elements may significantly
-increase the resolution.</p>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.quantization_hooks。</span></span><span class="sig-name descname"><span class="pre">quantization_perchannel_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">process_group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">512</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/quantization_hooks.py#L125"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.quantization_hooks.quantization_perchannel_hook" title="Link to this definition">#</a></dt>
+<dd><p>使用“torch.quantize_per_channel”逻辑将其应用于 DDP <code class="docutils literal notranslate"><span class="pre">allgather</span></code> protocol.</p>
+<p>与 per-tensor 相比，per-channel 的主要动机是
+对于相当大的张量，例如包含 600 万个的张量
+每桶大小为 512（或 128）个元素进行量化的元素可能会显着
+提高分辨率。</p>
 <p>It first splits <code class="docutils literal notranslate"><span class="pre">GradBucket</span></code> tensor into multiple chunks (channels) of <code class="docutils literal notranslate"><span class="pre">bucket_size</span></code>
 elements. Then, workers allgather the scales and zero points of their own
 <code class="docutils literal notranslate"><span class="pre">GradBucket</span></code> prior to the quantization. After all workers have that information,
@@ -6146,7 +6147,7 @@ The final <code class="docutils literal notranslate"><span class="pre">then</spa
 aggregates each quantized gradient tensor locally and returns the mean.</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>This is experimental, and uses <code class="docutils literal notranslate"><span class="pre">allgather</span></code> protocol which is considerably slower than
+<p>这是实验性的，并且使用 <code class="docutils literal notranslate"><span class="pre">allgather</span></code> protocol which is considerably slower than
 <code class="docutils literal notranslate"><span class="pre">allreduce</span></code> protocol. It works only with flattened grads.</p>
 </div>
 <dl>
@@ -6164,9 +6165,9 @@ aggregates each quantized gradient tensor locally and returns the mean.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.ddp_comm_hooks.quantization_hooks.quantization_pertensor_hook">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.quantization_hooks.</span></span><span class="sig-name descname"><span class="pre">quantization_pertensor_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">process_group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/quantization_hooks.py#L46"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.quantization_hooks.quantization_pertensor_hook" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.quantization_hooks。</span></span><span class="sig-name descname"><span class="pre">quantization_pertensor_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">process_group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/quantization_hooks.py#L46"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.quantization_hooks.quantization_pertensor_hook" title="Link to this definition">#</a></dt>
 <dd><p>Apply <code class="docutils literal notranslate"><span class="pre">torch.quantize_per_tensor</span></code> logic to DDP using <code class="docutils literal notranslate"><span class="pre">allgather</span></code> protocol.</p>
-<p>Workers first allgather the scale and zero point of their own
+<p>工人们首先聚集自己的尺度和零点
 <code class="docutils literal notranslate"><span class="pre">GradBucket</span></code> prior to the quantization. After all workers have that information,
 the first <code class="docutils literal notranslate"><span class="pre">then</span></code> callback called <code class="docutils literal notranslate"><span class="pre">quantize_and_allgather</span></code> quantizes worker’s
 own gradient tensor, and uses <code class="docutils literal notranslate"><span class="pre">allgather</span></code> to communicate these across all workers.
@@ -6174,7 +6175,7 @@ The final <code class="docutils literal notranslate"><span class="pre">then</spa
 aggregates each quantized gradient tensor locally and returns the mean.</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>This is experimental, and uses <code class="docutils literal notranslate"><span class="pre">allgather</span></code> protocol which is considerably slower than
+<p>这是实验性的，并且使用 <code class="docutils literal notranslate"><span class="pre">allgather</span></code> protocol which is considerably slower than
 <code class="docutils literal notranslate"><span class="pre">allreduce</span></code> protocol. It works only with flattened grads.</p>
 </div>
 <dl>
@@ -6193,14 +6194,14 @@ aggregates each quantized gradient tensor locally and returns the mean.</p>
 </section>
 <section id="default-communication-hooks">
 <h2>Default Communication Hooks<a class="headerlink" href="#default-communication-hooks" title="Link to this heading">#</a></h2>
-<p>Default communication hooks are simple <strong>stateless</strong> hooks, so the input state
-in <code class="docutils literal notranslate"><span class="pre">register_comm_hook</span></code> is either a process group or <code class="docutils literal notranslate"><span class="pre">None</span></code>.
+<p>默认通信挂钩很简单 <strong>stateless</strong> 钩子，所以输入状态
+在 <code class="docutils literal notranslate"><span class="pre">register_comm_hook</span></code> is either a process group or <code class="docutils literal notranslate"><span class="pre">None</span></code>.
 The input <code class="docutils literal notranslate"><span class="pre">bucket</span></code> is a <a class="reference internal" href="#torch.distributed.GradBucket" title="torch.distributed.GradBucket"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.GradBucket</span></code></a> object.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.ddp_comm_hooks.default_hooks.allreduce_hook">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.default_hooks.</span></span><span class="sig-name descname"><span class="pre">allreduce_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">process_group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/default_hooks.py#L35"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.default_hooks.allreduce_hook" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.default_hooks。</span></span><span class="sig-name descname"><span class="pre">allreduce_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">process_group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/default_hooks.py#L35"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.default_hooks.allreduce_hook" title="Link to this definition">#</a></dt>
 <dd><p>Call <code class="docutils literal notranslate"><span class="pre">allreduce</span></code> using <code class="docutils literal notranslate"><span class="pre">GradBucket</span></code> tensors.</p>
-<p>Once gradient tensors are aggregated across all workers, its <code class="docutils literal notranslate"><span class="pre">then</span></code>
+<p>一旦梯度张量在所有工作人员中聚合，它的 <code class="docutils literal notranslate"><span class="pre">then</span></code>
 callback takes the mean and returns the result.</p>
 <p>If user registers this DDP communication hook,
 DDP results is expected to be same as the case where no hook was registered.
@@ -6222,10 +6223,10 @@ unaffecting DDP behavior.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.ddp_comm_hooks.default_hooks.fp16_compress_hook">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.default_hooks.</span></span><span class="sig-name descname"><span class="pre">fp16_compress_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">process_group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/default_hooks.py#L96"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.default_hooks.fp16_compress_hook" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.default_hooks。</span></span><span class="sig-name descname"><span class="pre">fp16_compress_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">process_group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/default_hooks.py#L96"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.default_hooks.fp16_compress_hook" title="Link to this definition">#</a></dt>
 <dd><p>Compress by casting <code class="docutils literal notranslate"><span class="pre">GradBucket</span></code> to <code class="docutils literal notranslate"><span class="pre">torch.float16</span></code> divided by process group size.</p>
-<p>This DDP communication hook implements a simple gradient compression
-approach that casts <code class="docutils literal notranslate"><span class="pre">GradBucket</span></code> tensor to half-precision floating-point format (<code class="docutils literal notranslate"><span class="pre">torch.float16</span></code>)
+<p>这个DDP通信钩子实现了简单的梯度压缩
+投射的方法 <code class="docutils literal notranslate"><span class="pre">GradBucket</span></code> tensor to half-precision floating-point format (<code class="docutils literal notranslate"><span class="pre">torch.float16</span></code>)
 and then divides it by the process group size.
 It allreduces those <code class="docutils literal notranslate"><span class="pre">float16</span></code> gradient tensors. Once compressed gradient
 tensors are allreduced, the chained callback <code class="docutils literal notranslate"><span class="pre">decompress</span></code> casts it back to the input data type (such as <code class="docutils literal notranslate"><span class="pre">float32</span></code>).</p>
@@ -6244,11 +6245,11 @@ tensors are allreduced, the chained callback <code class="docutils literal notra
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.ddp_comm_hooks.default_hooks.bf16_compress_hook">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.default_hooks.</span></span><span class="sig-name descname"><span class="pre">bf16_compress_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">process_group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/default_hooks.py#L116"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.default_hooks.bf16_compress_hook" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.default_hooks。</span></span><span class="sig-name descname"><span class="pre">bf16_compress_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">process_group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/default_hooks.py#L116"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.default_hooks.bf16_compress_hook" title="Link to this definition">#</a></dt>
 <dd><p>警告: This API is experimental, and it requires NCCL version later than 2.9.6.</p>
-<p>This DDP communication hook implements a simple gradient compression
-approach that casts <code class="docutils literal notranslate"><span class="pre">GradBucket</span></code> tensor to half-precision
-<a class="reference external" href="https://en.wikipedia.org/wiki/Bfloat16_floating-point_format">Brain floating point format</a> (<code class="docutils literal notranslate"><span class="pre">torch.bfloat16</span></code>)
+<p>这个DDP通信钩子实现了简单的梯度压缩
+投射的方法 <code class="docutils literal notranslate"><span class="pre">GradBucket</span></code> tensor to half-precision
+<a class="reference external" href="https://en.wikipedia.org/wiki/Bfloat16_floating-point_format">大脑浮点格式</a> (<code class="docutils literal notranslate"><span class="pre">torch.bfloat16</span></code>)
 and then divides it by the process group size.
 It allreduces those <code class="docutils literal notranslate"><span class="pre">bfloat16</span></code> gradient tensors. Once compressed gradient
 tensors are allreduced, the chained callback <code class="docutils literal notranslate"><span class="pre">decompress</span></code> casts it back to the input data type (such as <code class="docutils literal notranslate"><span class="pre">float32</span></code>).</p>
@@ -6265,14 +6266,14 @@ tensors are allreduced, the chained callback <code class="docutils literal notra
 </dl>
 </dd></dl>
 
-<p>Additionally, a communication hook wrapper is provided to support <a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.default_hooks.fp16_compress_hook" title="torch.distributed.algorithms.ddp_comm_hooks.default_hooks.fp16_compress_hook"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fp16_compress_hook()</span></code></a> or <a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.default_hooks.bf16_compress_hook" title="torch.distributed.algorithms.ddp_comm_hooks.default_hooks.bf16_compress_hook"><code class="xref py py-meth docutils literal notranslate"><span class="pre">bf16_compress_hook()</span></code></a> as a wrapper,
-which can be combined with other communication hooks.</p>
+<p>此外，还提供了通信钩子包装器来支持 <a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.default_hooks.fp16_compress_hook" title="torch.distributed.algorithms.ddp_comm_hooks.default_hooks.fp16_compress_hook"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fp16_compress_hook()</span></code></a> or <a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.default_hooks.bf16_compress_hook" title="torch.distributed.algorithms.ddp_comm_hooks.default_hooks.bf16_compress_hook"><code class="xref py py-meth docutils literal notranslate"><span class="pre">bf16_compress_hook()</span></code></a> 作为包装纸，
+它可以与其他通信挂钩结合使用。</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.ddp_comm_hooks.default_hooks.fp16_compress_wrapper">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.default_hooks.</span></span><span class="sig-name descname"><span class="pre">fp16_compress_wrapper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">钩</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/default_hooks.py#L137"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.default_hooks.fp16_compress_wrapper" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.default_hooks。</span></span><span class="sig-name descname"><span class="pre">fp16_compress_wrapper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">钩</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/default_hooks.py#L137"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.default_hooks.fp16_compress_wrapper" title="Link to this definition">#</a></dt>
 <dd><p>Cast input tensor to <code class="docutils literal notranslate"><span class="pre">torch.float16</span></code>, cast result of hook back to input dtype.</p>
-<p>This wrapper casts the input gradient tensor of a given DDP communication hook to half-precision
-floating point format (<code class="docutils literal notranslate"><span class="pre">torch.float16</span></code>), and casts the resulting tensor of the given hook back to
+<p>该包装器将给定 DDP 通信挂钩的输入梯度张量转换为半精度
+浮点格式（<code class="docutils literal notranslate"><span class="pre">torch.float16</span></code>), and casts the resulting tensor of the given hook back to
 the input data type, such as <code class="docutils literal notranslate"><span class="pre">float32</span></code>.
 Therefore, <code class="docutils literal notranslate"><span class="pre">fp16_compress_hook</span></code> is equivalent to <code class="docutils literal notranslate"><span class="pre">fp16_compress_wrapper(allreduce_hook)</span></code>.</p>
 <dl>
@@ -6291,10 +6292,10 @@ Therefore, <code class="docutils literal notranslate"><span class="pre">fp16_com
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.ddp_comm_hooks.default_hooks.bf16_compress_wrapper">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.default_hooks.</span></span><span class="sig-name descname"><span class="pre">bf16_compress_wrapper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">钩</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/default_hooks.py#L175"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.default_hooks.bf16_compress_wrapper" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.default_hooks。</span></span><span class="sig-name descname"><span class="pre">bf16_compress_wrapper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">钩</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/default_hooks.py#L175"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.default_hooks.bf16_compress_wrapper" title="Link to this definition">#</a></dt>
 <dd><p>警告: This API is experimental, and it requires NCCL version later than 2.9.6.</p>
-<p>This wrapper casts the input gradient tensor of a given DDP communication hook to half-precision
-<a class="reference external" href="https://en.wikipedia.org/wiki/Bfloat16_floating-point_format">Brain floating point format</a>  (<code class="docutils literal notranslate"><span class="pre">torch.bfloat16</span></code>),
+<p>该包装器将给定 DDP 通信挂钩的输入梯度张量转换为半精度
+<a class="reference external" href="https://en.wikipedia.org/wiki/Bfloat16_floating-point_format">大脑浮点格式</a>  (<code class="docutils literal notranslate"><span class="pre">torch.bfloat16</span></code>),
 and casts the resulting tensor of the given hook back to the input data type, such as <code class="docutils literal notranslate"><span class="pre">float32</span></code>.</p>
 <p>Therefore, <code class="docutils literal notranslate"><span class="pre">bf16_compress_hook</span></code> is equivalent to <code class="docutils literal notranslate"><span class="pre">bf16_compress_wrapper(allreduce_hook)</span></code>.</p>
 <dl>
@@ -6314,18 +6315,18 @@ and casts the resulting tensor of the given hook back to the input data type, su
 </section>
 <section id="powersgd-communication-hook">
 <h2>PowerSGD Communication Hook<a class="headerlink" href="#powersgd-communication-hook" title="Link to this heading">#</a></h2>
-<p>PowerSGD (<a class="reference external" href="https://arxiv.org/abs/1905.13727">Vogels et al., NeurIPS 2019</a>)
-is a gradient compression algorithm, which can provide very high compression
-rates and accelerate bandwidth-bound distributed training.
-This algorithm needs to maintain both some hyperparameters and the internal
-state. Therefore, PowerSGD communication hook is a <strong>stateful</strong> hook,
-and the user needs to provide a state object defined as below.</p>
+<p>PowerSGD (<a class="reference external" href="https://arxiv.org/abs/1905.13727">Vogels 等人，NeurIPS 2019</a>）
+是一种梯度压缩算法，可以提供非常高的压缩
+率并加速带宽限制的分布式训练。
+该算法需要维护一些超参数和内部
+状态。因此，PowerSGD 通信钩子是一个 <strong>stateful</strong> 钩子，
+用户需要提供如下定义的状态对象。</p>
 <section id="powersgd-state">
 <h3>PowerSGD State<a class="headerlink" href="#powersgd-state" title="Link to this heading">#</a></h3>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.PowerSGDState">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.</span></span><span class="sig-name descname"><span class="pre">PowerSGDState</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">process_group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">matrix_approximation_rank</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_powerSGD_iter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_compression_rate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_error_feedback</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">warm_start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">orthogonalization_epsilon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">compression_stats_logging_frequency</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_tensors_with_same_shape</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">错误的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/powerSGD_hook.py#L122"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.PowerSGDState" title="Link to this definition">#</a></dt>
-<dd><p>Store both the algorithm’s hyperparameters and internal state for all gradients during training.</p>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook。</span></span><span class="sig-name descname"><span class="pre">PowerSGDState</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">process_group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">matrix_approximation_rank</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_powerSGD_iter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_compression_rate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_error_feedback</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">warm_start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">orthogonalization_epsilon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">random_seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">压缩统计记录频率</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batch_tensors_with_same_shape</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">错误的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/powerSGD_hook.py#L122"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.PowerSGDState" title="Link to this definition">#</a></dt>
+<dd><p>在训练期间存储算法的超参数和所有梯度的内部状态。</p>
 <p>Particularly, <code class="docutils literal notranslate"><span class="pre">matrix_approximation_rank</span></code> and <code class="docutils literal notranslate"><span class="pre">start_powerSGD_iter</span></code> are the main hyperparameters that should be tuned by the user.
 For performance, we suggest to keep binary hyperparameters <code class="docutils literal notranslate"><span class="pre">use_error_feedback</span></code> and <code class="docutils literal notranslate"><span class="pre">warm_start</span></code> on.</p>
 <ol class="arabic">
@@ -6338,20 +6339,20 @@ For performance, we suggest to keep binary hyperparameters <code class="docutils
 </ol>
 <p>To tune <code class="docutils literal notranslate"><span class="pre">matrix_approximation_rank</span></code>, we suggest to start from 1 and increase by factors of 2 (like an exponential grid search, 1, 2, 4, …), until a satisfactory accuracy is reached. Typically only a small value 1-4 is used. For some NLP tasks (as shown in Appendix D of the original paper), this value has been increased to 32.</p>
 <ol class="arabic simple" start="2">
-<li><p><code class="docutils literal notranslate"><span class="pre">start_powerSGD_iter</span></code> defers PowerSGD compression until step <code class="docutils literal notranslate"><span class="pre">start_powerSGD_iter</span></code>, and vanilla allreduce runs prior to step <code class="docutils literal notranslate"><span class="pre">start_powerSGD_iter</span></code>. This hybrid scheme of <strong>vanilla allreduce + PowerSGD</strong> can effectively improve the accuracy, even a relatively small <code class="docutils literal notranslate"><span class="pre">matrix_approximation_rank</span></code> is used. This is because that, the beginning of training phase is usually very sensitive to inaccurate gradients, and compressing gradients too early may make the training quickly take a suboptimal trajectory, which can result in an irrecoverable impact on the accuracy.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">start_powerSGD_iter</span></code> defers PowerSGD compression until step <code class="docutils literal notranslate"><span class="pre">start_powerSGD_iter</span></code>, and vanilla allreduce runs prior to step <code class="docutils literal notranslate"><span class="pre">start_powerSGD_iter</span></code>. This hybrid scheme of <strong>vanilla allreduce + PowerSGD</strong> 可以有效提高精度，即使是相对较小的 <code class="docutils literal notranslate"><span class="pre">matrix_approximation_rank</span></code> is used. This is because that, the beginning of training phase is usually very sensitive to inaccurate gradients, and compressing gradients too early may make the training quickly take a suboptimal trajectory, which can result in an irrecoverable impact on the accuracy.</p></li>
 </ol>
 <p>To tune <code class="docutils literal notranslate"><span class="pre">start_powerSGD_iter</span></code>, we suggest to start with 10% of total training steps, and increase it until a satisfactory accuracy is reached. If there is a warm-up stage in the training, <code class="docutils literal notranslate"><span class="pre">start_powerSGD_iter</span></code> typically should be no less than the number of warm-up steps.</p>
 <ol class="arabic simple" start="3">
 <li><p><code class="docutils literal notranslate"><span class="pre">min_compression_rate</span></code> is the minimum compression rate required when a layer is compressed. Due to the computation overheads incurred by the compression, a tensor is worth compressing only if there can be sufficient saving in bandwidth, where <code class="docutils literal notranslate"><span class="pre">(num_rows</span> <span class="pre">+</span> <span class="pre">num_cols)</span> <span class="pre">*</span> <span class="pre">matrix_approximation_rank</span> <span class="pre">*</span> <span class="pre">min_compression_rate</span> <span class="pre">&lt;</span> <span class="pre">num_rows</span> <span class="pre">*</span> <span class="pre">num_cols</span></code>. If the specified compression rate threshold cannot be satisfied, the tensor will be directly allreduced without compression.</p></li>
 </ol>
-<p>Compression statistics are logged every <code class="docutils literal notranslate"><span class="pre">compression_stats_logging_frequency</span></code> iterations once PowerSGD compression starts.</p>
+<p>压缩统计数据每隔 <code class="docutils literal notranslate"><span class="pre">compression_stats_logging_frequency</span></code> iterations once PowerSGD compression starts.</p>
 <ol class="arabic simple" start="4">
 <li><p><code class="docutils literal notranslate"><span class="pre">orthogonalization_epsilon</span></code> can be a very small value (e.g., 1e-8) added to every normalized matrix column in orthogonalization step, to prevent div-by-zero error if any column has all 0s. If this can already be prevented (e.g., by batch normalization), an epsilon of 0 is recommended for accuracy.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">batch_tensors_with_same_shape</span></code> controls whether to compress and decompress tensors with same shape in a batched operation to achieve higher parallelism. Note that you should also increase the bucket size (i.e., <code class="docutils literal notranslate"><span class="pre">bucket_cap_mb</span></code> arg in DDP constructor) to make more same-shaped tensors appear in the same bucket, however this may reduce the overlap between computation and communication, and increase the memory footprint due to stacking the tensors of the same shape. Set to <code class="docutils literal notranslate"><span class="pre">True</span></code> if the compression / decompression computation is a bottleneck.</p></li>
 </ol>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>If error feedback or warm-up is enabled, the minimum value of <code class="docutils literal notranslate"><span class="pre">start_powerSGD_iter</span></code> allowed in DDP is 2.
+<p>如果启用错误反馈或预热，则最小值 <code class="docutils literal notranslate"><span class="pre">start_powerSGD_iter</span></code> allowed in DDP is 2.
 This is because there is another internal optimization that rebuilds buckets at iteration 1 in DDP,
 and this can conflict with any tensor memorized before the rebuild process.</p>
 </div>
@@ -6364,47 +6365,47 @@ and this can conflict with any tensor memorized before the rebuild process.</p>
 <h3>PowerSGD Hooks<a class="headerlink" href="#powersgd-hooks" title="Link to this heading">#</a></h3>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>PowerSGD typically requires extra memory of the same size as the model’s
-gradients to enable error feedback, which can compensate for biased
-compressed communication and improve accuracy.</p>
+<p>PowerSGD 通常需要与模型大小相同的额外内存
+梯度以启用误差反馈，这可以补偿偏差
+压缩通信并提高准确性。</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>PowerSGD hooks may conflict with <a class="reference external" href="https://github.com/NVIDIA/apex">Apex automatic mixed precision package</a>.
-Please use PyTorch <a class="reference external" href="https://pytorch.org/docs/stable/amp.html">native automatic mixed precision package</a>
+<p>PowerSGD 挂钩可能会与 <a class="reference external" href="https://github.com/NVIDIA/apex">Apex自动混合精密包装</a>.
+Please use PyTorch <a class="reference external" href="https://pytorch.org/docs/stable/amp.html">本机自动混合精密封装</a>
 反而。</p>
 </div>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.powerSGD_hook">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.</span></span><span class="sig-name descname"><span class="pre">powerSGD_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/powerSGD_hook.py#L340"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.powerSGD_hook" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook。</span></span><span class="sig-name descname"><span class="pre">powerSGD_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/powerSGD_hook.py#L340"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.powerSGD_hook" title="Link to this definition">#</a></dt>
 <dd><p>Implement PowerSGD algorithm.</p>
-<p>This DDP communication hook implements PowerSGD gradient compression
-algorithm described in the <a class="reference external" href="https://arxiv.org/abs/1905.13727">paper</a>.
-Once gradient tensors are aggregated across all workers, this hook applies
-compression as follows:</p>
+<p>此 DDP 通信挂钩实现 PowerSGD 梯度压缩
+中描述的算法 <a class="reference external" href="https://arxiv.org/abs/1905.13727">paper</a>。
+一旦梯度张量在所有工作线程中聚合，此钩子就适用
+压缩如下：</p>
 <ol class="arabic">
-<li><p>Views the input flattened 1D gradient tensor as a list of per-parameter tensors, and divides all the tensors into two groups:</p>
+<li><p>将输入展平的一维梯度张量视为每参数张量的列表，并将所有张量分为两组：</p>
 <blockquote>
-<div><p>1.1 The tensors that should be compressed before allreduce, because the compression can give enough saving in bandwidth.</p>
-<p>1.2 Rest of the tensors will be directly allreduced without compression, including all the vector tensors (for biases).</p>
+<div><p>1.1 在allreduce之前应该压缩的张量，因为压缩可以给带宽带来足够的节省。</p>
+<p>1.2 其余张量将直接全部减少而不压缩，包括所有向量张量（对于偏差）。</p>
 </div></blockquote>
 </li>
 <li><p>Handles uncompressed tensors:</p>
 <blockquote>
-<div><p>2.1. Allocate contiguous memory for those uncompressed tensors, and allreduces all the uncompressed tensors as a batch, without compression;</p>
-<p>2.2. Copies the individual uncompressed tensors from the contiguous memory back to the input tensor.</p>
+<div><p>2.1.为那些未压缩的张量分配连续的内存，并将所有未压缩的张量作为一个批次进行 allreduce，不进行压缩；</p>
+<p>2.2.将单个未压缩张量从连续内存复制回输入张量。</p>
 </div></blockquote>
 </li>
-<li><p>Handles the tensors that should be compressed by PowerSGD compression:</p>
+<li><p>处理应通过 PowerSGD 压缩进行压缩的张量：</p>
 <blockquote>
-<div><p>3.1. For each tensor M, creates two low-rank tensors P and Q for decomposing M,
-such that M = PQ^T, where Q is initialized from a standard normal distribution and orthogonalized;</p>
-<p>3.2. Computes each P in Ps, which is equal to MQ;</p>
-<p>3.3. Allreduces Ps as a batch;</p>
-<p>3.4. Orthogonalizes each P in Ps;</p>
-<p>3.5. Computes each Q in Qs, which is approximately equal to M^TP;</p>
-<p>3.6. Allreduces Qs as a batch;</p>
-<p>3.7. Computes each M among all the compressed tensors, which is approximately equal to PQ^T.</p>
+<div><p>3.1.对于每个张量 M，创建两个低秩张量 P 和 Q 来分解 M，
+使得 M = PQ^T，其中 Q 从标准正态分布初始化并正交化；</p>
+<p>3.2.计算Ps中的每个P，等于MQ；</p>
+<p>3.3.批量减少Ps；</p>
+<p>3.4.对 Ps 中的每个 P 进行正交化；</p>
+<p>3.5.计算Qs中的每个Q，约等于M^TP；</p>
+<p>3.6.批量减少Q；</p>
+<p>3.7.计算所有压缩张量中的每个 M，大约等于 PQ^T。</p>
 </div></blockquote>
 </li>
 </ol>
@@ -6414,8 +6415,8 @@ but also helps abstract away some complexity of the internal optimization of DDP
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>state</strong> (<a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.PowerSGDState" title="torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.PowerSGDState"><em>PowerSGDState</em></a>) – State information to configure the compression rate and support error feedback, warm start, etc.
-To tune the compression configs, mainly need to tune <code class="docutils literal notranslate"><span class="pre">matrix_approximation_rank</span></code>, <code class="docutils literal notranslate"><span class="pre">start_powerSGD_iter</span></code>
+<li><p><strong>state</strong> (<a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.PowerSGDState" title="torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.PowerSGDState"><em>PowerSGDState</em></a>) – 配置压缩率并支持错误反馈、热启动等的状态信息。
+调整压缩配置，主要需要调整 <code class="docutils literal notranslate"><span class="pre">matrix_approximation_rank</span></code>, <code class="docutils literal notranslate"><span class="pre">start_powerSGD_iter</span></code>
 and <code class="docutils literal notranslate"><span class="pre">min_compression_rate</span></code>.</p></li>
 <li><p><strong>bucket</strong> (<em>dist.GradBucket</em>) – Bucket that stores a 1D flattened gradient tensor that batches multiple per-variable tensors.
 注意 that since DDP comm hook only supports single process single device mode,
@@ -6423,7 +6424,7 @@ only exactly one tensor is stored in this bucket.</p></li>
 </ul>
 </dd>
 <dt class="field-even">退货<span class="colon">:</span></dt>
-<dd class="field-even"><p>Future handler of the communication, which updates the gradients in place.</p>
+<dd class="field-even"><p>通信的未来处理程序，它更新适当的梯度。</p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="/futures.html#torch.futures.Future" title="torch.jit.Future"><em>Future</em></a>[<a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>]</p>
@@ -6441,33 +6442,33 @@ only exactly one tensor is stored in this bucket.</p></li>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.batched_powerSGD_hook">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.</span></span><span class="sig-name descname"><span class="pre">batched_powerSGD_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/powerSGD_hook.py#L655"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.batched_powerSGD_hook" title="Link to this definition">#</a></dt>
-<dd><p>Implement simplified PowerSGD algorithm.</p>
-<p>This DDP communication hook implements a simplified PowerSGD gradient compression
-algorithm described in the <a class="reference external" href="https://arxiv.org/abs/1905.13727">paper</a>.
-This variant does not compress the gradients layer by layer,
-but instead compresses the flattened input tensor that batches all the gradients.
-Therefore, it is <strong>faster</strong> than <a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.powerSGD_hook" title="torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.powerSGD_hook"><code class="xref py py-meth docutils literal notranslate"><span class="pre">powerSGD_hook()</span></code></a>,
-but usually results in a <strong>much lower accuracy</strong>, unless <code class="docutils literal notranslate"><span class="pre">matrix_approximation_rank</span></code> is 1.</p>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook。</span></span><span class="sig-name descname"><span class="pre">batched_powerSGD_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/powerSGD_hook.py#L655"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.batched_powerSGD_hook" title="Link to this definition">#</a></dt>
+<dd><p>实施简化的 PowerSGD 算法。</p>
+<p>此 DDP 通信挂钩实现了简化的 PowerSGD 梯度压缩
+中描述的算法 <a class="reference external" href="https://arxiv.org/abs/1905.13727">paper</a>。
+该变体不会逐层压缩梯度，
+而是压缩对所有梯度进行批处理的展平输入张量。
+因此，它是 <strong>faster</strong> than <a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.powerSGD_hook" title="torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.powerSGD_hook"><code class="xref py py-meth docutils literal notranslate"><span class="pre">powerSGD_hook()</span></code></a>,
+但通常会导致 <strong>much lower accuracy</strong>, unless <code class="docutils literal notranslate"><span class="pre">matrix_approximation_rank</span></code> is 1.</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
 <p>Increasing <code class="docutils literal notranslate"><span class="pre">matrix_approximation_rank</span></code> here may not necessarily increase the accuracy,
 because batching per-parameter tensors without column/row alignment can destroy low-rank structure.
-Therefore, the user should always consider <a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.powerSGD_hook" title="torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.powerSGD_hook"><code class="xref py py-meth docutils literal notranslate"><span class="pre">powerSGD_hook()</span></code></a> first,
-and only consider this variant when a satisfactory accuracy can be achieved when <code class="docutils literal notranslate"><span class="pre">matrix_approximation_rank</span></code> is 1.</p>
+Therefore, the user should always consider <a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.powerSGD_hook" title="torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.powerSGD_hook"><code class="xref py py-meth docutils literal notranslate"><span class="pre">powerSGD_hook()</span></code></a> 首先，
+并且仅当可以达到令人满意的精度时才考虑此变体 <code class="docutils literal notranslate"><span class="pre">matrix_approximation_rank</span></code> is 1.</p>
 </div>
-<p>Once gradient tensors are aggregated across all workers, this hook applies
-compression as follows:</p>
+<p>一旦梯度张量在所有工作线程中聚合，此钩子就适用
+压缩如下：</p>
 <ol class="arabic simple">
-<li><p>Views the input flattened 1D gradient tensor as a square-shaped tensor M with 0 paddings;</p></li>
-<li><p>Creates two low-rank tensors P and Q for decomposing M, such that M = PQ^T, where Q is initialized from a standard normal distribution and orthogonalized;</p></li>
-<li><p>Computes P, which is equal to MQ;</p></li>
+<li><p>将输入展平的一维梯度张量视为具有 0 填充的方形张量 M；</p></li>
+<li><p>创建两个低秩张量 P 和 Q 用于分解 M，使得 M = PQ^T，其中 Q 从标准正态分布初始化并正交化；</p></li>
+<li><p>计算P，它等于MQ；</p></li>
 <li><p>Allreduces P;</p></li>
 <li><p>Orthogonalizes P;</p></li>
-<li><p>Computes Q, which is approximately equal to M^TP;</p></li>
+<li><p>计算 Q，约等于 M^TP；</p></li>
 <li><p>Allreduces Q;</p></li>
-<li><p>Computes M, which is approximately equal to PQ^T.</p></li>
-<li><p>Truncates the input tensor to the original length.</p></li>
+<li><p>计算 M，约等于 PQ^T。</p></li>
+<li><p>将输入张量截断为原始长度。</p></li>
 </ol>
 <p>注意 that this communication hook enforces vanilla allreduce for the first <code class="docutils literal notranslate"><span class="pre">state.start_powerSGD_iter</span></code> iterations.
 This not only gives the user more control over the tradeoff between speedup and accuracy,
@@ -6475,15 +6476,15 @@ but also helps abstract away some complexity of the internal optimization of DDP
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>state</strong> (<a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.PowerSGDState" title="torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.PowerSGDState"><em>PowerSGDState</em></a>) – State information to configure the compression rate and support error feedback, warm start, etc.
-To tune the compression configs, mainly need to tune <code class="docutils literal notranslate"><span class="pre">matrix_approximation_rank</span></code> and <code class="docutils literal notranslate"><span class="pre">start_powerSGD_iter</span></code>.</p></li>
+<li><p><strong>state</strong> (<a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.PowerSGDState" title="torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.PowerSGDState"><em>PowerSGDState</em></a>) – 配置压缩率并支持错误反馈、热启动等的状态信息。
+调整压缩配置，主要需要调整 <code class="docutils literal notranslate"><span class="pre">matrix_approximation_rank</span></code> and <code class="docutils literal notranslate"><span class="pre">start_powerSGD_iter</span></code>.</p></li>
 <li><p><strong>bucket</strong> (<em>dist.GradBucket</em>) – Bucket that stores a 1D flattened gradient tensor that batches multiple per-variable tensors.
 注意 that since DDP comm hook only supports single process single device mode,
 only exactly one tensor is stored in this bucket.</p></li>
 </ul>
 </dd>
 <dt class="field-even">退货<span class="colon">:</span></dt>
-<dd class="field-even"><p>Future handler of the communication, which updates the gradients in place.</p>
+<dd class="field-even"><p>通信的未来处理程序，它更新适当的梯度。</p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="/futures.html#torch.futures.Future" title="torch.jit.Future"><em>Future</em></a>[<a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>]</p>
@@ -6506,7 +6507,7 @@ only exactly one tensor is stored in this bucket.</p></li>
 <a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.post_localSGD_hook.post_localSGD_hook" title="torch.distributed.algorithms.ddp_comm_hooks.post_localSGD_hook.post_localSGD_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">post_localSGD_hook()</span></code></a>.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.model_averaging.utils.average_parameters">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.model_averaging.utils.</span></span><span class="sig-name descname"><span class="pre">average_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">参数</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">process_group</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/model_averaging/utils.py#L21"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.model_averaging.utils.average_parameters" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.model_averaging.utils。</span></span><span class="sig-name descname"><span class="pre">average_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">参数</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">process_group</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/model_averaging/utils.py#L21"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.model_averaging.utils.average_parameters" title="Link to this definition">#</a></dt>
 <dd><p>Averages all the given 参数.</p>
 <p>For allreduce efficiency, all the 参数 are flattened into a contiguous buffer.
 Thus, it requires extra memory of the same size as the given 参数.</p>
@@ -6516,7 +6517,7 @@ Thus, it requires extra memory of the same size as the given 参数.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.model_averaging.utils.average_parameters_or_parameter_groups">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.model_averaging.utils.</span></span><span class="sig-name descname"><span class="pre">average_parameters_or_parameter_groups</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">参数</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">process_group</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/model_averaging/utils.py#L81"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.model_averaging.utils.average_parameters_or_parameter_groups" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.model_averaging.utils。</span></span><span class="sig-name descname"><span class="pre">平均参数或参数组</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">参数</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">process_group</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/model_averaging/utils.py#L81"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.model_averaging.utils.average_parameters_or_parameter_groups" title="Link to this definition">#</a></dt>
 <dd><p>Averages 参数 of a model or parameter groups of an optimizer.</p>
 <dl class="field-list simple">
 </dl>
@@ -6524,7 +6525,7 @@ Thus, it requires extra memory of the same size as the given 参数.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.model_averaging.utils.get_params_to_average">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.model_averaging.utils.</span></span><span class="sig-name descname"><span class="pre">get_params_to_average</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">参数</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/model_averaging/utils.py#L52"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.model_averaging.utils.get_params_to_average" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.model_averaging.utils。</span></span><span class="sig-name descname"><span class="pre">获取平均参数</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">参数</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/model_averaging/utils.py#L52"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.model_averaging.utils.get_params_to_average" title="Link to this definition">#</a></dt>
 <dd><p>Return a list of 参数 that need to average.</p>
 <p>This filters out the 参数 that do not contain any gradients.
 :param params: The 参数 of a model or parameter groups of an optimizer.</p>
@@ -6535,22 +6536,22 @@ Thus, it requires extra memory of the same size as the given 参数.</p>
 </section>
 <section id="debugging-communication-hooks">
 <h2>Debugging Communication Hooks<a class="headerlink" href="#debugging-communication-hooks" title="Link to this heading">#</a></h2>
-<p>As the name implies, debugging communication hooks are <strong>only</strong> used for debugging and performance optimization purpose.</p>
+<p>顾名思义，调试通信钩子是 <strong>only</strong> 用于调试和性能优化目的。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>Debugging communication hooks do not necessarily output the correct results.</p>
+<p>调试通信钩子不一定会输出正确的结果。</p>
 </div>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.algorithms.ddp_comm_hooks.debugging_hooks.noop_hook">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.debugging_hooks.</span></span><span class="sig-name descname"><span class="pre">noop_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">_</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/debugging_hooks.py#L10"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.debugging_hooks.noop_hook" title="Link to this definition">#</a></dt>
-<dd><p>Return a future that wraps the input, so it is a no-op that does not incur any communication overheads.</p>
-<p>This hook should <strong>only</strong> be used for headroom analysis of allreduce optimization,
-instead of the normal gradient synchronization.
-For example, if only less than 10% speedup of training time can be observed after this hook is registered,
-it usually implies that allreduce is not a performance bottleneck for this case.
-Such instrumentation can be particularly useful
-if GPU traces cannot be easily retrieved or the trace analysis is complicated by
-some factors such as the overlap between allreduce and computation or the desynchronization across ranks.</p>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.debugging_hooks。</span></span><span class="sig-name descname"><span class="pre">noop_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">_</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/debugging_hooks.py#L10"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.algorithms.ddp_comm_hooks.debugging_hooks.noop_hook" title="Link to this definition">#</a></dt>
+<dd><p>返回一个包装输入的 future，因此它是一个不会产生任何通信开销的无操作。</p>
+<p>This hook should <strong>only</strong> 用于 allreduce 优化的余量分析，
+而不是普通的梯度同步。
+例如，如果注册此钩子后只能观察到不到 10% 的训练时间加速，
+这通常意味着 allreduce 不是这种情况下的性能瓶颈。
+这种仪器特别有用
+如果 GPU 跟踪无法轻松检索或跟踪分析因以下原因而变得复杂
+一些因素，例如 allreduce 和计算之间的重叠或跨等级的不同步。</p>
 <dl>
 <dt>Example::</dt><dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">ddp_model</span><span class="o">.</span><span class="n">register_comm_hook</span><span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="n">noop_hook</span><span class="p">)</span>
 </pre></div>
@@ -6566,9 +6567,9 @@ some factors such as the overlap between allreduce and computation or the desync
 
 </section>
 <section id="checkpointing-of-communication-hooks">
-<h2>Checkpointing of Communication Hooks<a class="headerlink" href="#checkpointing-of-communication-hooks" title="Link to this heading">#</a></h2>
-<p>A stateful communication hook can be saved as a part of model checkpointing to enable trainer restarts.
-To make a hook serializable, <code class="docutils literal notranslate"><span class="pre">__setstate__</span></code> and <code class="docutils literal notranslate"><span class="pre">__getstate__</span></code> should be defined.</p>
+<h2>通信钩子的检查点<a class="headerlink" href="#checkpointing-of-communication-hooks" title="Link to this heading">#</a></h2>
+<p>有状态的通信挂钩可以保存为模型检查点的一部分，以便训练器重新启动。
+要使钩子可序列化， <code class="docutils literal notranslate"><span class="pre">__setstate__</span></code> and <code class="docutils literal notranslate"><span class="pre">__getstate__</span></code> should be defined.</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
 <p><code class="docutils literal notranslate"><span class="pre">__getstate__</span></code> should exclude non-serializable attributes from a returned dictionary.</p>
@@ -6580,7 +6581,7 @@ To make a hook serializable, <code class="docutils literal notranslate"><span cl
 <p><a class="reference internal" href="#torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.PowerSGDState" title="torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.PowerSGDState"><code class="xref py py-class docutils literal notranslate"><span class="pre">PowerSGDState</span></code></a> has <code class="docutils literal notranslate"><span class="pre">__setstate__</span></code> and <code class="docutils literal notranslate"><span class="pre">__getstate__</span></code> implemented and can be used as a reference.</p>
 <dl class="py class">
 <dt class="sig sig-object py">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook.</span></span><span class="sig-name descname"><span class="pre">PowerSGDState</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/powerSGD_hook.py#L122"><span class="viewcode-link"><span class="pre">[来源]</span></span></a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.algorithms.ddp_comm_hooks.powerSGD_hook。</span></span><span class="sig-name descname"><span class="pre">PowerSGDState</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/algorithms/ddp_comm_hooks/powerSGD_hook.py#L122"><span class="viewcode-link"><span class="pre">[来源]</span></span></a></dt>
 <dd><dl class="field-list simple">
 </dl>
 <dl class="py method">
@@ -6600,7 +6601,7 @@ a returned state.</p>
 
 </dd></dl>
 
-<p>Here is a simple, end-to-end example of saving and reloading PowerSGD state and hook.</p>
+<p>以下是保存和重新加载 PowerSGD 状态和挂钩的简单端到端示例。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
@@ -6689,11 +6690,11 @@ a returned state.</p>
 </section>
 <section id="acknowledgements">
 <h2>Acknowledgements<a class="headerlink" href="#acknowledgements" title="Link to this heading">#</a></h2>
-<p>Many thanks to PowerSGD paper author <strong>Thijs Vogels</strong> for the code review on
-PowerSGD communication hook, as well as the
+<p>非常感谢 PowerSGD 论文作者 <strong>Thijs Vogels</strong> 用于代码审查
+PowerSGD 通信挂钩，以及
 <a class="reference external" href="https://observablehq.com/@tvogels/powersgd-benchmark">comparison experiments</a>,
-which show that the performance of PowerSGD communication hook is on par with
-the implementation in the original <a class="reference external" href="https://arxiv.org/abs/1905.13727">paper</a>.</p>
+这表明 PowerSGD 通信挂钩的性能与
+原版中的实现 <a class="reference external" href="https://arxiv.org/abs/1905.13727">paper</a>.</p>
 </section>
 </section>
 
@@ -7114,4 +7115,4 @@ the implementation in the original <a class="reference external" href="https://a
      }
  </script>
   <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d00f6e79f7b797',t:'MTc5Nzc4NDUyNw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d00f6e79f7b797',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
-</div></div></div></div></div></div>
+</div></div></div></div></div></div></div>

@@ -5,6 +5,7 @@ html
 </p><div><p>html
 </p><div><p>html
 </p><div><p>html
+</p><div><p>html
 
 
   </p>
@@ -5839,34 +5840,34 @@ document.write(`
                   
   <p class="translation-status">本页基于 PyTorch 2.16 官方页面重新翻译，已进入独立人工审校队列。</p><section class="tex2jax_ignore mathjax_ignore" id="custom-backends">
 <h1>Custom backends<a class="headerlink" href="#custom-backends" title="Link to this heading">#</a></h1>
-<p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">Created On: Oct 15, 2026 | Last Updated On: Nov 11, 2026</p>
+<p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建于：2026 年 10 月 15 日 |最后更新日期：2026 年 11 月 11 日</p>
 <p>Besides the 内置 backends listed under <a class="reference internal" href="/distributed.html#distributed-backends"><span class="std std-ref">Backends</span></a>,
 <code class="docutils literal notranslate"><span class="pre">torch.distributed</span></code> supports backends registered at run time.</p>
 <section id="c-backends">
 <h2>C++ backends<a class="headerlink" href="#c-backends" title="Link to this heading">#</a></h2>
-<p>For references on how to develop a third-party backend through C++ Extension,
-please refer to <a class="reference external" href="https://pytorch.org/tutorials/advanced/cpp_extension.html">教程 - Custom C++ and CUDA Extensions</a> and
+<p>有关如何通过C++ Extension开发第三方后端的参考，
+请参考 <a class="reference external" href="https://pytorch.org/tutorials/advanced/cpp_extension.html">教程 - Custom C++ and CUDA Extensions</a> and
 <code class="docutils literal notranslate"><span class="pre">test/cpp_extensions/cpp_c10d_extension.cpp</span></code>. The capability of third-party
 backends are decided by their own implementations.</p>
-<p>The new backend derives from <code class="docutils literal notranslate"><span class="pre">c10d::Backend</span></code> (<code class="docutils literal notranslate"><span class="pre">cpp_c10d_extension.cpp</span></code> uses the
+<p>新的后端源自 <code class="docutils literal notranslate"><span class="pre">c10d::Backend</span></code> (<code class="docutils literal notranslate"><span class="pre">cpp_c10d_extension.cpp</span></code> uses the
 older <code class="docutils literal notranslate"><span class="pre">c10d::ProcessGroup</span></code> base) and registers the backend
 name and the instantiating interface through <a class="reference internal" href="/distributed.html#torch.distributed.Backend.register_backend" title="torch.distributed.Backend.register_backend"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.distributed.Backend.register_backend()</span></code></a>
 when imported.</p>
-<p>When manually importing this backend and invoking <a class="reference internal" href="/distributed.html#torch.distributed.init_process_group" title="torch.distributed.init_process_group"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.distributed.init_process_group()</span></code></a>
-with the corresponding backend name, the <code class="docutils literal notranslate"><span class="pre">torch.distributed</span></code> package runs on
+<p>手动导入该后端并调用时 <a class="reference internal" href="/distributed.html#torch.distributed.init_process_group" title="torch.distributed.init_process_group"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.distributed.init_process_group()</span></code></a>
+与相应的后端名称， <code class="docutils literal notranslate"><span class="pre">torch.distributed</span></code> package runs on
 the new backend.</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>The support of third-party backend is experimental and subject to change.</p>
+<p>第三方后端的支持是实验性的，可能会发生变化。</p>
 </div>
 </section>
 <section id="python-backends">
 <h2>Python backends<a class="headerlink" href="#python-backends" title="Link to this heading">#</a></h2>
-<p>A backend can also be written in Python by subclassing <code class="docutils literal notranslate"><span class="pre">dist.BackendBase</span></code>. Each
+<p>后端也可以通过子类化用 Python 编写 <code class="docutils literal notranslate"><span class="pre">dist.BackendBase</span></code>. Each
 overridden method is called from C++ in place of the corresponding
 <code class="docutils literal notranslate"><span class="pre">c10d::Backend</span></code> virtual, so the backend plugs into <code class="docutils literal notranslate"><span class="pre">torch.distributed</span></code>,
 <code class="docutils literal notranslate"><span class="pre">ProcessGroup</span></code> and <code class="docutils literal notranslate"><span class="pre">DeviceMesh</span></code> like a C++ backend.</p>
-<p>A minimal single-process backend:</p>
+<p>最小的单进程后端：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist</span>
 
@@ -5914,7 +5915,7 @@ overridden method is called from C++ in place of the corresponding
 1
 </pre></div>
 </div>
-<p>The creator passed to <a class="reference internal" href="/distributed.html#torch.distributed.Backend.register_backend" title="torch.distributed.Backend.register_backend"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_backend()</span></code></a> is
+<p>创作者传递给 <a class="reference internal" href="/distributed.html#torch.distributed.Backend.register_backend" title="torch.distributed.Backend.register_backend"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_backend()</span></code></a> is
 called with <code class="docutils literal notranslate"><span class="pre">(store,</span> <span class="pre">group_rank,</span> <span class="pre">group_size,</span> <span class="pre">timeout)</span></code>, or with
 <code class="docutils literal notranslate"><span class="pre">(dist_backend_opts,</span> <span class="pre">pg_options)</span></code> when <code class="docutils literal notranslate"><span class="pre">extended_api=True</span></code>. It runs for every
 process group created with the backend, including subgroups from
@@ -5928,9 +5929,9 @@ point name must match the registered backend name.</p>
 <span class="n">my_backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"my_package:register_backend"</span>
 </pre></div>
 </div>
-<p><strong>方法.</strong> Override the collectives the backend supports; the rest raise an
-error naming the backend. Arguments match the C++ virtuals, with options
-objects such as <code class="docutils literal notranslate"><span class="pre">AllreduceOptions</span></code>:</p>
+<p><strong>方法.</strong> 覆盖后端支持的集合体；其余的提出
+命名后端时出错。参数与 C++ 虚函数匹配，带有选项
+对象如 <code class="docutils literal notranslate"><span class="pre">AllreduceOptions</span></code>:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>方法</p></th>
@@ -5945,7 +5946,7 @@ objects such as <code class="docutils literal notranslate"><span class="pre">All
 <td><p><a class="reference internal" href="/distributed.html#torch.distributed.all_reduce" title="torch.distributed.all_reduce"><code class="xref py py-func docutils literal notranslate"><span class="pre">all_reduce()</span></code></a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">allreduce_sparse(tensors,</span> <span class="pre">opts)</span></code></p></td>
-<td><p><a class="reference internal" href="/distributed.html#torch.distributed.all_reduce" title="torch.distributed.all_reduce"><code class="xref py py-func docutils literal notranslate"><span class="pre">all_reduce()</span></code></a> on sparse CUDA tensors</p></td>
+<td><p><a class="reference internal" href="/distributed.html#torch.distributed.all_reduce" title="torch.distributed.all_reduce"><code class="xref py py-func docutils literal notranslate"><span class="pre">all_reduce()</span></code></a> 关于稀疏 CUDA 张量</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">allreduce_coalesced(tensors,</span> <span class="pre">opts)</span></code></p></td>
 <td><p><a class="reference internal" href="/distributed.html#torch.distributed.all_reduce_coalesced" title="torch.distributed.all_reduce_coalesced"><code class="xref py py-func docutils literal notranslate"><span class="pre">all_reduce_coalesced()</span></code></a></p></td>
@@ -6026,7 +6027,7 @@ backend can be added to <code class="docutils literal notranslate"><span class="
 </section>
 <section id="backend-specific-collectives">
 <span id="id1"></span><h2>Backend-specific collectives<a class="headerlink" href="#backend-specific-collectives" title="Link to this heading">#</a></h2>
-<p>A backend can expose collectives that <code class="docutils literal notranslate"><span class="pre">torch.distributed</span></code> doesn’t have as
+<p>后端可以公开以下集合： <code class="docutils literal notranslate"><span class="pre">torch.distributed</span></code> doesn’t have as
 ordinary methods. <a class="reference internal" href="/distributed.html#torch.distributed.get_backend_impl" title="torch.distributed.get_backend_impl"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_backend_impl()</span></code></a> 返回值 the
 backend object of a process group for a device, so callers can use such a
 method when the group runs on that backend and fall back to a standard
@@ -6430,4 +6431,4 @@ of the group, like any collective.</p>
      }
  </script>
   <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d00f6c5bbd4ea5',t:'MTc5Nzc4NDUyNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d00f6c5bbd4ea5',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
-</div></div></div></div></div></div>
+</div></div></div></div></div></div></div>

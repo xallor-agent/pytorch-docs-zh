@@ -22,6 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 ASSET_DIR = ROOT / "search_assets"
+MAX_PAGE_BYTES = 1 * 1024 * 1024
 
 
 class _PageParser(HTMLParser):
@@ -88,6 +89,12 @@ def _clean(parts: list[str]) -> str:
 
 def _read_page(path: Path) -> tuple[str, str, list[str]]:
     raw = path.read_bytes()
+    # A handful of generated pages embed enormous formatted tables. Keeping a
+    # bounded prefix prevents the offline index build from exhausting memory;
+    # titles, headings, signatures, and the beginning of the article remain
+    # searchable.
+    if len(raw) > MAX_PAGE_BYTES:
+        raw = raw[:MAX_PAGE_BYTES]
     if path.suffix == ".gz":
         raw = gzip.decompress(raw)
     parser = _PageParser()
@@ -97,7 +104,7 @@ def _read_page(path: Path) -> tuple[str, str, list[str]]:
         return path.stem, "", []
     title = _clean(parser.title)
     title = re.sub(r"\s+[\u2012\u2013\u2014-]\s+PyTorch.*$", "", title, flags=re.I)
-    body = _clean(parser.text)
+    body = _clean(parser.text[:200000])
     headings = [_clean([x]) for x in parser.headings]
     # Include code and definition names even when a malformed page caused the
     # article text collector to stop early.
