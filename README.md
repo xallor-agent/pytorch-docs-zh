@@ -31,6 +31,14 @@ python review.py
 
 `reviews/link_check.json` 记录全站离线链接和资源检查结果；最终构建要求内部资源断链数为 0。
 
+启动逐页人工评审工作台：
+
+```powershell
+python review_server.py
+```
+
+打开 `http://127.0.0.1:8766/review/`，评审结果会写入 `reviews/human_decisions.jsonl`，并保存当时的源页和目标页哈希。
+
 ## 版本说明
 
 用户需求中的“2.1.6”与链接中的 PyTorch 2.16 不一致。本项目按链接和官方页面清单使用 **PyTorch 2.16**；抓取脚本会校验官方 inventory 版本，避免误生成其他版本。
