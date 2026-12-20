@@ -1,0 +1,30 @@
+# PyTorch 2.16 中文文档（本地站点）
+
+这是 PyTorch 2.16 官方文档的离线中文站点构建项目。`site/` 是可以直接由静态 HTTP 服务发布的站点；页面目录、API 签名、示例和公式来自官方 2.16，已有页面优先复用 PyTorch 中文社区 2.14 的译文，新页面会保留独立的待人工审校标记。
+
+## 查看站点
+
+在仓库根目录运行：
+
+```powershell
+python -m http.server 8000 -d site
+```
+
+然后打开 `http://127.0.0.1:8000/`。搜索页为 `/search.html`，支持中文、API 名和页面路径搜索。
+
+## 重新构建
+
+`fetch.py` 从官方 2.16 和中文社区 2.14 下载页面缓存，`build.py` 生成 3,532 个页面，`search.py` 生成离线搜索索引：
+
+```powershell
+python fetch.py en zh old
+python build.py --clean
+python search.py
+python review.py
+```
+
+构建结果写入 `site/`。逐页机器审查结果写入 `reviews/pages.jsonl` 和 `reviews/summary.json`；每页的语言质量仍标记为 `manual_required`，需要独立人工评审后才能发布。
+
+## 版本说明
+
+用户需求中的“2.1.6”与链接中的 PyTorch 2.16 不一致。本项目按链接和官方页面清单使用 **PyTorch 2.16**；抓取脚本会校验官方 inventory 版本，避免误生成其他版本。
