@@ -14,16 +14,17 @@ python -m http.server 8000 -d site
 
 ## 重新构建
 
-`fetch.py` 从官方 2.16 和中文社区 2.14 下载页面缓存，`build.py` 生成 3,532 个页面，`search.py` 生成离线搜索索引：
+`fetch.py` 从官方 2.16 和中文社区 2.14 下载页面缓存，`build.py` 生成 3,532 个页面，`translate_missing.py` 对没有社区对应页的 2.16 叙述页做逐段翻译，`search.py` 生成离线搜索索引：
 
 ```powershell
 python fetch.py en zh old
 python build.py --clean
+python translate_missing.py
 python search.py
 python review.py
 ```
 
-构建结果写入 `site/`。逐页机器审查结果写入 `reviews/pages.jsonl` 和 `reviews/summary.json`；每页的语言质量仍标记为 `manual_required`，需要独立人工评审后才能发布。
+构建结果写入 `site/`。逐页独立审查结果写入 `reviews/pages.jsonl` 和 `reviews/summary.json`，每一行对应一个页面，分别记录代码、签名、公式、锚点、数字和版本检查。语言质量仍标记为 `manual_required`，需要独立人工评审后才能发布；机器信号不会被当作人工翻译结论。
 
 ## 版本说明
 
