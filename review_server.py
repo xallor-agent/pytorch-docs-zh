@@ -18,7 +18,8 @@ def queue_rows():
             cols=line.split("\t")
             if len(cols)>=4:
                 rows.append({"page":cols[0],"program_status":cols[1],
-                             "signals":cols[2],"translation_source":cols[3]})
+                             "signals":cols[2],"translation_source":cols[3],
+                             "suggested_reviewer":cols[4] if len(cols)>4 else ""})
     decisions={}; db=REVIEWS/"human_decisions.jsonl"
     if db.exists():
         for line in db.read_text(encoding="utf8").splitlines():
