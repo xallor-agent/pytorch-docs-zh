@@ -167,9 +167,16 @@ def machine_review(page: str, en: bytes, zh: bytes, en_path: str, zh_path: str) 
     if len(zh_text) == 0:
         signals.append({"kind": "empty_translation", "severity": "high"})
     ratio = round(len(zh_text) / max(1, len(en_text)), 3)
-    if ratio < 0.25:
+    en_blocks = len(en_article.find_all(['p','li','dt','dd','h1','h2','h3','h4','h5','h6']))
+    zh_blocks = len(zh_article.find_all(['p','li','dt','dd','h1','h2','h3','h4','h5','h6']))
+    zh_cjk = sum(1 for ch in zh_text if '\u3400' <= ch <= '\u9fff')
+    # Chinese translations are often much shorter in Unicode characters than
+    # their English source. Use structural coverage and CJK density before
+    # flagging a page as incomplete, while retaining the raw ratio as evidence.
+    structurally_covered = zh_blocks >= max(1, int(en_blocks * .8)) and zh_cjk >= max(20, int(len(zh_text) * .15))
+    if ratio < 0.25 and not structurally_covered:
         signals.append({"kind": "low_text_coverage", "severity": "high", "source_chars": len(en_text), "target_chars": len(zh_text), "ratio": ratio})
-    elif ratio < 0.5:
+    elif ratio < 0.5 and not structurally_covered:
         signals.append({"kind": "low_text_coverage", "severity": "medium", "source_chars": len(en_text), "target_chars": len(zh_text), "ratio": ratio})
     untranslated = sorted({norm_code(x) for x in EN_RUN_RE.findall(zh_text) if len(x.split()) >= 4})
     if untranslated:
