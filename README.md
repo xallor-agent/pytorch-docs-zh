@@ -20,6 +20,7 @@ python -m http.server 8000 -d site
 python fetch.py en zh old
 python build.py --clean
 python translate_missing.py
+python translate_generated.py
 python search.py
 python review.py
 ```
