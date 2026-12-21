@@ -186,4 +186,17 @@ for page, mapping in FIXES.items():
   if i < len(ps):
    ps[i].clear(); ps[i].text=text
  path.write_bytes(html.tostring(root,encoding='utf8',doctype='<!DOCTYPE html>'))
+# Preserve the official 2.16 deprecation notes that the machine translation
+# omitted from these two short API pages.
+for page, needle in {
+ 'generated/torch.autograd.profiler.EnforceUnique.html':'如果某个键被重复看到',
+ 'generated/torch.autograd.profiler.load_nvprof.html':'打开 nvprof trace 文件',
+}.items():
+ path=ROOT/'site'/page; root=html.fromstring(path.read_text(encoding='utf8')); article=root.xpath('//article')[0]
+ if not any('PyTorch 2.17' in ' '.join(n.itertext()) for n in article.xpath('.//p')):
+  for n in article.xpath('.//p'):
+   if needle in ' '.join(n.itertext()):
+    import lxml.html
+    note=lxml.html.Element('p'); note.text='自 PyTorch 2.17 起弃用。'; n.addnext(note); break
+ path.write_bytes(html.tostring(root,encoding='utf8',doctype='<!DOCTYPE html>'))
 print('fixed',len(FIXES),'pages')
