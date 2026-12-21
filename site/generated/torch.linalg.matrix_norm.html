@@ -2242,11 +2242,7 @@ document.write(`
 <dt class="sig sig-object py" id="torch.linalg.matrix_norm">
 <span class="sig-prename descclassname"><span class="pre">torch.linalg.</span></span><span class="sig-name descname"><span class="pre">matrix_norm</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">A</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ord</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'fro'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(-2,</span> <span class="pre">-1)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keepdim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><span class="pre">Tensor</span></a></span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/linalg/__init__.py#L1575"><span class="viewcode-link"><span class="pre">[源代码]</span></span></a><a class="headerlink" href="#torch.linalg.matrix_norm" title="Link to this definition">#</a></dt>
 <dd><p>计算矩阵范数。</p>
-<p>如果 <code class="xref py py-attr docutils literal notranslate"><span class="pre">A</span></code> is complex valued, it computes the norm of <code class="xref py py-attr docutils literal notranslate"><span class="pre">A</span></code><cite>.abs()</cite> 的范数。</p>
-<p>支持输入 float、double、cfloat 和 cdouble 数据类型。还支持批量矩阵：将在由二元组 <code class="xref py py-attr docutils literal notranslate"><span class="pre">dim</span></code> and the other dimensions will
-be treated as batch dimensions. The output will have the same batch dimensions.</p>
-<p><code class="xref py py-attr docutils literal notranslate"><span class="pre">ord</span></code> defines the matrix norm that is computed. The following norms are supported:</p>
-<div class="pst-scrollable-table-container"><table class="table">
+<p>如果 A 为复数张量，则计算 A.abs() 的范数。</p><p>支持 float、double、cfloat 和 cdouble 输入。也支持批量矩阵：dim 指定的两个维度用于计算矩阵范数，其余维度视为批次维度；输出保留相同的批次维度。</p><p>ord 定义要计算的矩阵范数，支持以下范数：</p><div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">ord</span></code></p></th>
 <th class="head"><p>矩阵范数</p></th>
@@ -2284,22 +2280,20 @@ be treated as batch dimensions. The output will have the same batch dimensions.<
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>A</strong> (<a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>) – 具有两个或更多维度的张量。默认情况下，其形状被解释为 <cite>(*, m, n)</cite>，其中 <cite>*</cite> 是零个或多个批处理维度，但可以使用 <code class="xref py py-attr docutils literal notranslate"><span class="pre">dim</span></code>.</p></li>
+<li><p>A：具有两个或更多维度的张量。默认情况下，形状解释为 (*, m, n)，其中 * 表示零个或多个批次维度；也可以通过 dim 指定矩阵维度。</p></li>
 <li><p><strong>ord</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>inf</em><em>, </em><em>-inf</em><em>, </em><em>'fro'</em><em>, </em><em>'nuc'</em><em>, </em><em>可选</em>) – 范数的阶。默认值：<cite>‘fro’</cite></p></li>
 <li><p><strong>dim</strong> (<em>Tuple</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em><em>, </em><em>可选</em>) – 计算范数的维度。默认值：<cite>(-2, -1)</cite></p></li>
-<li><p><strong>keepdim</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>optional</em>) – 如果设置为 <cite>True</cite>，则缩减的维度将保留在结果中，大小为一。默认为 <cite>False</cite>。</p></li>
+<li><p>如果设置为 True，则缩减的维度会保留在结果中，大小为 1。默认值为 False。</p></li>
 </ul>
 </dd>
 <dt class="field-even">关键字参数<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
 <li><p><strong>out</strong> (<a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em>, </em><em>可选</em>) – 输出张量。如果为 <cite>None</cite> 则忽略。默认值：<cite>None</cite>。</p></li>
-<li><p><strong>dtype</strong> (<a class="reference internal" href="/tensor_attributes.html#torch.dtype" title="torch.dtype"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.dtype</span></code></a>, 可选) – 如果指定，在进行累加之前，将 <code class="xref py py-attr docutils literal notranslate"><span class="pre">x</span></code> is cast to
-<code class="xref py py-attr docutils literal notranslate"><span class="pre">dtype</span></code> prior to doing the accumulation. Default: <cite>None</cite></p></li>
+<li><p>如果指定 dtype，则在累加前将 x 转换为该数据类型。默认值为 None。</p></li>
 </ul>
 </dd>
 <dt class="field-odd">返回值<span class="colon">:</span></dt>
-<dd class="field-odd"><p>一个实值张量，即使当 <code class="xref py py-attr docutils literal notranslate"><span class="pre">A</span></code> is complex.</p>
-</dd>
+<dd class="field-odd"><p>返回实值张量，即使 A 是复数张量。</p></dd>
 </dl>
 <p>示例</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">linalg</span> <span class="k">as</span> <span class="n">LA</span>
