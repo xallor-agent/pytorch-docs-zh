@@ -2102,15 +2102,9 @@ document.write(`
 <p><strong>作者</strong>: <a class="reference external" href="https://github.com/mlazos">Michael Lazos</a></p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>This document is outdated and is now mainly a primary resource on how to run the <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> minifier.
-Please see the <a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_troubleshooting.html">更新后的故障排除文档</a>.
-There is also a more <a class="reference external" href="https://docs.google.com/document/d/1y5CRfMLdwEoF1nTk9q8qEu1mgMUuUtvhklPKJ2emLU8/edit#heading=h.ivdr7fmrbeab">全面的 torch.compile 手册</a>
-available.</p>
+<p>本文档已过时，目前主要用作运行 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 精简工具的参考资料。请参阅<a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_troubleshooting.html">更新后的故障排除文档</a>。此外还有更<a class="reference external" href="https://docs.google.com/document/d/1y5CRfMLdwEoF1nTk9q8qEu1mgMUuUtvhklPKJ2emLU8/edit#heading=h.ivdr7fmrbeab">全面的 torch.compile 手册</a>可供查阅。</p>
 </div>
-<p>We are actively developing debug tools, profilers, and improving our
-error and warning messages. Below is a table of the available
-tools and their typical usage. For additional help see
-<a class="reference internal" href="#diagnosing-runtime-errors"><span class="std std-ref">诊断运行时错误</span></a>.</p>
+<p>我们正在积极开发调试工具和性能分析器，并改进错误和警告消息。下表列出了可用工具及其典型用法。如需更多帮助，请参阅<a class="reference internal" href="#diagnosing-runtime-errors"><span class="std std-ref">诊断运行时错误</span></a>。</p>
 <div class="pst-scrollable-table-container"><table class="table" id="id5">
 <caption><span class="caption-text">标题</span><a class="headerlink" href="#id5" title="Link to this table">#</a></caption>
 <colgroup>
@@ -2133,24 +2127,24 @@ tools and their typical usage. For additional help see
 <td><p>查看编译的详细步骤 (打印跟踪的每条指令)</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">torch._logging.set_logs(dynamo</span> <span class="pre">=</span> <span class="pre">logging.DEBUG)</span></code> 和 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.verbose</span> <span class="pre">=</span> <span class="pre">True</span></code>，或 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS="+dynamo"</span> <span class="pre">TORCHDYNAMO_VERBOSE=1</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>适用于任何后端的最小化器</p></td>
+<tr class="row-even"><td><p>适用于任何后端的精简工具</p></td>
 <td><p>寻找为任何后端重现错误的最小子图</p></td>
 <td><p>设置环境变量 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="dynamo"</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>适用于 <code class="docutils literal notranslate"><span class="pre">TorchInductor</span></code> 的最小化器</p></td>
+<tr class="row-odd"><td><p>适用于 <code class="docutils literal notranslate"><span class="pre">TorchInductor</span></code> 的精简工具</p></td>
 <td><p>如果已知错误发生在 <code class="docutils literal notranslate"><span class="pre">AOTAutograd</span></code> 之后，寻找在 <code class="docutils literal notranslate"><span class="pre">TorchInductor</span></code> 降低（lowering）过程中重现错误的最小子图</p></td>
 <td><p>设置环境变量 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="aot"</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p>Dynamo 精度最小化器</p></td>
+<tr class="row-even"><td><p>Dynamo 精度问题复现精简工具</p></td>
 <td><p>当您怀疑问题出在 <code class="docutils literal notranslate"><span class="pre">AOTAutograd</span></code> 中时，寻找重现 eager 模式模型与优化后模型之间精度问题的最小子图</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="dynamo"</span> <span class="pre">TORCHDYNAMO_REPRO_LEVEL=4</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>Inductor 精度最小化器</p></td>
-<td><p>当您怀疑问题出在后端（例如 inductor）时，寻找重现 eager 模式模型与优化后模型之间精度问题的最小子图。如果这不起作用，请尝试使用 Dynamo 精度最小化器。</p></td>
+<tr class="row-odd"><td><p>Inductor 精度问题复现精简工具</p></td>
+<td><p>当您怀疑问题出在后端（例如 inductor）时，寻找重现 eager 模式模型与优化后模型之间精度问题的最小子图。如果这不起作用，请尝试使用 Dynamo 精度问题复现精简工具。</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="aot"</span> <span class="pre">TORCHDYNAMO_REPRO_LEVEL=4</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">torch._dynamo.explain</span></code></p></td>
-<td><p>寻找图断点并显示其原因</p></td>
+<td><p>寻找图中断并显示其原因</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">torch._dynamo.explain(fn)(*inputs)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>记录/回放</p></td>
@@ -2203,17 +2197,8 @@ tools and their typical usage. For additional help see
 </ul>
 <p>缩小问题范围的一般步骤如下：</p>
 <ol class="arabic simple">
-<li><p>Run your program with the <code class="docutils literal notranslate"><span class="pre">"eager"</span></code> backend. If the error no longer
-occurs, the issue is in the backend compiler that is being used (if
-using TorchInductor, proceed to step 2. If not, see
-<a class="reference internal" href="#minifying-backend-compiler-errors"><span class="std std-ref">最小化后端编译器错误</span></a>). If the error still
-occurs with the <code class="docutils literal notranslate"><span class="pre">"eager"</span></code> backend, it is due to
-<a class="reference internal" href="#torchdynamo-errors"><span class="std std-ref">Torchdynamo 错误</span></a>.</p></li>
-<li><p>This step is only necessary if <code class="docutils literal notranslate"><span class="pre">TorchInductor</span></code> is used as the backend
-compiler. Run the model with the <code class="docutils literal notranslate"><span class="pre">"aot_eager"</span></code> backend. If this
-backend raises an error then the error is occurring during
-AOTAutograd tracing. If the error no longer occurs with this backend,
-then <a class="reference internal" href="#minifying-torchinductor-errors"><span class="std std-ref">最小化 TorchInductor 错误</span></a>.</p></li>
+<li><p>使用 <code class="docutils literal notranslate"><span class="pre">"eager"</span></code> 后端运行程序。如果错误消失，则问题出在所用的后端编译器中（如果使用 TorchInductor，请继续第 2 步，否则请参阅<a class="reference internal" href="#minifying-backend-compiler-errors"><span class="std std-ref">精简后端编译器错误的复现示例</span></a>）。如果使用 <code class="docutils literal notranslate"><span class="pre">"eager"</span></code> 后端时仍然报错，原因是<a class="reference internal" href="#torchdynamo-errors"><span class="std std-ref">Torchdynamo 错误</span></a>。</p></li>
+<li><p>仅当使用 <code class="docutils literal notranslate"><span class="pre">TorchInductor</span></code> 作为后端编译器时才需要此步骤。使用 <code class="docutils literal notranslate"><span class="pre">"aot_eager"</span></code> 后端运行模型。如果该后端报错，则错误发生在 AOTAutograd 跟踪期间。如果错误消失，请参阅<a class="reference internal" href="#minifying-torchinductor-errors"><span class="std std-ref">精简 TorchInductor 错误的复现示例</span></a>。</p></li>
 </ol>
 <p>以下各节将对这些情况进行逐一分析。</p>
 <div class="admonition note">
@@ -2254,15 +2239,11 @@ then <a class="reference internal" href="#minifying-torchinductor-errors"><span 
 <span class="o">==========</span>
 </pre></div>
 </div>
-<p>As the message suggests you can set
-<code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.verbose=True</span></code> to get a full stack trace to both
-the error in TorchDynamo and the user code. In addition to this flag,
-you can also set the <code class="docutils literal notranslate"><span class="pre">log_level</span></code> of TorchDynamo through
-<code class="docutils literal notranslate"><span class="pre">torch._logging.set_logs(dynamo</span> <span class="pre">=</span> <span class="pre">logging.INFO)</span></code> or <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS="dynamo"</span></code>. These levels include:</p>
+<p>如消息所示，设置 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.verbose=True</span></code> 即可获取 TorchDynamo 错误和用户代码的完整堆栈跟踪。除此之外，还可以设置 TorchDynamo 的 <code class="docutils literal notranslate"><span class="pre">log_level</span></code>，方法是使用 <code class="docutils literal notranslate"><span class="pre">torch._logging.set_logs(dynamo</span> <span class="pre">=</span> <span class="pre">logging.INFO)</span></code> 或 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS="dynamo"</span></code>。可用的级别包括：</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">logging.DEBUG</span></code> 或 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS="+dynamo"</span></code>：除了下面列出的所有日志级别之外，还会打印遇到的每条指令。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">logging.INFO</span></code>：除了下面列出的所有日志级别之外，还会打印编译的每个函数（原始和修改后的字节码）以及捕获的图。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">logging.WARNING</span></code>（默认）：除了下面列出的所有日志级别之外，还会打印图断点。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">logging.WARNING</span></code>（默认）：除了下面列出的所有日志级别之外，还会打印图中断。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">logging.ERROR</span></code>：仅打印错误。</p></li>
 </ul>
 <p>如果模型非常大，日志可能会变得非常多。如果错误发生在模型 Python 代码的深处，只执行发生错误的帧以使调试更容易将非常有用。有两个工具可用于实现此目的：</p>
@@ -2273,13 +2254,7 @@ you can also set the <code class="docutils literal notranslate"><span class="pre
 </section>
 <section id="diagnosing-torchinductor-errors">
 <h3>诊断 TorchInductor 错误<a class="headerlink" href="#diagnosing-torchinductor-errors" title="Link to this heading">#</a></h3>
-<p>If the error does not occur with the <code class="docutils literal notranslate"><span class="pre">"eager"</span></code> backend, then the
-backend compiler is the source of the error (<a class="reference external" href="https://gist.github.com/mlazos/2f13681e3cc6c43b3911f336327032de">示例错误</a>).
-There are <a class="reference internal" href="user_guide/torch_compiler/torch.compiler.html"><span class="std std-doc">不同的选择</span></a>
-for backend compilers for TorchDynamo, with TorchInductor
-fitting the needs of most users. This section focuses on TorchInductor
-as the motivating example, but some tools can also be used with other
-backend compilers.</p>
+<p>如果使用 <code class="docutils literal notranslate"><span class="pre">"eager"</span></code> 后端时没有报错，则错误源自后端编译器（<a class="reference external" href="https://gist.github.com/mlazos/2f13681e3cc6c43b3911f336327032de">示例错误</a>）。TorchDynamo 的后端编译器有<a class="reference internal" href="user_guide/torch_compiler/torch.compiler.html"><span class="std std-doc">不同的选择</span></a>，其中 TorchInductor 能满足大多数用户的需求。本节以 TorchInductor 为例，但部分工具也可用于其他后端编译器。</p>
 <p>下面是我们重点关注的堆栈部分</p>
 <p>在选择 TorchInductor 作为后端时，AOTAutograd 用于从 torchdynamo 捕获的前向图生成反向图。需要注意的是，在此跟踪期间以及 TorchInductor 将前向和反向图降低到 GPU 代码或 C++ 期间都可能会发生错误。一个模型通常由成百上千个 FX 节点组成，因此精确缩小发生问题的节点范围可能非常困难。幸运的是，有一些工具可以自动将这些输入图最小化到导致问题的节点。第一步是确定错误是发生在 AOTAutograd 的反向图跟踪期间，还是发生在 TorchInductor 的降低期间。如上述步骤 2 中所述，<code class="docutils literal notranslate"><span class="pre">"aot_eager"</span></code> 后端可用于单独运行 AOTAutograd 而不进行降低。如果使用此后端仍然发生错误，这表示错误发生在 AOTAutograd 跟踪期间。</p>
 <p>这是一个例子：</p>
@@ -2315,29 +2290,11 @@ backend compilers.</p>
 </pre></div>
 </div>
 <p><a class="reference external" href="https://gist.github.com/mlazos/d6947854aa56d686800259a164c62100">带有完整堆栈跟踪的错误</a></p>
-<p>If you then change <code class="docutils literal notranslate"><span class="pre">torch.compile(backend="inductor")</span></code> to
-<code class="docutils literal notranslate"><span class="pre">torch.compile(backend="aot_eager")</span></code>, it will run without error, because
-<a class="reference external" href="https://github.com/pytorch/torchdynamo/blob/d09e50fbee388d466b5252a63045643166006f77/torchinductor/lowering.py#:~:text=%23%20This%20shouldn%27t%20be,assert%20False">问题</a>
-is in the TorchInductor lowering process, not in AOTAutograd.</p>
+<p>此时，将 <code class="docutils literal notranslate"><span class="pre">torch.compile(backend="inductor")</span></code> 改为 <code class="docutils literal notranslate"><span class="pre">torch.compile(backend="aot_eager")</span></code> 后程序就能正常运行，因为<a class="reference external" href="https://github.com/pytorch/torchdynamo/blob/d09e50fbee388d466b5252a63045643166006f77/torchinductor/lowering.py#:~:text=%23%20This%20shouldn%27t%20be,assert%20False">问题</a>出在 TorchInductor 的降级转换过程中，而非 AOTAutograd 中。</p>
 </section>
 <section id="minifying-torchinductor-errors">
-<span id="id3"></span><h3>最小化 TorchInductor 错误<a class="headerlink" href="#minifying-torchinductor-errors" title="Link to this heading">#</a></h3>
-<p>From here, let’s run the minifier to get a minimal repro. Setting the
-environment variable <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="aot"</span></code> (or setting
-<code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.repro_after="aot"</span></code> directly) will generate a
-Python program which reduces the graph produced by AOTAutograd to the
-smallest subgraph which reproduces the error. (See below for an example
-where we minify the graph produced by TorchDynamo) Running the program
-with this environment variable should show nearly <a class="reference external" href="https://gist.github.com/mlazos/0458ab828aa403c779fe73c012aa5982">相同的输出</a>,
-with an additional line indicating where <code class="docutils literal notranslate"><span class="pre">minifier_launcher.py</span></code> has
-been written to. The output directory is configurable by setting
-<code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.base_dir</span></code> to a valid directory name. The final
-step is to run the minifier and check that it runs successfully. A
-successful run looks like
-<a class="reference external" href="https://gist.github.com/mlazos/e6ea41ccce68a7b1b8a7a09acb1b206a">这样</a>.
-If the minifier runs successfully, it generates runnable python code
-which reproduces the exact error. For our example this is the following
-code:</p>
+<span id="id3"></span><h3>精简 TorchInductor 错误的复现示例<a class="headerlink" href="#minifying-torchinductor-errors" title="Link to this heading">#</a></h3>
+<p>接下来，运行精简工具以获得最小复现示例。设置环境变量 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="aot"</span></code>（或直接设置 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.repro_after="aot"</span></code>）后，系统会生成一个 Python 程序，将 AOTAutograd 生成的图缩减为能够复现错误的最小子图（下文还有一个精简 TorchDynamo 所生成图的示例）。设置此环境变量后运行程序，应当会看到几乎<a class="reference external" href="https://gist.github.com/mlazos/0458ab828aa403c779fe73c012aa5982">相同的输出</a>，另有一行指出 <code class="docutils literal notranslate"><span class="pre">minifier_launcher.py</span></code> 的写入位置。可以将 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.base_dir</span></code> 设为有效目录名来指定输出目录。最后，运行精简工具并检查是否成功。成功运行时的输出如<a class="reference external" href="https://gist.github.com/mlazos/e6ea41ccce68a7b1b8a7a09acb1b206a">这样</a>所示。若运行成功，精简工具会生成能复现同一错误的可运行 Python 代码。本例生成的代码如下：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span><span class="p">,</span> <span class="n">device</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch.fx</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">fx</span>
@@ -2379,18 +2336,11 @@ code:</p>
 <span class="n">compiled</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The <code class="docutils literal notranslate"><span class="pre">forward</span></code> method of the <code class="docutils literal notranslate"><span class="pre">Repro</span></code> module contains the exact op
-which causes the issue. When filing an issue, please include any
-minified repros to aid in debugging.</p>
+<p><code class="docutils literal notranslate"><span class="pre">forward</span></code> 方法（属于 <code class="docutils literal notranslate"><span class="pre">Repro</span></code> 模块）中包含导致问题的具体算子。提交议题时，请附上精简后的复现示例，以便调试。</p>
 </section>
 <section id="minifying-backend-compiler-errors">
-<span id="id4"></span><h3>最小化后端编译器错误<a class="headerlink" href="#minifying-backend-compiler-errors" title="Link to this heading">#</a></h3>
-<p>With backend compilers other than TorchInductor the process for finding
-the subgraph causing the error is nearly identical to the procedure in
-<a class="reference internal" href="#minifying-torchinductor-errors"><span class="std std-ref">最小化 TorchInductor 错误</span></a> with one important
-caveat. Namely, that the minifier will now be run on the graph that is
-traced by TorchDynamo, not the output graph of AOTAutograd. Let’s walk
-through an example.</p>
+<span id="id4"></span><h3>精简后端编译器错误的复现示例<a class="headerlink" href="#minifying-backend-compiler-errors" title="Link to this heading">#</a></h3>
+<p>对于 TorchInductor 以外的后端编译器，查找出错子图的过程与<a class="reference internal" href="#minifying-torchinductor-errors"><span class="std std-ref">精简 TorchInductor 错误的复现示例</span></a>中的步骤几乎完全相同，但有一个重要区别：精简工具处理的是 TorchDynamo 跟踪得到的图，而非 AOTAutograd 的输出图。来看一个例子。</p>
 <div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch._dynamo</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dynamo</span>
@@ -2417,14 +2367,10 @@ through an example.</p>
 <span class="n">compiled_test_backend_error</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>In order to run the code after TorchDynamo has traced the forward graph,
-you can use the <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER</span></code> environment variable. Running
-this program with <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="dynamo"</span></code> (or
-<code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.repro_after="dynamo"</span></code>) should produce <a class="reference external" href="https://gist.github.com/mlazos/244e3d5b53667e44078e194762c0c92b">此输出</a>and
-the following code in <code class="docutils literal notranslate"><span class="pre">{torch._dynamo.config.base_dir}/repro.py</span></code>.</p>
+<p>要在 TorchDynamo 跟踪完前向图后运行代码，可以使用 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER</span></code> 环境变量。设置 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="dynamo"</span></code>（或 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.repro_after="dynamo"</span></code>）后运行此程序，应当会生成<a class="reference external" href="https://gist.github.com/mlazos/244e3d5b53667e44078e194762c0c92b">此输出</a>，并在 <code class="docutils literal notranslate"><span class="pre">{torch._dynamo.config.base_dir}/repro.py</span></code> 中生成以下代码。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>TORCHDYNAMO_REPRO_AFTER 的另一个选项是 <code class="docutils literal notranslate"><span class="pre">"aot"</span></code>，它将在生成反向图后运行最小化器。</p>
+<p>TORCHDYNAMO_REPRO_AFTER 的另一个选项是 <code class="docutils literal notranslate"><span class="pre">"aot"</span></code>，它将在生成反向图后运行精简工具。</p>
 </div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch._dynamo</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dynamo</span>
@@ -2458,19 +2404,14 @@ the following code in <code class="docutils literal notranslate"><span class="pr
     <span class="n">res</span> <span class="o">=</span> <span class="n">run_fwd_maybe_bwd</span><span class="p">(</span><span class="n">opt_mod</span><span class="p">,</span> <span class="n">args</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The minifier successfully reduced the graph to the op that raises the
-error in <code class="docutils literal notranslate"><span class="pre">toy_compiler</span></code>. The other difference from the procedure in
-<a class="reference internal" href="#minifying-torchinductor-errors"><span class="std std-ref">最小化 TorchInductor 错误</span></a> is that the minifier is
-automatically run after encountering a backend compiler error. After a
-successful run, the minifier writes <code class="docutils literal notranslate"><span class="pre">repro.py</span></code> to
-<code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.base_dir</span></code>.</p>
+<p>精简工具已将图缩减到触发错误的那个算子，错误发生在 <code class="docutils literal notranslate"><span class="pre">toy_compiler</span></code> 中。与<a class="reference internal" href="#minifying-torchinductor-errors"><span class="std std-ref">精简 TorchInductor 错误的复现示例</span></a>中的步骤相比，另一个区别是遇到后端编译器错误后，精简工具会自动运行。运行成功后，精简工具将 <code class="docutils literal notranslate"><span class="pre">repro.py</span></code> 写入 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.base_dir</span></code>。</p>
 </section>
 </section>
 <section id="performance-profiling">
 <h2>性能剖析 (Performance Profiling)<a class="headerlink" href="#performance-profiling" title="Link to this heading">#</a></h2>
 <section id="accessing-torchdynamo-profiler">
 <h3>访问 TorchDynamo 性能剖析器<a class="headerlink" href="#accessing-torchdynamo-profiler" title="Link to this heading">#</a></h3>
-<p>TorchDynamo 具有内置的统计功能，用于收集和显示在每个编译阶段中花费的时间。这些统计数据可以通过在执行 TorchDynamo 后调用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.utils.compile_times()</span></code> 来访问。默认情况下，这将按名称返回在每个 TorchDynamo 函数中花费的编译时间的字符串表示形式。</p>
+<p>TorchDynamo 具有内置的统计功能，用于收集和显示在每个编译阶段中花费的时间。这些统计数据可以通过在执行 Torch._Dynamo 后调用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.utils.compile_times()</span></code> 来访问。默认情况下，这将按名称返回在每个 TorchDynamo 函数中花费的编译时间的字符串表示形式。</p>
 </section>
 <section id="torchinductor-debugging-using-torch-compile-debug">
 <h3>使用 TORCH_COMPILE_DEBUG 进行 TorchInductor 调试<a class="headerlink" href="#torchinductor-debugging-using-torch-compile-debug" title="Link to this heading">#</a></h3>
@@ -2491,12 +2432,7 @@ successful run, the minifier writes <code class="docutils literal notranslate"><
 <span class="n">y</span> <span class="o">=</span> <span class="n">test_model</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>Setting the environment variable <code class="docutils literal notranslate"><span class="pre">TORCH_COMPILE_DEBUG=1</span></code> will cause a
-debug trace directory to be created, by default this directory will be in the
-current directory and named torch_compile_debug (this can be overridden in
-the torchdynamo configuration field <code class="docutils literal notranslate"><span class="pre">debug_dir_root</span></code> and also the
-<code class="docutils literal notranslate"><span class="pre">env</span> <span class="pre">var</span> <span class="pre">TORCH_COMPILE_DEBUG_DIR</span></code>). Inside this directory, each run will
-have a separate folder named with the timestamp and process id of the run:</p>
+<p>设置环境变量 <code class="docutils literal notranslate"><span class="pre">TORCH_COMPILE_DEBUG=1</span></code> 会创建一个用于保存调试跟踪信息的目录。默认情况下，该目录位于当前目录下，名为 torch_compile_debug。可以通过 TorchDynamo 配置字段 <code class="docutils literal notranslate"><span class="pre">debug_dir_root</span></code> 或 <code class="docutils literal notranslate"><span class="pre">env</span> <span class="pre">var</span> <span class="pre">TORCH_COMPILE_DEBUG_DIR</span></code> 覆盖此设置。在这个目录中，每次运行都有独立的文件夹，名称由该次运行的时间戳和进程 ID 组成：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$ env TORCH_COMPILE_DEBUG=1 python repro.py
 $ cd torch_compile_debug
 $ ls
@@ -2526,8 +2462,7 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
 <li><p><code class="docutils literal notranslate"><span class="pre">ir\*.txt</span></code> 是融合前后的 inductor IR。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">output_code.py</span></code> 是子图编译后的 triton 内核。</p></li>
 </ul>
-<p>Here are <a class="reference external" href="https://gist.github.com/jansel/f4af078791ad681a0d4094adeb844396">示例调试目录内容</a>
-for the test program:</p>
+<p>以下是测试程序的<a class="reference external" href="https://gist.github.com/jansel/f4af078791ad681a0d4094adeb844396">示例调试目录内容</a>：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="nd">@torch</span><span class="o">.</span><span class="n">compile</span><span class="p">()</span>
@@ -2569,8 +2504,7 @@ for the test program:</p>
         <span class="k">return</span> <span class="n">reduction</span>
 </pre></div>
 </div>
-<p>See the <a class="reference external" href="https://gist.github.com/jansel/f4af078791ad681a0d4094adeb844396">示例调试目录输出</a>
-for more examples.</p>
+<p>更多示例见<a class="reference external" href="https://gist.github.com/jansel/f4af078791ad681a0d4094adeb844396">示例调试目录输出</a>。</p>
 </section>
 <section id="graph-breaks">
 <h3>图中断<a class="headerlink" href="#graph-breaks" title="Link to this heading">#</a></h3>
@@ -2583,18 +2517,12 @@ for more examples.</p>
 </pre></div>
 </div>
 <p>TorchDynamo 将尝试把 some_fun 中的所有 torch/tensor 操作编译进单个 FX 图中，但它可能无法将所有操作都捕获到一个图中。</p>
-<p>Some graph break reasons are insurmountable to TorchDynamo, and can’t be
-easily fixed. - calling into a C extension other than torch is invisible
-to torchdynamo, and could do arbitrary things without TorchDynamo being
-able to introduce necessary guards (see <a class="reference internal" href="user_guide/torch_compiler/torch.compiler_dynamo_deepdive.html#making-dynamo-sound-guards"><span class="std std-ref">让 Dynamo 更加安全可靠：守卫</span></a>)
-to ensure that the compiled program would be safe to reuse. Graph breaks
-can hinder performance if the resulting fragments are small. To maximize
-performance, it’s important to have as few graph breaks as possible.</p>
+<p>有些导致图中断的原因超出了 TorchDynamo 的处理能力，很难直接解决。例如，TorchDynamo 无法观察对 torch 以外的 C 扩展的调用，而这些调用可能执行任意操作，导致 TorchDynamo 无法添加必要的守卫条件（见<a class="reference internal" href="user_guide/torch_compiler/torch.compiler_dynamo_deepdive.html#making-dynamo-sound-guards"><span class="std std-ref">让 Dynamo 更加安全可靠：守卫</span></a>）来确保编译后的程序可以安全复用。如果图中断产生的片段很小，性能就可能受到影响。要尽可能提高性能，应尽量减少图中断。</p>
 </section>
 </section>
 <section id="identifying-the-cause-of-a-graph-break">
-<h2>识别图断点的原因<a class="headerlink" href="#identifying-the-cause-of-a-graph-break" title="Link to this heading">#</a></h2>
-<p>要识别程序中的所有图断点以及导致断点的相关原因，可以使用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.explain</span></code>。该工具在提供的函数上运行 TorchDynamo，并汇总遇到的图断点。以下是示例用法：</p>
+<h2>识别图中断的原因<a class="headerlink" href="#identifying-the-cause-of-a-graph-break" title="Link to this heading">#</a></h2>
+<p>要识别程序中的所有图中断以及导致中断的相关原因，可以使用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.explain</span></code>。该工具在提供的函数上运行 TorchDynamo，并汇总遇到的图中断。以下是示例用法：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch._dynamo</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dynamo</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">toy_example</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
@@ -2631,7 +2559,7 @@ performance, it’s important to have as few graph breaks as possible.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">graphs</span></code> - 成功跟踪的图模块列表。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">ops_per_graph</span></code> - 一个列表的列表，其中每个子列表包含在图中运行的算子（ops）。</p></li>
 </ul>
-<p>要在遇到第一个图断点时抛出错误，请使用 <code class="docutils literal notranslate"><span class="pre">fullgraph</span></code> 模式。此模式禁用了 TorchDynamo 的 Python 回退，并且只有在整个程序可以转换成单个图时才会成功。示例用法：</p>
+<p>要在遇到第一个图中断时抛出错误，请使用 <code class="docutils literal notranslate"><span class="pre">fullgraph</span></code> 模式。此模式禁用了 TorchDynamo 的 Python 回退，并且只有在整个程序可以转换成单个图时才会成功。示例用法：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">toy_example</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
    <span class="o">...</span>
 
@@ -2650,7 +2578,7 @@ performance, it’s important to have as few graph breaks as possible.</p>
 </section>
 <section id="accuracy-debugging">
 <h2>精度调试<a class="headerlink" href="#accuracy-debugging" title="Link to this heading">#</a></h2>
-<p>如果您设置了环境变量 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_LEVEL=4</span></code>，精度问题也可以被最小化。它的运作采用类似的 git bisect 模式，完整的复现环境可能像这样：<code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="aot"</span> <span class="pre">TORCHDYNAMO_REPRO_LEVEL=4</span></code>。我们需要这样做，是因为下游编译器会生成代码，不管是 Triton 代码还是 C++ 后端。这些下游编译器的数值计算结果可能会存在细微的差别，但这却可能对您的训练稳定性产生巨大影响。因此，精度调试器对于我们检测代码生成（codegen）或后端编译器中的错误非常有用。</p>
+<p>如果您设置了环境变量 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_LEVEL=4</span></code>，也可以精简精度问题的复现示例。它的运作采用类似的 git bisect 模式，完整的复现环境可能像这样：<code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="aot"</span> <span class="pre">TORCHDYNAMO_REPRO_LEVEL=4</span></code>。我们需要这样做，是因为下游编译器会生成代码，不管是 Triton 代码还是 C++ 后端。这些下游编译器的数值计算结果可能会存在细微的差别，但这却可能对您的训练稳定性产生巨大影响。因此，精度调试器对于我们检测代码生成（codegen）或后端编译器中的错误非常有用。</p>
 <p>如果您想确保随机数生成（random number generation）在 torch 和 triton 之间保持一致，则可以启用 <code class="docutils literal notranslate"><span class="pre">torch._inductor.config.fallback_random</span> <span class="pre">=</span> <span class="pre">True</span></code></p>
 </section>
 <section id="extended-debugging">

@@ -52,6 +52,6 @@ report={
     'external_hosts':external.most_common(30),
     'pages':len(pages),
 }
-(ROOT/'reviews/link_check.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
-(ROOT/'reviews/link_check_details.json').write_text(json.dumps(broken_by_page,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+(ROOT/'reviews/link_check.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf8',newline='\n')
+(ROOT/'reviews/link_check_details.json').write_text(json.dumps(broken_by_page,ensure_ascii=False,indent=2)+'\n',encoding='utf8',newline='\n')
 print(json.dumps(report,ensure_ascii=False))

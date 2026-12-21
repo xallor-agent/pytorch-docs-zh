@@ -1,0 +1,364 @@
+{
+  "generated/torch.clamp.html": {
+    "decision": "pass",
+    "comment": "上下界分别取 None 时只取消对应一侧的限制；min 大于 max 时所有元素取 max，与公式中最外层求最小值一致。",
+    "source_sha256": "ce49ecba623e25d846e1625e449b221d15130b865e2a9f655060e912bb2678e2",
+    "target_sha256": "1c78bdc3b29c3f026da3c1d27a9761400885a97ebfefab533e6f7f131781d012"
+  },
+  "generated/torch.clone.html": {
+    "decision": "pass",
+    "comment": "副本仍能把梯度传回 input，断开关系另见 detach()。保留步长的条件与跨步切片转为连续格式的例外均已说明。",
+    "source_sha256": "5d9078114ee34a4d7988fa0623ee8bccdb4db7b0cf3660e472e65d7cadf156f5",
+    "target_sha256": "5b8730198e0394cd53d78ae409dba406058f9e8554bc2874a9834eb78996062e"
+  },
+  "generated/torch.column_stack.html": {
+    "decision": "pass",
+    "comment": "与 hstack 的区别交代清楚：零维和一维输入先变成 (t.numel(), 1) 的列，再与其他列水平拼接；混合维度的例子保留了列顺序。",
+    "source_sha256": "ee0e45578b8b6bc9fc253daeb120bc9c0b6e88448c9e6ca60812e0de839d55cd",
+    "target_sha256": "cf6eb453b7cc70948a4881f8617dd16dbf0cbb388a46aefa13486d6a4a2c9dc1"
+  },
+  "generated/torch.combinations.html": {
+    "decision": "pass",
+    "comment": "input 已明确为 1D 向量，r 表示每个组合的长度，with_replacement 为 True 时才允许重复选取，和示例中出现 [1, 1] 等组合的条件一致。",
+    "source_sha256": "d05613820c3f49229b3b4067d354e4394609edccec93e3685eb1acf08e0cf679",
+    "target_sha256": "d66753349793ea6bfaca82da31169768d3c61224c6e92e73197c6b6c568df402",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "with_replacement 与两种 itertools 组合函数的对应正确，但 input 的说明“1D vector.”整句未译，应改为“1 维向量”。",
+      "source_sha256": "d05613820c3f49229b3b4067d354e4394609edccec93e3685eb1acf08e0cf679",
+      "target_sha256": "ac3ad86f5eebfa9c6267eb2c03fd1dc1575d127066d908f7c14d506fc90e66d4",
+      "superseded": true
+    }
+  },
+  "generated/torch.compile.html": {
+    "decision": "pass",
+    "comment": "max_autotune 明确通过性能分析挑选最佳矩阵乘法配置，epilogue_fusion 依赖该选项。缓存按代码对象共享，隔离区域继承 SKIP 而不继承其他区域的 RUN_ONLY，条件没有混淆。",
+    "source_sha256": "95894fd5de8320f02ef52b66ed1050e07f588d0999ba3a46276db5b40d050c5c",
+    "target_sha256": "9a9fe7a53429dd56ec5905351533bb6a6cb5df5b6cd6a2adf158b6b493f278af",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "缓存按代码对象共享、隔离区域继承 SKIP 而不继承 RUN_ONLY 的条件准确。options 中 max_autotune 把 profile 译成“配置分析”，应为“通过性能分析选出最佳矩阵乘法配置”。",
+      "source_sha256": "95894fd5de8320f02ef52b66ed1050e07f588d0999ba3a46276db5b40d050c5c",
+      "target_sha256": "75c111eb92a35c2023238f686dcebded9106267ab7bd07beff506e2a3109da2a",
+      "superseded": true
+    }
+  },
+  "generated/torch.complex.html": {
+    "decision": "pass",
+    "comment": "实部限定 half、float 或 double，虚部须与之同类型；out 的 complex64 和 complex128 分别对应 float32 和 float64，示例实虚部次序正确。",
+    "source_sha256": "9671ee8e0b183f97d3dc7d9ad9dbe95c108598e6640214f650cfd083781c98c9",
+    "target_sha256": "106ae03a89adfd9e06b5c33fc4bce2ac77c58688ad42a59b614e03b15c58c154"
+  },
+  "generated/torch.cond.html": {
+    "decision": "pass",
+    "comment": "operands 的外层元组、可嵌套的 dict/list/tuple 和其中的 torch.Tensor 三者关系已经译清。无输入时可传空元组，两分支的输入一致性及输出形状和类型要求保留。",
+    "source_sha256": "dbe5a8d8ff66b4bb4a0fcab639c30cf8d1e308f1aec21f49f42f10931a89a215",
+    "target_sha256": "86d1d013ad1ccd0ca7181fcb520333c4c204614e2cabc618eff4cd948b792948",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "分支输出元数据要求和推理时可原地修改输入的限制均已译出。operands 类型描述仍是“Tuple of 可以嵌套的 dict/list/tuple of torch.Tensor”，建议译为“元组，其元素为可嵌套的 dict/list/tuple，内含 torch.Tensor”。",
+      "source_sha256": "dbe5a8d8ff66b4bb4a0fcab639c30cf8d1e308f1aec21f49f42f10931a89a215",
+      "target_sha256": "0937f929ba45e60a488657d689ae86ffd1319cb3585cd8b65da458af13b12578",
+      "superseded": true
+    }
+  },
+  "generated/torch.conj.html": {
+    "decision": "pass",
+    "comment": "翻转共轭位得到视图与调用 resolve_conj() 实体化的区别明确；非复数输入的警告按原文保留了对 conj_physical() 的引用。",
+    "source_sha256": "9380d6b05b48a98896acd2f0bcbb176e10e6ff73e0899e036c70f756492a267a",
+    "target_sha256": "ba01ce3f70e90814468c9c25bc0d2d97d08e04978995e5b143a83057902e0b58"
+  },
+  "generated/torch.conj_physical.html": {
+    "decision": "pass",
+    "comment": "共轭位是否已设置都执行逐元素共轭，非复数输入则直接返回；警告把不可写视图表述为将来可能发生的变化。",
+    "source_sha256": "afe3c754d5ba45235cbbb9ac3db2e7a60656141f9f98e522cb3f233bfc0bbfd0",
+    "target_sha256": "faf92eab5d70f50c4c3318a24ca06f721292bb6096b31b0c31947266509e402c"
+  },
+  "generated/torch.conv1d.html": {
+    "decision": "pass",
+    "comment": "一维卷积的单元素步长元组、valid 不填充和 same 只允许步长 1 均准确；偶数核长配奇数 dilation 时可能需要完整 pad() 的代价也已说明。",
+    "source_sha256": "88927dcb1e0d79784ac7e7760b37e6352277d11e4173704fef1f28bf8895ee9e",
+    "target_sha256": "8727def1702e4c849ac4891ffa064cae54dd13873dc7ed2f20459ee5a7e2ca43"
+  },
+  "generated/torch.conv3d.html": {
+    "decision": "pass",
+    "comment": "输入与滤波器中时间、高、宽三维顺序和各参数元组对应，分组时输入通道数须能被组数整除；CuDNN 选择非确定性算法的条件保留。",
+    "source_sha256": "1074695ce1d05c5e4732df468eaa0b16599548f4d2ce76a9450ec4639be3f63f",
+    "target_sha256": "7f304848ab7f011da3e9dfb65ec440dd15b0168b77e253a6dedae936e1840f03"
+  },
+  "generated/torch.conv_transpose1d.html": {
+    "decision": "pass",
+    "comment": "一维转置卷积的滤波器首维为输入通道，次维是输出通道数除以组数；输入两侧补零与输出仅一侧增大尺寸区分清楚。",
+    "source_sha256": "b5ff7aaa05043467522cb9fbff59be3ef0c1214d6b634c04ecf85ce3b1ba6644",
+    "target_sha256": "b68b5b0a8a5fb46fc7fa6bad61660969fac8452eafbae81c5a80cbd4bb2fb848"
+  },
+  "generated/torch.conv_transpose2d.html": {
+    "decision": "pass",
+    "comment": "二维转置卷积的高宽顺序贯穿步长、填充和膨胀参数，输入补零量保留了减去 padding 的关系；方形卷积核示例仍用 padding=1。",
+    "source_sha256": "e7a238d4359b20d8c56876ed8fe7db63893af3600e6b6cdfe94a2975296cc5fe",
+    "target_sha256": "c3ab60c8220893eb9072757654f6e0085ae121cb0949ec8be06408161c7dd290"
+  },
+  "generated/torch.conv_transpose3d.html": {
+    "decision": "pass",
+    "comment": "三维转置卷积以 (sT, sH, sW) 表示步长，output_padding 依次调整三个维度的单侧尺寸；确定性设置可能损失性能的提示准确。",
+    "source_sha256": "531175c91c8454b7ecda411ddf996e4e88969a9d9b34e0f7c17b132d9d9ff93e",
+    "target_sha256": "7b2f68ff8e3ede8a5c1f61a4c1516ef77a4d5d013caf0a336b0df05162abc02e"
+  },
+  "generated/torch.copysign.html": {
+    "decision": "pass",
+    "comment": "幅值来自 input、符号位来自 other，两者可以广播。负零也传递负号，末例用 -0. 将 1. 变为 -1.，与说明相符。",
+    "source_sha256": "3576e582be99358757a7a54fcbea6a8f6f3e44be6f837233d68cc69a05c6a717",
+    "target_sha256": "e5a3dda113c698ab648cd9d816cbe312b41eaa85e922f8a73b769a6b596e24fd"
+  },
+  "generated/torch.corrcoef.html": {
+    "decision": "pass",
+    "comment": "行表示变量、列表示观测值，皮尔逊相关系数由协方差归一化得到。实部和虚部分别裁剪至 [-1, 1] 仅为缓解舍入问题，未误作结果保证。",
+    "source_sha256": "003c526579c264328e4f4cc6821ac72037ecf71d6ad8b44b3bca4c766c8917f8",
+    "target_sha256": "ac00408b33c0299d4d31601bbb264898d309634a9900f8466e84dda08fc46e46"
+  },
+  "generated/torch.cosine_similarity.html": {
+    "decision": "pass",
+    "comment": "dim 指广播后的共同形状中的轴，沿该轴求相似度后输出少一维。eps 防止除零的说明与公式中分别限制两个范数的写法一致。",
+    "source_sha256": "a1596bbca2629394d01f2b664ac3e80d76494811e44c17d737e539131d4e3859",
+    "target_sha256": "24f3ef50aee006b98d4a2cec5be713636266dc222809fd449912a1a8bbe73e83"
+  },
+  "generated/torch.count_nonzero.html": {
+    "decision": "pass",
+    "comment": "计数可沿一个维度或维度元组进行；未给 dim 时统计全体非零值，和示例中总数 3、按列计数 [0, 1, 2] 的区别一致。",
+    "source_sha256": "bc759c89aa69d912d0b7fb63d93f534fcd967dcb0a0906e657c3d54a5ed0750e",
+    "target_sha256": "4c421d7df7999421aa640f131ed8214916c7e99208b7fc8147a23f044f1e82b6"
+  },
+  "generated/torch.cov.html": {
+    "decision": "pass",
+    "comment": "单变量返回方差，多个变量的协方差位于方阵内；整数频数 fweights 与浮点权重 aweights 均按列对应观测，同时提供时相乘。贝塞尔校正默认值和无偏估计关系明确。",
+    "source_sha256": "d7cb7755c18cd5fb42f9f3f8200972146d2ad42882f7fc14808fce73e8fff655",
+    "target_sha256": "1642408728db6e6aee0533684b4cfc1396a6b703099b5b113a3cbfb181d0cc29"
+  },
+  "generated/torch.cross.html": {
+    "decision": "pass",
+    "comment": "批量叉积保留输入的批次维度。警告准确区分本函数已弃用的首个长度为 3 的轴与 linalg.cross 的默认末轴。",
+    "source_sha256": "bbff4c0023d35216f83d16656a195a32f9033a61e702c36923b3e65fdf3bc52a",
+    "target_sha256": "ada7ad862d618e4d44684e23e138f94163d03f67f695054d88fb2e0625c54302"
+  },
+  "generated/torch.cummax.html": {
+    "decision": "pass",
+    "comment": "values 是沿 dim 逐步得到的最大值，indices 是这些值在该维度上的位置；示例中最大值未更新时索引也保持原位。",
+    "source_sha256": "c571076f43fe5eed10a2f718352b93f85646ffcd5fa58ef7c6c1a844493e34c6",
+    "target_sha256": "7480b67b882ce1d8e6a1ed0ed9f30a22b771b3ae87082e48ad257c4a7c14bfc4"
+  },
+  "generated/torch.cummin.html": {
+    "decision": "pass",
+    "comment": "values 和公式均对应累积最小值。indices 句中的“最大值”忠实于原文 maximum，虽与示例和公式矛盾，属于原文问题，未作为错译。",
+    "source_sha256": "18ba98112800e2de686cb77995d94b5f1dab24699ed7567578c368088dabb077",
+    "target_sha256": "3bb0a8f82d1abb3332527b9a7bc0241c2b9b4b3116628b16c4ad28d0d04b2144"
+  },
+  "generated/torch.cumprod.html": {
+    "decision": "pass",
+    "comment": "长度为 N 的向量得到 N 个前缀乘积，示例中第 6 项置零后后续乘积也为零；指定 dtype 会在运算之前转换输入。",
+    "source_sha256": "2cbe44335f50fd0c9f5e2342d7232744d11397fba26a042919942873ebe1204d",
+    "target_sha256": "09bfac18aa1234363c29677859584558a161a7c8bc6e3ec8bbe69473d769c593"
+  },
+  "generated/torch.cumsum.html": {
+    "decision": "pass",
+    "comment": "累加和包含当前位置且保持向量长度，整数示例从 13、20 逐项累加到 93；防止溢出的类型转换发生在求和前。",
+    "source_sha256": "c46ede84d20c33f8dc1c3f6594b1304a36817057444fb1102841068f9f07e08a",
+    "target_sha256": "74fb16cc749d682f7d3daab740e711a9c3db9db1a53da6fda71a7b0cbd0137f8"
+  },
+  "generated/torch.cumulative_trapezoid.html": {
+    "decision": "pass",
+    "comment": "逐区间返回累积积分与 trapezoid 每次积分只返回一个值的区别明确。dx 指定固定间距，x 允许不等间距，均未指定时按 1 计算。",
+    "source_sha256": "e1958c9582197d7abed650d995424f791af7fd97511566b73c45a5d43f1f53b3",
+    "target_sha256": "cf4de3926bd67cce6cffe79cf36fc6b8ac105d3fcd7b62ec7a05021c4f1e5ebb"
+  },
+  "generated/torch.diag.html": {
+    "decision": "pass",
+    "comment": "一维向量构造方阵、二维矩阵提取对角线这两个方向译得清楚；diagonal 正值取主对角线上方，负值取下方，符合两组示例。",
+    "source_sha256": "d2d53eae4faf61e4e7e92fac3f6f57063534391a24cb1ac8d2940365f62dcbe0",
+    "target_sha256": "e43ce3b820d73c3a871d5ae5952df0ca279c20b2474ebf2361bdcc6bc34cf2cd"
+  },
+  "generated/torch.diag_embed.html": {
+    "decision": "pass",
+    "comment": "默认在输出最后两维形成的平面填充对角线，长度等于输入末维大小。交换 dim1、dim2 相当于反转 offset 的符号，调用 diagonal 还原时要显式对齐维度。",
+    "source_sha256": "84b47eff9447f92de74621d3d777bda2996f9931eaf994303749cd4449eee2df",
+    "target_sha256": "e9ec8a275436a25b81b7cb5fb691b29314fbe91a2e7151c76c171e3b1423d3f3"
+  },
+  "generated/torch.diagflat.html": {
+    "decision": "pass",
+    "comment": "多维输入先展平再填入二维张量的指定对角线。2×2 输入产生含四个对角元素的方阵，区别于直接提取原矩阵对角线。",
+    "source_sha256": "e7b1f3d751fcffe9c6b432cfb5d65db6da143c9be743b9a1a6aa2a559a4fc05d",
+    "target_sha256": "c1ca91ab44855b2f541b42c517ad197dee412762e7c72736dd4346db870fcbf8"
+  },
+  "generated/torch.diagonal.html": {
+    "decision": "pass",
+    "comment": "局部视图把所选平面的对角元素作为末尾新维度；默认轴为 0 和 1，批量提取时传 -2 和 -1 的提示保留。",
+    "source_sha256": "52fdf17b7796302beebde9b4e1224463d1e5823b2e9338aeae530b9890109542",
+    "target_sha256": "fc38c10c9f649e463f4f73679a901e39fd082506bba7dcf98a669209c90a0443"
+  },
+  "generated/torch.diagonal_scatter.html": {
+    "decision": "pass",
+    "comment": "src 形状须匹配相同偏移和维度下 diagonal 的结果，写入后返回使用新存储的张量；偏移 1 的示例只填入主对角线上方的两个位置。",
+    "source_sha256": "7981fdc29b21fe7a53dbcdd003c75223e705dabf38733cc786c2fee08c3027b9",
+    "target_sha256": "37b4c1bd646d63c76d2f3cb4dbfcdfaccf0f2d38fd1a10ca8da60fdc0c381c39"
+  },
+  "generated/torch.diff.html": {
+    "decision": "pass",
+    "comment": "一阶前向差分的相减方向和高阶递归关系正确。prepend、append 在求差之前加入，且除运算轴外各维大小都要匹配输入。",
+    "source_sha256": "6949e865767676a8b4b426c3887221b921c976aaa6318032f4bef387d8264c38",
+    "target_sha256": "cdef56533952c0e9bb4b7ad2ef2201f51e7d03ec34f1251632f987c34e672698"
+  },
+  "generated/torch.distributions.constraints.dependent.html": {
+    "decision": "pass",
+    "comment": "is_discrete 和 event_dim 都说明在能静态计算时可提供对应属性值，未提供时是访问该属性才抛出 NotImplementedError，条件和触发时机清楚。",
+    "source_sha256": "9f5f1c611ebd4367b8e7ee945115511fb70f2467a5276c18d281b5c0f6f9cc4f",
+    "target_sha256": "0c0cbc5ef8b66b6ad0959690a2970eb5341a2f9974d120abd7f4fcf520bc7a6b",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "is_discrete 和 event_dim 两处将 in case this can be computed statically 译成“以防可以静态计算该值”，误把适用条件写成防范目的。应为“若能静态计算该值，可提供……”，保留未提供时访问属性会抛出 NotImplementedError 的说明。",
+      "source_sha256": "9f5f1c611ebd4367b8e7ee945115511fb70f2467a5276c18d281b5c0f6f9cc4f",
+      "target_sha256": "e8e5814101e8a15b75f7240bd579055172c478dd52ea3ab4d32cccee9d64b864",
+      "superseded": true
+    }
+  },
+  "generated/torch.distributions.transforms.identity_transform.html": {
+    "decision": "pass",
+    "comment": "链中各变换自行负责缓存，cache_size 只接受 0 和 1，分别表示不缓存和只保留最近一个值，未将 1 误解为缓存整个序列。",
+    "source_sha256": "353c4430fdfcdc168aa3d8a8ef130e64f834e6a595b09d82ceeeb1a2f9e2fcfc",
+    "target_sha256": "189e79f7556fb63022b307b7da6668359da5f88046ddd3cf86f5334f3b89217d"
+  },
+  "generated/torch.distributions.utils.broadcast_all.html": {
+    "decision": "pass",
+    "comment": "有张量输入时标量按首个张量的大小和类型转换，全是标量时得到标量张量；实现 __torch_function__ 的对象也属于允许输入，异常条件无遗漏。",
+    "source_sha256": "6185eb0f38797528001596ddec2d663db1c431a067e52b36cc70122a3bde8fdb",
+    "target_sha256": "e22c1afc6cc6f1177da00185003e11e7c014195f8a0e0d6e04e997956410c16b"
+  },
+  "generated/torch.distributions.utils.clamp_probs.html": {
+    "decision": "pass",
+    "comment": "目标明确为开区间 (0, 1)，实际裁剪界限写作 eps 和 1 - eps，eps 随输入类型变化；两个精度示例中的数值均保留。",
+    "source_sha256": "33eeba134873ab1ac918259afb5529ce3795c3bca2cdd115fa8a24194bb8aac3",
+    "target_sha256": "4e0bb368a24d50a31b248d9ea8282b7284dc13b4984fa9630fd10540c587579e"
+  },
+  "generated/torch.div.html": {
+    "decision": "pass",
+    "comment": "input 作被除数，other 作除数；默认真除法、trunc 向零舍入、floor 向下舍入区分明确，负商示例体现了后两种模式的差别。",
+    "source_sha256": "05ecdfb23ba5311c1c212baa5608e4b961220b8162256e02663016ba0e520b1d",
+    "target_sha256": "620138d41cab604efeed5051f728150e82f2dfd5b4ecaf12e7791b2f08fd4eba"
+  },
+  "generated/torch.dsplit.html": {
+    "decision": "pass",
+    "comment": "至少三维的输入沿 dim=2 拆成视图。整数份数必须整除该维度大小，否则报错；按索引列表切分的示例还保留了末段为空的情况。",
+    "source_sha256": "52f12b29755b7ecbf1885a2df7b84ed984e5f85f163863a37bed7b64a87709d5",
+    "target_sha256": "b8d2c70bfc450e3d5f5d1cd7b62de6b883c075bc5584560bda0fea5206807f65"
+  },
+  "generated/torch.dstack.html": {
+    "decision": "pass",
+    "comment": "沿第三轴拼接之前，一维和二维输入先由 atleast_3d 调整形状；向量和列向量两例中新增维度的位置与说明相符。",
+    "source_sha256": "ba57ada3b7cad4c945ea8af11a5fbe8a011725585dae5bf7dfb8a1e085ed8b91",
+    "target_sha256": "3936c0acf6ebd379eeeab01ecd54c75dbba2fe8f3b3cb41a094bd086736cdae7"
+  },
+  "generated/torch.empty.html": {
+    "decision": "pass",
+    "comment": "dtype 已标为可选，未指定时采用全局默认类型；requires_grad 决定是否记录对返回张量的操作。布尔张量未初始化时可能读到无效值，先写后读的警告完整。",
+    "source_sha256": "21459f5c37927806d8640cdf505faec6fd5aca68bdc885ad9e342b0ea8025c80",
+    "target_sha256": "384e3f2bf1b9ccfae1fb3a4c89a3038b4608e25f3f4bea81787b49e5acd844f3",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "未初始化布尔字节的读取风险译得准确。requires_grad 的“如果 autograd 应记录在返回的张量上的操作”是未完成的条件句，应为“是否让 autograd 记录对返回张量执行的操作”。dtype 后的 optional 漏译，改为“可选”。",
+      "source_sha256": "21459f5c37927806d8640cdf505faec6fd5aca68bdc885ad9e342b0ea8025c80",
+      "target_sha256": "36faee124ccb2beee664586c148c774b298b713dd596ab3398bc28334f917b77",
+      "superseded": true
+    }
+  },
+  "generated/torch.empty_like.html": {
+    "decision": "pass",
+    "comment": "dtype、layout、device 和 memory_format 均已标明可选。前三者默认跟随输入，内存格式默认用 preserve_format；requires_grad 单独控制是否记录操作，默认 False。",
+    "source_sha256": "b6cc789bedfa65c3535186135cd279875500d41f3aca95f3b090971f93e15ef8",
+    "target_sha256": "75ace7d892efd16f323a53ab7989651365cbf6998d77441bc3541fac7074ec5f",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "与输入同尺寸和保留步长的条件无误。dtype、layout、device、memory_format 的 optional 仍需译成“可选”；requires_grad 应说明“是否让 autograd 记录对返回张量执行的操作”，现译“如果……”没有交代布尔参数的作用。",
+      "source_sha256": "b6cc789bedfa65c3535186135cd279875500d41f3aca95f3b090971f93e15ef8",
+      "target_sha256": "d46a8a30274c441c211610404e75ae50c09ac9fcc827ac0e7b2302f552ec4bae",
+      "superseded": true
+    }
+  },
+  "generated/torch.empty_permuted.html": {
+    "decision": "pass",
+    "comment": "physical_layout 按从外到内的顺序指定物理布局，返回稠密且不重叠的张量。dtype 的可选性和 requires_grad 是否启用操作记录的说明清晰，与直接调用 permute 的区别也已保留。",
+    "source_sha256": "0dbb985599bcaf3e522e9a0497c4d1b05747fd3feb7dc7471f942011360cdb9d",
+    "target_sha256": "60aeab8e091e257c9e18acccd9ad4569cf3df10165f1bd59529b872c27dbb414",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "physical_layout 从外到内排列各维的说明及与 permute 的区别正确。dtype 中 optional 未译；requires_grad 里的 If 在此表示“是否”，建议译为“是否让 autograd 记录对返回张量执行的操作”。",
+      "source_sha256": "0dbb985599bcaf3e522e9a0497c4d1b05747fd3feb7dc7471f942011360cdb9d",
+      "target_sha256": "8bbbd8b3d9f10c45895daaa99827e0a1adb6083ab0985b9cb5d97e16a7aa61a4",
+      "superseded": true
+    }
+  },
+  "generated/torch.empty_strided.html": {
+    "decision": "pass",
+    "comment": "size 与 stride 分别指定输出形状和步长，多个索引重叠时行为未定义。dtype 可选且默认采用全局设置，requires_grad 明确控制 autograd 是否记录对输出张量的操作。",
+    "source_sha256": "7a64b9b2c886c39bc038490b77229cd268ab7a50e4a42a7a1b9da1c3b3d08df1",
+    "target_sha256": "7c07581b6cdcde6f7e2fdca582cebcca260451ad544a7654f67738850810cb83",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "明确说明多个索引指向同一存储元素时行为未定义。参数表中 dtype 后的 optional 应译为“可选”，requires_grad 误用“如果”引出残句，应改为“是否让 autograd 记录对返回张量执行的操作”。",
+      "source_sha256": "7a64b9b2c886c39bc038490b77229cd268ab7a50e4a42a7a1b9da1c3b3d08df1",
+      "target_sha256": "81f146749283d9901b4ba7c6ae674a892ebab3e1ebff05dd73bd7939784e8891",
+      "superseded": true
+    }
+  },
+  "generated/torch.enable_grad.html": {
+    "decision": "pass",
+    "comment": "no_grad 中可以局部恢复梯度计算，作用只限当前线程；装饰器用法及不适用于前向模式自动微分的限定都在。",
+    "source_sha256": "94f4f1356a9afe65c90f6626ecbf8dfb643ba2053f5b4776d8ddff373febc47c",
+    "target_sha256": "d7e9c66fde7670fc86e2fb748da163eb4f0029d8c2bdb2cf9472aefaf5d43dbd"
+  },
+  "generated/torch.eq.html": {
+    "decision": "pass",
+    "comment": "逐元素比较返回布尔张量，other 可为数值或与 input 形状可广播的张量；示例中只有相等位置标为 True。",
+    "source_sha256": "2986d8a55b7b0460d1758c03c1ad08e0bcc69f6b11339f53fbd0575a5d1d67eb",
+    "target_sha256": "8ee7bef4cdaa99d6d809bda47d083f02fa0e1e529d05800879999255e458a3fd"
+  },
+  "generated/torch.equal.html": {
+    "decision": "pass",
+    "comment": "整体相等只返回一个布尔值，大小和元素需同时相同；含 NaN 判不等、类型不同仍可能相等这两个例外均与示例相符。",
+    "source_sha256": "ae6788b1de9956fa82284dbb7a6512f74d0b6136df0a1523cdeba9033ee25973",
+    "target_sha256": "c083d7bdb956b2f7f93aedb7578e91bf130cc5d93cd090aa2e3fb35fad58c033"
+  },
+  "generated/torch.fake_quantize_per_channel_affine.html": {
+    "decision": "pass",
+    "comment": "axis 指定通道维度，缩放系数和零点按通道给出；零点允许的三种类型、量化上下界及返回张量仍为 float32 都已交代。",
+    "source_sha256": "a298f79039dbf17cbb41ba5e018478cd58d62d9dae85665d66a1d225e4eef6e5",
+    "target_sha256": "abba604e37325c952c1dbd7f5b4435daa2375e501b5351888d9fd01c2f3e69d9"
+  },
+  "generated/torch.fake_quantize_per_tensor_affine.html": {
+    "decision": "pass",
+    "comment": "整张量伪量化中的 scale 和 zero_point 各自可用的标量与张量类型对应正确；上下界裁剪后仍返回 float32，新张量的两种调用结果一致。",
+    "source_sha256": "7a1abe02038799dee3e836dd8cdcf0c944053a7cde24f26ff2ba091b401d6f71",
+    "target_sha256": "3db3e2ef7c7434e02723763ef2c87381555ca076112d157ebe91450a0370c214"
+  },
+  "generated/torch.flatten.html": {
+    "decision": "pass",
+    "comment": "展平范围包含起止维度并保持元素顺序；不展开时返回原对象，可用视图时不复制，零维输入则返回一维视图。",
+    "source_sha256": "f1a55d2efb475be10b0d73ae8145643ac81fd7670b1eae4ac741977be341465c",
+    "target_sha256": "352f8c2a8ebf3b6c23ef68ff0ddb79e8da45082af0b02899a3ddf0d7c39ec12f"
+  },
+  "generated/torch.flip.html": {
+    "decision": "pass",
+    "comment": "沿 dims 中指定的轴反转元素，示例同时反转第 0、1 轴；复制输入数据与 NumPy 常数时间返回视图的成本区别已说明。",
+    "source_sha256": "2bbdfac281fe4729f4b7db74e08702ac89687a6d83fc532e733f1464ec49d226",
+    "target_sha256": "a8e61073bae7290037c5c047bdec01ece768dc757822a4ba10a83c72561b4e94"
+  },
+  "generated/torch.fliplr.html": {
+    "decision": "pass",
+    "comment": "左右翻转会颠倒列顺序而保留各列内容，要求输入至少二维；输出复制数据，示例每行均在原行内反转。",
+    "source_sha256": "8055cbfb68906b4d65a215b2e2fee62588247df1f598f09f04ddb0efee3711ee",
+    "target_sha256": "b6d20fd1b570a3f8d39d749cfe6b5bff7703c465eae561d9224aa306d1e33da8"
+  },
+  "generated/torch.flipud.html": {
+    "decision": "pass",
+    "comment": "上下翻转按列反转元素，整行内容保留而行序颠倒。至少一维的限制和返回新副本的说明均与原文一致。",
+    "source_sha256": "f3aa7bc6127a14f74bb09be1093359ba654879488eaeb653fca81df4d2ba66f8",
+    "target_sha256": "0d2bbe2a7495f3c2c3b2245cc939a8e881161fbf80a90a7acfcfba1a9a44a375"
+  }
+}

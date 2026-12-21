@@ -5908,15 +5908,13 @@ document.write(`
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.planner_helpers.create_read_items_for_chunk_list">
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.checkpoint.planner_helpers.</span></span><span class="sig-name descname"><span class="pre">create_read_items_for_chunk_list</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fqn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">checkpoint_md</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">local_chunks</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/planner_helpers.py#L281"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.checkpoint.planner_helpers.create_read_items_for_chunk_list" title="Link to this definition">#</a></dt>
 <dd><p>根据检查点和本地分块（chunks）创建 <code class="docutils literal notranslate"><span class="pre">ReadItem</span></code> 的列表。</p>
-<p>This applies the resharding algorithm and computes the reads needed
-to satisfy <code class="docutils literal notranslate"><span class="pre">local_chunks</span></code> with a checkpoint described by <code class="docutils literal notranslate"><span class="pre">checkpoint_md</span></code>.</p>
+<p>此函数应用重新分片算法，计算为满足 <code class="docutils literal notranslate"><span class="pre">local_chunks</span></code> 的要求而需要执行的读取操作，所用检查点由 <code class="docutils literal notranslate"><span class="pre">checkpoint_md</span></code> 描述。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>fqn</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – 要传递给 <code class="docutils literal notranslate"><span class="pre">ReadItem</span></code> 的 state_dict FQN。</p></li>
 <li><p><strong>checkpoint_md</strong> (<a class="reference internal" href="#torch.distributed.checkpoint.metadata.TensorStorageMetadata" title="torch.distributed.checkpoint.metadata.TensorStorageMetadata"><em>TensorStorageMetadata</em></a>) – 来自检查点的给定张量的元数据。</p></li>
-<li><p><strong>local_chunks</strong> (<em>List</em><em>[</em><a class="reference internal" href="#torch.distributed.checkpoint.metadata.ChunkStorageMetadata" title="torch.distributed.checkpoint.metadata.ChunkStorageMetadata"><em>ChunkStorageMetadata</em></a><em>]</em>) – Local chunks that needs to be
-loaded.</p></li>
+<li><p><strong>local_chunks</strong>（<em>List</em><em>[</em><a class="reference internal" href="#torch.distributed.checkpoint.metadata.ChunkStorageMetadata" title="torch.distributed.checkpoint.metadata.ChunkStorageMetadata"><em>ChunkStorageMetadata</em></a><em>]</em>）– 需要加载的本地块。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
@@ -5945,8 +5943,7 @@ loaded.</p></li>
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.checkpoint.default_planner.</span></span><span class="sig-name descname"><span class="pre">create_default_global_save_plan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">all_plans</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rewrite_index_hints</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/default_planner.py#L580"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.checkpoint.default_planner.create_default_global_save_plan" title="Link to this definition">#</a></dt>
 <dd><p>创建 DefaultSavePlanner 使用的全局计划和元数据。</p>
 <p>元数据是通过连接所提供计划中所有 <code class="docutils literal notranslate"><span class="pre">WriteItem</span></code> 的元数据生成的。</p>
-<p>The only global planning change is to update index hints in all <code class="docutils literal notranslate"><span class="pre">MetadataIndex</span></code> objects if
-<code class="docutils literal notranslate"><span class="pre">rewrite_index_hints</span></code> is True.</p>
+<p>全局规划的唯一改动是更新所有 <code class="docutils literal notranslate"><span class="pre">MetadataIndex</span></code> 对象中的索引提示，条件是 <code class="docutils literal notranslate"><span class="pre">rewrite_index_hints</span></code> 为 True。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="#torch.distributed.checkpoint.SavePlan" title="torch.distributed.checkpoint.planner.SavePlan"><em>SavePlan</em></a>], <a class="reference internal" href="#torch.distributed.checkpoint.metadata.Metadata" title="torch.distributed.checkpoint.metadata.Metadata"><em>Metadata</em></a>]</p>
@@ -5957,11 +5954,9 @@ loaded.</p></li>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.default_planner.create_default_local_load_plan">
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.checkpoint.default_planner.</span></span><span class="sig-name descname"><span class="pre">create_default_local_load_plan</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state_dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">metadata</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/default_planner.py#L494"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.checkpoint.default_planner.create_default_local_load_plan" title="Link to this definition">#</a></dt>
-<dd><p>Create the <code class="docutils literal notranslate"><span class="pre">LoadPlan</span></code> used by DefaultLoadPlanner.</p>
-<p>It produces one read item per value in <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> using the metadata in <code class="docutils literal notranslate"><span class="pre">metadata</span></code>.</p>
-<p>The default behavior is to match key exactly between state_dict and metadata.
-It handles resharding by issuing multiple read requests against storage in order to match
-load requirements.</p>
+<dd><p>创建供 DefaultLoadPlanner 使用的 <code class="docutils literal notranslate"><span class="pre">LoadPlan</span></code>。</p>
+<p>它为 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 中的每个值生成一个读取项，所用的元数据来自 <code class="docutils literal notranslate"><span class="pre">metadata</span></code>。</p>
+<p>默认行为是精确匹配 state_dict 与元数据中的键。它通过向存储发出多个读取请求来处理重新分片，以满足加载要求。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#torch.distributed.checkpoint.LoadPlan" title="torch.distributed.checkpoint.planner.LoadPlan"><em>LoadPlan</em></a></p>
@@ -6029,8 +6024,7 @@ load requirements.</p>
 <li><p><strong>checkpoint_id</strong> (<em>Union</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>, </em><em>None</em><em>]</em>) – 此检查点实例的 ID。checkpoint_id 的含义取决于存储方式。它可以是文件夹或文件的路径。如果存储是键值存储，它也可以是一个键。（默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>）</p></li>
 <li><p><strong>storage_writer</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#torch.distributed.checkpoint.StorageWriter" title="torch.distributed.checkpoint.StorageWriter"><em>StorageWriter</em></a><em>]</em>) – 用于执行写入操作的 StorageWriter 实例。如果未指定，DCP 将根据 checkpoint_id 自动推断写入器。如果 checkpoint_id 也为 None，则会抛出异常。（默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>）</p></li>
 <li><p><strong>planner</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#torch.distributed.checkpoint.SavePlanner" title="torch.distributed.checkpoint.SavePlanner"><em>SavePlanner</em></a><em>]</em>) – SavePlanner 实例。如果未指定，将使用默认计划器。（默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>）</p></li>
-<li><p><strong>process_group</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="../distributed.html#torch.distributed.ProcessGroup" title="torch.distributed.ProcessGroup"><em>ProcessGroup</em></a><em>]</em>) – ProcessGroup to be used for cross-rank synchronization.
-(Default: <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p></li>
+<li><p><strong>process_group</strong>（<em>Optional</em><em>[</em><a class="reference internal" href="../distributed.html#torch.distributed.ProcessGroup" title="torch.distributed.ProcessGroup"><em>ProcessGroup</em></a><em>]</em>）– 用于跨 rank 同步的 ProcessGroup。（默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>）</p></li>
 <li><p><strong>no_dist</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，此函数将假定其意图是在单个 rank/进程上加载检查点。（默认值：<code class="docutils literal notranslate"><span class="pre">False</span></code>）</p></li>
 <li><p><strong>use_collectives</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 如果为 <code class="docutils literal notranslate"><span class="pre">False</span></code>，此函数将假定其意图是在不使用跨 rank 同步的情况下保存检查点。（默认值：<code class="docutils literal notranslate"><span class="pre">True</span></code>）此配置是实验性的，应谨慎使用。它会更改已保存检查点的格式，并且可能不具有向后兼容性。</p></li>
 </ul>
@@ -6079,8 +6073,7 @@ load requirements.</p>
 <li><p><strong>checkpoint_id</strong> (<em>Union</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>, </em><em>None</em><em>]</em>) – 此检查点实例的 ID。checkpoint_id 的含义取决于存储方式。它可以是文件夹或文件的路径。如果存储是键值存储，它也可以是一个键。（默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>）</p></li>
 <li><p><strong>storage_writer</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#torch.distributed.checkpoint.StorageWriter" title="torch.distributed.checkpoint.StorageWriter"><em>StorageWriter</em></a><em>]</em>) – 用于执行“暂存”和“保存”的 StorageWriter 实例。如果未指定，DCP 将根据 checkpoint_id 自动推断写入器。如果 checkpoint_id 也为 None，则会抛出异常。（默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>）</p></li>
 <li><p><strong>planner</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#torch.distributed.checkpoint.SavePlanner" title="torch.distributed.checkpoint.SavePlanner"><em>SavePlanner</em></a><em>]</em>) – SavePlanner 实例。如果未指定，将使用默认计划器。（默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>）</p></li>
-<li><p><strong>process_group</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="../distributed.html#torch.distributed.ProcessGroup" title="torch.distributed.ProcessGroup"><em>ProcessGroup</em></a><em>]</em>) – ProcessGroup to be used for cross-rank synchronization.
-(Default: <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p></li>
+<li><p><strong>process_group</strong>（<em>Optional</em><em>[</em><a class="reference internal" href="../distributed.html#torch.distributed.ProcessGroup" title="torch.distributed.ProcessGroup"><em>ProcessGroup</em></a><em>]</em>）– 用于跨 rank 同步的 ProcessGroup。（默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>）</p></li>
 <li><p><strong>async_checkpointer_type</strong> (<a class="reference internal" href="#torch.distributed.checkpoint.state_dict_saver.AsyncCheckpointerType" title="torch.distributed.checkpoint.state_dict_saver.AsyncCheckpointerType"><em>AsyncCheckpointerType</em></a>) – 是在单独的线程还是进程中执行检查点保存（默认值：<code class="docutils literal notranslate"><span class="pre">AsyncCheckpointerType.THREAD</span></code>）</p></li>
 <li><p><strong>async_stager</strong> (<a class="reference internal" href="#torch.distributed.checkpoint.staging.AsyncStager" title="torch.distributed.checkpoint.staging.AsyncStager"><em>AsyncStager</em></a>) – 提供暂存实现。如果 <code class="docutils literal notranslate"><span class="pre">storage_writer</span></code> 实现了 <code class="docutils literal notranslate"><span class="pre">AsyncStager</span></code> 且未提供 <code class="docutils literal notranslate"><span class="pre">async_stager</span></code>，则将使用 <code class="docutils literal notranslate"><span class="pre">storage_writer</span></code> 进行暂存。用户提供的暂存器仍归调用者所有，并应在保存最后一个检查点后关闭。</p></li>
 <li><p><strong>no_dist</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，此函数将假定其意图是在单个 rank/进程上保存检查点。（默认值：<code class="docutils literal notranslate"><span class="pre">False</span></code>）</p></li>
@@ -6121,7 +6114,7 @@ load requirements.</p>
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.checkpoint.state_dict_saver.</span></span><span class="sig-name descname"><span class="pre">save_state_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state_dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storage_writer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">process_group</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinator_rank</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">no_dist</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">planner</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/state_dict_saver.py#L59"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.checkpoint.state_dict_saver.save_state_dict" title="Link to this definition">#</a></dt>
 <dd><p>此方法已弃用。请切换到 'save'。</p>
 <div class="deprecated">
-<p><span class="versionmodified deprecated">Deprecated since version 2.2: </span>请改用 <a class="reference internal" href="#torch.distributed.checkpoint.state_dict_saver.save" title="torch.distributed.checkpoint.state_dict_saver.save"><code class="xref py py-func docutils literal notranslate"><span class="pre">save()</span></code></a>。</p>
+<p><span class="versionmodified deprecated">自 2.2 版起弃用：</span>请改用 <a class="reference internal" href="#torch.distributed.checkpoint.state_dict_saver.save" title="torch.distributed.checkpoint.state_dict_saver.save"><code class="xref py py-func docutils literal notranslate"><span class="pre">save()</span></code></a>。</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
@@ -6139,8 +6132,7 @@ load requirements.</p>
 <p>对于每个 <code class="docutils literal notranslate"><span class="pre">Stateful</span></code> 对象（同时具有 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 和 <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code>），load 将在尝试反序列化之前首先调用 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code>，然后在反序列化完成后调用 <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code>。对于每个非 <code class="docutils literal notranslate"><span class="pre">Stateful</span></code> 对象，load 将反序列化该对象，然后将其在 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 中替换为反序列化后的对象。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>All tensors in <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> must be allocated on their
-destination device <em>prior to</em> calling this function.</p>
+<p><code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 中的所有张量都必须在调用此函数<em>之前</em>分配到各自的目标设备上。</p>
 <p>所有非张量数据均使用 <cite>torch.load()</cite> 加载，并在 state_dict 上就地进行修改。</p>
 </div>
 <div class="admonition warning">
@@ -6154,8 +6146,7 @@ destination device <em>prior to</em> calling this function.</p>
 <li><p><strong>checkpoint_id</strong> (<em>Union</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a><em>, </em><em>None</em><em>]</em>) – 此检查点实例的 ID。checkpoint_id 的含义取决于存储方式。它可以是文件夹或文件的路径。如果存储是键值存储，它也可以是一个键。（默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>）</p></li>
 <li><p><strong>storage_reader</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#torch.distributed.checkpoint.StorageReader" title="torch.distributed.checkpoint.StorageReader"><em>StorageReader</em></a><em>]</em>) – 用于执行读取操作的 StorageWriter 实例。如果未指定，DCP 将根据 checkpoint_id 自动推断读取器。如果 checkpoint_id 也为 None，则会抛出异常。（默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>）</p></li>
 <li><p><strong>planner</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#torch.distributed.checkpoint.LoadPlanner" title="torch.distributed.checkpoint.LoadPlanner"><em>LoadPlanner</em></a><em>]</em>) – LoadPlanner 实例。如果未指定，将使用默认计划器。（默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>）</p></li>
-<li><p><strong>process_group</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="../distributed.html#torch.distributed.ProcessGroup" title="torch.distributed.ProcessGroup"><em>ProcessGroup</em></a><em>]</em>) – ProcessGroup to be used for cross-rank synchronization.
-(Default: <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p></li>
+<li><p><strong>process_group</strong>（<em>Optional</em><em>[</em><a class="reference internal" href="../distributed.html#torch.distributed.ProcessGroup" title="torch.distributed.ProcessGroup"><em>ProcessGroup</em></a><em>]</em>）– 用于跨 rank 同步的 ProcessGroup。（默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>）</p></li>
 <li><p><strong>no_dist</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，此函数将假定其意图是在不使用跨 rank 同步的情况下加载检查点。（默认值：<code class="docutils literal notranslate"><span class="pre">False</span></code>）</p></li>
 </ul>
 </dd>
@@ -6200,7 +6191,7 @@ destination device <em>prior to</em> calling this function.</p>
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.checkpoint.state_dict_loader.</span></span><span class="sig-name descname"><span class="pre">load_state_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state_dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storage_reader</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">process_group</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinator_rank</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">no_dist</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">planner</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/state_dict_loader.py#L31"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.checkpoint.state_dict_loader.load_state_dict" title="Link to this definition">#</a></dt>
 <dd><p>此方法已弃用。请切换到 'load'。</p>
 <div class="deprecated">
-<p><span class="versionmodified deprecated">Deprecated since version 2.2: </span>请改用 <a class="reference internal" href="#torch.distributed.checkpoint.state_dict_loader.load" title="torch.distributed.checkpoint.state_dict_loader.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">load()</span></code></a>。</p>
+<p><span class="versionmodified deprecated">自 2.2 版起弃用：</span>请改用 <a class="reference internal" href="#torch.distributed.checkpoint.state_dict_loader.load" title="torch.distributed.checkpoint.state_dict_loader.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">load()</span></code></a>。</p>
 </div>
 <dl class="field-list simple">
 </dl>
@@ -6310,11 +6301,7 @@ stager.close()  # Clean up all resources</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.staging.DefaultStager.stage">
 <span class="sig-name descname"><span class="pre">stage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state_dict</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/staging.py#L196"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.checkpoint.staging.DefaultStager.stage" title="Link to this definition">#</a></dt>
-<dd><p>This function is responsible for staging the state_dict.
-See class docstring for more details on staging.
-If use_async_staging is True, it will return a Future object that will be
-fulfilled when staging is complete.
-If use_async_staging is False, it will return the fully staged state_dict.</p>
+<dd><p>此函数负责暂存 state_dict。有关暂存的详细信息，请参阅类的文档字符串。如果 use_async_staging 为 True，则返回一个 Future 对象，它将在暂存完成时就绪。如果 use_async_staging 为 False，则返回已完成暂存的 state_dict。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>state_dict</strong> (<em>STATE_DICT_TYPE</em>) – 要被暂存的 state_dict。</p>
@@ -6419,7 +6406,7 @@ If use_async_staging is False, it will return the fully staged state_dict.</p>
 
 </dd></dl>
 
-<p>This <a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/torch/distributed/checkpoint/examples/fsdp_checkpoint_example.py">示例</a> shows how to use PyTorch Distributed Checkpoint to save a FSDP model.</p>
+<p>此<a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/torch/distributed/checkpoint/examples/fsdp_checkpoint_example.py">示例</a>展示了如何使用 PyTorch 分布式检查点保存 FSDP 模型。</p>
 <p>以下类型定义了在检查点保存期间使用的 IO 接口</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.StorageReader">
@@ -6475,7 +6462,7 @@ If use_async_staging is False, it will return the fully staged state_dict.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.StorageReader.read_data">
 <em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">plan</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">planner</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/storage.py#L259"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.checkpoint.StorageReader.read_data" title="Link to this definition">#</a></dt>
-<dd><p>Read all items from <code class="docutils literal notranslate"><span class="pre">plan</span></code> using <code class="docutils literal notranslate"><span class="pre">planner</span></code> to resolve the data.</p>
+<dd><p>读取 <code class="docutils literal notranslate"><span class="pre">plan</span></code> 中的所有项，使用 <code class="docutils literal notranslate"><span class="pre">planner</span></code> 解析数据。</p>
 <p>子类应当调用 <code class="docutils literal notranslate"><span class="pre">LoadPlanner::load_bytes</span></code>，将 BytesIO 对象反序列化到正确的位置。</p>
 <p>子类应当调用 <code class="docutils literal notranslate"><span class="pre">LoadPlanner::resolve_tensor</span></code>，以便访问其应当加载数据到的张量。</p>
 <p>合理安排所需的任何跨设备复制是 StorageLayer 的责任。</p>
@@ -6527,7 +6514,7 @@ If use_async_staging is False, it will return the fully staged state_dict.</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>metadata</strong> (<a class="reference internal" href="#torch.distributed.checkpoint.metadata.Metadata" title="torch.distributed.checkpoint.metadata.Metadata"><em>Metadata</em></a>) – The metadata schema to use.</p></li>
+<li><p><strong>metadata</strong>（<a class="reference internal" href="#torch.distributed.checkpoint.metadata.Metadata" title="torch.distributed.checkpoint.metadata.Metadata"><em>Metadata</em></a>）– 要使用的元数据模式。</p></li>
 <li><p><strong>is_coordinator</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 此实例是否负责协调检查点。</p></li>
 </ul>
 </dd>
@@ -6569,8 +6556,8 @@ If use_async_staging is False, it will return the fully staged state_dict.</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>metadata</strong> (<a class="reference internal" href="#torch.distributed.checkpoint.metadata.Metadata" title="torch.distributed.checkpoint.metadata.Metadata"><em>Metadata</em></a>) – metadata for the new checkpoint</p></li>
-<li><p><strong>results</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference internal" href="#torch.distributed.checkpoint.storage.WriteResult" title="torch.distributed.checkpoint.storage.WriteResult"><em>WriteResult</em></a><em>]</em><em>]</em>) – A list of WriteResults from all ranks.</p></li>
+<li><p><strong>metadata</strong>（<a class="reference internal" href="#torch.distributed.checkpoint.metadata.Metadata" title="torch.distributed.checkpoint.metadata.Metadata"><em>Metadata</em></a>）– 新检查点的元数据</p></li>
+<li><p><strong>results</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference internal" href="#torch.distributed.checkpoint.storage.WriteResult" title="torch.distributed.checkpoint.storage.WriteResult"><em>WriteResult</em></a><em>]</em><em>]</em>）– 来自所有 rank 的 WriteResult 列表。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
@@ -6667,7 +6654,7 @@ If use_async_staging is False, it will return the fully staged state_dict.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.StorageWriter.write_data">
 <em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">write_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">plan</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">planner</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/storage.py#L107"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.checkpoint.StorageWriter.write_data" title="Link to this definition">#</a></dt>
-<dd><p>Write all items from <code class="docutils literal notranslate"><span class="pre">plan</span></code> using <code class="docutils literal notranslate"><span class="pre">planner</span></code> to resolve the data.</p>
+<dd><p>写入 <code class="docutils literal notranslate"><span class="pre">plan</span></code> 中的所有项，使用 <code class="docutils literal notranslate"><span class="pre">planner</span></code> 解析数据。</p>
 <p>子类应当对计划中的每个项调用 <code class="docutils literal notranslate"><span class="pre">SavePlanner::resolve_data</span></code>，以获取对要写入的底层对象的访问权。</p>
 <p>由于调用 <cite>resolve_data</cite> 可能会分配内存，因此子类应延迟调用它。对于张量，请进行以下假设：</p>
 <ul class="simple">
@@ -6699,17 +6686,17 @@ If use_async_staging is False, it will return the fully staged state_dict.</p>
 </dl>
 </dd></dl>
 
-<p>Failures on any rank during save or load are raised as:</p>
+<p>保存或加载期间任何 rank 上的故障都会引发以下异常：</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.api.CheckpointException">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.checkpoint.api.</span></span><span class="sig-name descname"><span class="pre">CheckpointException</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">msg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">failures</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/api.py#L30"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.checkpoint.api.CheckpointException" title="Link to this definition">#</a></dt>
-<dd><p>Exception raised if failure was detected as part of a checkpoint load or save.</p>
+<dd><p>加载或保存检查点时检测到故障所引发的异常。</p>
 <dl class="field-list simple">
 </dl>
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.api.CheckpointException.failures">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">failures</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#BaseException" title="(in Python v3.15)"><span class="pre">BaseException</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/traceback.html#traceback.StackSummary" title="(in Python v3.15)"><span class="pre">StackSummary</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#torch.distributed.checkpoint.api.CheckpointException.failures" title="Link to this definition">#</a></dt>
-<dd><p>Return a dictionary mapping node ranks to their associated exceptions in case of failure.</p>
+<dd><p>发生故障时，返回将节点 rank 映射到相应异常的字典。</p>
 </dd></dl>
 
 </dd></dl>
@@ -6718,7 +6705,7 @@ If use_async_staging is False, it will return the fully staged state_dict.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.metadata.Metadata">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.checkpoint.metadata.</span></span><span class="sig-name descname"><span class="pre">Metadata</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state_dict_metadata</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">planner_data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storage_data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">storage_meta</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">version</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/metadata.py#L153"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.checkpoint.metadata.Metadata" title="Link to this definition">#</a></dt>
-<dd><p>This class represents the metadata of the checkpoint.</p>
+<dd><p>此类表示检查点的元数据。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -6726,30 +6713,27 @@ If use_async_staging is False, it will return the fully staged state_dict.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.metadata.MetadataIndex">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.checkpoint.metadata.</span></span><span class="sig-name descname"><span class="pre">MetadataIndex</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fqn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/metadata.py#L169"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.checkpoint.metadata.MetadataIndex" title="Link to this definition">#</a></dt>
-<dd><p>This class represents a lookup key for items in a state dict or Metadata.</p>
+<dd><p>此类表示在状态字典或 Metadata 中查找条目所用的键。</p>
 <dl class="field-list simple">
 </dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.metadata.MetadataIndex.fqn">
 <span class="sig-name descname"><span class="pre">fqn</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></em><a class="headerlink" href="#torch.distributed.checkpoint.metadata.MetadataIndex.fqn" title="Link to this definition">#</a></dt>
-<dd><p>Fully Qualified Name of the object</p>
+<dd><p>对象的全限定名</p>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.metadata.MetadataIndex.index">
 <span class="sig-name descname"><span class="pre">index</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#torch.distributed.checkpoint.metadata.MetadataIndex.index" title="Link to this definition">#</a></dt>
-<dd><p>Index hint when searching for tensor chunk to speedup lookups (optional)</p>
-<p>A common representation of a sharded tensor is as a list of chunks so to
-find the index in such a list you need to linear search it.</p>
-<p>When constructing an instance of MetadataIndex that points to that list,
-one can provide the index as a hint and it will be probed first before
-the linear search and thus making it significantly faster.</p>
+<dd><p>搜索张量块时用于加快查找速度的索引提示（可选）</p>
+<p>分片张量通常表示为块列表，因此需要通过线性搜索在这样的列表中查找索引。</p>
+<p>构造指向该列表的 MetadataIndex 实例时，可以提供索引作为提示。在线性搜索之前会先尝试该索引，从而显著加快查找速度。</p>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.metadata.MetadataIndex.offset">
 <span class="sig-name descname"><span class="pre">offset</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="../size.html#torch.Size" title="torch.Size"><span class="pre">Size</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#torch.distributed.checkpoint.metadata.MetadataIndex.offset" title="Link to this definition">#</a></dt>
-<dd><p>If the object is a tensor, offset into the tensor we’re looking for</p>
+<dd><p>如果对象是张量，则为要查找的位置在张量中的偏移量</p>
 </dd></dl>
 
 </dd></dl>
@@ -6757,8 +6741,7 @@ the linear search and thus making it significantly faster.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.metadata.ChunkStorageMetadata">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.checkpoint.metadata.</span></span><span class="sig-name descname"><span class="pre">ChunkStorageMetadata</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">offsets</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sizes</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/metadata.py#L23"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.checkpoint.metadata.ChunkStorageMetadata" title="Link to this definition">#</a></dt>
-<dd><p>Each chunk is expected to have the same properties of the TensorStorageMetadata
-that includes it.</p>
+<dd><p>每个块都应与包含它的 TensorStorageMetadata 具有相同的属性。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -6822,9 +6805,7 @@ that includes it.</p>
 </dl>
 </li>
 <li><dl class="simple">
-<dt>resolve_tensor 和 commit_tensor - 在每个 rank 上被多次调用</dt><dd><p>They are called in pair for each Tensor value in state_dict. When
-<code class="docutils literal notranslate"><span class="pre">supports_batched_resolve</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>, a reader may resolve a batch
-of tensors before copying and committing them.</p>
+<dt>resolve_tensor 和 commit_tensor - 在每个 rank 上被多次调用</dt><dd><p>对于 state_dict 中的每个张量值，这两个方法都会成对调用。当 <code class="docutils literal notranslate"><span class="pre">supports_batched_resolve</span></code> 为 <code class="docutils literal notranslate"><span class="pre">True</span></code> 时，读取器可以先批量解析张量，再复制并提交这些张量。</p>
 </dd>
 </dl>
 </li>
@@ -6915,10 +6896,9 @@ of tensors before copying and committing them.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.LoadPlanner.load_bytes">
 <em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">load_bytes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">read_item</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/planner.py#L415"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.checkpoint.LoadPlanner.load_bytes" title="Link to this definition">#</a></dt>
-<dd><p>Load the item described by <code class="docutils literal notranslate"><span class="pre">read_item``and</span> <span class="pre">``value</span></code>.</p>
+<dd><p>加载由 <code class="docutils literal notranslate"><span class="pre">read_item``and</span> <span class="pre">``value</span></code> 描述的条目。</p>
 <p>此方法预计将就地修改底层的 state_dict。</p>
-<p>The contents of <code class="docutils literal notranslate"><span class="pre">value</span></code> are defined by the SavePlanner used to produce
-the checkpoint being loaded.</p>
+<p><code class="docutils literal notranslate"><span class="pre">value</span></code> 的内容由生成当前所加载检查点的 SavePlanner 定义。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -7106,9 +7086,8 @@ the checkpoint being loaded.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.SavePlanner.resolve_data">
 <em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">resolve_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">write_item</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/planner.py#L283"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.checkpoint.SavePlanner.resolve_data" title="Link to this definition">#</a></dt>
-<dd><p>Transform and prepare <code class="docutils literal notranslate"><span class="pre">write_item</span></code> from <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> for storage, ensuring idempotency and thread-safety.</p>
-<p>Lookup the object associated with <code class="docutils literal notranslate"><span class="pre">write_item</span></code> in <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> and apply any
-transformation (such as serialization) prior to the storage layer consuming it.</p>
+<dd><p>对 <code class="docutils literal notranslate"><span class="pre">write_item</span></code> 进行转换并为存储做好准备，其数据来自 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code>。此过程需保证幂等性和线程安全。</p>
+<p>查找与 <code class="docutils literal notranslate"><span class="pre">write_item</span></code> 关联的对象（位于 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 中），并在存储层使用该对象之前应用所需的转换（如序列化）。</p>
 <p>在每个 rank 上被调用多次，在最终的 SavePlan 中每个 WriteItem 至少被调用一次。</p>
 <p>此方法应该具有幂等性并且是线程安全的。StorageWriter 的实现可以根据需要自由调用它，不论调用得有多频繁。</p>
 <p>为了减少检查点保存所需的峰值内存，任何需要分配内存的转换都应该在此方法被调用时延迟执行。</p>
@@ -7249,40 +7228,30 @@ transformation (such as serialization) prior to the storage layer consuming it.<
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.fsspec_filesystem.FsspecWriter">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.checkpoint.fsspec_filesystem.</span></span><span class="sig-name descname"><span class="pre">FsspecWriter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">single_file_per_rank</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sync_files</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thread_count</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">per_thread_copy_ahead</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10000000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_staged_state_dict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">overwrite</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_extensions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">serialization_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">SerializationFormat.TORCH_SAVE</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/fsspec_filesystem.py#L116"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.checkpoint.fsspec_filesystem.FsspecWriter" title="Link to this definition">#</a></dt>
-<dd><p>Basic implementation of StorageWriter using fsspec.</p>
+<dd><p>使用 fsspec 的 StorageWriter 基本实现。</p>
 <p>此实现基于以下假设和简化：</p>
 <ul class="simple">
 <li><p>检查点路径是一个空的或不存在的目录。</p></li>
 <li><p>文件创建是原子性的。</p></li>
 </ul>
-<p>The checkpoint consist of one file per write request plus
-a <cite>.metadata</cite> file with the serialized metadata.</p>
+<p>检查点为每个写入请求包含一个文件，另有一个 <cite>.metadata</cite> 文件包含序列化后的元数据。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
 
-<p>Tensors that are not DTensor or ShardedTensor can be saved as shards of a global tensor by implementing:</p>
+<p>对于既不是 DTensor 也不是 ShardedTensor 的张量，可以通过实现以下协议将其保存为全局张量的分片：</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.protocol.CheckpointableTensor">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.checkpoint.protocol.</span></span><span class="sig-name descname"><span class="pre">CheckpointableTensor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/protocol.py#L13"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.checkpoint.protocol.CheckpointableTensor" title="Link to this definition">#</a></dt>
-<dd><p>Protocol fields for checkpointing a local tensor as global tensor shards.</p>
-<p>A tensor does not need to be wrapped or subclassed for DCP to checkpoint it
-as a shard. It can stay a regular local <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code>; implementing
-these fields is enough for DCP to map one or more slices of that tensor
-into a logical global tensor.</p>
+<dd><p>将本地张量作为全局张量分片保存到检查点的协议字段。</p>
+<p>DCP 无需对张量进行包装或为其创建子类，就能将它作为分片保存到检查点。它可以仍然是普通的本地 <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code>；只要实现这些字段，DCP 就能将该张量的一个或多个切片映射到逻辑全局张量中。</p>
 <dl class="field-list simple">
 <dt class="field-odd">变量<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>global_shape</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>...</em><em>]</em>) – Full logical tensor shape to write into checkpoint
-metadata; needed because <code class="docutils literal notranslate"><span class="pre">tensor.size()</span></code> is only the local buffer
-size.</p></li>
-<li><p><strong>global_offsets</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>...</em><em>]</em><em>, </em><em>...</em><em>]</em>) – Global start coordinate for each local shard; needed to
-name checkpoint chunks and match load requests by global offset.</p></li>
-<li><p><strong>local_offsets</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>...</em><em>]</em><em>, </em><em>...</em><em>]</em>) – Start coordinate for each local shard inside the local
-tensor; needed when one tensor stores multiple shards or includes
-padding.</p></li>
-<li><p><strong>local_sizes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>...</em><em>]</em><em>, </em><em>...</em><em>]</em>) – Shape of each local shard; needed to build checkpoint
-chunks and slice the local tensor during load.</p></li>
+<li><p><strong>global_shape</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>...</em><em>]</em>）– 要写入检查点元数据的完整逻辑张量形状；需要此字段是因为 <code class="docutils literal notranslate"><span class="pre">tensor.size()</span></code> 仅表示本地缓冲区大小。</p></li>
+<li><p><strong>global_offsets</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>...</em><em>]</em><em>, </em><em>...</em><em>]</em>）– 每个本地分片的全局起始坐标，用于命名检查点块以及按全局偏移量匹配加载请求。</p></li>
+<li><p><strong>local_offsets</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>...</em><em>]</em><em>, </em><em>...</em><em>]</em>）– 每个本地分片在本地张量内的起始坐标；当一个张量存储多个分片或包含填充时需要此字段。</p></li>
+<li><p><strong>local_sizes</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>...</em><em>]</em><em>, </em><em>...</em><em>]</em>）– 每个本地分片的形状，用于构建检查点块以及在加载期间对本地张量切片。</p></li>
 </ul>
 </dd>
 </dl>
@@ -7292,7 +7261,7 @@ chunks and slice the local tensor during load.</p></li>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.HuggingFaceStorageReader">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.checkpoint.</span></span><span class="sig-name descname"><span class="pre">HuggingFaceStorageReader</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thread_count</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/hf_storage.py#L206"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.checkpoint.HuggingFaceStorageReader" title="Link to this definition">#</a></dt>
-<dd><p>A reader that reads a checkpoint in the huggingface safetensors format.</p>
+<dd><p>读取 Hugging Face safetensors 格式检查点的读取器。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -7300,7 +7269,7 @@ chunks and slice the local tensor during load.</p></li>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.HuggingFaceStorageWriter">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.checkpoint.</span></span><span class="sig-name descname"><span class="pre">HuggingFaceStorageWriter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fqn_to_index_mapping</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thread_count</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">save_distributed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enable_consolidation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thread_count_consolidation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/hf_storage.py#L49"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.checkpoint.HuggingFaceStorageWriter" title="Link to this definition">#</a></dt>
-<dd><p>A writer that writes to storage in the huggingface safetensors format.</p>
+<dd><p>以 Hugging Face safetensors 格式写入存储的写入器。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -7308,20 +7277,9 @@ chunks and slice the local tensor during load.</p></li>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.checkpoint.QuantizedHuggingFaceStorageReader">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.checkpoint.</span></span><span class="sig-name descname"><span class="pre">QuantizedHuggingFaceStorageReader</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">thread_count</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">torch.float32</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">block_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">128</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/checkpoint/quantized_hf_storage.py#L26"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.checkpoint.QuantizedHuggingFaceStorageReader" title="Link to this definition">#</a></dt>
-<dd><p>Extension of HuggingFaceStorageReader that handles quantized tensors.
-Checkpoint should have the full tensor in a SafeTensor file. The quantized
-tensor should not be sharded across multiple files.</p>
-<p>This reader handles the dequantization of tensors during the read process,
-converting them from quantized blocks to full dequantized tensors before
-copying to the target tensor.</p>
-<p>Compressed-tensors MXFP4 checkpoints store each weight as an
-<code class="docutils literal notranslate"><span class="pre">X.weight_packed</span></code> / <code class="docutils literal notranslate"><span class="pre">X.weight_scale</span></code> pair. Load <code class="docutils literal notranslate"><span class="pre">X.weight_packed</span></code> to get
-the dequantized <code class="docutils literal notranslate"><span class="pre">[out,</span> <span class="pre">in]</span></code> tensor in <code class="docutils literal notranslate"><span class="pre">target_dtype</span></code>; <code class="docutils literal notranslate"><span class="pre">read_metadata</span></code>
-reports that shape and dtype for the key. A pair is treated as MXFP4 only
-when both tensors are uint8, <code class="docutils literal notranslate"><span class="pre">X.weight_packed</span></code> is 2D and a whole number of
-16-byte groups wide, and <code class="docutils literal notranslate"><span class="pre">X.weight_scale</span></code> has one scale per 32 values.
-Other pairs with these names, such as NVFP4 or int4 <code class="docutils literal notranslate"><span class="pre">pack-quantized</span></code>,
-load raw.</p>
+<dd><p>HuggingFaceStorageReader 的扩展，用于处理量化张量。检查点应将完整张量存放在一个 SafeTensor 文件中。量化张量不应分片存储在多个文件中。</p>
+<p>此读取器在读取过程中处理张量的反量化，先将量化块转换为完整的反量化张量，再复制到目标张量。</p>
+<p>Compressed-tensors MXFP4 检查点将每个权重存储为一个 <code class="docutils literal notranslate"><span class="pre">X.weight_packed</span></code> / <code class="docutils literal notranslate"><span class="pre">X.weight_scale</span></code> 对。加载 <code class="docutils literal notranslate"><span class="pre">X.weight_packed</span></code> 可得到反量化后的 <code class="docutils literal notranslate"><span class="pre">[out,</span> <span class="pre">in]</span></code> 张量，其数据类型为 <code class="docutils literal notranslate"><span class="pre">target_dtype</span></code>；<code class="docutils literal notranslate"><span class="pre">read_metadata</span></code> 会报告该键的这一形状和 dtype。只有当两个张量均为 uint8、<code class="docutils literal notranslate"><span class="pre">X.weight_packed</span></code> 为 2 维且宽度为 16 字节组的整数倍、<code class="docutils literal notranslate"><span class="pre">X.weight_scale</span></code> 每 32 个值对应一个缩放因子时，才会将该对视为 MXFP4。具有这些名称的其他张量对（如 NVFP4 或 int4 <code class="docutils literal notranslate"><span class="pre">pack-quantized</span></code>）按原样加载。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -7359,12 +7317,7 @@ load raw.</p>
 <dd><p>在 LoadPlanner 之上增加了多项功能的 DefaultLoadPlanner。</p>
 <p>具体来说，它增加了以下内容：</p>
 <p>flatten_state_dict: 处理具有嵌套字典的 state_dict flatten_sharded_tensors: 适用于 2D 并行模式中的 FSDP allow_partial_load: 如果为 False，则当某个键存在于 state_dict 中但不在检查点中时，会触发运行时错误。</p>
-<p><code class="docutils literal notranslate"><span class="pre">supports_batched_resolve</span></code> (default <code class="docutils literal notranslate"><span class="pre">True</span></code>) lets a reader resolve a
-batch of tensors before copying and committing them. That breaks a
-<code class="docutils literal notranslate"><span class="pre">resolve_tensor</span></code> that reuses one buffer across items, or a
-<code class="docutils literal notranslate"><span class="pre">commit_tensor</span></code> that expects to run right after its <code class="docutils literal notranslate"><span class="pre">resolve_tensor</span></code>,
-so a subclass that overrides either method defaults to <code class="docutils literal notranslate"><span class="pre">False</span></code>.
-Overrides that do neither can set it back to <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">supports_batched_resolve</span></code>（默认为 <code class="docutils literal notranslate"><span class="pre">True</span></code>）允许读取器先批量解析张量，再复制并提交这些张量。这会导致以下实现无法正常工作：在多个条目间复用同一缓冲区的 <code class="docutils literal notranslate"><span class="pre">resolve_tensor</span></code>，或要求在对应的解析操作后立即运行的 <code class="docutils literal notranslate"><span class="pre">commit_tensor</span></code>（即紧随 <code class="docutils literal notranslate"><span class="pre">resolve_tensor</span></code> 运行）。因此，重写任一方法的子类都默认为 <code class="docutils literal notranslate"><span class="pre">False</span></code>。如果重写的实现不存在这两种情况，可以将其重新设为 <code class="docutils literal notranslate"><span class="pre">True</span></code>。</p>
 <dl class="field-list simple">
 </dl>
 <dl class="py method">
@@ -7431,8 +7384,7 @@ Overrides that do neither can set it back to <code class="docutils literal notra
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>model</strong> (<a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><em>nn.Module</em></a>) – 模型的 nn.Module。</p></li>
 <li><p><strong>optimizers</strong> (<em>Union</em><em>[</em><em>None</em><em>, </em><a class="reference internal" href="../optim.html#torch.optim.Optimizer" title="torch.optim.Optimizer"><em>Optimizer</em></a><em>, </em><em>Iterable</em><em>[</em><a class="reference internal" href="../optim.html#torch.optim.Optimizer" title="torch.optim.Optimizer"><em>Optimizer</em></a><em>]</em><em>]</em>) – 用于优化 <code class="docutils literal notranslate"><span class="pre">model</span></code> 的优化器。</p></li>
-<li><p><strong>submodules</strong> (<em>deprecated</em>) – Optional[set[nn.Module]]: only return the model parameters
-that belong to the submodules.</p></li>
+<li><p><strong>submodules</strong>（<em>已弃用</em>）– Optional[set[nn.Module]]：仅返回属于这些子模块的模型参数。</p></li>
 <li><p><strong>options</strong> (<a class="reference internal" href="#torch.distributed.checkpoint.state_dict.StateDictOptions" title="torch.distributed.checkpoint.state_dict.StateDictOptions"><em>StateDictOptions</em></a>) – 用于控制应该如何返回模型 state_dict 和优化器 state_dict 的选项。详情请参见 <cite>StateDictOptions</cite>。</p></li>
 </ul>
 </dd>
@@ -7454,8 +7406,7 @@ that belong to the submodules.</p></li>
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>model</strong> (<a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><em>nn.Module</em></a>) – 模型的 nn.Module。</p></li>
-<li><p><strong>submodules</strong> (<em>deprecated</em>) – Optional[set[nn.Module]]: only return the model parameters
-that belong to the submodules.</p></li>
+<li><p><strong>submodules</strong>（<em>已弃用</em>）– Optional[set[nn.Module]]：仅返回属于这些子模块的模型参数。</p></li>
 <li><p><strong>options</strong> (<a class="reference internal" href="#torch.distributed.checkpoint.state_dict.StateDictOptions" title="torch.distributed.checkpoint.state_dict.StateDictOptions"><em>StateDictOptions</em></a>) – 用于控制应该如何返回模型 state_dict 和优化器 state_dict 的选项。详情请参见 <cite>StateDictOptions</cite>。</p></li>
 </ul>
 </dd>
@@ -7478,8 +7429,7 @@ that belong to the submodules.</p></li>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>model</strong> (<a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><em>nn.Module</em></a>) – 模型的 nn.Module。</p></li>
 <li><p><strong>optimizers</strong> (<em>Union</em><em>[</em><em>None</em><em>, </em><a class="reference internal" href="../optim.html#torch.optim.Optimizer" title="torch.optim.Optimizer"><em>Optimizer</em></a><em>, </em><em>Iterable</em><em>[</em><a class="reference internal" href="../optim.html#torch.optim.Optimizer" title="torch.optim.Optimizer"><em>Optimizer</em></a><em>]</em><em>]</em>) – 用于优化 <code class="docutils literal notranslate"><span class="pre">model</span></code> 的优化器。</p></li>
-<li><p><strong>submodules</strong> (<em>deprecated</em>) – Optional[set[nn.Module]]: only return the model parameters
-that belong to the submodules.</p></li>
+<li><p><strong>submodules</strong>（<em>已弃用</em>）– Optional[set[nn.Module]]：仅返回属于这些子模块的模型参数。</p></li>
 <li><p><strong>options</strong> (<a class="reference internal" href="#torch.distributed.checkpoint.state_dict.StateDictOptions" title="torch.distributed.checkpoint.state_dict.StateDictOptions"><em>StateDictOptions</em></a>) – 用于控制应该如何返回模型 state_dict 和优化器 state_dict 的选项。详情请参见 <cite>StateDictOptions</cite>。</p></li>
 </ul>
 </dd>
@@ -7586,8 +7536,7 @@ that belong to the submodules.</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">cpu_offload</span></code>: 将所有张量卸载到 CPU。为防止 CPU OOM，如果 <code class="docutils literal notranslate"><span class="pre">full_state_dict</span></code> 也为 True，则只有 rank0 会获取到 state_dict，其他所有的 rank 将获取到空的 state_dict。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">ignore_frozen_params</span></code>: 如果该值为 True，返回的 state_dict 将不包含任何冻结参数（即 <code class="docutils literal notranslate"><span class="pre">requires_grad</span></code> 为 False 的参数）。默认值为 False。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">keep_submodule_prefixes</span></code>（已弃用）: 当 <code class="docutils literal notranslate"><span class="pre">submodules</span></code> 不为 None 时，此选项指示是否保留 state_dict 键中的子模块前缀。例如，如果子模块是 <code class="docutils literal notranslate"><span class="pre">module.pretrain</span></code>，并且参数的完整 FQN 是 <code class="docutils literal notranslate"><span class="pre">pretrain.layer1.weight</span></code>。当此选项为 True 时，返回的 state_dict 中参数的键将是 <code class="docutils literal notranslate"><span class="pre">pretrain.layer1.weight</span></code>。如果该选项为 False，键将为 <code class="docutils literal notranslate"><span class="pre">layer1.weight</span></code>。请注意，如果 <code class="docutils literal notranslate"><span class="pre">keep_submodule_prefixes</span></code> 为 False，可能会有冲突的 FQN，因此在 <code class="docutils literal notranslate"><span class="pre">submodules</span></code> 中应该只有一个子模块。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">strict</span></code>: the <code class="docutils literal notranslate"><span class="pre">strict</span></code> option when <code class="docutils literal notranslate"><span class="pre">set_state_dict</span></code> calls
-model.load_state_dict().</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">strict</span></code>：选项 <code class="docutils literal notranslate"><span class="pre">strict</span></code>，用于 <code class="docutils literal notranslate"><span class="pre">set_state_dict</span></code> 调用 model.load_state_dict() 时。</p></li>
 <li><dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">broadcast_from_rank0</span></code>: 当该选项为 True 时，rank0 应该接收一个</dt><dd><p>完整的 state_dict，并逐一将 state_dict/ optim_state_dict 中的张量广播（broadcast）到其他 rank。其他 rank 将接收到张量并根据模型和优化器中的本地分片（local shards）进行分片。使用此选项时，必须将 <code class="docutils literal notranslate"><span class="pre">full_state_dict</span></code> 设置为 True。该选项目前仅支持 DTensor，而不支持遗留的 ShardedTensor。</p>
 </dd>

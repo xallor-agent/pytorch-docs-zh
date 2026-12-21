@@ -209,7 +209,7 @@ def write_page(site: Path) -> Path:
     if not replaced:
         page += assets
     out = site / "search.html"
-    out.write_text(page, encoding="utf-8")
+    out.write_text(page, encoding="utf-8", newline="\n")
     return out
 
 

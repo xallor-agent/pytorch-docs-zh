@@ -2352,11 +2352,11 @@ document.write(`
 <h2><strong>背景</strong><a class="headerlink" href="#background" title="Link to this heading">#</a></h2>
 <section id="cudagraph">
 <h3>CUDAGraph<a class="headerlink" href="#cudagraph" title="Link to this heading">#</a></h3>
-<p>For a longer background on CUDAGraphs, read <a class="reference external" href="https://pytorch.org/blog/accelerating-pytorch-with-cuda-graphs/">通过 CUDAGraph 加速 PyTorch</a>.</p>
-<p><a class="reference external" href="https://developer.nvidia.com/blog/cuda-10-features-revealed/">CUDA 图 (CUDA Graphs)</a>, which made its debut in CUDA 10, let a series of CUDA kernels to be defined and encapsulated as a single unit, i.e., a graph of operations, rather than a sequence of individually-launched operations. It provides a mechanism to launch multiple GPU operations through a single CPU operation, and hence reduces the launching overheads.</p>
+<p>有关 CUDAGraph 的更多背景信息，请阅读<a class="reference external" href="https://pytorch.org/blog/accelerating-pytorch-with-cuda-graphs/">通过 CUDAGraph 加速 PyTorch</a>。</p>
+<p><a class="reference external" href="https://developer.nvidia.com/blog/cuda-10-features-revealed/">CUDA 图 (CUDA Graphs)</a> 首次在 CUDA 10 中亮相，允许将一系列 CUDA 内核定义并封装为一个整体，即一张操作图，而非一系列单独启动的操作。它提供了一种通过一次 CPU 操作启动多个 GPU 操作的机制，从而降低启动开销。</p>
 <p>CUDA 图可以带来巨大的加速，特别是对于 CPU 开销高或计算量小的模型。但由于要求使用相同的参数、依赖项和内存地址来运行相同的内核，因此存在许多限制。</p>
 <ul class="simple">
-<li><p>Arbitrary Control Flow is not possible (However, control flow expressed via <code class="docutils literal notranslate"><span class="pre">torch.cond()</span></code> can be captured in a CUDA Graph. See <a class="reference internal" href="../../notes/cuda.html#graph-data-dependent-control-flow"><span class="std std-ref">数据依赖的控制流</span></a>.)</p></li>
+<li><p>不支持任意控制流（不过，可以在 CUDA 图中捕获通过 <code class="docutils literal notranslate"><span class="pre">torch.cond()</span></code> 表达的控制流。请参阅<a class="reference internal" href="../../notes/cuda.html#graph-data-dependent-control-flow"><span class="std std-ref">数据依赖的控制流</span></a>。）</p></li>
 <li><p>会触发主机到设备同步（例如 .item()）的内核会报错</p></li>
 <li><p>内核的所有输入参数都固定为它们被录制时的值</p></li>
 <li><p>CUDA 内存地址是固定的，但这些地址处的内存值可以改变</p></li>
@@ -2365,13 +2365,13 @@ document.write(`
 </section>
 <section id="pytorch-cudagraph-integration">
 <h3>PyTorch CUDAGraph 集成<a class="headerlink" href="#pytorch-cudagraph-integration" title="Link to this heading">#</a></h3>
-<p>PyTorch provides a <a class="reference external" href="https://pytorch.org/docs/stable/generated/torch.cuda.CUDAGraph.html">便捷包装器</a> around CUDAGraphs that handles a couple of tricky interactions with PyTorch’s caching allocator.</p>
+<p>PyTorch 为 CUDAGraph 提供了一个<a class="reference external" href="https://pytorch.org/docs/stable/generated/torch.cuda.CUDAGraph.html">便捷包装器</a>，用来处理与 PyTorch 缓存分配器之间的一些棘手交互。</p>
 <p>CachingAllocator 为所有新分配使用一个单独的内存池。在 CUDAGraph 录制期间，内存的记账、分配和释放与 eager 模式下完全相同。在回放时，只调用内核，分配器不做任何更改。在初始录制之后，分配器并不知道用户程序中正在活跃使用哪些内存。</p>
 <p>如果在 eager 分配和 cudagraph 分配中都分配了大量内存，那么在这两者之间使用分离的内存池可能会增加程序的内存占用。</p>
 </section>
 <section id="make-graphed-callables">
 <h3>使可调用对象图化 (Make Graphed Callables)<a class="headerlink" href="#make-graphed-callables" title="Link to this heading">#</a></h3>
-<p><a class="reference external" href="https://pytorch.org/docs/stable/generated/torch.cuda.make_graphed_callables.html">Make Graphed Callables</a> 是一种 PyTorch 抽象，用于在一系列可调用对象之间共享单个内存池。图化可调用对象利用了在录制 CUDA 图时由缓存分配器对内存进行精确记账的特点，从而在不同的 CUDA 图录制之间安全地共享内存。在每次调用中，输出都作为活动内存被保留，以防止一个可调用对象覆盖另一个对象的活动内存。图化可调用对象只能按单一顺序调用；第一次运行的内存地址会固化到第二次中，以此类推。</p>
+<p><a class="reference external" href="https://pytorch.org/docs/stable/generated/torch.cuda.make_graphed_callables.html">使可调用对象图化</a> 是一种 PyTorch 抽象，用于在一系列可调用对象之间共享单个内存池。图化可调用对象利用了在录制 CUDA 图时由缓存分配器对内存进行精确记账的特点，从而在不同的 CUDA 图录制之间安全地共享内存。在每次调用中，输出都作为活动内存被保留，以防止一个可调用对象覆盖另一个对象的活动内存。图化可调用对象只能按单一顺序调用；第一次运行的内存地址会固化到第二次中，以此类推。</p>
 </section>
 <section id="torchdynamo-previous-cuda-graphs-integration">
 <h3>TorchDynamo 以前的 CUDA 图集成<a class="headerlink" href="#torchdynamo-previous-cuda-graphs-integration" title="Link to this heading">#</a></h3>
@@ -2435,19 +2435,11 @@ document.write(`
 <p>输入就地修改函数通常给 CUDAGraph 树带来挑战。由于 CUDAGraph 的静态 CUDA 内存地址要求，对于每个输入张量 x，CUDAGraph 树可能会分配一个静态内存地址 x’。在执行期间，CUDAGraph 树首先将输入张量 x 复制到静态内存地址 x’，然后回放记录的 CUDAGraph。对于输入就地修改函数，x’ 会被就地更新，但这不会体现在输入张量 x 上，因为 x 和 x’ 位于不同的 CUDA 内存地址。</p>
 <p>对输入就地修改函数进行更仔细的观察可以发现，存在三种类型的输入</p>
 <ul class="simple">
-<li><p><strong>来自 eager 的输入</strong>: These tensors we assume will vary input tensor addresses from
-execution to execution. Because cudagraphs freeze memory addresses, we need to copy these
-inputs to a static address tensor prior to graph recording and execution.</p></li>
-<li><p><strong>参数和缓冲区 (Parameters and buffers)</strong>: These tensors we assume (and runtime-check) have the same tensor
-addresses on every execution. We do not need to copy over their contents because the recorded
-memory address will be the same as the executed memory address.</p></li>
-<li><p><strong>来自先前 CUDAGraph 树输出的张量</strong>: Because the output tensor addresses
-of a cudagraph are fixed, if we run CUDAGraph1, then run CUDAGraph2, the inputs which came from
-CUDAGraph1 into CUDAGraph2 will have a fixed memory address. These inputs, like parameters and
-buffers, do not require copying over to a static address tensor. We check to make sure that
-these inputs are stable at runtime, and if they’re not we will re-record.</p></li>
+<li><p><strong>来自即时执行模式的输入</strong>：我们假设这些输入张量的地址每次执行时都可能不同。由于 CUDA 图会固定内存地址，因此需要在记录和执行图之前将这些输入复制到地址固定的张量中。</p></li>
+<li><p><strong>参数和缓冲区 (Parameters and buffers)</strong>：我们假设这些张量每次执行时的地址都相同（并在运行时检查）。由于记录的内存地址与执行时的内存地址相同，因此无需复制其内容。</p></li>
+<li><p><strong>来自先前 CUDAGraph 树输出的张量</strong>：由于 CUDA 图的输出张量地址固定，如果先运行 CUDAGraph1，再运行 CUDAGraph2，那么从 CUDAGraph1 传入 CUDAGraph2 的输入就会有固定的内存地址。与参数和缓冲区一样，这些输入也无需复制到地址固定的张量中。我们会在运行时检查这些输入是否稳定，如果不稳定，就会重新记录。</p></li>
 </ul>
-<p>CUDAGraph 树支持对参数、缓冲区以及来自先前 CUDAGraph 树输出的张量进行就地修改。对于来自 eager 输入的就地修改，CUDAGraph 树将在不使用 CUDAGraph 的情况下运行该函数，并发出 <em>skipping due to mutated inputs</em>（由于修改了输入而跳过）的日志。以下示例显示了 CUDAGraph 树对先前 CUDAGraph 树输出张量的支持。</p>
+<p>CUDAGraph 树支持修改以下输入：参数、缓冲区，以及先前由 CUDAGraph 树输出的张量。对于来自即时执行模式的输入，若函数修改这些输入，CUDAGraph 树将在不使用 CUDAGraph 的情况下运行该函数，并输出“<em>因输入被修改而跳过</em>”日志。以下示例展示了 CUDAGraph 树对先前由其输出的张量的支持。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="nd">@torch</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"reduce-overhead"</span><span class="p">)</span>
@@ -2489,15 +2481,7 @@ these inputs are stable at runtime, and if they’re not we will re-record.</p><
 </section>
 <section id="dynamic-shape-support">
 <h3>动态形状支持<a class="headerlink" href="#dynamic-shape-support" title="Link to this heading">#</a></h3>
-<p><a class="reference external" href="https://pytorch.org/docs/stable/torch.compiler_dynamic_shapes.html">动态形状 (Dynamic shape)</a>
-means that an input tensor has different shapes across function calls. Since CUDAGraph
-requires fixed tensor addresses, CUDAGraph Trees re-record CUDAGraph for every unique
-shape of an input tensor. This leads to multiple CUDAGraphs for a single inductor graph.
-When there are limited shapes (e.g., batch sizes in inference), it is profitable to
-re-record CUDAGraphs. However, if input tensor shapes change frequently or even on
-every invocation, re-recording CUDAGraph may not be profitable. Nvidia uses 64 KB of
-device memory per kernel launch in CUDAGraph, up until CUDA 12.4 and Driver Version 550+.
-This memory cost can be significant with many CUDAGraph re-recordings.</p>
+<p><a class="reference external" href="https://pytorch.org/docs/stable/torch.compiler_dynamic_shapes.html">动态形状 (Dynamic shape)</a>是指输入张量在不同的函数调用中具有不同的形状。由于 CUDAGraph 要求张量地址固定，CUDAGraph 树会为输入张量的每种不同形状重新记录 CUDAGraph。因此，一张 Inductor 图会对应多张 CUDAGraph。当形状种类有限时（如推理时的批次大小），重新记录 CUDAGraph 是划算的。不过，如果输入张量的形状频繁变化，甚至每次调用都变化，重新记录 CUDAGraph 就可能得不偿失。在 CUDA 12.4 和驱动程序版本 550+ 之前，Nvidia 在 CUDAGraph 中每启动一个内核都会占用 64 KB 设备内存。多次重新记录 CUDAGraph 时，这部分内存开销可能相当可观。</p>
 <p>对于输入张量形状频繁变化的函数，我们建议将输入张量填充（pad）为几个固定的张量形状，以便仍然能够享受 CUDAGraph 的好处。此外，设置 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/torch/_inductor/config.py#L653">torch._inductor.config.triton.cudagraph_skip_dynamic_graphs=True</a> 允许跳过对具有动态形状输入的函数进行 CUDAGraph 化，而仅对具有静态输入张量形状的函数进行 CUDAGraph 化。</p>
 </section>
 <section id="nccl-support">
@@ -2516,23 +2500,12 @@ This memory cost can be significant with many CUDAGraph re-recordings.</p>
 <h3>跳过 CUDAGraph 的原因<a class="headerlink" href="#reasons-for-skipping-cudagraph" title="Link to this heading">#</a></h3>
 <p>由于 CUDAGraph 具有静态输入张量地址和不支持 CPU 算子等要求，CUDAGraph 树会检查函数是否满足这些要求，并可能在必要时跳过 CUDAGraph。在这里，我们列出了跳过 CUDAGraph 的常见原因。</p>
 <ul class="simple">
-<li><p><strong>输入就地修改</strong>: CUDAGraph Trees skip functions that in-place mutates eager input.
-In-place mutating parameters and buffers, or output tensors from CUDAGraph Tree managed
-functions are still supported. Please see <em>Input Mutation Support</em> section for more details.</p></li>
-<li><p><strong>CPU 算子</strong>: Functions containing CPU operator are skipped. Please split the
-function into multiple functions and apply CUDAGraph Trees on functions with only GPU operators.</p></li>
-<li><p><strong>多设备算子</strong>: A function is skipped if it contains operators on multiple
-devices. Currently, CUDAGraph is applied on a per-device basis. Please use supported
-libraries such as NCCL for cross-device communication. Please see <em>NCCL Support</em>
-section for more details.</p></li>
-<li><p><strong>Free unbacked symbols（未绑定符号）</strong>: Free unbacked symbols usually happen during
-<a class="reference external" href="https://pytorch.org/docs/stable/torch.compiler_dynamic_shapes.html">动态形状</a>.
-CUDAGraph Trees currently record a CUDAGraph for every unique input tensor shapes.
-Please see <em>Dynamic Shape Support</em> for more details.</p></li>
-<li><p><strong>对 CUDAGraph 不安全的自定义算子</strong>: Some custom ops may include cudagraph unsafe ops, which causes cudagraph to be skipped. Please see <em>CUDAGraph Unsafe Custom Ops</em> for more details.</p></li>
-<li><p><strong>不兼容的算子</strong>: CUDAGraph Trees skip a function if it contain incompatible
-operators. Please replace these operators in a function with supported operators. We
-show an exhaustive list of incompatible operators:</p></li>
+<li><p><strong>输入就地修改</strong>：CUDAGraph 树会跳过原地修改即时执行模式输入的函数。仍然支持原地修改参数和缓冲区，以及由 CUDAGraph 树管理的函数的输出张量。详情请参阅“<em>对输入修改的支持</em>”一节。</p></li>
+<li><p><strong>CPU 算子</strong>：会跳过包含 CPU 算子的函数。请将函数拆分为多个函数，并对仅包含 GPU 算子的函数应用 CUDAGraph 树。</p></li>
+<li><p><strong>多设备算子</strong>：如果函数包含在多个设备上运行的算子，就会跳过该函数。目前，CUDAGraph 按设备分别应用。请使用 NCCL 等受支持的库进行跨设备通信。详情请参阅“<em>对 NCCL 的支持</em>”一节。</p></li>
+<li><p><strong>未绑定的自由符号</strong>：未绑定的自由符号通常出现在使用<a class="reference external" href="https://pytorch.org/docs/stable/torch.compiler_dynamic_shapes.html">动态形状</a>时。CUDAGraph 树目前会为每种不同的输入张量形状记录一张 CUDAGraph。详情请参阅“<em>对动态形状的支持</em>”。</p></li>
+<li><p><strong>对 CUDAGraph 不安全的自定义算子</strong>：某些自定义算子可能包含对 CUDA 图不安全的算子，导致跳过 CUDA 图。详情请参阅“<em>对 CUDAGraph 不安全的自定义算子</em>”。</p></li>
+<li><p><strong>不兼容的算子</strong>：如果函数包含不兼容的算子，CUDAGraph 树就会跳过该函数。请将函数中的这些算子替换为受支持的算子。以下列出了所有不兼容的算子：</p></li>
 </ul>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">aten</span><span class="o">.</span><span class="n">_fused_moving_avg_obs_fq_helper</span><span class="o">.</span><span class="n">default</span>
 <span class="n">aten</span><span class="o">.</span><span class="n">_fused_moving_avg_obs_fq_helper_functional</span><span class="o">.</span><span class="n">default</span>
@@ -2560,7 +2533,7 @@ show an exhaustive list of incompatible operators:</p></li>
 </section>
 <section id="cudagraph-unsafe-custom-ops">
 <h3>对 CUDAGraph 不安全的自定义算子<a class="headerlink" href="#cudagraph-unsafe-custom-ops" title="Link to this heading">#</a></h3>
-<p>Custom ops are assumed to be safe for CUDAGraph by default. However, some custom ops may include unsupported ops such as cpu ops. Since custom op are treated as black boxes by the compiler, users must explicitly mark these ops as unsafe for CUDAGraph by setting the <code class="docutils literal notranslate"><span class="pre">torch._C.Tag.cudagraph_unsafe</span></code> tag, as demonstrated in the example below. When a function contains cudagraph-unsafe custom ops, it will be skipped by CUDAGraph unless <em>CUDAGraph 分区 (CUDAGraph partition)</em> is enabled.</p>
+<p>默认情况下，系统假定自定义算子对 CUDAGraph 是安全的。不过，某些自定义算子可能包含 CPU 算子等不受支持的算子。由于编译器将自定义算子视为黑盒，因此用户必须设置 <code class="docutils literal notranslate"><span class="pre">torch._C.Tag.cudagraph_unsafe</span></code> 标签，将这类算子显式标记为对 CUDAGraph 不安全，如下例所示。如果函数包含对 CUDA 图不安全的自定义算子，CUDAGraph 就会跳过该函数，除非已启用 <em>CUDAGraph 分区 (CUDAGraph partition)</em>。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@torch</span><span class="o">.</span><span class="n">library</span><span class="o">.</span><span class="n">custom_op</span><span class="p">(</span>
     <span class="s2">"mylib::modify"</span><span class="p">,</span>
     <span class="n">mutates_args</span><span class="o">=</span><span class="p">(),</span>
@@ -2591,11 +2564,11 @@ show an exhaustive list of incompatible operators:</p></li>
 </div>
 <p>目前，CUDAGraph 分区支持分离以下类型的算子</p>
 <ul class="simple">
-<li><p><strong>非 GPU 算子</strong>: Popular examples include computation on cpu tensors.</p></li>
-<li><p><strong>设备复制算子</strong>: Data transfers between devices, such as the <code class="docutils literal notranslate"><span class="pre">y1.cpu()</span></code> in the example above.</p></li>
-<li><p><strong>控制流算子</strong>: <a class="reference external" href="https://docs.pytorch.org/docs/stable/cond.html">控制流算子</a> are split off since they are not yet supported by CUDAGraph.</p></li>
-<li><p><strong>对 CUDAGraph 不安全的自定义算子</strong>: Custom ops tagged with <code class="docutils literal notranslate"><span class="pre">torch._C.Tag.cudagraph_unsafe</span></code> are split off. See <em>CUDAGraph Unsafe Custom Ops</em> section for details.</p></li>
-<li><p><strong>Unbacked Symints (未绑定的符号整数)</strong>: Please refer to <em>Dynamic Shape Support</em> section for more information.</p></li>
+<li><p><strong>非 GPU 算子</strong>：常见示例包括在 CPU 张量上进行的计算。</p></li>
+<li><p><strong>设备复制算子</strong>：在设备间传输数据，例如上例中的 <code class="docutils literal notranslate"><span class="pre">y1.cpu()</span></code>。</p></li>
+<li><p><strong>控制流算子</strong>：<a class="reference external" href="https://docs.pytorch.org/docs/stable/cond.html">控制流算子</a>会被单独拆分出来，因为 CUDAGraph 尚不支持这些算子。</p></li>
+<li><p><strong>对 CUDAGraph 不安全的自定义算子</strong>：带有 <code class="docutils literal notranslate"><span class="pre">torch._C.Tag.cudagraph_unsafe</span></code> 标签的自定义算子会被单独拆分出来。详情请参阅“<em>对 CUDAGraph 不安全的自定义算子</em>”一节。</p></li>
+<li><p><strong>Unbacked Symints (未绑定的符号整数)</strong>：更多信息请参阅“<em>对动态形状的支持</em>”一节。</p></li>
 </ul>
 </section>
 <section id="limitations">

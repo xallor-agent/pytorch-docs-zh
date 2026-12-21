@@ -6892,7 +6892,7 @@ document.write(`
 <span class="sig-name descname"><span class="pre">delete_all_unused_submodules</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/graph_module.py#L857"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.GraphModule.delete_all_unused_submodules" title="Link to this definition">#</a></dt>
 <dd><p>从 <code class="docutils literal notranslate"><span class="pre">self</span></code> 中删除所有未使用的子模块。</p>
 <p>如果满足以下任一条件，则认为模块“已使用”：1. 它包含已使用的子模块；2. 其 forward 由 <code class="docutils literal notranslate"><span class="pre">call_module</span></code> 节点直接调用，或由 <code class="docutils literal notranslate"><span class="pre">get_attr</span></code> 节点读取（例如高阶算子的主体）；3. 其非 Module 属性由 <code class="docutils literal notranslate"><span class="pre">get_attr</span></code> 节点使用。</p>
-<p>The submodules of a module that a node calls or reads are used too.</p>
+<p>节点调用或读取某个模块时，该模块的子模块也会被视为已使用。</p>
 <p>调用此方法可以清理 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>，而不需要在每个未使用的子模块上手动调用 <code class="docutils literal notranslate"><span class="pre">delete_submodule</span></code>。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
@@ -6931,7 +6931,7 @@ document.write(`
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.fx.GraphModule.graph">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">graph</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference internal" href="#torch.fx.Graph" title="torch.fx.graph.Graph"><span class="pre">Graph</span></a></em><a class="headerlink" href="#torch.fx.GraphModule.graph" title="Link to this definition">#</a></dt>
-<dd><p>Return the <code class="docutils literal notranslate"><span class="pre">Graph</span></code> underlying this <code class="docutils literal notranslate"><span class="pre">GraphModule</span></code></p>
+<dd><p>返回底层的 <code class="docutils literal notranslate"><span class="pre">Graph</span></code>，即当前 <code class="docutils literal notranslate"><span class="pre">GraphModule</span></code> 所对应的图。</p>
 </dd></dl>
 
 <dl class="py method">
@@ -6971,7 +6971,7 @@ document.write(`
 <dt class="sig sig-object py" id="torch.fx.GraphModule.to_folder">
 <span class="sig-name descname"><span class="pre">to_folder</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">folder</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">module_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'FxModule'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/graph_module.py#L690"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.GraphModule.to_folder" title="Link to this definition">#</a></dt>
 <dd><dl>
-<dt>Dumps out module to <code class="docutils literal notranslate"><span class="pre">folder</span></code> with <code class="docutils literal notranslate"><span class="pre">module_name</span></code> so that it can be</dt><dd><p><code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">&lt;folder&gt;</span> <span class="pre">import</span> <span class="pre">&lt;module_name&gt;</span></code> 来导入</p>
+<dt>将模块导出到 <code class="docutils literal notranslate"><span class="pre">folder</span></code>，名称为 <code class="docutils literal notranslate"><span class="pre">module_name</span></code>，以便按以下方式导入：</dt><dd><p><code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">&lt;folder&gt;</span> <span class="pre">import</span> <span class="pre">&lt;module_name&gt;</span></code></p>
 <p>参数</p>
 <blockquote>
 <div><p>folder (Union[str, os.PathLike])：要将代码写入到的文件夹</p>
@@ -7053,8 +7053,7 @@ document.write(`
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.fx.Graph.call_function">
 <span class="sig-name descname"><span class="pre">call_function</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">the_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type_expr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/graph.py#L1966"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.Graph.call_function" title="Link to this definition">#</a></dt>
-<dd><p>Insert a <code class="docutils literal notranslate"><span class="pre">call_function</span></code> <code class="docutils literal notranslate"><span class="pre">Node</span></code> into the <code class="docutils literal notranslate"><span class="pre">Graph</span></code>. A <code class="docutils literal notranslate"><span class="pre">call_function</span></code> node
-represents a call to a Python callable, specified by <code class="docutils literal notranslate"><span class="pre">the_function</span></code>.</p>
+<dd><p>插入一个 <code class="docutils literal notranslate"><span class="pre">call_function</span></code> 类型的 <code class="docutils literal notranslate"><span class="pre">Node</span></code>，目标图为 <code class="docutils literal notranslate"><span class="pre">Graph</span></code>。<code class="docutils literal notranslate"><span class="pre">call_function</span></code> 节点表示调用由 <code class="docutils literal notranslate"><span class="pre">the_function</span></code> 指定的 Python 可调用对象。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -7085,16 +7084,12 @@ represents a call to a Python callable, specified by <code class="docutils liter
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.fx.Graph.call_method">
 <span class="sig-name descname"><span class="pre">call_method</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">method_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type_expr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/graph.py#L1927"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.Graph.call_method" title="Link to this definition">#</a></dt>
-<dd><p>Insert a <code class="docutils literal notranslate"><span class="pre">call_method</span></code> <code class="docutils literal notranslate"><span class="pre">Node</span></code> into the <code class="docutils literal notranslate"><span class="pre">Graph</span></code>. A <code class="docutils literal notranslate"><span class="pre">call_method</span></code> node
-represents a call to a given method on the 0th element of <code class="docutils literal notranslate"><span class="pre">args</span></code>.</p>
+<dd><p>插入一个 <code class="docutils literal notranslate"><span class="pre">call_method</span></code> 类型的 <code class="docutils literal notranslate"><span class="pre">Node</span></code>，目标图为 <code class="docutils literal notranslate"><span class="pre">Graph</span></code>。<code class="docutils literal notranslate"><span class="pre">call_method</span></code> 节点表示在索引为 0 的元素（位于 <code class="docutils literal notranslate"><span class="pre">args</span></code> 中）上调用给定的方法。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>method_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – The name of the method to apply to the self argument.
-For example, if args[0] is a <code class="docutils literal notranslate"><span class="pre">Node</span></code> representing a <code class="docutils literal notranslate"><span class="pre">Tensor</span></code>,
-then to call <code class="docutils literal notranslate"><span class="pre">relu()</span></code> on that <code class="docutils literal notranslate"><span class="pre">Tensor</span></code>, pass <code class="docutils literal notranslate"><span class="pre">relu</span></code> to <code class="docutils literal notranslate"><span class="pre">method_name</span></code>.</p></li>
-<li><p><strong>args</strong> (<em>Optional</em><em>[</em><em>Tuple</em><em>[</em><em>Argument</em><em>, </em><em>...</em><em>]</em><em>]</em>) – The positional arguments to be passed
-to the called method. Note that this <em>should</em> include a <code class="docutils literal notranslate"><span class="pre">self</span></code> argument.</p></li>
+<li><p><strong>method_name</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>）– 要在 self 参数上调用的方法名。例如，如果 args[0] 是一个 <code class="docutils literal notranslate"><span class="pre">Node</span></code>，表示一个 <code class="docutils literal notranslate"><span class="pre">Tensor</span></code>，那么要调用 <code class="docutils literal notranslate"><span class="pre">relu()</span></code>（作用于该 <code class="docutils literal notranslate"><span class="pre">Tensor</span></code>），就将 <code class="docutils literal notranslate"><span class="pre">relu</span></code> 传给 <code class="docutils literal notranslate"><span class="pre">method_name</span></code>。</p></li>
+<li><p><strong>args</strong>（<em>Optional</em><em>[</em><em>Tuple</em><em>[</em><em>Argument</em><em>, </em><em>...</em><em>]</em><em>]</em>）– 传给被调用方法的位置参数。注意，其中<em>应当</em>包含 <code class="docutils literal notranslate"><span class="pre">self</span></code> 参数。</p></li>
 <li><p><strong>kwargs</strong> (<em>Optional</em><em>[</em><em>Dict</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>Argument</em><em>]</em><em>]</em>) – 要传递给被调用方法的关键字参数</p></li>
 <li><p><strong>type_expr</strong> (<em>Optional</em><em>[</em><em>Any</em><em>]</em>) – 一个可选的类型注解，表示此节点的输出将具有的 Python 类型。</p></li>
 </ul>
@@ -7119,15 +7114,12 @@ to the called method. Note that this <em>should</em> include a <code class="docu
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.fx.Graph.call_module">
 <span class="sig-name descname"><span class="pre">call_module</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">module_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type_expr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/graph.py#L1874"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.Graph.call_module" title="Link to this definition">#</a></dt>
-<dd><p>Insert a <code class="docutils literal notranslate"><span class="pre">call_module</span></code> <code class="docutils literal notranslate"><span class="pre">Node</span></code> into the <code class="docutils literal notranslate"><span class="pre">Graph</span></code>. A <code class="docutils literal notranslate"><span class="pre">call_module</span></code> node
-represents a call to the forward() function of a <code class="docutils literal notranslate"><span class="pre">Module</span></code> in the <code class="docutils literal notranslate"><span class="pre">Module</span></code>
-hierarchy.</p>
+<dd><p>插入一个 <code class="docutils literal notranslate"><span class="pre">call_module</span></code> 类型的 <code class="docutils literal notranslate"><span class="pre">Node</span></code>，目标图为 <code class="docutils literal notranslate"><span class="pre">Graph</span></code>。<code class="docutils literal notranslate"><span class="pre">call_module</span></code> 节点表示调用某个 <code class="docutils literal notranslate"><span class="pre">Module</span></code> 的 forward() 函数，该模块位于 <code class="docutils literal notranslate"><span class="pre">Module</span></code> 层次结构中。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>module_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – 在 <code class="docutils literal notranslate"><span class="pre">Module</span></code> 层级结构中要调用的 <code class="docutils literal notranslate"><span class="pre">Module</span></code> 的限定名称。例如，如果被追踪的 <code class="docutils literal notranslate"><span class="pre">Module</span></code> 包含一个名为 <code class="docutils literal notranslate"><span class="pre">foo</span></code> 的子模块，该子模块又包含一个名为 <code class="docutils literal notranslate"><span class="pre">bar</span></code> 的子模块，则应将限定名称 <code class="docutils literal notranslate"><span class="pre">foo.bar</span></code> 作为 <code class="docutils literal notranslate"><span class="pre">module_name</span></code> 传递以调用该模块。</p></li>
-<li><p><strong>args</strong> (<em>Optional</em><em>[</em><em>Tuple</em><em>[</em><em>Argument</em><em>, </em><em>...</em><em>]</em><em>]</em>) – The positional arguments to be passed
-to the called method. Note that this should <em>不</em> include a <code class="docutils literal notranslate"><span class="pre">self</span></code> argument.</p></li>
+<li><p><strong>args</strong>（<em>Optional</em><em>[</em><em>Tuple</em><em>[</em><em>Argument</em><em>, </em><em>...</em><em>]</em><em>]</em>）– 传给被调用方法的位置参数。注意，其中<em>不</em>应包含 <code class="docutils literal notranslate"><span class="pre">self</span></code> 参数。</p></li>
 <li><p><strong>kwargs</strong> (<em>Optional</em><em>[</em><em>Dict</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>Argument</em><em>]</em><em>]</em>) – 要传递给被调用方法的关键字参数</p></li>
 <li><p><strong>type_expr</strong> (<em>Optional</em><em>[</em><em>Any</em><em>]</em>) – 一个可选的类型注解，表示此节点的输出将具有的 Python 类型。</p></li>
 </ul>
@@ -7228,10 +7220,10 @@ to the called method. Note that this should <em>不</em> include a <code class="
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>is_impure_node</strong> (<em>Optional</em><em>[</em><em>Callable</em><em>[</em><em>[</em><a class="reference internal" href="#torch.fx.Node" title="torch.fx.Node"><em>Node</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>]</em><em>]</em>) – 一个返回</p></li>
-<li><p><strong>None</strong> (<em>whether a node is impure. If this is</em>) – </p></li>
-<li><p><strong>to</strong> (<em>then the default behavior is</em>) – </p></li>
-<li><p><strong>Node.is_impure.</strong> (<em>use</em>) – </p></li>
+<li><p><strong>is_impure_node</strong> (<em>Optional</em><em>[</em><em>Callable</em><em>[</em><em>[</em><a class="reference internal" href="#torch.fx.Node" title="torch.fx.Node"><em>Node</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>]</em><em>]</em>) – 返回节点是否不纯的函数。</p></li>
+<li><p>若为 <strong>None</strong>，则按以下方式<em>判断节点是否不纯</em>：</p></li>
+<li><p><strong>采用</strong><em>默认行为</em>。</p></li>
+<li><p><strong>Node.is_impure.</strong><em>将用于判断节点是否不纯</em>。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
@@ -7242,8 +7234,7 @@ to the called method. Note that this should <em>不</em> include a <code class="
 </dd>
 </dl>
 <p>示例：</p>
-<p>Before dead code is eliminated, <cite>a</cite> from <cite>a = x + 1</cite> below has no users
-and thus can be eliminated from the graph without having an effect.</p>
+<p>在消除死代码之前，<cite>a</cite>（见下方的 <cite>a = x + 1</cite>）未被任何节点使用，因此可以从图中移除而不影响结果。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
     <span class="n">a</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="mi">1</span>
     <span class="k">return</span> <span class="n">x</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">attr_1</span>
@@ -7267,11 +7258,10 @@ and thus can be eliminated from the graph without having an effect.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.fx.Graph.erase_node">
 <span class="sig-name descname"><span class="pre">erase_node</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">to_erase</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/graph.py#L1682"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.Graph.erase_node" title="Link to this definition">#</a></dt>
-<dd><p>Erases a <code class="docutils literal notranslate"><span class="pre">Node</span></code> from the <code class="docutils literal notranslate"><span class="pre">Graph</span></code>. Throws an exception if
-there are still users of that node in the <code class="docutils literal notranslate"><span class="pre">Graph</span></code>.</p>
+<dd><p>删除一个 <code class="docutils literal notranslate"><span class="pre">Node</span></code>，它位于 <code class="docutils literal notranslate"><span class="pre">Graph</span></code> 中。如果仍有节点使用该节点（在 <code class="docutils literal notranslate"><span class="pre">Graph</span></code> 中），则抛出异常。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>to_erase</strong> (<a class="reference internal" href="#torch.fx.Node" title="torch.fx.Node"><em>Node</em></a>) – The <code class="docutils literal notranslate"><span class="pre">Node</span></code> to erase from the <code class="docutils literal notranslate"><span class="pre">Graph</span></code>.</p>
+<dd class="field-odd"><p><strong>to_erase</strong>（<a class="reference internal" href="#torch.fx.Node" title="torch.fx.Node"><em>Node</em></a>）– 要删除的 <code class="docutils literal notranslate"><span class="pre">Node</span></code>，所在的图为 <code class="docutils literal notranslate"><span class="pre">Graph</span></code>。</p>
 </dd>
 </dl>
 <div class="admonition note">
@@ -7345,8 +7335,7 @@ there are still users of that node in the <code class="docutils literal notransl
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
-<dd class="field-even"><p>The value in <code class="docutils literal notranslate"><span class="pre">self</span></code> that is now equivalent to the output value in <code class="docutils literal notranslate"><span class="pre">g</span></code>,
-if <code class="docutils literal notranslate"><span class="pre">g</span></code> had an <code class="docutils literal notranslate"><span class="pre">output</span></code> node. <code class="docutils literal notranslate"><span class="pre">None</span></code> otherwise.</p>
+<dd class="field-even"><p>返回 <code class="docutils literal notranslate"><span class="pre">self</span></code> 中与 <code class="docutils literal notranslate"><span class="pre">g</span></code> 的输出值等价的值，前提是 <code class="docutils literal notranslate"><span class="pre">g</span></code> 中有 <code class="docutils literal notranslate"><span class="pre">output</span></code> 节点。否则返回 <code class="docutils literal notranslate"><span class="pre">None</span></code>。</p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[Argument, …] | <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><em>Sequence</em></a>[Argument] | <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><em>Mapping</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, Argument] | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#slice" title="(in Python v3.15)">slice</a> | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#range" title="(in Python v3.15)">range</a> | <a class="reference internal" href="#torch.fx.Node" title="torch.fx.node.Node"><em>Node</em></a> | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a> | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)">complex</a> | <a class="reference internal" href="tensor_attributes.html#torch.dtype" title="torch.dtype"><em>dtype</em></a> | <a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a> | <a class="reference internal" href="tensor_attributes.html#torch.device" title="torch.device"><em>device</em></a> | <a class="reference internal" href="tensor_attributes.html#torch.memory_format" title="torch.memory_format"><em>memory_format</em></a> | <a class="reference internal" href="tensor_attributes.html#torch.layout" title="torch.layout"><em>layout</em></a> | <em>OpOverload</em> | <a class="reference internal" href="torch.html#torch.SymInt" title="torch.SymInt"><em>SymInt</em></a> | <a class="reference internal" href="torch.html#torch.SymBool" title="torch.SymBool"><em>SymBool</em></a> | <a class="reference internal" href="torch.html#torch.SymFloat" title="torch.SymFloat"><em>SymFloat</em></a> | None, …] | <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><em>Sequence</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[Argument, …] | <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><em>Sequence</em></a>[Argument] | <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><em>Mapping</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, Argument] | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#slice" title="(in Python v3.15)">slice</a> | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#range" title="(in Python v3.15)">range</a> | <a class="reference internal" href="#torch.fx.Node" title="torch.fx.node.Node"><em>Node</em></a> | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a> | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)">complex</a> | <a class="reference internal" href="tensor_attributes.html#torch.dtype" title="torch.dtype"><em>dtype</em></a> | <a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a> | <a class="reference internal" href="tensor_attributes.html#torch.device" title="torch.device"><em>device</em></a> | <a class="reference internal" href="tensor_attributes.html#torch.memory_format" title="torch.memory_format"><em>memory_format</em></a> | <a class="reference internal" href="tensor_attributes.html#torch.layout" title="torch.layout"><em>layout</em></a> | <em>OpOverload</em> | <a class="reference internal" href="torch.html#torch.SymInt" title="torch.SymInt"><em>SymInt</em></a> | <a class="reference internal" href="torch.html#torch.SymBool" title="torch.SymBool"><em>SymBool</em></a> | <a class="reference internal" href="torch.html#torch.SymFloat" title="torch.SymFloat"><em>SymFloat</em></a> | None] | <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><em>Mapping</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[Argument, …] | <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><em>Sequence</em></a>[Argument] | <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><em>Mapping</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, Argument] | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#slice" title="(in Python v3.15)">slice</a> | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#range" title="(in Python v3.15)">range</a> | <a class="reference internal" href="#torch.fx.Node" title="torch.fx.node.Node"><em>Node</em></a> | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a> | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)">complex</a> | <a class="reference internal" href="tensor_attributes.html#torch.dtype" title="torch.dtype"><em>dtype</em></a> | <a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a> | <a class="reference internal" href="tensor_attributes.html#torch.device" title="torch.device"><em>device</em></a> | <a class="reference internal" href="tensor_attributes.html#torch.memory_format" title="torch.memory_format"><em>memory_format</em></a> | <a class="reference internal" href="tensor_attributes.html#torch.layout" title="torch.layout"><em>layout</em></a> | <em>OpOverload</em> | <a class="reference internal" href="torch.html#torch.SymInt" title="torch.SymInt"><em>SymInt</em></a> | <a class="reference internal" href="torch.html#torch.SymBool" title="torch.SymBool"><em>SymBool</em></a> | <a class="reference internal" href="torch.html#torch.SymFloat" title="torch.SymFloat"><em>SymFloat</em></a> | None] | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#slice" title="(in Python v3.15)">slice</a> | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#range" title="(in Python v3.15)">range</a> | <a class="reference internal" href="#torch.fx.Node" title="torch.fx.node.Node"><em>Node</em></a> | <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a> | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a> | <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#complex" title="(in Python v3.15)">complex</a> | <a class="reference internal" href="tensor_attributes.html#torch.dtype" title="torch.dtype"><em>dtype</em></a> | <a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a> | <a class="reference internal" href="tensor_attributes.html#torch.device" title="torch.device"><em>device</em></a> | <a class="reference internal" href="tensor_attributes.html#torch.memory_format" title="torch.memory_format"><em>memory_format</em></a> | <a class="reference internal" href="tensor_attributes.html#torch.layout" title="torch.layout"><em>layout</em></a> | <em>OpOverload</em> | <a class="reference internal" href="torch.html#torch.SymInt" title="torch.SymInt"><em>SymInt</em></a> | <a class="reference internal" href="torch.html#torch.SymBool" title="torch.SymBool"><em>SymBool</em></a> | <a class="reference internal" href="torch.html#torch.SymFloat" title="torch.SymFloat"><em>SymFloat</em></a> | None</p>
@@ -7460,33 +7449,12 @@ if <code class="docutils literal notranslate"><span class="pre">g</span></code> 
 <span class="sig-name descname"><span class="pre">materialize_symints</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/graph.py#L2117"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.Graph.materialize_symints" title="Link to this definition">#</a></dt>
 <dd><dl>
 <dt>将 <code class="docutils literal notranslate"><span class="pre">SymInt</span></code>/<code class="docutils literal notranslate"><span class="pre">int</span></code> 值的列表具现化为以现有节点为根的 FX 子图</dt><dd><p>（通常是 SymInt 占位符或其他 sym 操作），这些节点的 meta 会生成所引用的符号。</p>
-<p>consider a graph with a tensor placeholder
-<code class="docutils literal notranslate"><span class="pre">%x</span></code> of shape <code class="docutils literal notranslate"><span class="pre">(s32,</span> <span class="pre">s32)</span></code> and we want to record this stride
-as an FX value to pass to a later op, two ways to do it.</p>
+<p>考虑一张图，其中的张量占位符 <code class="docutils literal notranslate"><span class="pre">%x</span></code> 形状为 <code class="docutils literal notranslate"><span class="pre">(s32,</span> <span class="pre">s32)</span></code>。如果要将这个步长记录为 FX 值并传给后续算子，有两种做法。</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">g.create_stride_node(%x,</span> <span class="pre">0)</span></code> emits <code class="docutils literal notranslate"><span class="pre">%t</span> <span class="pre">=</span> <span class="pre">aten.sym_stride.int(%x,</span> <span class="pre">0)</span></code>.
-The semantics of this op are “ask <code class="docutils literal notranslate"><span class="pre">%x</span></code> for its current stride at
-dim 0”. If a later pass (e.g. mkldnn channels-last conversion) mutates
-<code class="docutils literal notranslate"><span class="pre">%x</span></code>’s layout, re-running <code class="docutils literal notranslate"><span class="pre">FakeTensorProp</span></code> will overwrite
-<code class="docutils literal notranslate"><span class="pre">%t.meta["val"]</span></code> with the NEW stride. This is the right behavior
-when you want a <em>live</em> query on the producer.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">g.materialize_symints([%x.meta["val"].stride(0)])</span></code> walks the sympy
-expression <code class="docutils literal notranslate"><span class="pre">s32</span></code> and emits an FX subgraph that recomputes it from
-the existing producer of <code class="docutils literal notranslate"><span class="pre">s32</span></code> (here the placeholder <code class="docutils literal notranslate"><span class="pre">%x</span></code> itself
-via <code class="docutils literal notranslate"><span class="pre">aten.sym_size.int(%x,</span> <span class="pre">0)</span></code>, or a SymInt placeholder if one
-exists). The resulting node’s value is “what <code class="docutils literal notranslate"><span class="pre">s32</span></code> is at runtime”
-– which is determined by the input’s shape and is INDEPENDENT of any
-layout change to <code class="docutils literal notranslate"><span class="pre">%x</span></code>. This is the right behavior when you want to
-<em>freeze</em> the trace-time stride into the graph.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">g.create_stride_node(%x,</span> <span class="pre">0)</span></code> 生成 <code class="docutils literal notranslate"><span class="pre">%t</span> <span class="pre">=</span> <span class="pre">aten.sym_stride.int(%x,</span> <span class="pre">0)</span></code>。该算子的语义是“查询 <code class="docutils literal notranslate"><span class="pre">%x</span></code> 当前在维度 0 上的步长”。如果后续变换（如 mkldnn 的通道后置转换）修改了 <code class="docutils literal notranslate"><span class="pre">%x</span></code> 的布局，重新运行 <code class="docutils literal notranslate"><span class="pre">FakeTensorProp</span></code> 就会用新的步长覆盖 <code class="docutils literal notranslate"><span class="pre">%t.meta["val"]</span></code>。如果希望对产生该张量的节点进行<em>实时</em>查询，就应采用这种方式。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">g.materialize_symints([%x.meta["val"].stride(0)])</span></code> 遍历 SymPy 表达式 <code class="docutils literal notranslate"><span class="pre">s32</span></code> 并生成一个 FX 子图，从已有的、产生 <code class="docutils literal notranslate"><span class="pre">s32</span></code> 的节点重新计算该表达式（这里是占位符 <code class="docutils literal notranslate"><span class="pre">%x</span></code> 本身，通过 <code class="docutils literal notranslate"><span class="pre">aten.sym_size.int(%x,</span> <span class="pre">0)</span></code> 获取；若存在 SymInt 占位符，则使用后者）。所得节点的值就是 <code class="docutils literal notranslate"><span class="pre">s32</span></code> 在运行时的值。它由输入形状决定，与 <code class="docutils literal notranslate"><span class="pre">%x</span></code> 的任何布局变化无关。如果要在图中<em>固定</em>跟踪时的步长，就应采用这种方式。</p></li>
 </ul>
-<p>Note: like other <code class="docutils literal notranslate"><span class="pre">Graph</span></code> node-creation APIs (<code class="docutils literal notranslate"><span class="pre">call_function</span></code>,
-<code class="docutils literal notranslate"><span class="pre">create_size_node</span></code>, etc.), nodes are emitted at the graph’s current
-insertion point. The default insertion point (<code class="docutils literal notranslate"><span class="pre">Graph._root.prepend</span></code>)
-appends new nodes to the end of the graph, which on a graph that
-already has an <code class="docutils literal notranslate"><span class="pre">output</span></code> node means they land <em>之后</em> <code class="docutils literal notranslate"><span class="pre">return</span></code>
-(orphaned). Callers typically scope this in
-<code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">graph.inserting_before(graph.output_node()):</span></code> so the new
-nodes land in the body.</p>
+<p>注意：与其他 <code class="docutils literal notranslate"><span class="pre">Graph</span></code> 节点创建 API（如 <code class="docutils literal notranslate"><span class="pre">call_function</span></code>、<code class="docutils literal notranslate"><span class="pre">create_size_node</span></code> 等）一样，节点会在图的当前插入点生成。默认插入点（<code class="docutils literal notranslate"><span class="pre">Graph._root.prepend</span></code>）会将新节点追加到图末尾。如果图中已有 <code class="docutils literal notranslate"><span class="pre">output</span></code> 节点，新节点会落在它<em>之后</em>，即越过 <code class="docutils literal notranslate"><span class="pre">return</span></code>，成为孤立节点。调用者通常用 <code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">graph.inserting_before(graph.output_node()):</span></code> 限定作用域，使新节点落在图的主体中。</p>
 <p>性能：每次调用都会执行一次 O(graph_size) 的生成器搜索扫描，并构建一个单次调用的 <code class="docutils literal notranslate"><span class="pre">expr_to_proxy</span></code> 散列合并缓存。建议将你需要提升的每个 SymInt 分批放入单次调用中（或尽可能少的调用中），而不是每个值调用一次——这可以分摊图扫描的开销，并允许具有共享子表达式的 symint 被散列合并到单个子图中。</p>
 </dd>
 </dl>
@@ -7517,11 +7485,7 @@ nodes land in the body.</p>
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>node</strong> (<a class="reference internal" href="#torch.fx.Node" title="torch.fx.Node"><em>Node</em></a>) – 要复制到 <code class="docutils literal notranslate"><span class="pre">self</span></code> 的节点。</p></li>
-<li><p><strong>arg_transform</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference internal" href="#torch.fx.Node" title="torch.fx.Node"><em>Node</em></a><em>]</em><em>, </em><em>Argument</em><em>]</em>) – A function that transforms
-<code class="docutils literal notranslate"><span class="pre">Node</span></code> arguments in node’s <code class="docutils literal notranslate"><span class="pre">args</span></code> and <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> into the
-equivalent argument in <code class="docutils literal notranslate"><span class="pre">self</span></code>. In the simplest case, this should
-retrieve a value out of a table mapping Nodes in the original
-graph to <code class="docutils literal notranslate"><span class="pre">self</span></code>.</p></li>
+<li><p><strong>arg_transform</strong>（<em>Callable</em><em>[</em><em>[</em><a class="reference internal" href="#torch.fx.Node" title="torch.fx.Node"><em>Node</em></a><em>]</em><em>, </em><em>Argument</em><em>]</em>）– 将 <code class="docutils literal notranslate"><span class="pre">Node</span></code> 参数从节点的 <code class="docutils literal notranslate"><span class="pre">args</span></code> 和 <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> 转换为 <code class="docutils literal notranslate"><span class="pre">self</span></code> 中的等价参数的函数。最简单的情况是，从将原图节点映射到 <code class="docutils literal notranslate"><span class="pre">self</span></code> 的表中取出相应的值。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
@@ -7620,9 +7584,7 @@ graph to <code class="docutils literal notranslate"><span class="pre">self</span
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.fx.Graph.output">
 <span class="sig-name descname"><span class="pre">output</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type_expr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/graph.py#L2430"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.Graph.output" title="Link to this definition">#</a></dt>
-<dd><p>Insert an <code class="docutils literal notranslate"><span class="pre">output</span></code> <code class="docutils literal notranslate"><span class="pre">Node</span></code> into the <code class="docutils literal notranslate"><span class="pre">Graph</span></code>. An <code class="docutils literal notranslate"><span class="pre">output</span></code> node represents
-a <code class="docutils literal notranslate"><span class="pre">return</span></code> statement in Python code. <code class="docutils literal notranslate"><span class="pre">result</span></code> is the value that should
-be returned.</p>
+<dd><p>插入一个 <code class="docutils literal notranslate"><span class="pre">output</span></code> 类型的 <code class="docutils literal notranslate"><span class="pre">Node</span></code>，目标图为 <code class="docutils literal notranslate"><span class="pre">Graph</span></code>。<code class="docutils literal notranslate"><span class="pre">output</span></code> 节点代表 Python 代码中的 <code class="docutils literal notranslate"><span class="pre">return</span></code> 语句，<code class="docutils literal notranslate"><span class="pre">result</span></code> 是要返回的值。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -7759,21 +7721,13 @@ be returned.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.fx.Node">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.fx.</span></span><span class="sig-name descname"><span class="pre">Node</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">op</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/node.py#L261"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.Node" title="Link to this definition">#</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">Node</span></code> is the data structure that represents individual operations within
-a <code class="docutils literal notranslate"><span class="pre">Graph</span></code>. For the most part, Nodes represent callsites to various entities,
-such as operators, methods, and Modules (some exceptions include nodes that
-specify function inputs and outputs). Each <code class="docutils literal notranslate"><span class="pre">Node</span></code> has a function specified
-by its <code class="docutils literal notranslate"><span class="pre">op</span></code> property. The <code class="docutils literal notranslate"><span class="pre">Node</span></code> semantics for each value of <code class="docutils literal notranslate"><span class="pre">op</span></code> are as follows:</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">Node</span></code> 是表示 <code class="docutils literal notranslate"><span class="pre">Graph</span></code> 中单个操作的数据结构。节点通常表示算子、方法、模块等实体的调用位置，例外包括指定函数输入和输出的节点。每个 <code class="docutils literal notranslate"><span class="pre">Node</span></code> 的功能由其 <code class="docutils literal notranslate"><span class="pre">op</span></code> 属性指定。<code class="docutils literal notranslate"><span class="pre">Node</span></code> 的语义随 <code class="docutils literal notranslate"><span class="pre">op</span></code> 的取值而定，具体如下：</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">placeholder</span></code> 表示函数输入。<code class="docutils literal notranslate"><span class="pre">name</span></code> 属性指定此值将采用的名称。<code class="docutils literal notranslate"><span class="pre">target</span></code> 同样是参数的名称。<code class="docutils literal notranslate"><span class="pre">args</span></code> 保存以下两者之一：1) 无内容，或 2) 表示函数输入的默认参数的单个参数。<code class="docutils literal notranslate"><span class="pre">kwargs</span></code> 是无关紧要的。占位符对应于图打印输出中的函数参数（例如 <code class="docutils literal notranslate"><span class="pre">x</span></code>）。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">get_attr</span></code> 从模块层级结构中检索参数。<code class="docutils literal notranslate"><span class="pre">name</span></code> 同样是获取结果被赋给的名称。<code class="docutils literal notranslate"><span class="pre">target</span></code> 是该参数在模块层级结构中位置的完全限定名称。<code class="docutils literal notranslate"><span class="pre">args</span></code> 和 <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> 是无关紧要的</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">call_function</span></code> 将自由函数应用于某些值。<code class="docutils literal notranslate"><span class="pre">name</span></code> 同样是要赋值到的值的名称。<code class="docutils literal notranslate"><span class="pre">target</span></code> 是要应用的函数。<code class="docutils literal notranslate"><span class="pre">args</span></code> 和 <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> 表示函数的参数，遵循 Python 调用约定</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">call_module</span></code> applies a module in the module hierarchy’s <code class="docutils literal notranslate"><span class="pre">forward()</span></code> method to given arguments. <code class="docutils literal notranslate"><span class="pre">name</span></code> is
-as previous. <code class="docutils literal notranslate"><span class="pre">target</span></code> is the fully-qualified name of the module in the module hierarchy to call.
-<code class="docutils literal notranslate"><span class="pre">args</span></code> and <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> represent the arguments to invoke the module on, <em>excluding the self argument</em>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">call_method</span></code> calls a method on a value. <code class="docutils literal notranslate"><span class="pre">name</span></code> is as similar. <code class="docutils literal notranslate"><span class="pre">target</span></code> is the string name of the method
-to apply to the <code class="docutils literal notranslate"><span class="pre">self</span></code> argument. <code class="docutils literal notranslate"><span class="pre">args</span></code> and <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> represent the arguments to invoke the module on,
-<em>including the self argument</em></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">call_module</span></code> 使用给定参数调用模块层次结构中某个模块的 <code class="docutils literal notranslate"><span class="pre">forward()</span></code> 方法。<code class="docutils literal notranslate"><span class="pre">name</span></code> 的含义同上。<code class="docutils literal notranslate"><span class="pre">target</span></code> 是要调用的模块在模块层次结构中的完全限定名称。<code class="docutils literal notranslate"><span class="pre">args</span></code> 和 <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> 表示调用该模块时的参数，<em>不包括 self 参数</em>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">call_method</span></code> 在某个值上调用方法。<code class="docutils literal notranslate"><span class="pre">name</span></code> 的含义同上。<code class="docutils literal notranslate"><span class="pre">target</span></code> 是要在 <code class="docutils literal notranslate"><span class="pre">self</span></code> 参数上调用的方法名字符串。<code class="docutils literal notranslate"><span class="pre">args</span></code> 和 <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> 表示调用模块时的参数，<em>包括 self 参数</em>。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">output</span></code> 在其 <code class="docutils literal notranslate"><span class="pre">args[0]</span></code> 属性中包含被追踪函数的输出。这对应于 Graph 打印输出中的“return”语句。</p></li>
 </ul>
 <div class="admonition note">
@@ -7788,8 +7742,7 @@ to apply to the <code class="docutils literal notranslate"><span class="pre">sel
 <dd><p>返回作为此 Node 输入的所有 Node。这等同于遍历 <code class="docutils literal notranslate"><span class="pre">args</span></code> 和 <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> 并仅收集属于 Node 的值。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回值<span class="colon">:</span></dt>
-<dd class="field-odd"><p>List of <code class="docutils literal notranslate"><span class="pre">Nodes</span></code> that appear in the <code class="docutils literal notranslate"><span class="pre">args</span></code> and <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> of this
-<code class="docutils literal notranslate"><span class="pre">Node</span></code>, in that order.</p>
+<dd class="field-odd"><p>一个 <code class="docutils literal notranslate"><span class="pre">Nodes</span></code> 列表，按顺序列出出现在 <code class="docutils literal notranslate"><span class="pre">args</span></code> 和 <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> 中的节点，这两个属性属于当前 <code class="docutils literal notranslate"><span class="pre">Node</span></code>。</p>
 </dd>
 </dl>
 </dd></dl>
@@ -7821,12 +7774,7 @@ to apply to the <code class="docutils literal notranslate"><span class="pre">sel
 <span class="sig-name descname"><span class="pre">format_node</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">placeholder_names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maybe_return_typename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_tensor_metadata</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/node.py#L619"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.Node.format_node" title="Link to this definition">#</a></dt>
 <dd><p>返回 <code class="docutils literal notranslate"><span class="pre">self</span></code> 的描述性字符串表示。</p>
 <p>此方法可以在不带参数的情况下用作调试实用工具。</p>
-<p>This function is also used internally in the <code class="docutils literal notranslate"><span class="pre">__str__</span></code> method
-of <code class="docutils literal notranslate"><span class="pre">Graph</span></code>. Together, the strings in <code class="docutils literal notranslate"><span class="pre">placeholder_names</span></code>
-and <code class="docutils literal notranslate"><span class="pre">maybe_return_typename</span></code> make up the signature of the
-autogenerated <code class="docutils literal notranslate"><span class="pre">forward</span></code> function in this Graph’s surrounding
-GraphModule. <code class="docutils literal notranslate"><span class="pre">placeholder_names</span></code> and <code class="docutils literal notranslate"><span class="pre">maybe_return_typename</span></code>
-should not be used otherwise.</p>
+<p>此函数也在 <code class="docutils literal notranslate"><span class="pre">__str__</span></code> 方法（属于 <code class="docutils literal notranslate"><span class="pre">Graph</span></code>）内部使用。<code class="docutils literal notranslate"><span class="pre">placeholder_names</span></code> 和 <code class="docutils literal notranslate"><span class="pre">maybe_return_typename</span></code> 中的字符串共同构成自动生成的 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 函数的签名，该函数位于包含此图的 GraphModule 中。除此之外，不应使用 <code class="docutils literal notranslate"><span class="pre">placeholder_names</span></code> 和 <code class="docutils literal notranslate"><span class="pre">maybe_return_typename</span></code>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -7837,10 +7785,7 @@ should not be used otherwise.</p>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
 <dd class="field-even"><p></p><dl class="simple">
-<dt>如果 1) 我们将 <code class="docutils literal notranslate"><span class="pre">format_node</span></code> 用作 internal helper</dt><dd><p>in the <code class="docutils literal notranslate"><span class="pre">__str__</span></code> method of <code class="docutils literal notranslate"><span class="pre">Graph</span></code>, and 2) <code class="docutils literal notranslate"><span class="pre">self</span></code>
-is a placeholder Node, return <code class="docutils literal notranslate"><span class="pre">None</span></code>. Otherwise,
-return a  descriptive string representation of the
-current Node.</p>
+<dt>如果 1) 我们将 <code class="docutils literal notranslate"><span class="pre">format_node</span></code> 作为内部辅助函数，</dt><dd><p>用于 <code class="docutils literal notranslate"><span class="pre">__str__</span></code> 方法（属于 <code class="docutils literal notranslate"><span class="pre">Graph</span></code>）内部，且 2) <code class="docutils literal notranslate"><span class="pre">self</span></code> 是占位符节点，则返回 <code class="docutils literal notranslate"><span class="pre">None</span></code>。否则，返回描述当前节点的字符串。</p>
 </dd>
 </dl>
 
@@ -8018,12 +7963,7 @@ current Node.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.fx.Node.stack_trace">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">stack_trace</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></em><a class="headerlink" href="#torch.fx.Node.stack_trace" title="Link to this definition">#</a></dt>
-<dd><p>Return the Python stack trace that was recorded during tracing, if any.
-When traced with fx.Tracer, this property is usually populated by
-<cite>Tracer.create_proxy</cite>. To record stack traces during tracing for debug purposes,
-set <cite>record_stack_traces = True</cite> on the <cite>Tracer</cite> instance.
-When traced with dynamo, this property will be populated by default by
-<cite>OutputGraph.create_proxy</cite>.</p>
+<dd><p>返回跟踪期间记录的 Python 堆栈跟踪（若有）。使用 fx.Tracer 跟踪时，此属性通常由 <cite>Tracer.create_proxy</cite> 填充。要在跟踪时记录堆栈以供调试，请设置 <cite>record_stack_traces = True</cite>（在 <cite>Tracer</cite> 实例上）。使用 Dynamo 跟踪时，默认由 <cite>OutputGraph.create_proxy</cite> 填充此属性。</p>
 <p>stack_trace 的字符串末尾将包含最内层的帧。</p>
 </dd></dl>
 
@@ -8082,10 +8022,7 @@ When traced with dynamo, this property will be populated by default by
 <dt class="sig sig-object py" id="torch.fx.Tracer.call_module">
 <span class="sig-name descname"><span class="pre">call_module</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">forward</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/_symbolic_trace.py#L574"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.Tracer.call_module" title="Link to this definition">#</a></dt>
 <dd><p>该方法指定了当此 <code class="docutils literal notranslate"><span class="pre">Tracer</span></code> 遇到对 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 实例的调用时的行为。</p>
-<p>By default, the behavior is to check if the called module is a leaf module
-via <code class="docutils literal notranslate"><span class="pre">is_leaf_module</span></code>. If it is, emit a <code class="docutils literal notranslate"><span class="pre">call_module</span></code> node referring to
-<code class="docutils literal notranslate"><span class="pre">m</span></code> in the <code class="docutils literal notranslate"><span class="pre">Graph</span></code>. Otherwise, call the <code class="docutils literal notranslate"><span class="pre">Module</span></code> normally, tracing through
-the operations in its <code class="docutils literal notranslate"><span class="pre">forward</span></code> function.</p>
+<p>默认情况下，先通过 <code class="docutils literal notranslate"><span class="pre">is_leaf_module</span></code> 检查被调用的模块是否为叶子模块。如果是，则生成一个 <code class="docutils literal notranslate"><span class="pre">call_module</span></code> 节点，用来引用 <code class="docutils literal notranslate"><span class="pre">m</span></code>，并将其放入 <code class="docutils literal notranslate"><span class="pre">Graph</span></code>。否则，正常调用 <code class="docutils literal notranslate"><span class="pre">Module</span></code>，跟踪其 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 函数内的操作。</p>
 <p>可以重写此方法以实现（例如）创建嵌套的已跟踪 GraphModule，或在跨越 <code class="docutils literal notranslate"><span class="pre">Module</span></code> 边界进行跟踪时可能需要的任何其他行为。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
@@ -8132,7 +8069,7 @@ the operations in its <code class="docutils literal notranslate"><span class="pr
 <dd class="field-odd"><p><strong>a</strong> (<em>Any</em>) – 要作为 <code class="docutils literal notranslate"><span class="pre">Argument</span></code> 在 <code class="docutils literal notranslate"><span class="pre">Graph</span></code> 中发出的值。</p>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
-<dd class="field-even"><p>The value <code class="docutils literal notranslate"><span class="pre">a</span></code> converted into the appropriate <code class="docutils literal notranslate"><span class="pre">Argument</span></code></p>
+<dd class="field-even"><p>将值 <code class="docutils literal notranslate"><span class="pre">a</span></code> 转换为适当的 <code class="docutils literal notranslate"><span class="pre">Argument</span></code> 后的结果。</p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Argument</p>
@@ -8147,9 +8084,7 @@ the operations in its <code class="docutils literal notranslate"><span class="pr
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.fx.Tracer.create_args_for_root">
 <span class="sig-name descname"><span class="pre">create_args_for_root</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root_fn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_module</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">concrete_args</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/_symbolic_trace.py#L703"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.Tracer.create_args_for_root" title="Link to this definition">#</a></dt>
-<dd><p>Create <code class="docutils literal notranslate"><span class="pre">placeholder</span></code> nodes corresponding to the signature of the <code class="docutils literal notranslate"><span class="pre">root</span></code>
-Module. This method introspects root’s signature and emits those
-nodes accordingly, also supporting <code class="docutils literal notranslate"><span class="pre">*args</span></code> and <code class="docutils literal notranslate"><span class="pre">**kwargs</span></code>.</p>
+<dd><p>创建 <code class="docutils literal notranslate"><span class="pre">placeholder</span></code> 节点，对应于 <code class="docutils literal notranslate"><span class="pre">root</span></code> 模块的签名。此方法通过内省获取 root 的签名并据此生成相应节点，也支持 <code class="docutils literal notranslate"><span class="pre">*args</span></code> 和 <code class="docutils literal notranslate"><span class="pre">**kwargs</span></code>。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
 <p>此 API 仍处于实验阶段，<em>不</em>保证向后兼容。</p>
@@ -8181,10 +8116,7 @@ nodes accordingly, also supporting <code class="docutils literal notranslate"><s
 <dt class="sig sig-object py" id="torch.fx.Tracer.create_proxy">
 <span class="sig-name descname"><span class="pre">create_proxy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">kind</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type_expr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">proxy_factory_fn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/proxy.py#L337"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.Tracer.create_proxy" title="Link to this definition">#</a></dt>
 <dd><p>根据给定的参数创建一个 Node，然后返回用 Proxy 对象包装的该 Node。</p>
-<p>If kind = ‘placeholder’, then we’re creating a Node that
-represents the parameter of a function. If we need to encode
-a default parameter, we use the <code class="docutils literal notranslate"><span class="pre">args</span></code> tuple. <code class="docutils literal notranslate"><span class="pre">args</span></code> is
-otherwise empty for <code class="docutils literal notranslate"><span class="pre">placeholder</span></code> Nodes.</p>
+<p>如果 kind = ‘placeholder’，则会创建一个表示函数参数的节点。若需记录参数默认值，则使用 <code class="docutils literal notranslate"><span class="pre">args</span></code> 元组。否则，<code class="docutils literal notranslate"><span class="pre">args</span></code> 对于 <code class="docutils literal notranslate"><span class="pre">placeholder</span></code> 节点为空。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
 <p>此 API 保证向后兼容性。</p>
@@ -8214,8 +8146,7 @@ otherwise empty for <code class="docutils literal notranslate"><span class="pre"
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.fx.Tracer.getattr">
 <span class="sig-name descname"><span class="pre">getattr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">attr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attr_val</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameter_proxy_cache</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/_symbolic_trace.py#L634"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.Tracer.getattr" title="Link to this definition">#</a></dt>
-<dd><p>Method that specifies the behavior of this <code class="docutils literal notranslate"><span class="pre">Tracer</span></code> when we call getattr
-on a call to an <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> instance.</p>
+<dd><p>指定当前 <code class="docutils literal notranslate"><span class="pre">Tracer</span></code> 在对 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 实例调用 getattr 时的行为。</p>
 <p>默认行为是返回属性的代理值。它还会将代理值存储在 <code class="docutils literal notranslate"><span class="pre">parameter_proxy_cache</span></code> 中，以便未来的调用将重用该代理而不是创建新的代理。</p>
 <p>可以重写此方法以实现（例如）在查询参数时不返回代理。</p>
 <dl class="field-list simple">
@@ -8300,10 +8231,7 @@ on a call to an <code class="docutils literal notranslate"><span class="pre">nn.
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.fx.Tracer.path_of_module">
 <span class="sig-name descname"><span class="pre">path_of_module</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mod</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/_symbolic_trace.py#L546"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.Tracer.path_of_module" title="Link to this definition">#</a></dt>
-<dd><p>Helper method to find the qualified name of <code class="docutils literal notranslate"><span class="pre">mod</span></code> in the Module hierarchy
-of <code class="docutils literal notranslate"><span class="pre">root</span></code>. For example, if <code class="docutils literal notranslate"><span class="pre">root</span></code> has a submodule named <code class="docutils literal notranslate"><span class="pre">foo</span></code>, which has
-a submodule named <code class="docutils literal notranslate"><span class="pre">bar</span></code>, passing <code class="docutils literal notranslate"><span class="pre">bar</span></code> into this function will return
-the string “foo.bar”.</p>
+<dd><p>用于查找 <code class="docutils literal notranslate"><span class="pre">mod</span></code> 在 <code class="docutils literal notranslate"><span class="pre">root</span></code> 模块层次结构中的限定名称的辅助方法。例如，如果 <code class="docutils literal notranslate"><span class="pre">root</span></code> 有一个名为 <code class="docutils literal notranslate"><span class="pre">foo</span></code> 的子模块，后者又有一个名为 <code class="docutils literal notranslate"><span class="pre">bar</span></code> 的子模块，那么将 <code class="docutils literal notranslate"><span class="pre">bar</span></code> 传给此函数就会返回字符串 “foo.bar”。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>mod</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – 要检索其限定名称的 <code class="docutils literal notranslate"><span class="pre">Module</span></code>。</p>
@@ -8359,13 +8287,11 @@ the string “foo.bar”.</p>
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>root</strong> (<em>Union</em><em>[</em><a class="reference internal" href="generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><em>Module</em></a><em>, </em><em>Callable</em><em>]</em>) – 要进行跟踪的 <code class="docutils literal notranslate"><span class="pre">Module</span></code> 或函数。对此参数的向后兼容性是有保证的。</p></li>
-<li><p><strong>concrete_args</strong> (<em>Optional</em><em>[</em><em>Dict</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>any</em><em>]</em><em>]</em>) – Concrete arguments that should
-not be treated as Proxies. This parameter is experimental and
-its backwards-compatibility is <em>不</em> guaranteed.</p></li>
+<li><p><strong>concrete_args</strong>（<em>Optional</em><em>[</em><em>Dict</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>any</em><em>]</em><em>]</em>）– 不应视为 Proxy 的具体参数。此参数为实验性参数，<em>不</em>保证向后兼容。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
-<dd class="field-even"><p>A <code class="docutils literal notranslate"><span class="pre">Graph</span></code> representing the semantics of the passed-in <code class="docutils literal notranslate"><span class="pre">root</span></code>.</p>
+<dd class="field-even"><p>一个 <code class="docutils literal notranslate"><span class="pre">Graph</span></code>，表示传入的 <code class="docutils literal notranslate"><span class="pre">root</span></code> 的语义。</p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#torch.fx.Graph" title="torch.fx.graph.Graph"><em>Graph</em></a></p>
@@ -8380,14 +8306,7 @@ its backwards-compatibility is <em>不</em> guaranteed.</p></li>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="torch.fx.Tracer.wrap_aliases">
 <span class="sig-name descname"><span class="pre">wrap_aliases</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#torch.fx.Tracer.wrap_aliases" title="Link to this definition">#</a></dt>
-<dd><p>When False (the default), a function registered with <a class="reference internal" href="#torch.fx.wrap" title="torch.fx.wrap"><code class="xref py py-func docutils literal notranslate"><span class="pre">wrap()</span></code></a> is a leaf
-only under the name it was registered under, in the module that registered
-it, with one wrapper per registration. When True, a function registered in
-the module that defines it is also a leaf under every other global name a
-scanned scope binds it to, e.g. <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">x</span> <span class="pre">import</span> <span class="pre">wrapped_fn</span></code>, and all its
-names share one wrapper during a trace. Set it on a subclass, an instance, or
-on <code class="docutils literal notranslate"><span class="pre">torch.fx.Tracer</span></code> itself for the whole process. A trace nested in
-another one keeps the names the outer one patched, whatever either value.</p>
+<dd><p>设为 False（默认值）时，通过 <a class="reference internal" href="#torch.fx.wrap" title="torch.fx.wrap"><code class="xref py py-func docutils literal notranslate"><span class="pre">wrap()</span></code></a> 注册的函数仅在注册它的模块中以注册时所用的名称作为叶子函数，每次注册都会生成一个包装器。设为 True 时，如果在定义函数的模块中注册该函数，那么在已扫描的作用域中，绑定到它的其他全局名称（例如 <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">x</span> <span class="pre">import</span> <span class="pre">wrapped_fn</span></code>）也会被视为叶子函数。同一次跟踪中，该函数的所有名称共用一个包装器。可在子类、实例上设置此选项，也可以直接在 <code class="docutils literal notranslate"><span class="pre">torch.fx.Tracer</span></code> 上设置，使之对整个进程生效。对于嵌套跟踪，无论内外两次跟踪如何设置此选项，内层都会保留外层修补过的名称。</p>
 </dd></dl>
 
 </dd></dl>
@@ -8397,9 +8316,7 @@ another one keeps the names the outer one patched, whatever either value.</p>
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.fx.</span></span><span class="sig-name descname"><span class="pre">Proxy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tracer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/proxy.py#L597"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.Proxy" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">Proxy</span></code> 对象是 <code class="docutils literal notranslate"><span class="pre">Node</span></code> 的包装器，它们在符号跟踪过程中流经程序，并将它们所触及的所有操作（<code class="docutils literal notranslate"><span class="pre">torch</span></code> 函数调用、方法调用、运算符）记录到不断增长的 FX Graph 中。</p>
 <p>如果您正在执行图转换，可以使用您自己的 <code class="docutils literal notranslate"><span class="pre">Proxy</span></code> 包装一个原始的 <code class="docutils literal notranslate"><span class="pre">Node</span></code>，这样就可以利用重载的运算符向 <code class="docutils literal notranslate"><span class="pre">Graph</span></code> 中添加额外的内容。</p>
-<p><code class="docutils literal notranslate"><span class="pre">Proxy</span></code> objects cannot be iterated. In other words, the symbolic
-tracer will throw an error if a <code class="docutils literal notranslate"><span class="pre">Proxy</span></code> is used in a loop or as
-an <code class="docutils literal notranslate"><span class="pre">*args</span></code>/<code class="docutils literal notranslate"><span class="pre">**kwargs</span></code> function argument.</p>
+<p><code class="docutils literal notranslate"><span class="pre">Proxy</span></code> 对象不可迭代。换言之，如果在循环中使用 <code class="docutils literal notranslate"><span class="pre">Proxy</span></code>，或将它用作函数的 <code class="docutils literal notranslate"><span class="pre">*args</span></code> 或 <code class="docutils literal notranslate"><span class="pre">**kwargs</span></code> 参数，符号跟踪器就会报错。</p>
 <p>绕过此限制的主要方法有两种：1. 将无法跟踪的逻辑重构为一个顶级函数，并在其上使用 <code class="docutils literal notranslate"><span class="pre">fx.wrap</span></code>。2. 如果控制流是静态的（即循环的迭代次数基于某些超参数），可以将代码保持在原位置，并重构为类似于以下形式：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">some_hyperparameter</span><span class="p">):</span>
     <span class="n">indexed_item</span> <span class="o">=</span> <span class="n">proxied_value</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
@@ -8565,14 +8482,13 @@ an <code class="docutils literal notranslate"><span class="pre">*args</span></co
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.fx.Interpreter.fetch_args_kwargs_from_env">
 <span class="sig-name descname"><span class="pre">fetch_args_kwargs_from_env</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/interpreter.py#L472"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.Interpreter.fetch_args_kwargs_from_env" title="Link to this definition">#</a></dt>
-<dd><p>Fetch the concrete values of <code class="docutils literal notranslate"><span class="pre">args</span></code> and <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> of node <code class="docutils literal notranslate"><span class="pre">n</span></code>
-from the current execution environment.</p>
+<dd><p>从当前执行环境中获取 <code class="docutils literal notranslate"><span class="pre">args</span></code> 和 <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> 的具体值，它们属于节点 <code class="docutils literal notranslate"><span class="pre">n</span></code>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>n</strong> (<a class="reference internal" href="#torch.fx.Node" title="torch.fx.Node"><em>Node</em></a>) – 应当获取其 <code class="docutils literal notranslate"><span class="pre">args</span></code> 和 <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> 的节点。</p>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
-<dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">args</span></code> and <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> with concrete values for <code class="docutils literal notranslate"><span class="pre">n</span></code>.</p>
+<dd class="field-even"><p>已填入具体值的 <code class="docutils literal notranslate"><span class="pre">args</span></code> 和 <code class="docutils literal notranslate"><span class="pre">kwargs</span></code>，对应节点 <code class="docutils literal notranslate"><span class="pre">n</span></code>。</p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p>Tuple[Tuple, Dict]</p>
@@ -8587,7 +8503,7 @@ from the current execution environment.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.fx.Interpreter.fetch_attr">
 <span class="sig-name descname"><span class="pre">fetch_attr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/interpreter.py#L451"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.Interpreter.fetch_attr" title="Link to this definition">#</a></dt>
-<dd><p>Fetch an attribute from the <code class="docutils literal notranslate"><span class="pre">Module</span></code> hierarchy of <code class="docutils literal notranslate"><span class="pre">self.module</span></code>.</p>
+<dd><p>从 <code class="docutils literal notranslate"><span class="pre">Module</span></code> 层次结构（位于 <code class="docutils literal notranslate"><span class="pre">self.module</span></code> 下）中获取一个属性。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>target</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – 要获取的属性的全限定名称</p>
@@ -8608,8 +8524,7 @@ from the current execution environment.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.fx.Interpreter.get_attr">
 <span class="sig-name descname"><span class="pre">get_attr</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">target</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/interpreter.py#L334"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.Interpreter.get_attr" title="Link to this definition">#</a></dt>
-<dd><p>Execute a <code class="docutils literal notranslate"><span class="pre">get_attr</span></code> node. Will retrieve an attribute
-value from the <code class="docutils literal notranslate"><span class="pre">Module</span></code> hierarchy of <code class="docutils literal notranslate"><span class="pre">self.module</span></code>.</p>
+<dd><p>执行 <code class="docutils literal notranslate"><span class="pre">get_attr</span></code> 节点。该操作会从 <code class="docutils literal notranslate"><span class="pre">Module</span></code> 层次结构（位于 <code class="docutils literal notranslate"><span class="pre">self.module</span></code> 下）中获取一个属性值。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -8753,11 +8668,7 @@ value from the <code class="docutils literal notranslate"><span class="pre">Modu
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.fx.Transformer">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.fx.</span></span><span class="sig-name descname"><span class="pre">Transformer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">module</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/interpreter.py#L517"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.Transformer" title="Link to this definition">#</a></dt>
-<dd><p><code class="docutils literal notranslate"><span class="pre">Transformer</span></code> is a special type of interpreter that produces a
-new <code class="docutils literal notranslate"><span class="pre">Module</span></code>. It exposes a <code class="docutils literal notranslate"><span class="pre">transform()</span></code> method that returns
-the transformed <code class="docutils literal notranslate"><span class="pre">Module</span></code>. <code class="docutils literal notranslate"><span class="pre">Transformer</span></code> does not require
-arguments to run, as <code class="docutils literal notranslate"><span class="pre">Interpreter</span></code> does. <code class="docutils literal notranslate"><span class="pre">Transformer</span></code> works
-entirely symbolically.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">Transformer</span></code> 是一种特殊的解释器，用于生成新的 <code class="docutils literal notranslate"><span class="pre">Module</span></code>。它提供 <code class="docutils literal notranslate"><span class="pre">transform()</span></code> 方法，返回变换后的 <code class="docutils literal notranslate"><span class="pre">Module</span></code>。运行 <code class="docutils literal notranslate"><span class="pre">Transformer</span></code> 时不需要像运行 <code class="docutils literal notranslate"><span class="pre">Interpreter</span></code> 那样提供参数。<code class="docutils literal notranslate"><span class="pre">Transformer</span></code> 完全以符号方式工作。</p>
 <p class="rubric">示例</p>
 <p>假设我们想要将所有的 <code class="docutils literal notranslate"><span class="pre">torch.neg</span></code> 替换为 <code class="docutils literal notranslate"><span class="pre">torch.sigmoid</span></code>，反之亦然（包括它们对应的 <code class="docutils literal notranslate"><span class="pre">Tensor</span></code> 方法等效项）。我们可以如下所示对 <code class="docutils literal notranslate"><span class="pre">Transformer</span></code> 进行子类化：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">NegSigmSwapXformer</span><span class="p">(</span><span class="n">Transformer</span><span class="p">):</span>
@@ -8905,9 +8816,7 @@ entirely symbolically.</p>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
-<dd class="field-even"><p></p><p>A list of <code class="docutils literal notranslate"><span class="pre">Match</span></code> objects representing the places
-in the original graph that <code class="docutils literal notranslate"><span class="pre">pattern</span></code> was matched to. The list
-is empty if there are no matches. <code class="docutils literal notranslate"><span class="pre">Match</span></code> is defined as:</p>
+<dd class="field-even"><p></p><p>一个由 <code class="docutils literal notranslate"><span class="pre">Match</span></code> 对象组成的列表，表示在原图中与 <code class="docutils literal notranslate"><span class="pre">pattern</span></code> 匹配的位置。如果没有匹配项，列表为空。<code class="docutils literal notranslate"><span class="pre">Match</span></code> 的定义如下：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Match</span><span class="p">(</span><span class="n">NamedTuple</span><span class="p">):</span>
     <span class="c1"># Node from which the match was found</span>
     <span class="n">anchor</span><span class="p">:</span> <span class="n">Node</span>
@@ -8991,7 +8900,7 @@ is empty if there are no matches. <code class="docutils literal notranslate"><sp
 <p>此项旨在供高级用户使用，以便在导出跟踪期间将额外的元数据附加到 fx 节点（例如，为了调试、分析或外部工具包）。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>This API is <strong>不保证向后兼容</strong> and may evolve in future releases.</p>
+<p>此 API <strong>不向后兼容</strong>，未来版本可能会对其进行调整。</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
@@ -9217,10 +9126,10 @@ is empty if there are no matches. <code class="docutils literal notranslate"><sp
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
 <tr class="row-odd"><td><p></p><p id="torch.fx.passes.operator_support.any_chain"></p><p id="torch.fx.passes.operator_support.any_chain"></p><a class="reference internal" href="generated/torch.fx.passes.operator_support.any_chain.html#torch.fx.passes.operator_support.any_chain" title="torch.fx.passes.operator_support.any_chain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">any_chain</span></code></a></td>
-<td><p>Combines a sequence of <cite>OperatorSupportBase</cite> instances to form a single <cite>OperatorSupportBase</cite></p></td>
+<td><p>将一系列 <cite>OperatorSupportBase</cite> 实例合并为单个 <cite>OperatorSupportBase</cite> 实例。</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.fx.passes.operator_support.chain"></p><p id="torch.fx.passes.operator_support.chain"></p><a class="reference internal" href="generated/torch.fx.passes.operator_support.chain.html#torch.fx.passes.operator_support.chain" title="torch.fx.passes.operator_support.chain"><code class="xref py py-obj docutils literal notranslate"><span class="pre">chain</span></code></a></td>
-<td><p>Combines a sequence of <cite>OperatorSupportBase</cite> instances to form a single <cite>OperatorSupportBase</cite></p></td>
+<td><p>将一系列 <cite>OperatorSupportBase</cite> 实例合并为单个 <cite>OperatorSupportBase</cite> 实例。</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.fx.passes.operator_support.create_op_support"></p><p id="torch.fx.passes.operator_support.create_op_support"></p><a class="reference internal" href="generated/torch.fx.passes.operator_support.create_op_support.html#torch.fx.passes.operator_support.create_op_support" title="torch.fx.passes.operator_support.create_op_support"><code class="xref py py-obj docutils literal notranslate"><span class="pre">create_op_support</span></code></a></td>
 <td><p>将一个 <cite>IsNodeSupported</cite> 函数包装为一个 <cite>OperatorSupportBase</cite> 实例</p></td>
@@ -9463,9 +9372,9 @@ is empty if there are no matches. <code class="docutils literal notranslate"><sp
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
-<dd class="field-even"><p></p><p>fused graph module, where its node is a copy of <cite>nodes</cite> in <cite>gm</cite></p>
-<p>original_inputs (Tuple[Node, …]): input nodes to <cite>nodes</cite> in original <cite>gm</cite></p>
-<p>original_outputs (Tuple[Node, …]): consumer nodes of <cite>nodes</cite> in original <cite>gm</cite></p>
+<dd class="field-even"><p></p><p>融合后的图模块，其中的节点是 <cite>nodes</cite> 在 <cite>gm</cite> 中对应节点的副本。</p>
+<p>original_inputs (Tuple[Node, …])：<cite>nodes</cite> 在原始 <cite>gm</cite> 中的输入节点。</p>
+<p>original_outputs (Tuple[Node, …])：在原始图中使用 <cite>nodes</cite> 的节点，原始图为 <cite>gm</cite>。</p>
 
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>

@@ -2354,11 +2354,7 @@ document.write(`
 </section>
 <section id="what-is-export-ir">
 <h2>什么是 Export IR<a class="headerlink" href="#what-is-export-ir" title="Link to this heading">#</a></h2>
-<p>Export IR is a graph-based intermediate representation IR of PyTorch programs.
-Export IR is realized on top of <a class="reference internal" href="../../../fx.html#torch.fx.Graph" title="torch.fx.Graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.fx.Graph</span></code></a>. In other words, <strong>所有 Export IR 图也是有效的 FX 图</strong>, and if interpreted using standard
-FX semantics, Export IR can be interpreted soundly. One implication is that an
-exported graph can be converted to a valid Python program via standard FX
-codegen.</p>
+<p>Export IR 是 PyTorch 程序的一种基于图的中间表示（IR）。Export IR 构建在 <a class="reference internal" href="../../../fx.html#torch.fx.Graph" title="torch.fx.Graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.fx.Graph</span></code></a> 之上。换句话说，<strong>所有 Export IR 图也是有效的 FX 图</strong>，而且可以使用标准 FX 语义可靠地解释 Export IR。这意味着可以通过标准的 FX 代码生成机制将导出的图转换为有效的 Python 程序。</p>
 <p>本文档将主要侧重于阐述 Export IR 在严谨性（strictness）方面与 FX 的不同之处，而跳过它与 FX 相似的部分。</p>
 </section>
 <section id="exportedprogram">
@@ -2387,11 +2383,8 @@ codegen.</p>
 <li><p>0 个或多个 op 类型为 <code class="docutils literal notranslate"><span class="pre">call_function</span></code> 的节点</p></li>
 <li><p>刚好 1 个 op 类型为 <code class="docutils literal notranslate"><span class="pre">output</span></code> 的节点</p></li>
 </ul>
-<p><strong>推论：</strong> The smallest valid Graph will be of one node. i.e. nodes is never empty.</p>
-<p><strong>定义：</strong>
-The set of <code class="docutils literal notranslate"><span class="pre">placeholder</span></code> nodes of a Graph represents the <strong>输入</strong> of the
-Graph of GraphModule. The <code class="docutils literal notranslate"><span class="pre">output</span></code> node of a Graph represents the <strong>输出</strong>
-of the Graph of GraphModule.</p>
+<p><strong>推论：</strong> 最小的有效 Graph 只有一个节点，即 nodes 永远不为空。</p>
+<p><strong>定义：</strong> Graph 中所有 <code class="docutils literal notranslate"><span class="pre">placeholder</span></code> 节点组成的集合表示 GraphModule 的 Graph 的<strong>输入</strong>。Graph 中的 <code class="docutils literal notranslate"><span class="pre">output</span></code> 节点表示 GraphModule 的 Graph 的<strong>输出</strong>。</p>
 <p>示例：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">nn</span>
@@ -2441,9 +2434,7 @@ of the Graph of GraphModule.</p>
 <li><p><strong>&lt;name&gt;</strong> 是节点在 <code class="docutils literal notranslate"><span class="pre">node.name</span></code> 中显示的名称。</p></li>
 <li><p><strong>&lt;op_name&gt;</strong> 是 <code class="docutils literal notranslate"><span class="pre">node.op</span></code> 字段，必须是以下之一：<code class="docutils literal notranslate"><span class="pre">&lt;call_function&gt;</span></code>、<code class="docutils literal notranslate"><span class="pre">&lt;placeholder&gt;</span></code>、<code class="docutils literal notranslate"><span class="pre">&lt;get_attr&gt;</span></code> 或 <code class="docutils literal notranslate"><span class="pre">&lt;output&gt;</span></code>。</p></li>
 <li><p><strong>&lt;target&gt;</strong> 是节点的 target，对应 <code class="docutils literal notranslate"><span class="pre">node.target</span></code>。此字段的含义取决于 <code class="docutils literal notranslate"><span class="pre">op_name</span></code>。</p></li>
-<li><p><strong>args1, … args 4…</strong> are what is listed in the <code class="docutils literal notranslate"><span class="pre">node.args</span></code> tuple. If a
-value in the list is an <a class="reference internal" href="../../../fx.html#torch.fx.Node" title="torch.fx.Node"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.fx.Node</span></code></a>, then it will be especially
-indicated with a leading <strong>%.</strong></p></li>
+<li><p><strong>args1, … args 4…</strong> 是 <code class="docutils literal notranslate"><span class="pre">node.args</span></code> 元组中列出的各项。如果列表中的某个值是 <a class="reference internal" href="../../../fx.html#torch.fx.Node" title="torch.fx.Node"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.fx.Node</span></code></a>，则会在其前面加上特定标记 <strong>%.</strong></p></li>
 </ul>
 <p>例如，一个对加法算子的调用会显示为</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="o">%</span><span class="n">add1</span> <span class="o">=</span> <span class="n">call_function</span><span class="p">[</span><span class="n">target</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">op</span><span class="o">.</span><span class="n">aten</span><span class="o">.</span><span class="n">add</span><span class="o">.</span><span class="n">Tensor</span><span class="p">](</span><span class="n">args</span> <span class="o">=</span> <span class="p">(</span><span class="o">%</span><span class="n">x</span><span class="p">,</span> <span class="o">%</span><span class="n">y</span><span class="p">),</span> <span class="n">kwargs</span> <span class="o">=</span> <span class="p">{})</span>
@@ -2460,15 +2451,13 @@ indicated with a leading <strong>%.</strong></p></li>
 <p>一个 <code class="docutils literal notranslate"><span class="pre">call_function</span></code> 节点表示对一个算子的调用。</p>
 <p><strong>定义</strong></p>
 <ul class="simple">
-<li><p><strong>函数式（Functional）：</strong> We say a callable is “functional” if it satisfies all the
-following requirements:</p>
+<li><p><strong>函数式（Functional）：</strong> 如果一个可调用对象满足以下所有要求，我们就称它为“函数式”可调用对象：</p>
 <ul>
 <li><p>无就地修改（Non-mutating）：算子不会修改其输入的值（对于张量，这包括元数据和数据）。</p></li>
 <li><p>无副作用（No side effects）：算子不会修改从外部可见的状态，例如改变模块参数的值。</p></li>
 </ul>
 </li>
-<li><p><strong>算子（Operator）：</strong> is a functional callable with a predefined schema. Examples of
-such operators include functional ATen operators.</p></li>
+<li><p><strong>算子（Operator）：</strong> 指具有预定义模式的函数式可调用对象。这类算子的示例包括函数式 ATen 算子。</p></li>
 </ul>
 <p><strong>在 FX 中的表示</strong></p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>%name = call_function[target = operator](args = (%x, %y, …), kwargs = {})
@@ -2493,23 +2482,12 @@ such operators include functional ATen operators.</p></li>
 </div>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">node.meta["val"]</span></code> 描述运行该操作的输出。其类型可以为 <code class="docutils literal notranslate"><span class="pre">&lt;symint&gt;</span></code>、<code class="docutils literal notranslate"><span class="pre">&lt;FakeTensor&gt;</span></code>、<code class="docutils literal notranslate"><span class="pre">List[Union[FakeTensor,</span> <span class="pre">SymInt]]</span></code> 或 <code class="docutils literal notranslate"><span class="pre">None</span></code>。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">node.meta["nn_module_stack"]</span></code> describes the “stacktrace” of the
-<a class="reference internal" href="../../../generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a> from which the node came, if it was from a
-<a class="reference internal" href="../../../generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a> call. For example, if a node containing the <code class="docutils literal notranslate"><span class="pre">addmm</span></code>
-op called from a <a class="reference internal" href="../../../generated/torch.nn.Linear.html#torch.nn.Linear" title="torch.nn.Linear"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Linear</span></code></a> module inside of a
-<a class="reference internal" href="../../../generated/torch.nn.Sequential.html#torch.nn.Sequential" title="torch.nn.Sequential"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Sequential</span></code></a> module, the <code class="docutils literal notranslate"><span class="pre">nn_module_stack</span></code> would look
-something like:</p>
+<li><p><code class="docutils literal notranslate"><span class="pre">node.meta["nn_module_stack"]</span></code> 描述节点来源的 <a class="reference internal" href="../../../generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a> 的“堆栈跟踪”信息，前提是该节点来自 <a class="reference internal" href="../../../generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a> 调用。例如，如果包含 <code class="docutils literal notranslate"><span class="pre">addmm</span></code> 算子的节点来自对 <a class="reference internal" href="../../../generated/torch.nn.Linear.html#torch.nn.Linear" title="torch.nn.Linear"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Linear</span></code></a> 模块的调用，而该模块位于 <a class="reference internal" href="../../../generated/torch.nn.Sequential.html#torch.nn.Sequential" title="torch.nn.Sequential"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Sequential</span></code></a> 模块内，则 <code class="docutils literal notranslate"><span class="pre">nn_module_stack</span></code> 大致如下：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>{'self_linear': ('self.linear', &lt;class 'torch.nn.Linear'&gt;), 'self_sequential': ('self.sequential', &lt;class 'torch.nn.Sequential'&gt;)}
 </pre></div>
 </div>
 </li>
-<li><p><code class="docutils literal notranslate"><span class="pre">node.meta["source_fn_stack"]</span></code> contains the torch function or the leaf
-<a class="reference internal" href="../../../generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a> class this node was called from before decomposition.
-For example, a node containing the <code class="docutils literal notranslate"><span class="pre">addmm</span></code> op from a
-<a class="reference internal" href="../../../generated/torch.nn.Linear.html#torch.nn.Linear" title="torch.nn.Linear"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Linear</span></code></a> module call would contain <a class="reference internal" href="../../../generated/torch.nn.Linear.html#torch.nn.Linear" title="torch.nn.Linear"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Linear</span></code></a> in
-their <code class="docutils literal notranslate"><span class="pre">source_fn</span></code>, and a node containing the <code class="docutils literal notranslate"><span class="pre">addmm</span></code> op from a
-<code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.functional.Linear</span></code> module call would contain
-<code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.functional.Linear</span></code> in their <code class="docutils literal notranslate"><span class="pre">source_fn</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">node.meta["source_fn_stack"]</span></code> 包含分解前调用该节点的 torch 函数或叶级 <a class="reference internal" href="../../../generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a> 类。例如，如果包含 <code class="docutils literal notranslate"><span class="pre">addmm</span></code> 算子的节点来自 <a class="reference internal" href="../../../generated/torch.nn.Linear.html#torch.nn.Linear" title="torch.nn.Linear"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Linear</span></code></a> 模块调用，则该节点会将 <a class="reference internal" href="../../../generated/torch.nn.Linear.html#torch.nn.Linear" title="torch.nn.Linear"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Linear</span></code></a> 记录在 <code class="docutils literal notranslate"><span class="pre">source_fn</span></code> 中；如果包含 <code class="docutils literal notranslate"><span class="pre">addmm</span></code> 算子的节点来自 <code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.functional.Linear</span></code> 模块调用，则该节点会将 <code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.functional.Linear</span></code> 记录在 <code class="docutils literal notranslate"><span class="pre">source_fn</span></code> 中。</p></li>
 </ul>
 </section>
 </section>
@@ -2523,9 +2501,7 @@ their <code class="docutils literal notranslate"><span class="pre">source_fn</sp
 <p>target 字段是一个表示输入名称的字符串。</p>
 <p><code class="docutils literal notranslate"><span class="pre">args</span></code> 如果非空，其大小应为 1，代表该输入的默认值。</p>
 <p><strong>元数据</strong></p>
-<p>Placeholder nodes also have <code class="docutils literal notranslate"><span class="pre">meta[‘val’]</span></code>, like <code class="docutils literal notranslate"><span class="pre">call_function</span></code> nodes. The
-<code class="docutils literal notranslate"><span class="pre">val</span></code> field in this case represents the input shape/dtype that the graph is
-expected to receive for this input parameter.</p>
+<p>占位符节点也有 <code class="docutils literal notranslate"><span class="pre">meta[‘val’]</span></code>，与 <code class="docutils literal notranslate"><span class="pre">call_function</span></code> 节点一样。此时，<code class="docutils literal notranslate"><span class="pre">val</span></code> 字段表示图预期此输入参数具有的形状和数据类型。</p>
 </section>
 <section id="output">
 <h3>output<a class="headerlink" href="#output" title="Link to this heading">#</a></h3>
@@ -2559,7 +2535,7 @@ expected to receive for this input parameter.</p>
     <span class="k">return</span> <span class="n">cond</span><span class="p">(</span><span class="n">y</span><span class="p">,</span> <span class="n">true_fn</span><span class="p">,</span> <span class="n">false_fn</span><span class="p">,</span> <span class="p">[</span><span class="n">x</span><span class="p">])</span>
 </pre></div>
 </div>
-<p>Graph:</p>
+<p>图：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">graph</span><span class="p">():</span>
     <span class="o">%</span><span class="n">x_1</span> <span class="p">:</span> <span class="p">[</span><span class="n">num_users</span><span class="o">=</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">placeholder</span><span class="p">[</span><span class="n">target</span><span class="o">=</span><span class="n">x_1</span><span class="p">]</span>
     <span class="o">%</span><span class="n">y_1</span> <span class="p">:</span> <span class="p">[</span><span class="n">num_users</span><span class="o">=</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">placeholder</span><span class="p">[</span><span class="n">target</span><span class="o">=</span><span class="n">y_1</span><span class="p">]</span>
@@ -2569,8 +2545,7 @@ expected to receive for this input parameter.</p>
     <span class="k">return</span> <span class="n">conditional</span>
 </pre></div>
 </div>
-<p>The line, <code class="docutils literal notranslate"><span class="pre">%true_graph_0</span> <span class="pre">:</span> <span class="pre">[num_users=1]</span> <span class="pre">=</span> <span class="pre">get_attr[target=true_graph_0]</span></code>,
-reads the submodule <code class="docutils literal notranslate"><span class="pre">true_graph_0</span></code> which contains the <code class="docutils literal notranslate"><span class="pre">sin</span></code> operator.</p>
+<p>这一行 <code class="docutils literal notranslate"><span class="pre">%true_graph_0</span> <span class="pre">:</span> <span class="pre">[num_users=1]</span> <span class="pre">=</span> <span class="pre">get_attr[target=true_graph_0]</span></code> 读取子模块 <code class="docutils literal notranslate"><span class="pre">true_graph_0</span></code>，其中包含 <code class="docutils literal notranslate"><span class="pre">sin</span></code> 算子。</p>
 </section>
 </section>
 <section id="references">
@@ -2608,14 +2583,14 @@ reads the submodule <code class="docutils literal notranslate"><span class="pre"
   <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">ops</span><span class="o">.</span><span class="n">aten</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Graph:</p>
+<p>图：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">graph</span><span class="p">():</span>
   <span class="o">%</span><span class="n">ph_0</span> <span class="p">:</span> <span class="p">[</span><span class="c1">#users=1] = placeholder[target=ph_0]</span>
   <span class="o">%</span><span class="n">add_tensor</span> <span class="p">:</span> <span class="p">[</span><span class="c1">#users=1] = call_function[target=torch.ops.aten.add.Tensor](args = (%ph_0, 1), kwargs = {})</span>
   <span class="k">return</span> <span class="p">[</span><span class="n">add_tensor</span><span class="p">]</span>
 </pre></div>
 </div>
-<p>FakeTensor:</p>
+<p>FakeTensor：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">FakeTensor</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">int</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">[</span><span class="mi">2</span><span class="p">,],</span> <span class="n">device</span><span class="o">=</span><span class="n">CPU</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -2627,7 +2602,7 @@ reads the submodule <code class="docutils literal notranslate"><span class="pre"
 <blockquote>
 <div><p>pytree 的概念与为 JAX 记录在<a class="reference external" href="https://jax.readthedocs.io/en/latest/pytrees.html">此处</a>的概念相同</p>
 </div></blockquote>
-<p>The following types are defined as <strong>叶子类型（leaf type）</strong>:</p>
+<p>以下类型定义为<strong>叶子类型（leaf type）</strong>：</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 50.0%">
@@ -2652,10 +2627,10 @@ reads the submodule <code class="docutils literal notranslate"><span class="pre"
 <td><p>Python float（在 C++ 中绑定为 double）</p></td>
 </tr>
 <tr class="row-even"><td><p>bool</p></td>
-<td><p>Python bool</p></td>
+<td><p>Python 布尔值</p></td>
 </tr>
 <tr class="row-odd"><td><p>str</p></td>
-<td><p>Python string</p></td>
+<td><p>Python 字符串</p></td>
 </tr>
 <tr class="row-even"><td><p>ScalarType</p></td>
 <td><p><a class="reference internal" href="../../../tensor_attributes.html#torch.dtype" title="torch.dtype"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.dtype</span></code></a></p></td>
@@ -2672,7 +2647,7 @@ reads the submodule <code class="docutils literal notranslate"><span class="pre"
 </tbody>
 </table>
 </div>
-<p>The following types are defined as <strong>容器类型（container type）</strong>:</p>
+<p>以下类型定义为<strong>容器类型（container type）</strong>：</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 50.0%">
@@ -2685,10 +2660,10 @@ reads the submodule <code class="docutils literal notranslate"><span class="pre"
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Tuple（元组）</p></td>
-<td><p>Python tuple</p></td>
+<td><p>Python 元组</p></td>
 </tr>
 <tr class="row-odd"><td><p>List（列表）</p></td>
-<td><p>Python list</p></td>
+<td><p>Python 列表</p></td>
 </tr>
 <tr class="row-even"><td><p>Dict（字典）</p></td>
 <td><p>具有标量键的 Python dict</p></td>

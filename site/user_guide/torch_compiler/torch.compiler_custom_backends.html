@@ -2352,12 +2352,7 @@ document.write(`
 <h2>概述<a class="headerlink" href="#overview" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 提供了一种直接的方法，让用户可以定义自定义后端。</p>
 <p>后端函数具有约定 <code class="docutils literal notranslate"><span class="pre">(gm:</span> <span class="pre">torch.fx.GraphModule,</span> <span class="pre">example_inputs:</span> <span class="pre">List[torch.Tensor])</span> <span class="pre">-&gt;</span> <span class="pre">Callable</span></code>。</p>
-<p>Backend functions can be called by TorchDynamo, the graph tracing component of <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>,
-after tracing an FX graph and are
-expected to return a compiled function that is equivalent to the traced FX graph.
-The returned callable should have the same contract as the <code class="docutils literal notranslate"><span class="pre">forward</span></code> function of the original <code class="docutils literal notranslate"><span class="pre">torch.fx.GraphModule</span></code>
-passed into the backend:
-<code class="docutils literal notranslate"><span class="pre">(*args:</span> <span class="pre">torch.Tensor)</span> <span class="pre">-&gt;</span> <span class="pre">List[torch.Tensor]</span></code>.</p>
+<p>追踪得到 FX 图后，<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的图追踪组件 TorchDynamo 可以调用后端函数，后端函数应返回与所追踪的 FX 图等价的已编译函数。返回的可调用对象应遵循与原始模块的 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 函数相同的约定，该模块即传入后端的 <code class="docutils literal notranslate"><span class="pre">torch.fx.GraphModule</span></code>：<code class="docutils literal notranslate"><span class="pre">(*args:</span> <span class="pre">torch.Tensor)</span> <span class="pre">-&gt;</span> <span class="pre">List[torch.Tensor]</span></code>。</p>
 <p>要让 TorchDynamo 调用您的后端，请将后端函数作为 <code class="docutils literal notranslate"><span class="pre">backend</span></code> 关键字参数传入 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>。例如：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
@@ -2389,11 +2384,9 @@ passed into the backend:
 <p>除了 <code class="docutils literal notranslate"><span class="pre">register_backend</span></code> 装饰器之外，如果您的后端位于另一个 Python 包中，您还可以通过 Python 包的入口点（entry points）来注册后端，这为包之间注册插件提供了一种方式。</p>
 <div class="admonition hint">
 <p class="admonition-title">提示</p>
-<p>You can learn more about <code class="docutils literal notranslate"><span class="pre">entry_points</span></code> in the
-<a class="reference external" href="https://setuptools.pypa.io/en/latest/userguide/entry_point.html">Python 打包文档</a>.</p>
+<p>有关 <code class="docutils literal notranslate"><span class="pre">entry_points</span></code> 的更多信息，请参阅 <a class="reference external" href="https://setuptools.pypa.io/en/latest/userguide/entry_point.html">Python 打包文档</a>。</p>
 </div>
-<p>To register your backend through <code class="docutils literal notranslate"><span class="pre">entry_points</span></code>, you could add your backend function to the <code class="docutils literal notranslate"><span class="pre">torch_dynamo_backends</span></code> entry point group in the
-<code class="docutils literal notranslate"><span class="pre">setup.py</span></code> file of your package like:</p>
+<p>要通过 <code class="docutils literal notranslate"><span class="pre">entry_points</span></code> 注册后端，可以将后端函数添加到 <code class="docutils literal notranslate"><span class="pre">torch_dynamo_backends</span></code> 入口点组中，该组位于包的 <code class="docutils literal notranslate"><span class="pre">setup.py</span></code> 文件中，如下所示：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">...</span>
 <span class="n">setup</span><span class="p">(</span>
     <span class="o">...</span>
@@ -2404,12 +2397,7 @@ passed into the backend:
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>Please replace the <code class="docutils literal notranslate"><span class="pre">my_compiler</span></code> before <code class="docutils literal notranslate"><span class="pre">=</span></code> to the name of your backend’s name and replace the part after <code class="docutils literal notranslate"><span class="pre">=</span></code> to
-the module and function name of your backend function.
-The entry point will be added to your python environment after the installation of the package.
-When you call <code class="docutils literal notranslate"><span class="pre">torch.compile(model,</span> <span class="pre">backend="my_compiler")</span></code>, PyTorch would first search the backend named <code class="docutils literal notranslate"><span class="pre">my_compiler</span></code>
-that has been registered with <code class="docutils literal notranslate"><span class="pre">register_backend</span></code>. If not found, it will continue to search in all backends registered
-via <code class="docutils literal notranslate"><span class="pre">entry_points</span></code>.</p>
+<p>请将 <code class="docutils literal notranslate"><span class="pre">my_compiler</span></code>（位于 <code class="docutils literal notranslate"><span class="pre">=</span></code> 之前）替换为您的后端名称，将 <code class="docutils literal notranslate"><span class="pre">=</span></code> 之后的部分替换为后端函数所在的模块名和函数名。安装包后，入口点将添加到 Python 环境中。当您调用 <code class="docutils literal notranslate"><span class="pre">torch.compile(model,</span> <span class="pre">backend="my_compiler")</span></code> 时，PyTorch 会先查找名为 <code class="docutils literal notranslate"><span class="pre">my_compiler</span></code> 且通过 <code class="docutils literal notranslate"><span class="pre">register_backend</span></code> 注册的后端。如果没有找到，则会继续在所有通过 <code class="docutils literal notranslate"><span class="pre">entry_points</span></code> 注册的后端中查找。</p>
 <p>注册有两个目的：</p>
 <ul class="simple">
 <li><p>您可以将包含后端函数名称的字符串传递给 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>，而不是函数本身，例如 <code class="docutils literal notranslate"><span class="pre">torch.compile(model,</span> <span class="pre">backend="my_compiler")</span></code>。</p></li>
@@ -2418,19 +2406,13 @@ via <code class="docutils literal notranslate"><span class="pre">entry_points</s
 </section>
 <section id="custom-backends-after-aotautograd">
 <h2>AOTAutograd 之后的自定义后端<a class="headerlink" href="#custom-backends-after-aotautograd" title="Link to this heading">#</a></h2>
-<p>It is possible to define custom backends that are called by AOTAutograd rather than TorchDynamo.
-This is useful for 2 main reasons:</p>
+<p>可以定义由 AOTAutograd 而非 TorchDynamo 调用的自定义后端。这样做有用的主要原因有 2 个：</p>
 <ul class="simple">
 <li><p>用户可以定义支持模型训练的后端，因为 AOTAutograd 可以生成用于编译的反向图。</p></li>
-<li><p>AOTAutograd produces FX graphs consisting of <a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_ir.html#core-aten-ir">核心 Aten 算子</a>. As a result,
-custom backends only need to support the core Aten opset, which is a significantly smaller opset than the entire torch/Aten opset.</p></li>
+<li><p>AOTAutograd 生成由<a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_ir.html#core-aten-ir">核心 Aten 算子</a>组成的 FX 图。因此，自定义后端只需支持核心 Aten 算子集，其规模远小于完整的 torch/Aten 算子集。</p></li>
 </ul>
-<p>Wrap your backend with
-<code class="docutils literal notranslate"><span class="pre">torch._dynamo.backends.common.aot_autograd</span></code> and use <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> with the <code class="docutils literal notranslate"><span class="pre">backend</span></code> kwarg as before.
-Backend functions wrapped by <code class="docutils literal notranslate"><span class="pre">aot_autograd</span></code> should have the same contract as before.</p>
-<p>Backend functions are passed to <code class="docutils literal notranslate"><span class="pre">aot_autograd</span></code> through the <code class="docutils literal notranslate"><span class="pre">fw_compiler</span></code> (forward compiler)
-or <code class="docutils literal notranslate"><span class="pre">bw_compiler</span></code> (backward compiler) kwargs. If <code class="docutils literal notranslate"><span class="pre">bw_compiler</span></code> is not specified, the backward compile function
-defaults to the forward compile function.</p>
+<p>用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.backends.common.aot_autograd</span></code> 包装您的后端，并像之前一样在调用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 时使用 <code class="docutils literal notranslate"><span class="pre">backend</span></code> 关键字参数。由 <code class="docutils literal notranslate"><span class="pre">aot_autograd</span></code> 包装的后端函数应遵循与之前相同的约定。</p>
+<p>后端函数会传给 <code class="docutils literal notranslate"><span class="pre">aot_autograd</span></code>，所用的关键字参数为 <code class="docutils literal notranslate"><span class="pre">fw_compiler</span></code>（前向编译器）或 <code class="docutils literal notranslate"><span class="pre">bw_compiler</span></code>（反向编译器）。如果未指定 <code class="docutils literal notranslate"><span class="pre">bw_compiler</span></code>，反向编译函数默认使用前向编译函数。</p>
 <p>需要注意的一点是，AOTAutograd 要求后端返回的编译函数必须被“装箱”（boxed）。这可以通过使用 <code class="docutils literal notranslate"><span class="pre">functorch.compile.make_boxed_func</span></code> 包装编译后的函数来实现。</p>
 <p>例如，</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch._dynamo.backends.common</span><span class="w"> </span><span class="kn">import</span> <span class="n">aot_autograd</span>
@@ -2446,11 +2428,8 @@ defaults to the forward compile function.</p>
 </div>
 </section>
 <section id="eager-backend-initialization">
-<h2>Eager Backend Initialization<a class="headerlink" href="#eager-backend-initialization" title="Link to this heading">#</a></h2>
-<p>Backends that need to run eager setup at <code class="docutils literal notranslate"><span class="pre">torch.compile()</span></code> time
-(e.g. loading native libraries or initializing device contexts) can define a
-<code class="docutils literal notranslate"><span class="pre">_dynamo_backend_init</span></code> attribute — a no-arg callable that fires when the
-backend is resolved, before any invocation.</p>
+<h2>后端的即时初始化<a class="headerlink" href="#eager-backend-initialization" title="Link to this heading">#</a></h2>
+<p>如果后端需要在调用 <code class="docutils literal notranslate"><span class="pre">torch.compile()</span></code> 时立即进行设置（例如加载原生库或初始化设备上下文），就可以定义一个 <code class="docutils literal notranslate"><span class="pre">_dynamo_backend_init</span></code> 属性。它是一个无参数的可调用对象，在解析后端时、任何调用发生之前触发。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">my_backend</span><span class="p">(</span><span class="n">gm</span><span class="p">,</span> <span class="n">example_inputs</span><span class="p">):</span>
     <span class="k">return</span> <span class="n">gm</span><span class="o">.</span><span class="n">forward</span>
 
@@ -2464,21 +2443,8 @@ backend is resolved, before any invocation.</p>
     <span class="k">return</span> <span class="n">x</span> <span class="o">+</span> <span class="mi">1</span>
 </pre></div>
 </div>
-<p>The hook works whether the backend is passed directly, registered by name
-with <code class="docutils literal notranslate"><span class="pre">register_backend</span></code>, or forced via
-<code class="docutils literal notranslate"><span class="pre">torch.compiler.set_stance(force_backend=...)</span></code>. It is read off the inner
-backend object, so it is found whether it is an instance attribute or a
-class method (resolved via the MRO). When using
-<code class="docutils literal notranslate"><span class="pre">aot_autograd(fw_compiler=...)</span></code>, set the hook on the inner <code class="docutils literal notranslate"><span class="pre">fw_compiler</span></code> —
-<code class="docutils literal notranslate"><span class="pre">AotAutograd</span></code> reads it at fire time, so it may be set before or after
-<code class="docutils literal notranslate"><span class="pre">aot_autograd()</span></code> is constructed. Only <code class="docutils literal notranslate"><span class="pre">fw_compiler</span></code> is consulted; hooks set
-on <code class="docutils literal notranslate"><span class="pre">bw_compiler</span></code> or <code class="docutils literal notranslate"><span class="pre">inference_compiler</span></code> are ignored.</p>
-<p>The hook fires every time the backend is resolved, on both the normal
-and <code class="docutils literal notranslate"><span class="pre">fullgraph=True</span></code> paths, before any invocation, so <code class="docutils literal notranslate"><span class="pre">torch.compile()</span></code>
-fails fast on a broken environment. A backend resolved repeatedly (e.g.
-under <code class="docutils literal notranslate"><span class="pre">torch.compiler.set_stance(force_backend=...)</span></code> or the
-<code class="docutils literal notranslate"><span class="pre">compiled_autograd</span></code> rebuild path) fires once per resolution; backends that
-need one-time setup should deduplicate in the hook itself:</p>
+<p>无论是直接传入后端、用 <code class="docutils literal notranslate"><span class="pre">register_backend</span></code> 按名称注册后端，还是通过 <code class="docutils literal notranslate"><span class="pre">torch.compiler.set_stance(force_backend=...)</span></code> 强制指定后端，钩子都会生效。系统从内部后端对象读取钩子，因此无论它是实例属性还是类方法（通过 MRO 解析），都能找到。使用 <code class="docutils literal notranslate"><span class="pre">aot_autograd(fw_compiler=...)</span></code> 时，请在内部的 <code class="docutils literal notranslate"><span class="pre">fw_compiler</span></code> 上设置钩子。<code class="docutils literal notranslate"><span class="pre">AotAutograd</span></code> 在触发时才读取钩子，因此可以在构造 <code class="docutils literal notranslate"><span class="pre">aot_autograd()</span></code> 之前或之后设置。系统仅检查 <code class="docutils literal notranslate"><span class="pre">fw_compiler</span></code>，会忽略在 <code class="docutils literal notranslate"><span class="pre">bw_compiler</span></code> 或 <code class="docutils literal notranslate"><span class="pre">inference_compiler</span></code> 上设置的钩子。</p>
+<p>在常规路径和 <code class="docutils literal notranslate"><span class="pre">fullgraph=True</span></code> 路径上，每次解析后端都会在任何调用发生之前触发钩子，从而使 <code class="docutils literal notranslate"><span class="pre">torch.compile()</span></code> 在环境异常时快速失败。如果反复解析后端（例如使用 <code class="docutils literal notranslate"><span class="pre">torch.compiler.set_stance(force_backend=...)</span></code> 或走 <code class="docutils literal notranslate"><span class="pre">compiled_autograd</span></code> 重建路径时），则每次解析都会触发一次钩子。只需设置一次的后端应在钩子内部去重：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
 
 <span class="nd">@functools</span><span class="o">.</span><span class="n">cache</span>  <span class="c1"># once per process</span>
@@ -2488,10 +2454,7 @@ need one-time setup should deduplicate in the hook itself:</p>
 <span class="n">my_backend</span><span class="o">.</span><span class="n">_dynamo_backend_init</span> <span class="o">=</span> <span class="n">my_backend_init</span>
 </pre></div>
 </div>
-<p>If the hook raises, the exception propagates out of <code class="docutils literal notranslate"><span class="pre">torch.compile()</span></code>;
-under <code class="docutils literal notranslate"><span class="pre">torch.compiler.set_stance(force_backend=...)</span></code>, resolution happens
-on the first call, so the hook fires – and a failure surfaces – from
-the call instead.</p>
+<p>如果钩子引发异常，异常会从 <code class="docutils literal notranslate"><span class="pre">torch.compile()</span></code> 向外传播；使用 <code class="docutils literal notranslate"><span class="pre">torch.compiler.set_stance(force_backend=...)</span></code> 时，解析在首次调用时进行，因此触发钩子和暴露错误都会发生在该次调用中。</p>
 </section>
 <section id="examples">
 <h2>示例<a class="headerlink" href="#examples" title="Link to this heading">#</a></h2>

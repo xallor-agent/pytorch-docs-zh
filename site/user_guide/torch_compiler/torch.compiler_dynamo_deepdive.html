@@ -2380,8 +2380,7 @@ document.write(`
     <span class="k">return</span> <span class="p">(</span><span class="n">sum_1</span><span class="p">,)</span>
 </pre></div>
 </div>
-<p>We call this a <strong>该函数在给定输入下的图（或跟踪轨迹，trace）</strong>. This is represented via an <a class="reference external" href="https://pytorch.org/docs/main/fx.html">FX 图（FX graph）</a>. We will simply think
-of an FX graph as a container that stores a list of function calls.</p>
+<p>我们称之为<strong>该函数在给定输入下的图（或跟踪轨迹，trace）</strong>。它通过 <a class="reference external" href="https://pytorch.org/docs/main/fx.html">FX 图（FX graph）</a> 表示。这里我们只需把 FX 图看作一个存储函数调用列表的容器。</p>
 <p>我们首先应该注意到的是，这个图是 PyTorch 操作的一个线性序列。<a class="footnote-reference brackets" href="#id8" id="id1" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> Dynamo 记录了所有的 PyTorch 操作并按顺序存储它们。例如，它将 <code class="docutils literal notranslate"><span class="pre">z</span> <span class="pre">=</span> <span class="pre">(x</span> <span class="pre">-</span> <span class="pre">y)</span> <span class="pre">**</span> <span class="pre">2</span></code> 拆分为两个组成操作：<code class="docutils literal notranslate"><span class="pre">sub</span> <span class="pre">=</span> <span class="pre">l_x_</span> <span class="pre">-</span> <span class="pre">l_y_</span></code> 和 <code class="docutils literal notranslate"><span class="pre">z</span> <span class="pre">=</span> <span class="pre">sub</span> <span class="pre">**</span> <span class="pre">2</span></code>。</p>
 <p>当我们说跟踪是线性的时候，意思是没有分支或任何控制流。为了看清这一点，考虑</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
@@ -2408,9 +2407,7 @@ of an FX graph as a container that stores a list of function calls.</p>
 </pre></div>
 </div>
 <p>我们看到 Dynamo 从跟踪中完全删除了 <code class="docutils literal notranslate"><span class="pre">if</span></code> 语句，只记录了与输入一起执行的操作。</p>
-<p>As such, it should be clear that <strong>函数的跟踪取决于输入</strong>. In particular, this means that the trace is not generated
-when we write <code class="docutils literal notranslate"><span class="pre">@torch.compile</span></code>, but when we execute the function
-<code class="docutils literal notranslate"><span class="pre">fn(x,</span> <span class="pre">2)</span></code> with the actual arguments.</p>
+<p>因此，不难看出，<strong>函数的跟踪取决于输入</strong>。具体而言，这意味着跟踪轨迹并非在我们写下 <code class="docutils literal notranslate"><span class="pre">@torch.compile</span></code> 时生成，而是在用实际参数执行函数 <code class="docutils literal notranslate"><span class="pre">fn(x,</span> <span class="pre">2)</span></code> 时生成。</p>
 <p>这里另一个有趣的发现是，Dynamo 删除了函数的第二个参数。相反，它将其视为常量，并在图中记录了操作 <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">+</span> <span class="pre">1</span></code> 的结果。这是 Dynamo 的另一个特点：Dynamo 将把除整型（ints）之外的任何非张量值视为常量。下面让我们看看整型有什么特别之处。</p>
 <p>Dynamo 的最后一个决定性特征是它知道如何处理动态形状。符号形状（symbolic shapes）是指 Dynamo 跟踪形状（更广泛地说，跟踪整数）而非将它们保留为常量的能力。这可以避免重新编译，并在生产环境中部署适用于任何尺寸的通用模型。动态形状出现的主要例子包括批次大小（batch size），我们可能会用固定的批次大小训练模型，但在推理时则使用任意批次大小；或者是处理文本或音频时遇到的可变序列长度。</p>
 <p>我们可以通过将上面的例子再执行几次来观察这一点：</p>
@@ -2452,89 +2449,36 @@ when we write <code class="docutils literal notranslate"><span class="pre">@torc
     <span class="k">return</span> <span class="p">(</span><span class="n">truediv</span><span class="p">,)</span>
 </pre></div>
 </div>
-<p>Dynamo detected that one integer changed its value after the first call
-and started tracing it. We see that these graphs are generic, and trace
-the variable <code class="docutils literal notranslate"><span class="pre">n</span></code> symbolically via an object of type <code class="docutils literal notranslate"><span class="pre">SymInt</span></code>.</p>
+<p>Dynamo 检测到一个整数的值在首次调用后发生了变化，便开始跟踪它。可以看到，这些图是通用的，它们对变量 <code class="docutils literal notranslate"><span class="pre">n</span></code> 进行符号跟踪，所用的对象类型为 <code class="docutils literal notranslate"><span class="pre">SymInt</span></code>。</p>
 <p>如果在这些调用之后我们调用 <code class="docutils literal notranslate"><span class="pre">fn(x,</span> <span class="pre">4)</span></code>，Dynamo 将不会重新编译，而是重用已经跟踪的图。</p>
 <p>总结：1. Dynamo 是一个 Python 跟踪器 2. 给定某些输入，它返回包含已执行的 PyTorch 函数的 FX 图 3. 如果检测到整数在调用之间发生变化，它还可以跟踪整数 4. 它会对非张量或非标量的任何其他值进行特化处理</p>
 <p>当然，Dynamo 还做了很多其他事情，比如确定什么时候需要重新跟踪、重写函数的字节码、实现图分裂（graph break）……为了保持介绍的简短，我们将在接下来的部分中逐步讨论所有这些内容。</p>
 </section>
 <section id="pep-523-adding-a-frame-evaluation-api-to-cpython">
 <h2>PEP 523：向 CPython 添加帧评估 API<a class="headerlink" href="#pep-523-adding-a-frame-evaluation-api-to-cpython" title="Link to this heading">#</a></h2>
-<p>Imagine now that we are given the task to implement Dynamo. Where would
-we even start? Rather conveniently for us, <a class="reference external" href="https://peps.python.org/pep-0523/">PEP
-523</a> was released with Python 3.6.
-This PEP <a class="reference external" href="https://peps.python.org/pep-0523/#a-jit-for-cpython">旨在</a> to
-allow third parties to create JIT compilers for Python. Let’s see how.</p>
-<p><strong>关于 CPython 的说明</strong>: CPython is internally implemented as a <a class="reference external" href="https://en.wikipedia.org/wiki/Stack_machine">栈机（stack machine）</a>. A Python
-program is compiled into
-<a class="reference external" href="https://en.wikipedia.org/wiki/Bytecode">字节码</a> that then are
-executed by this interpreter. To learn more about these bytecodes, see
-the <a class="reference external" href="https://docs.python.org/3/library/dis.html">dis 模块</a> from the
-standard library. See also <a class="reference external" href="https://devguide.python.org/internals/">开发者文档</a> for an
-introduction to CPython’s interpreter. We will assume that the reader is
-familiar with the notion of a stack machine.</p>
+<p>现在假设我们接到实现 Dynamo 的任务。该从哪里入手呢？很方便的一点是，<a class="reference external" href="https://peps.python.org/pep-0523/">PEP
+523</a> 随 Python 3.6 一同发布了。这项 PEP <a class="reference external" href="https://peps.python.org/pep-0523/#a-jit-for-cpython">旨在</a>允许第三方为 Python 创建 JIT 编译器。让我们看看它是如何做到的。</p>
+<p><strong>关于 CPython 的说明</strong>：CPython 在内部实现为<a class="reference external" href="https://en.wikipedia.org/wiki/Stack_machine">栈机（stack machine）</a>。Python 程序先编译成<a class="reference external" href="https://en.wikipedia.org/wiki/Bytecode">字节码</a>，再由该解释器执行。要详细了解这些字节码，请参阅标准库的 <a class="reference external" href="https://docs.python.org/3/library/dis.html">dis 模块</a>。另请参阅<a class="reference external" href="https://devguide.python.org/internals/">开发者文档</a>中对 CPython 解释器的介绍。我们假设读者熟悉栈机的概念。</p>
 <p>PEP 523 暴露了一个 API，用户可以为每个函数添加一个自定义的解释器。然后，CPython 将使用该解释器而不是它自己的解释器来执行函数。为了能够执行函数，在进入时，CPython 为自定义解释器提供了诸如以下内容：- 函数的字节码 - 函数参数的值（即局部变量）及其名称 - 全局变量的值及其名称 - 内置函数如 <code class="docutils literal notranslate"><span class="pre">abs</span></code> 或 <code class="docutils literal notranslate"><span class="pre">print</span></code></p>
 <p>你可以在<a class="reference external" href="https://github.com/pytorch/pytorch/blob/e891a3bba9f05697d72776f6e89347231a141f03/torch/csrc/dynamo/eval_frame.c#L50-L59">此处</a>看到所有字段。<a class="footnote-reference brackets" href="#id9" id="id2" role="doc-noteref"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></a></p>
 <p>总之，CPython 为用户的解释器提供了执行该函数所需的全部信息。<a class="footnote-reference brackets" href="#id10" id="id3" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a></p>
 <p>利用此 API，我们可以通过实现一个解释器来运行代码，并将在执行期间发生的所有 PyTorch 操作记录在图中，从而实现一个跟踪器。这正是 Dynamo 所做的事情。</p>
-<p>Dynamo uses this CPython API to parse all these objects and packs them
-into <a class="reference external" href="https://github.com/pytorch/pytorch/blob/e891a3bba9f05697d72776f6e89347231a141f03/torch/csrc/dynamo/eval_frame.c#L93-L108">一个 Python 结构</a>.
-After it has done so… it goes back from C to python. Other than for this
-piece of code that communicates with CPython, Dynamo is fully
-implemented in Python.</p>
+<p>Dynamo 使用这个 CPython API 解析所有这些对象，并将它们打包成<a class="reference external" href="https://github.com/pytorch/pytorch/blob/e891a3bba9f05697d72776f6e89347231a141f03/torch/csrc/dynamo/eval_frame.c#L93-L108">一个 Python 结构</a>。完成后……它又从 C 回到了 Python。除了这段与 CPython 通信的代码，Dynamo 完全用 Python 实现。</p>
 <p>应当明确的是，装饰器 <code class="docutils literal notranslate"><span class="pre">@torch.compile</span></code> 的工作是搭建必要的脚手架，以便在函数调用时将字节码、参数、全局变量等传递给 Dynamo。再说一次， <code class="docutils literal notranslate"><span class="pre">@torch.compile</span></code> 实际上并不编译任何内容。</p>
 </section>
 <section id="implementing-cpython-in-python">
 <h2>用 Python 实现 CPython<a class="headerlink" href="#implementing-cpython-in-python" title="Link to this heading">#</a></h2>
 <p>好，我们回到了 Python 世界。我们有了函数的字节码，以及执行它所需的全部上下文。特别地，我们到达了 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/b6df8414601e1e086e830ca9e919e7fdc8874e71/torch/_dynamo/convert_frame.py#L272-L274">_convert_frame_assert</a>。这就是装饰器 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 返回的函数！我们是从 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/b6df8414601e1e086e830ca9e919e7fdc8874e71/torch/_dynamo/eval_frame.py#L715-L727">_dynamo.optimize</a> 到达该函数的。装饰器 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 只是 <code class="docutils literal notranslate"><span class="pre">_dynamo.optimize</span></code> 的一层漂亮外衣。</p>
-<p>Before getting into implementing a Python interpreter, we want to define
-an <a class="reference external" href="https://en.wikipedia.org/wiki/Intermediate_representation">中间表示（IR）</a>.
-In particular, we want to wrap all the local and global variables in our
-own internal classes. This allows us to better track these objects and
-group together objects that can be treated in the same way to the eyes
-of Dynamo.</p>
-<p>The parent class of the internal class structure is <code class="docutils literal notranslate"><span class="pre">VariableTracker</span></code>
-and represents the different objects that Dynamo understands. For
-example, <code class="docutils literal notranslate"><span class="pre">ListVariable</span></code>, represents a <code class="docutils literal notranslate"><span class="pre">list</span></code> object, and keeps
-internally a <a class="reference external" href="https://github.com/pytorch/pytorch/blob/e38a3a6079a3861b4bc9f256120ec661f34e726d/torch/_dynamo/variables/lists.py#L48-L56">VariableTracker 列表</a>.
-Another example of <code class="docutils literal notranslate"><span class="pre">VariableTracker</span></code> is
-<a class="reference external" href="https://github.com/pytorch/pytorch/blob/83c0763dda1f93c6cf552ba88260a0dc7a3ecb70/torch/_dynamo/variables/constant.py#L30">ConstantVariable</a>.
-ConstantVariable wraps all the <a class="reference external" href="https://github.com/pytorch/pytorch/blob/83c0763dda1f93c6cf552ba88260a0dc7a3ecb70/torch/_dynamo/variables/constant.py#L98-L107">Dynamo 视为常量的对象</a>.
-We also have special subclasses for objects that require special
-attention, like
-<a class="reference external" href="https://github.com/pytorch/pytorch/blob/83c0763dda1f93c6cf552ba88260a0dc7a3ecb70/torch/_dynamo/variables/tensor.py#L68-L69">TensorVariable</a>.
-All these internal classes are defined in the
-<a class="reference external" href="https://github.com/pytorch/pytorch/tree/83c0763dda1f93c6cf552ba88260a0dc7a3ecb70/torch/_dynamo/variables">torch/_dynamo/variables</a>
-folder.</p>
-<p>Python objects are wrapped into their corresponding <code class="docutils literal notranslate"><span class="pre">VariableTracker</span></code>
-class in
-<a class="reference external" href="https://github.com/pytorch/pytorch/blob/83c0763dda1f93c6cf552ba88260a0dc7a3ecb70/torch/_dynamo/variables/builder.py#L365">VariableBuilder._wrap</a>.
-This function is just a very long chain of <code class="docutils literal notranslate"><span class="pre">elif</span></code>s that tries to
-recursively pattern-match the Python inputs into the appropriate type of
-<code class="docutils literal notranslate"><span class="pre">VariableTracker</span></code>.</p>
-<p><strong>调试技巧</strong>. When we get unexpected results from dynamo, it is
-sometimes caused by the builder. If the logic of the builder is wrong,
-sometimes Dynamo may wrap a variable in the incorrect
-<code class="docutils literal notranslate"><span class="pre">VariableTracker</span></code> type, and this may cause issues later on. It is
-rather useful to have a look at the <code class="docutils literal notranslate"><span class="pre">VariableTracker</span></code> types that
-appear in the errors, and the <code class="docutils literal notranslate"><span class="pre">VariableTracker</span></code> method that throws the
-exception when you encounter a Dynamo error. In particular, sometimes we
-find that an object is tracked as a <code class="docutils literal notranslate"><span class="pre">UserDefinedObjectVariable</span></code> (this
-is Dynamo’s catch-all class), when it should have been tracked as
-something more specific. In these cases, the <code class="docutils literal notranslate"><span class="pre">VariableBuilder</span></code>
-logic is often to blame.</p>
-<p><strong>调试技巧</strong>. When running a program with <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS=dynamo</span></code>,
-one of the artifacts that are printed out is lines of the form</p>
+<p>在着手实现 Python 解释器之前，我们想先定义一种<a class="reference external" href="https://en.wikipedia.org/wiki/Intermediate_representation">中间表示（IR）</a>。具体而言，我们想用自己的内部类包装所有局部变量和全局变量。这样，我们就能更好地跟踪这些对象，并把从 Dynamo 的角度来看可以用相同方式处理的对象归为一组。</p>
+<p>这一内部类体系的父类是 <code class="docutils literal notranslate"><span class="pre">VariableTracker</span></code>，它表示 Dynamo 能够理解的各种对象。例如，<code class="docutils literal notranslate"><span class="pre">ListVariable</span></code> 表示一个 <code class="docutils literal notranslate"><span class="pre">list</span></code> 对象，并在内部维护一个 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/e38a3a6079a3861b4bc9f256120ec661f34e726d/torch/_dynamo/variables/lists.py#L48-L56">VariableTracker 列表</a>。<code class="docutils literal notranslate"><span class="pre">VariableTracker</span></code> 的另一个例子是 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/83c0763dda1f93c6cf552ba88260a0dc7a3ecb70/torch/_dynamo/variables/constant.py#L30">ConstantVariable</a>。ConstantVariable 包装所有<a class="reference external" href="https://github.com/pytorch/pytorch/blob/83c0763dda1f93c6cf552ba88260a0dc7a3ecb70/torch/_dynamo/variables/constant.py#L98-L107">Dynamo 视为常量的对象</a>。对于需要特别关注的对象，我们也有专门的子类，例如 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/83c0763dda1f93c6cf552ba88260a0dc7a3ecb70/torch/_dynamo/variables/tensor.py#L68-L69">TensorVariable</a>。所有这些内部类都定义在 <a class="reference external" href="https://github.com/pytorch/pytorch/tree/83c0763dda1f93c6cf552ba88260a0dc7a3ecb70/torch/_dynamo/variables">torch/_dynamo/variables</a> 文件夹中。</p>
+<p>Python 对象会被包装为对应的 <code class="docutils literal notranslate"><span class="pre">VariableTracker</span></code> 类的实例，这一步在 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/83c0763dda1f93c6cf552ba88260a0dc7a3ecb70/torch/_dynamo/variables/builder.py#L365">VariableBuilder._wrap</a> 中完成。这个函数其实就是一长串 <code class="docutils literal notranslate"><span class="pre">elif</span></code>，尝试通过递归模式匹配将 Python 输入映射到合适的 <code class="docutils literal notranslate"><span class="pre">VariableTracker</span></code> 类型。</p>
+<p><strong>调试技巧</strong>。Dynamo 给出意外结果时，有时问题出在构建器上。如果构建器的逻辑有误，Dynamo 有时会用错误的 <code class="docutils literal notranslate"><span class="pre">VariableTracker</span></code> 类型包装变量，导致后续出现问题。遇到 Dynamo 错误时，查看错误中出现的 <code class="docutils literal notranslate"><span class="pre">VariableTracker</span></code> 类型以及抛出异常的 <code class="docutils literal notranslate"><span class="pre">VariableTracker</span></code> 方法很有帮助。尤其是，我们有时会发现某个对象被当作 <code class="docutils literal notranslate"><span class="pre">UserDefinedObjectVariable</span></code>（Dynamo 的兜底类）来跟踪，而它本应按更具体的类型来跟踪。这种情况下，问题通常出在 <code class="docutils literal notranslate"><span class="pre">VariableBuilder</span></code> 的逻辑上。</p>
+<p><strong>调试技巧</strong>。设置 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS=dynamo</span></code> 后运行程序，打印的内容中会有如下形式的行：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">TRACE</span> <span class="n">LOAD_GLOBAL</span> <span class="n">y</span> <span class="p">[</span><span class="n">TorchInGraphFunctionVariable</span><span class="p">(</span><span class="o">&lt;</span><span class="n">built</span><span class="o">-</span><span class="ow">in</span> <span class="n">method</span> <span class="nb">any</span><span class="o">&gt;</span><span class="p">),</span> <span class="n">TensorVariable</span><span class="p">()]</span>
 </pre></div>
 </div>
 <p>这是原始程序的字节码以及栈在那个时刻的状态。这在查找对象没有被跟踪到正确的 <code class="docutils literal notranslate"><span class="pre">VariableTracker</span></code> 的位置时非常有用。</p>
-<p>Ok, so we have an IR for our tracer, now we <em>只需</em> need to reimplement
-CPython’s stack machine. This is implemented by
-<a class="reference external" href="https://github.com/pytorch/pytorch/blob/69f112d5867f785a3a090a0c6d6644ae047033ac/torch/_dynamo/symbolic_convert.py#L576-L594">InstructorTranslatorBase</a>
-in
-<a class="reference external" href="https://github.com/pytorch/pytorch/blob/69f112d5867f785a3a090a0c6d6644ae047033ac/torch/_dynamo/symbolic_convert.py">symbolic_convert.py</a>.</p>
+<p>好了，跟踪器的 IR 已经有了，现在我们<em>只需</em>重新实现 CPython 的栈机。这个功能由 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/69f112d5867f785a3a090a0c6d6644ae047033ac/torch/_dynamo/symbolic_convert.py#L576-L594">InstructorTranslatorBase</a> 实现，位于 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/69f112d5867f785a3a090a0c6d6644ae047033ac/torch/_dynamo/symbolic_convert.py">symbolic_convert.py</a> 中。</p>
 <p><code class="docutils literal notranslate"><span class="pre">InstructionTranslatorBase</span></code> 拥有大约 200 个方法，实现了几乎所有的 Python 字节码。作为一个例子，我们可以看到 <code class="docutils literal notranslate"><span class="pre">BUILD_LIST</span></code> 的实现：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">BUILD_LIST</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">inst</span><span class="p">):</span>
     <span class="n">items</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">popn</span><span class="p">(</span><span class="n">inst</span><span class="o">.</span><span class="n">argval</span><span class="p">)</span>
@@ -2545,13 +2489,7 @@ in
 </section>
 <section id="generating-the-output-graph">
 <h2>生成输出图<a class="headerlink" href="#generating-the-output-graph" title="Link to this heading">#</a></h2>
-<p>With a way to symbolically execute Python code, we are set to extract
-the PyTorch operations that happen during the symbolic execution of a
-program given some inputs. This is implemented in Dynamo via the
-<a class="reference external" href="https://github.com/pytorch/pytorch/blob/69f112d5867f785a3a090a0c6d6644ae047033ac/torch/_dynamo/output_graph.py#L221-L230">OutputGraph</a>
-object. The <code class="docutils literal notranslate"><span class="pre">OutputGraph</span></code> object is <a class="reference external" href="https://github.com/pytorch/pytorch/blob/69f112d5867f785a3a090a0c6d6644ae047033ac/torch/_dynamo/symbolic_convert.py#L2060-L2071">与 InstructionTranslator 对象绑定</a>
-and it tracks all the data necessary to create the FX graph which will
-be returned by Dynamo.</p>
+<p>有了符号执行 Python 代码的方法，我们就可以提取程序在给定输入下进行符号执行时发生的 PyTorch 操作。Dynamo 通过 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/69f112d5867f785a3a090a0c6d6644ae047033ac/torch/_dynamo/output_graph.py#L221-L230">OutputGraph</a> 对象实现这一功能。<code class="docutils literal notranslate"><span class="pre">OutputGraph</span></code> 对象<a class="reference external" href="https://github.com/pytorch/pytorch/blob/69f112d5867f785a3a090a0c6d6644ae047033ac/torch/_dynamo/symbolic_convert.py#L2060-L2071">与 InstructionTranslator 对象绑定</a>，负责跟踪创建 Dynamo 将要返回的 FX 图所需的全部数据。</p>
 <p>FX 图的所有输入和中间元素都是 <code class="docutils literal notranslate"><span class="pre">fx.Node</span></code>。在 Dynamo 中，<code class="docutils literal notranslate"><span class="pre">fx.Node</span></code> 被包装在 <code class="docutils literal notranslate"><span class="pre">fx.Proxy</span></code> 中。<code class="docutils literal notranslate"><span class="pre">fx.Proxy</span></code> 用于构建 FX 图。特别是，它们会将每一个对它们执行的 PyTorch 操作记录到图中。你可以通过调用 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/fb80f05ee2e1cba17892980701bfd5dbce58349f/torch/_dynamo/output_graph.py#L430-L431">create_proxy</a> 创建要添加到图中的新操作。然后，我们可以通过函数 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/fb80f05ee2e1cba17892980701bfd5dbce58349f/torch/_dynamo/variables/builder.py#L1311">wrap_fx_proxy</a> 将其添加到图中。</p>
 <p>一个图存储针对张量的操作……以及针对符号化整数的操作。我们稍后会讨论符号整数，但首先我们将探讨 Dynamo 是如何解决一个相当重要的正确性问题的。</p>
 </section>
@@ -2560,9 +2498,7 @@ be returned by Dynamo.</p>
 <p>此时，我们有了一种完全不理会控制流来跟踪程序的方法。为此，我们重新实现了 CPython 的全部内容……如果这听起来有点大材小用，事实也的确如此。<a class="reference external" href="https://docs.pytorch.org/docs/2.9/generated/torch.jit.trace.html">torch.jit.trace</a> 在没有这么多机制的情况下已经实现了这一点，那有什么特别的呢？</p>
 <p><code class="docutils literal notranslate"><span class="pre">torch.jit.trace</span></code> 的问题，正如其文档中所警告的那样，在于它只有在被跟踪程序不依赖数据时才起作用。换句话说，只有当程序本身是线性的时它才能正常工作。这意味着在编写程序时不能使用 if-else、for-while 循环和异常。甚至，我们使用的所有库都不能使用任何控制流！总而言之，在像 Python 这样动态的语言中不使用控制流，实际上是一个极大的约束。</p>
 <p>JAX 通过总是重新跟踪并在重新跟踪后缓存图来解决这个问题。另一方面，Dynamo 使用守卫（guards）来避免每次都重新跟踪整个程序。</p>
-<p>A <strong>守卫</strong> is an assumption (a boolean expression on an input) made in
-order to specialize a frame for one set of example inputs. Reusing the
-graph is only valid if these assumptions hold on the new inputs.</p>
+<p><strong>守卫</strong>是为了针对一组示例输入对帧进行特化而作出的假设（关于输入的布尔表达式）。只有当这些假设对新输入成立时，才可以复用图。</p>
 <p>例如，任何作为函数输入的常量（如字符串）都会生成一个守卫，规定输入应为 <code class="docutils literal notranslate"><span class="pre">str</span></code> 类型，并且值等于我们传入的字符串。运行</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
@@ -2595,14 +2531,8 @@ graph is only valid if these assumptions hold on the new inputs.</p>
      <span class="o">-</span> <span class="n">L</span><span class="p">[</span><span class="s1">'b'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'Hello'</span>
 </pre></div>
 </div>
-<p>Guards are accumulated while <a class="reference external" href="https://github.com/pytorch/pytorch/blob/69f112d5867f785a3a090a0c6d6644ae047033ac/torch/_dynamo/variables/builder.py#L808-L810">函数的输入被打包在构建器中时</a>
-and <a class="reference external" href="https://github.com/pytorch/pytorch/blob/69f112d5867f785a3a090a0c6d6644ae047033ac/torch/_dynamo/variables/dicts.py#L763-L769">程序执行期间</a>.
-We will show many more examples of guards in the next section, but first
-let us discuss sources.</p>
-<p>A <strong>源（source）</strong> tracks how to reconstruct a variable from the original
-local or global variables present when entering the current frame. In
-particular, it tracks the original local and global objects and any of
-the objects they contain. In</p>
+<p>在<a class="reference external" href="https://github.com/pytorch/pytorch/blob/69f112d5867f785a3a090a0c6d6644ae047033ac/torch/_dynamo/variables/builder.py#L808-L810">构建器包装函数输入时</a>以及<a class="reference external" href="https://github.com/pytorch/pytorch/blob/69f112d5867f785a3a090a0c6d6644ae047033ac/torch/_dynamo/variables/dicts.py#L763-L769">程序执行期间</a>，系统会不断收集守卫。下一节将展示更多守卫的例子，不过我们先来讨论一下源。</p>
+<p><strong>源（source）</strong>跟踪如何根据进入当前帧时已有的原始局部变量或全局变量来重建某个变量。具体而言，它跟踪原始的局部和全局对象，以及这些对象所包含的任何对象。在以下代码中：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">foo</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Tensor</span><span class="p">]):</span>
     <span class="n">a</span> <span class="o">=</span> <span class="n">x</span> <span class="o">*</span> <span class="n">y</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">a</span> <span class="o">*</span> <span class="n">x</span>
@@ -2692,21 +2622,12 @@ the objects they contain. In</p>
 </pre></div>
 </div>
 <p>我们看到，在第一次调用时，守卫会检查张量是否具有某些固定的尺寸和步长（stride）。这些守卫在第二次执行中失败了，因此它会重新跟踪。由于失败的是一个 <code class="docutils literal notranslate"><span class="pre">int</span></code> 守卫，所以在第二次迭代中，它会符号化地跟踪这个 <code class="docutils literal notranslate"><span class="pre">int</span></code>，并在此更通用的内核上安装更泛化的守卫。</p>
-<p><strong>编译性能提示</strong>. If you know that a dimension will vary
-in size, you can mark it as dynamic by calling
-<a class="reference external" href="https://github.com/pytorch/pytorch/blob/66a76516bfc341b2b55bb2056d2faa9c2de46d69/torch/_dynamo/decorators.py#L176">torch._dynamo.mark_dynamic</a>
-before calling <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>. This will avoid the first compilation
-with a static shape. There are other useful utility functions like
-<code class="docutils literal notranslate"><span class="pre">maybe_mark_dynamic</span></code> or <code class="docutils literal notranslate"><span class="pre">mark_static</span></code>. You can also have all
-integers and shapes traced by calling <code class="docutils literal notranslate"><span class="pre">torch.compile(dynamic=True)</span></code>.
-This is mostly useful for debugging purposes.</p>
+<p><strong>编译性能提示</strong>。如果知道某个维度的大小会变化，可以先调用 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/66a76516bfc341b2b55bb2056d2faa9c2de46d69/torch/_dynamo/decorators.py#L176">torch._dynamo.mark_dynamic</a> 将它标记为动态，再调用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>。这样可以避免首次按静态形状编译。还有其他实用的辅助函数，如 <code class="docutils literal notranslate"><span class="pre">maybe_mark_dynamic</span></code> 或 <code class="docutils literal notranslate"><span class="pre">mark_static</span></code>。也可以调用 <code class="docutils literal notranslate"><span class="pre">torch.compile(dynamic=True)</span></code> 来跟踪所有整数和形状。这主要用于调试。</p>
 </section>
 <section id="are-always-specialized">
 <h3>0、1 总是会被特化处理<a class="headerlink" href="#are-always-specialized" title="Link to this heading">#</a></h3>
 <p>不管我们是否将某个维度标记为动态，如果我们传入一个在该维度大小为 0 或 1 的输入，Dynamo 将像对待非动态一样跟踪它，并为其生成一个特定的图。这就是为什么在上面的例子中我们会看到形式为 <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">&lt;=</span> <span class="pre">L['a'].size()[0]</span></code> 的守卫。</p>
-<p>There are several reasons for this choice. There are two particularly
-important - A tensor is empty if and only if any of its dimensions is
-zero - A tensor can only be contiguous if one of the strides is one</p>
+<p>这样选择有多个原因，其中两个尤为重要：张量为空当且仅当至少有一个维度的大小为零；只有当至少有一个步幅为一时，张量才可能是连续的。</p>
 <p>这一策略决定不适用于普通的 Python int；如果我们认为一个 Python int 应当以动态方式编译，我们默认不会对其进行特化处理；相反，它是否会被特化取决于它是如何被使用的。</p>
 </section>
 <section id="duck-shaping">
@@ -2728,15 +2649,8 @@ zero - A tensor can only be contiguous if one of the strides is one</p>
 <span class="n">fn</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">8</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>This code has a guard of the form <code class="docutils literal notranslate"><span class="pre">2*L['a'].size()[0]</span> <span class="pre">&gt;=</span> <span class="pre">16</span></code>. This is
-a non-trivial guard in terms of the inputs of the function, but it is
-registered in the middle of the execution of the program. Even more so,
-we cannot know this guard is needed until we see the <code class="docutils literal notranslate"><span class="pre">if</span></code> statement
-conditional on a <code class="docutils literal notranslate"><span class="pre">SymNodeVariable</span></code> argument. Such conditions are
-invisible to <code class="docutils literal notranslate"><span class="pre">torch.jit.trace</span></code> and require deep analysis of the python
-code.</p>
-<p><strong>调试技巧</strong> Running this code with <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS=dynamo</span></code> tells us
-where this guard was added</p>
+<p>这段代码有一个形如 <code class="docutils literal notranslate"><span class="pre">2*L['a'].size()[0]</span> <span class="pre">&gt;=</span> <span class="pre">16</span></code> 的守卫。就函数输入而言，这是一个相当复杂的守卫，但它是在程序执行过程中注册的。更进一步说，在看到这条 <code class="docutils literal notranslate"><span class="pre">if</span></code> 语句及其所依赖的 <code class="docutils literal notranslate"><span class="pre">SymNodeVariable</span></code> 参数之前，我们根本不知道需要这个守卫。<code class="docutils literal notranslate"><span class="pre">torch.jit.trace</span></code> 看不到这类条件，必须深入分析 Python 代码才能发现它们。</p>
+<p><strong>调试技巧</strong>：设置 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS=dynamo</span></code> 后运行这段代码，就能知道这个守卫添加在何处：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">eval</span> <span class="mi">2</span><span class="o">*</span><span class="n">s0</span> <span class="o">&gt;=</span> <span class="mi">16</span> <span class="p">[</span><span class="n">guard</span> <span class="n">added</span><span class="p">]</span> <span class="n">at</span> <span class="n">script</span><span class="o">.</span><span class="n">py</span><span class="p">:</span><span class="mi">5</span> <span class="ow">in</span> <span class="n">fn</span> <span class="p">(</span><span class="n">_dynamo</span><span class="o">/</span><span class="n">variables</span><span class="o">/</span><span class="n">tensor</span><span class="o">.</span><span class="n">py</span><span class="p">:</span><span class="mi">812</span> <span class="ow">in</span> <span class="n">evaluate_expr</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -2748,26 +2662,9 @@ where this guard was added</p>
 <p>有了我们讨论过的所有工具，我们就有了一个跟踪器，它不仅能在张量和整数上跟踪 PyTorch 操作，还拥有一个能够感知何时可以重用先前跟踪的图以及何时需要重新跟踪的缓存系统。所有这些，都在执行任意 Python 代码！</p>
 <p>但这还有一个微小的问题。“执行任意 Python 代码”这个说法可能稍微有些过于笼统。Dynamo 实现了 Python 的很大一部分，但它实现了像协程（coroutines）或异步（async）这样更复杂的部分吗？它实现了整个 Python 标准库吗？NumPy 也有 Python API。<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 也理解 NumPy 吗？还有 Django 呢？<a class="footnote-reference brackets" href="#id12" id="id6" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a></p>
 <p>Python 的生态系统非常庞大，其中很大一部分是用 C++ 或 Rust 等更高效的语言编写的，仅仅暴露了 Python 绑定（bindings）。Dynamo 几乎不可能跟踪由 C++ 实现的 Python 对象。当跟踪器遇到它无法理解的操作时，该怎么做？</p>
-<p>The usual way machine learning tracers handle this issue is by informing
-the user that the operation they choked on and giving up tracing
-altogether. This would pose a real usability issue in the case of
-PyTorch, where its users are used to the flexibility it gives them. As a
-real-world example the <code class="docutils literal notranslate"><span class="pre">doctr_det_predictor</span></code> model uses NumPy and the
-<code class="docutils literal notranslate"><span class="pre">cv2</span></code> library to <a class="reference external" href="https://github.com/mindee/doctr/blob/f2114758d529ed8d3d0030581638f0520b6b98d8/doctr/models/detection/core.py#L86">对模型的结果进行后处理</a>.</p>
-<p>Here is another place where having access to CPython is interesting.
-Rather than erroring out, Dynamo can let CPython run that problematic
-code! To do this, Dynamo generates at trace time one graph with all the
-operations before the problematic code, and one with all the operations
-after. <a class="footnote-reference brackets" href="#id13" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a> Then, at runtime, it will delegate to CPython to execute the
-first graph, then the problematic code, and then the second graph. This
-process of stopping the tracing and generating multiple graphs is called
-a <strong>图分裂（graph break）</strong>.</p>
-<p>A small confession: I lied all throughout the introduction and the first
-sections. Dynamo does not generate one graph, but <strong>多个图</strong>!
-For all practical purposes, starting retracing after a second graph can
-be thought of as starting tracing a new function. The new graph after
-the graph break will have its own guards, its new set of local
-variables, and so on.</p>
+<p>机器学习跟踪器通常会告诉用户是哪个操作让它卡住了，然后彻底放弃跟踪。对于 PyTorch 来说，这会造成严重的易用性问题，因为用户已经习惯了它提供的灵活性。举个实际例子，<code class="docutils literal notranslate"><span class="pre">doctr_det_predictor</span></code> 模型使用 NumPy 和 <code class="docutils literal notranslate"><span class="pre">cv2</span></code> 库来<a class="reference external" href="https://github.com/mindee/doctr/blob/f2114758d529ed8d3d0030581638f0520b6b98d8/doctr/models/detection/core.py#L86">对模型的结果进行后处理</a>。</p>
+<p>这里再次体现了能够访问 CPython 的好处。Dynamo 可以让 CPython 运行有问题的代码，而不必报错！为此，Dynamo 在跟踪时生成两张图，一张包含问题代码之前的所有操作，另一张包含其后的所有操作。<a class="footnote-reference brackets" href="#id13" id="id7" role="doc-noteref"><span class="fn-bracket">[</span>6<span class="fn-bracket">]</span></a> 然后在运行时，它会委托 CPython 依次执行第一张图、问题代码和第二张图。这种停止跟踪并生成多张图的过程称为<strong>图分裂（graph break）</strong>。</p>
+<p>坦白一下：从引言到前几节，我一直都在说谎。Dynamo 生成的并非一张图，而是<strong>多个图</strong>！在实际使用中，在第二张图之后重新开始跟踪可以视为开始跟踪一个新函数。图分裂后的新图会有自己的守卫、一组新的局部变量等。</p>
 <p>要讨论如何实现图分裂，我们需要首先重新了解一下 Dynamo 是如何与 CPython 交互的。根据 PEP 523，CPython 允许用户使用他们自己的帧评估机制。我们之前没有讨论过的是，CPython 还会对外暴露它自己的帧评估供其他人使用。Dynamo利用这一点，让高效的 CPython 解释器来运行编译后的代码。对于一个没有图分裂的函数，用相同参数调用该函数 2 次的整个程序的跟踪/执行流程如下所示：</p>
 <ol class="arabic simple">
 <li><p>在首次调用函数时：</p>
@@ -2837,14 +2734,7 @@ variables, and so on.</p>
 <span class="mi">10</span> <span class="n">RETURN_VALUE</span>
 </pre></div>
 </div>
-<p>We can see that the modified bytecode is split into two functions,
-<code class="docutils literal notranslate"><span class="pre">fn</span></code>, the original function, and a function called <code class="docutils literal notranslate"><span class="pre">resume_in_fn</span></code>.
-This second function is a function created by Dynamo to implement the
-execution of the program starting at the graph break. This is often
-called a <a class="reference external" href="https://en.wikipedia.org/wiki/Continuation">延续函数（continuation function）</a>. This
-continuation function simply calls the second compiled function with the
-right arguments. The code for the initial function is rewritten
-implementing the strategy that we described before</p>
+<p>可以看到，修改后的字节码分为两个函数：原函数 <code class="docutils literal notranslate"><span class="pre">fn</span></code> 和名为 <code class="docutils literal notranslate"><span class="pre">resume_in_fn</span></code> 的函数。第二个函数由 Dynamo 创建，用来从图分裂处开始执行程序，通常称为<a class="reference external" href="https://en.wikipedia.org/wiki/Continuation">延续函数（continuation function）</a>。这个延续函数只是用正确的参数调用第二个编译后的函数。原函数的代码经过改写，实现了前面介绍的策略：</p>
 <ul class="simple">
 <li><p>L0-4. 调用编译后的函数（<code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">+</span> <span class="pre">2</span></code>）。</p></li>
 <li><p>L6. 将其结果存储在名为 <code class="docutils literal notranslate"><span class="pre">graph_out_0</span></code> 的局部变量中。<code class="docutils literal notranslate"><span class="pre">graph_out_0</span></code> 是一个元组。</p></li>
@@ -2853,21 +2743,13 @@ implementing the strategy that we described before</p>
 <li><p>L22-32. 调用编译后的延续函数（<code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">+</span> <span class="pre">b</span></code>）。</p></li>
 </ul>
 <p>Dynamo 中栈的代码生成委托给了 <code class="docutils literal notranslate"><span class="pre">VariableTracker</span></code> 子类。Dynamo 中的每个 <code class="docutils literal notranslate"><span class="pre">VariableTracker</span></code> 对象都具有一个 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/e891a3bba9f05697d72776f6e89347231a141f03/torch/_dynamo/variables/lists.py#L307-L309">reconstruct</a> 方法，该方法生成在栈上创建其所代表的 Python 对象所需的字节码。</p>
-<p><strong>调试技巧</strong>. Graph breaks hamper performance, and as such, it is
-best to avoid them. Running a program with <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS=graph_breaks</span></code>
-is a great way to find how many graph breaks did our program hit. The
-information it returns is in terms of <code class="docutils literal notranslate"><span class="pre">VariableTracker</span></code> objects, so
-the debugging tips above are sometimes also helpful to figure out what
-caused that graph break.</p>
+<p><strong>调试技巧</strong>。图分裂会影响性能，因此最好避免。设置 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS=graph_breaks</span></code> 后运行程序，可以方便地查明程序遇到了多少次图分裂。由于返回的信息以 <code class="docutils literal notranslate"><span class="pre">VariableTracker</span></code> 对象来描述，因此上面的调试技巧有时也有助于找出图分裂的原因。</p>
 </section>
 <section id="conclusion">
 <h2>总结<a class="headerlink" href="#conclusion" title="Link to this heading">#</a></h2>
 <p>Dynamo 是一款非常复杂的软件。一旦你投身于实现一个 CPython 解释器，你就知道自己开始了一场硬仗。话虽如此，我们希望这篇博文能够帮助你揭开它的神秘面纱。</p>
 <p>Dynamo（大部分）是用 Python 实现的。我们留下了很多指向我们所讨论代码片段的链接。我们希望阅读这些代码并 grep 那些调用它们的位置，或者在它们上面设置断点并查看调用栈，会有助于理解代码库的其余部分。</p>
-<p>Of course, the best way to learn how a piece of software works is by
-extending it. In this case, the best way is to have a look at the <a class="reference external" href="https://github.com/pytorch/pytorch/issues?q=is%3Aissue+is%3Aopen+label%3A%22module%3A+dynamo%22+">GitHub 上处于开启状态的 Dynamo 相关问题（issue）</a>.
-Many of them require very minor changes in the code, once you find where
-you need to make those changes.</p>
+<p>当然，了解软件工作原理的最佳方法是扩展它。就这里而言，最好先看看<a class="reference external" href="https://github.com/pytorch/pytorch/issues?q=is%3Aissue+is%3Aopen+label%3A%22module%3A+dynamo%22+">GitHub 上处于开启状态的 Dynamo 相关问题（issue）</a>。对于其中许多问题，只要找到需要修改的位置，就只需对代码稍作改动。</p>
 </section>
 <section id="footnotes">
 <h2>脚注<a class="headerlink" href="#footnotes" title="Link to this heading">#</a></h2>
@@ -2886,7 +2768,7 @@ you need to make those changes.</p>
 </aside>
 <aside class="footnote brackets" id="id10" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id3">3</a><span class="fn-bracket">]</span></span>
-<p>In CPython lingo, the set of all these objects are called <a class="reference external" href="https://github.com/python/cpython/blob/f26bfe4b25f7e5a4f68fcac26207b7175abad208/Include/internal/pycore_frame.h#L57-L71">一个帧（frame）</a>.</p>
+<p>按照 CPython 的术语，所有这些对象的集合称为<a class="reference external" href="https://github.com/python/cpython/blob/f26bfe4b25f7e5a4f68fcac26207b7175abad208/Include/internal/pycore_frame.h#L57-L71">一个帧（frame）</a>。</p>
 </aside>
 <aside class="footnote brackets" id="id11" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id5">4</a><span class="fn-bracket">]</span></span>
@@ -2894,11 +2776,7 @@ you need to make those changes.</p>
 </aside>
 <aside class="footnote brackets" id="id12" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id6">5</a><span class="fn-bracket">]</span></span>
-<p>Interestingly enough, it does understand NumPy code! Have a look at
-<a class="reference external" href="https://pytorch.org/blog/compiling-numpy-code/">这篇博客文章</a>
-and <a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_faq.html#does-numpy-work-with-torch-compile">文档</a>.
-Now, this is just possible because we reimplemented NumPy using
-PyTorch. Good luck implementing Django in PyTorch though…</p>
+<p>有趣的是，它确实能理解 NumPy 代码！请看看<a class="reference external" href="https://pytorch.org/blog/compiling-numpy-code/">这篇博客文章</a>和<a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_faq.html#does-numpy-work-with-torch-compile">文档</a>。不过，之所以能做到这一点，只是因为我们用 PyTorch 重新实现了 NumPy。至于要用 PyTorch 实现 Django 嘛……祝你好运！</p>
 </aside>
 <aside class="footnote brackets" id="id13" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id7">6</a><span class="fn-bracket">]</span></span>

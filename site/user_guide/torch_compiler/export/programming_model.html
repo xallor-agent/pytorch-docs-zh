@@ -2341,50 +2341,24 @@ document.write(`
 <section id="basics-of-tracing">
 <h2>追踪的基础知识<a class="headerlink" href="#basics-of-tracing" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="api_reference.html#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.export()</span></code></a> 通过在“示例”输入上追踪模型的执行过程，并记录沿追踪路径观察到的 PyTorch 操作和条件，来捕获表示您模型的图（graph）。然后，只要不同的输入满足相同的条件，该图就可以在这些输入上运行。</p>
-<p>The basic output of <a class="reference internal" href="api_reference.html#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.export()</span></code></a> is a single graph of PyTorch
-operations, with associated metadata. The exact format of this output is
-covered in the <a class="reference internal" href="ir_spec.html#export-ir-spec"><span class="std std-ref">export IR 规范说明</span></a>.</p>
+<p><a class="reference internal" href="api_reference.html#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.export()</span></code></a> 的基本输出是一张由 PyTorch 操作组成的图及其相关元数据。有关此输出的确切格式，请参阅<a class="reference internal" href="ir_spec.html#export-ir-spec"><span class="std std-ref">export IR 规范说明</span></a>。</p>
 <section id="strict-vs-non-strict-tracing">
 <span id="non-strict-export"></span><h3>严格追踪与非严格追踪<a class="headerlink" href="#strict-vs-non-strict-tracing" title="Link to this heading">#</a></h3>
 <p><a class="reference internal" href="api_reference.html#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.export()</span></code></a> 提供了两种追踪模式。</p>
-<p>In <em>非严格模式</em>, we trace through the program using the normal Python
-interpreter. Your code executes exactly as it would in eager mode; the only
-difference is that all Tensors are replaced by
-<a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_fake_tensor.html">虚假 Tensor（fake Tensors）</a>,
-<strong>它们具有形状和其他形式的元数据，但没有数据</strong>, wrapped in
-<a class="reference external" href="https://pytorch.org/docs/main/fx.html">代理对象（Proxy objects）</a> that record all
-operations on them into a graph. We also capture
-<a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_dynamic_shapes.html#the-guard-model">针对 Tensor 形状的条件（guards）</a>
-<strong>用以保护生成代码正确性的</strong>.</p>
-<p>In <em>严格模式</em>, we first trace through the program using
-<a class="reference internal" href="../torch.compiler_dynamo_deepdive.html#torch-compiler-dynamo-deepdive"><span class="std std-ref">TorchDynamo</span></a>, a Python bytecode
-analysis engine. TorchDynamo does not actually execute your Python code.
-Instead, it symbolically analyzes it and builds a graph based on the results.
-On the one hand, this analysis allows <a class="reference internal" href="api_reference.html#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.export()</span></code></a> to provide
-additional guarantees on Python-level safety (beyond capturing conditions on
-Tensor shapes, as in non-strict mode). On the other hand, not all Python
-features are supported by this analysis.</p>
-<p>Although currently the default mode of tracing is strict, <strong>我们强烈建议使用非严格模式</strong>, which will soon become the default.
-For most models, conditions on Tensor shapes are enough for soundness, and
-the additional guarantees on Python-level safety have no impact; at the same
-time, the possibility of hitting unsupported Python features in TorchDynamo
-presents an unnecessary risk.</p>
-<p>In the rest of this document we assume we are tracing in
-<a class="reference external" href="https://pytorch.org/docs/main/export.html#non-strict-export">非严格模式</a>;
-in particular, we assume that <strong>所有的 Python 特性都是受支持的</strong>.</p>
+<p>在<em>非严格模式</em>下，我们使用普通的 Python 解释器追踪程序。代码的执行方式与即时执行模式完全相同，唯一的区别是所有张量都替换为<a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_fake_tensor.html">虚假 Tensor（fake Tensors）</a>。<strong>它们具有形状和其他形式的元数据，但没有数据</strong>，并由<a class="reference external" href="https://pytorch.org/docs/main/fx.html">代理对象（Proxy objects）</a>包装，后者会将对它们执行的所有操作记录到图中。我们还会捕获<a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_dynamic_shapes.html#the-guard-model">针对 Tensor 形状的条件（guards）</a>，<strong>用以保证生成的代码正确无误</strong>。</p>
+<p>在<em>严格模式</em>下，我们首先使用 Python 字节码分析引擎 <a class="reference internal" href="../torch.compiler_dynamo_deepdive.html#torch-compiler-dynamo-deepdive"><span class="std std-ref">TorchDynamo</span></a> 追踪程序。TorchDynamo 并不实际执行您的 Python 代码，而是对其进行符号分析，并根据分析结果构建图。一方面，这种分析使 <a class="reference internal" href="api_reference.html#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.export()</span></code></a> 除了像非严格模式那样捕获张量形状的条件外，还能对 Python 层面的安全性提供额外保证。另一方面，这种分析并不支持所有 Python 特性。</p>
+<p>虽然目前默认使用严格模式进行追踪，但<strong>我们强烈建议使用非严格模式</strong>，它很快就会成为默认模式。对于大多数模型，张量形状的条件足以保证可靠性，对 Python 层面安全性的额外保证并无影响；同时，在 TorchDynamo 中遇到不受支持的 Python 特性的可能性也带来了不必要的风险。</p>
+<p>本文接下来的内容假定我们在<a class="reference external" href="https://pytorch.org/docs/main/export.html#non-strict-export">非严格模式</a>下进行追踪；尤其是假定<strong>所有的 Python 特性都是受支持的</strong>。</p>
 </section>
 </section>
 <section id="values-static-vs-dynamic">
 <h2>值：静态与动态<a class="headerlink" href="#values-static-vs-dynamic" title="Link to this heading">#</a></h2>
-<p>A key concept in understanding the behavior of <a class="reference internal" href="api_reference.html#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.export()</span></code></a> is
-the difference between <em>静态</em> and <em>动态</em> values.</p>
+<p>理解 <a class="reference internal" href="api_reference.html#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.export()</span></code></a> 行为的关键在于区分<em>静态</em>值和<em>动态</em>值。</p>
 <section id="static-values">
 <h3>静态值<a class="headerlink" href="#static-values" title="Link to this heading">#</a></h3>
-<p>A <em>静态</em> value is a value that is <strong>导出时固定且在导出的程序执行之间无法更改</strong>. When the value is encountered
-during tracing, we treat it as a constant and hard-code it into the graph.</p>
+<p><em>静态</em>值是指<strong>在导出时固定、在导出的程序多次执行期间不能改变</strong>的值。在追踪过程中遇到这种值时，我们会将它视为常量并硬编码到图中。</p>
 <p>当执行某个操作（例如 <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">+</span> <span class="pre">y</span></code>）且所有输入都是静态时，该操作的输出会直接硬编码到图中，并且操作本身不会显现（即被“常量折叠”）。</p>
-<p>When a value has been hard-coded into the graph, we say that the graph has
-been <em>特化（specialized）</em> to that value. For example:</p>
+<p>如果一个值已被硬编码到图中，我们就说图已针对该值进行了<em>特化（specialized）</em>。例如：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="k">class</span><span class="w"> </span><span class="nc">MyMod</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
@@ -2403,14 +2377,11 @@ been <em>特化（specialized）</em> to that value. For example:</p>
 <span class="sd">"""</span>
 </pre></div>
 </div>
-<p>Here, we provide <code class="docutils literal notranslate"><span class="pre">3</span></code> as the traced value for <code class="docutils literal notranslate"><span class="pre">y</span></code>; it is treated as a static
-value and added to <code class="docutils literal notranslate"><span class="pre">7</span></code>, burning in the static value <code class="docutils literal notranslate"><span class="pre">10</span></code> in the graph.</p>
+<p>在这里，我们提供 <code class="docutils literal notranslate"><span class="pre">3</span></code> 作为追踪时 <code class="docutils literal notranslate"><span class="pre">y</span></code> 的值；该值被视为静态值，与 <code class="docutils literal notranslate"><span class="pre">7</span></code> 相加后，所得静态值 <code class="docutils literal notranslate"><span class="pre">10</span></code> 被固化到图中。</p>
 </section>
 <section id="dynamic-values">
 <h3>动态值<a class="headerlink" href="#dynamic-values" title="Link to this heading">#</a></h3>
-<p>A <em>动态</em> value is one that <strong>可以在不同运行之间改变</strong>. It behaves just
-like a “normal” function argument: you can pass different inputs and expect
-your function to do the right thing.</p>
+<p><em>动态</em>值是指<strong>可以在不同运行之间改变</strong>的值。它的行为与“普通”函数参数一样：可以传入不同的输入，并预期函数会正确处理。</p>
 </section>
 <section id="which-values-are-static-vs-dynamic">
 <h3>哪些值是静态的，哪些是动态的？<a class="headerlink" href="#which-values-are-static-vs-dynamic" title="Link to this heading">#</a></h3>
@@ -2418,35 +2389,29 @@ your function to do the right thing.</p>
 <ul class="simple">
 <li><p>对于 Tensor</p>
 <ul>
-<li><p>Tensor <em>数据（data）</em> is treated as dynamic.</p></li>
-<li><p>Tensor <em>shapes</em> can be treated by the system as static or dynamic.</p>
+<li><p>张量的<em>数据（data）</em>被视为动态值。</p></li>
+<li><p>系统可以将张量的<em>形状</em>视为静态或动态。</p>
 <ul>
-<li><p>By default, shapes of all input Tensors are considered static.
-The user can override this behavior for any input Tensor by specifying
-a <a class="reference external" href="https://pytorch.org/docs/main/export.html#expressing-dynamism">动态形状</a>
-for it.</p></li>
+<li><p>默认情况下，所有输入张量的形状都被视为静态。用户可以为任意输入张量指定<a class="reference external" href="https://pytorch.org/docs/main/export.html#expressing-dynamism">动态形状</a>来覆盖这一默认行为。</p></li>
 <li><p>作为模块状态一部分的 Tensor（即参数（parameters）和缓冲区（buffers））始终具有静态形状。</p></li>
 </ul>
 </li>
-<li><p>Other forms of Tensor <em>元数据</em> (e.g. <code class="docutils literal notranslate"><span class="pre">device</span></code>, <code class="docutils literal notranslate"><span class="pre">dtype</span></code>) are static.</p></li>
+<li><p>张量的其他形式的<em>元数据</em>（例如 <code class="docutils literal notranslate"><span class="pre">device</span></code>、<code class="docutils literal notranslate"><span class="pre">dtype</span></code>）都是静态的。</p></li>
 </ul>
 </li>
-<li><p>Python <em>基元类型（primitives）</em> (<code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">float</span></code>, <code class="docutils literal notranslate"><span class="pre">bool</span></code>, <code class="docutils literal notranslate"><span class="pre">str</span></code>, <code class="docutils literal notranslate"><span class="pre">None</span></code>) are static.</p>
+<li><p>Python 的<em>基元类型（primitives）</em>（<code class="docutils literal notranslate"><span class="pre">int</span></code>、<code class="docutils literal notranslate"><span class="pre">float</span></code>、<code class="docutils literal notranslate"><span class="pre">bool</span></code>、<code class="docutils literal notranslate"><span class="pre">str</span></code>、<code class="docutils literal notranslate"><span class="pre">None</span></code>）都是静态的。</p>
 <ul>
 <li><p>某些基元类型存在动态变体（<code class="docutils literal notranslate"><span class="pre">SymInt</span></code>、<code class="docutils literal notranslate"><span class="pre">SymFloat</span></code>、<code class="docutils literal notranslate"><span class="pre">SymBool</span></code>）。通常用户不需要处理它们。</p></li>
-<li><p>Users can specify integer inputs as dynamic by specifying
-a <a class="reference external" href="https://pytorch.org/docs/main/export.html#expressing-dynamism">动态形状</a>
-for it.</p></li>
+<li><p>用户可以为整数输入指定<a class="reference external" href="https://pytorch.org/docs/main/export.html#expressing-dynamism">动态形状</a>，从而将其指定为动态输入。</p></li>
 </ul>
 </li>
-<li><p>For Python <em>标准容器</em> (<code class="docutils literal notranslate"><span class="pre">list</span></code>, <code class="docutils literal notranslate"><span class="pre">tuple</span></code>, <code class="docutils literal notranslate"><span class="pre">dict</span></code>, <code class="docutils literal notranslate"><span class="pre">namedtuple</span></code>):</p>
+<li><p>对于 Python <em>标准容器</em>（<code class="docutils literal notranslate"><span class="pre">list</span></code>、<code class="docutils literal notranslate"><span class="pre">tuple</span></code>、<code class="docutils literal notranslate"><span class="pre">dict</span></code>、<code class="docutils literal notranslate"><span class="pre">namedtuple</span></code>）：</p>
 <ul>
 <li><p>其结构（即 <code class="docutils literal notranslate"><span class="pre">list</span></code> 和 <code class="docutils literal notranslate"><span class="pre">tuple</span></code> 的长度，以及 <code class="docutils literal notranslate"><span class="pre">dict</span></code> 和 <code class="docutils literal notranslate"><span class="pre">namedtuple</span></code> 的键序列）是静态的。</p></li>
 <li><p>所包含的元素会递归地应用这些规则（基本上是 <a class="reference external" href="https://jax.readthedocs.io/en/latest/pytrees.html">PyTree</a> 模式），其叶子节点为 Tensor 或基元类型。</p></li>
 </ul>
 </li>
-<li><p>Other <em>类</em> (including data classes) can be registered with PyTree
-(see below), and follow the same rules as the standard containers.</p></li>
+<li><p>其他<em>类</em>（包括数据类）可以在 PyTree 中注册（见下文），并遵循与标准容器相同的规则。</p></li>
 </ul>
 </section>
 </section>
@@ -2524,9 +2489,7 @@ for it.</p></li>
 <p>控制流是支持由 <a class="reference internal" href="api_reference.html#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.export()</span></code></a> 提供的。控制流的行为取决于您分支所依据的值是静态的还是动态的。</p>
 <section id="static-control-flow">
 <h3>静态控制流<a class="headerlink" href="#static-control-flow" title="Link to this heading">#</a></h3>
-<p><strong>对静态值的 Python 控制流得到了透明支持</strong>. (Recall
-that static values include static shapes, so control flow over static shapes
-is also covered by this case.)</p>
+<p><strong>对静态值的 Python 控制流得到了透明支持</strong>。（请记住，静态值包括静态形状，因此这种情况也涵盖基于静态形状的控制流。）</p>
 <p>如上所述，我们“固化”了静态值，因此导出的图永远不会看到任何针对静态值的控制流。</p>
 <p>在 <code class="docutils literal notranslate"><span class="pre">if</span></code> 语句的情况下，我们将继续追踪在导出时走过的分支。在 <code class="docutils literal notranslate"><span class="pre">for</span></code> 或 <code class="docutils literal notranslate"><span class="pre">while</span></code> 语句的情况下，我们将通过展开循环继续进行追踪。</p>
 </section>
@@ -2535,27 +2498,15 @@ is also covered by this case.)</p>
 <p>当控制流涉及的值是动态的时，它可能取决于动态形状或动态数据。鉴于编译器是使用形状信息而不是数据信息进行追踪的，这些情况对编程模型的影响是不同的。</p>
 <section id="dynamic-shape-dependent-control-flow">
 <h4>动态形状依赖型控制流<a class="headerlink" href="#dynamic-shape-dependent-control-flow" title="Link to this heading">#</a></h4>
-<p>When the value involved in a control flow is a
-<a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_dynamic_shapes.html">动态形状</a>,
-in most cases <strong>我们也会在追踪期间知道该动态形状的具体值</strong>: see the following section for more details on how the
-compiler tracks this information.</p>
-<p>In these cases we say that the control flow is shape-dependent. <strong>我们使用动态形状的具体值来计算条件</strong> to either
-<code class="docutils literal notranslate"><span class="pre">True</span></code> or <code class="docutils literal notranslate"><span class="pre">False</span></code> and continue tracing (as discussed above), additionally
-emitting a guard corresponding to the condition just evaluated.</p>
+<p>当控制流涉及的值是<a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_dynamic_shapes.html">动态形状</a>时，大多数情况下，<strong>我们也会在追踪期间知道该动态形状的具体值</strong>。有关编译器如何跟踪此信息的更多详情，请参阅下一节。</p>
+<p>在这些情况下，我们说控制流依赖于形状。<strong>我们使用动态形状的具体值来计算条件</strong>，得到 <code class="docutils literal notranslate"><span class="pre">True</span></code> 或 <code class="docutils literal notranslate"><span class="pre">False</span></code>，然后继续追踪（如上文所述），并额外生成与刚刚求值的条件对应的守卫。</p>
 <p>否则，该控制流被视为数据依赖型的。我们无法将条件计算为 <code class="docutils literal notranslate"><span class="pre">True</span></code> 或 <code class="docutils literal notranslate"><span class="pre">False</span></code>，因此无法继续追踪，且必须在导出时报错。请参见下一节。</p>
 </section>
 <section id="dynamic-data-dependent-control-flow">
 <h4>动态数据依赖型控制流<a class="headerlink" href="#dynamic-data-dependent-control-flow" title="Link to this heading">#</a></h4>
-<p><strong>支持针对动态值的数据依赖型控制流，但您必须使用 PyTorch 的显式操作符之一</strong> to continue tracing. Using Python
-control flow statements over dynamic values is not permitted, because the
-compiler cannot evaluate the conditions necessary to continue tracing and
-thus an error must be raised at export time.</p>
-<p>We provide <strong>用于表达针对动态值的通用条件分支和循环的操作符</strong>, e.g., <code class="docutils literal notranslate"><span class="pre">torch.cond</span></code>, <code class="docutils literal notranslate"><span class="pre">torch.map</span></code>. Note that you only need to use these
-if you truly want <em>数据依赖型控制流</em>.</p>
-<p>Here’s an example of an <code class="docutils literal notranslate"><span class="pre">if</span></code> statement on a data-dependent condition,
-<code class="docutils literal notranslate"><span class="pre">x.sum()</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>, where <code class="docutils literal notranslate"><span class="pre">x</span></code> is an input Tensor, rewritten using <code class="docutils literal notranslate"><span class="pre">torch.cond</span></code>.
-Instead of having to decide which branch to trace, now both branches are
-traced.</p>
+<p><strong>支持针对动态值的数据依赖型控制流，但您必须使用 PyTorch 的显式操作符之一</strong>才能继续追踪。不允许对动态值使用 Python 控制流语句，因为编译器无法对继续追踪所需的条件求值，所以必须在导出时引发错误。</p>
+<p>我们提供了<strong>用于表达针对动态值的通用条件分支和循环的操作符</strong>，例如 <code class="docutils literal notranslate"><span class="pre">torch.cond</span></code>、<code class="docutils literal notranslate"><span class="pre">torch.map</span></code>。请注意，只有在确实需要<em>数据依赖型控制流</em>时，您才需要使用这些操作符。</p>
+<p>下面的示例中，<code class="docutils literal notranslate"><span class="pre">if</span></code> 语句的条件 <code class="docutils literal notranslate"><span class="pre">x.sum()</span> <span class="pre">&gt;</span> <span class="pre">0</span></code> 依赖于数据，其中 <code class="docutils literal notranslate"><span class="pre">x</span></code> 是输入张量。我们用 <code class="docutils literal notranslate"><span class="pre">torch.cond</span></code> 改写了该语句。现在两个分支都会被追踪，无需决定追踪哪个分支。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">M_old</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">x</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
@@ -2573,16 +2524,8 @@ traced.</p>
         <span class="p">)</span>
 </pre></div>
 </div>
-<p>A special case of data-dependent control flow is where it involves a
-<a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_dynamic_shapes.html#unbacked-symints">数据依赖型动态形状</a>:
-typically, the shape of some intermediate Tensor that depends on input data
-rather than on input shapes (thus not shape-dependent). Instead of using a
-control flow operator, in this case you can provide an assertion that decides
-whether the condition is <code class="docutils literal notranslate"><span class="pre">True</span></code> or <code class="docutils literal notranslate"><span class="pre">False</span></code>. Given such an assertion, we can
-continue tracing, emitting a guard as above.</p>
-<p>We provide <strong>用于在动态形状上表达断言的操作符</strong>, e.g.,
-<code class="docutils literal notranslate"><span class="pre">torch._check</span></code>. Note that you only need to use this when there is control
-flow on data-dependent dynamic shapes.</p>
+<p>依赖数据的控制流有一种特殊情况，即涉及<a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_dynamic_shapes.html#unbacked-symints">数据依赖型动态形状</a>：通常是某个中间张量的形状，它取决于输入数据而非输入形状（因此控制流不依赖形状）。此时，您可以提供一个断言来确定条件是 <code class="docutils literal notranslate"><span class="pre">True</span></code> 还是 <code class="docutils literal notranslate"><span class="pre">False</span></code>，而不必使用控制流操作符。有了这样的断言，我们就可以继续追踪，并像上文那样生成守卫。</p>
+<p>我们提供了<strong>用于在动态形状上表达断言的操作符</strong>，例如 <code class="docutils literal notranslate"><span class="pre">torch._check</span></code>。请注意，只有在控制流涉及依赖数据的动态形状时，才需要使用它。</p>
 <p>以下是一个关于涉及数据依赖型动态形状条件的 <code class="docutils literal notranslate"><span class="pre">if</span></code> 语句示例（条件为 <code class="docutils literal notranslate"><span class="pre">nz.shape[0]</span> <span class="pre">&gt;</span> <span class="pre">0</span></code>），其中 <code class="docutils literal notranslate"><span class="pre">nz</span></code> 是调用 <a class="reference internal" href="../../../generated/torch.nonzero.html#torch.nonzero" title="torch.nonzero"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.nonzero()</span></code></a> 的结果，该操作符的输出形状取决于输入数据。您可以不用重写它，而是通过使用 <code class="docutils literal notranslate"><span class="pre">torch._check</span></code> 添加断言来有效地决定追踪哪个分支。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">M_old</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
@@ -2608,27 +2551,13 @@ flow on data-dependent dynamic shapes.</p>
 <section id="basics-of-symbolic-shapes">
 <h2>符号形状（Symbolic Shapes）的基础知识<a class="headerlink" href="#basics-of-symbolic-shapes" title="Link to this heading">#</a></h2>
 <p>在追踪期间，动态 Tensor 形状及其上的条件会被编码为“符号表达式”。（相比之下，静态 Tensor 形状及其上的条件则只是简单的 <code class="docutils literal notranslate"><span class="pre">int</span></code> 和 <code class="docutils literal notranslate"><span class="pre">bool</span></code> 值。）</p>
-<p>A <em>符号（symbol）</em> is like a variable; it describes a dynamic Tensor shape.</p>
-<p>As tracing proceeds, shapes of intermediate Tensors may be described by more
-general expressions, typically involving integer arithmetic operators. This
-is because <strong>对于大多数 PyTorch 操作符，输出 Tensor 的形状可以描述为输入 Tensor 形状的函数</strong>. For example, the shape of
-the output of <a class="reference internal" href="../../../generated/torch.cat.html#torch.cat" title="torch.cat"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cat()</span></code></a> is the sum of the shapes of its inputs.</p>
-<p>Moreover, as we encounter control flow in the program, we create boolean
-expressions, typically involving relational operators, describing conditions
-along the traced path. These <strong>计算这些表达式是为了决定追踪程序中的哪条路径</strong>, and recorded in a
-<a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_dynamic_shapes.html#overall-architecture">形状环境（shape environment）</a>
-to guard the correctness of the traced path and to evaluate subsequently
-created expressions.</p>
+<p><em>符号（symbol）</em>类似于变量，用于描述动态张量形状。</p>
+<p>随着追踪的进行，中间张量的形状可以用更一般的表达式来描述，这些表达式通常涉及整数算术运算符。这是因为<strong>对于大多数 PyTorch 操作符，输出 Tensor 的形状可以描述为输入 Tensor 形状的函数</strong>。例如，<a class="reference internal" href="../../../generated/torch.cat.html#torch.cat" title="torch.cat"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cat()</span></code></a> 的输出形状是其各个输入形状之和。</p>
+<p>此外，当我们在程序中遇到控制流时，会创建通常涉及关系运算符的布尔表达式，描述所追踪路径上的条件。<strong>计算这些表达式是为了决定追踪程序中的哪条路径</strong>。我们还将这些表达式记录在<a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_dynamic_shapes.html#overall-architecture">形状环境（shape environment）</a>中，以保证所追踪路径的正确性，并对后续创建的表达式求值。</p>
 <p>接下来我们将简要介绍这些子系统。</p>
 <section id="fake-implementations-of-pytorch-operators">
 <h3>PyTorch 操作符的虚假实现（Fake Implementations）<a class="headerlink" href="#fake-implementations-of-pytorch-operators" title="Link to this heading">#</a></h3>
-<p>Recall that during tracing, we are executing the program with
-<a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_fake_tensor.html">虚假 Tensor（fake Tensors）</a>,
-which have no data. In general we cannot call the actual implementations of
-PyTorch operators with fake Tensors. Thus each operator needs to have an
-additional fake (a.k.a. “meta”) implementation, which inputs and outputs fake
-Tensors, that matches the behavior of the actual implementation in terms of
-shapes and other forms of metadata carried by fake Tensors.</p>
+<p>请记住，在追踪期间，我们使用不包含数据的<a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_fake_tensor.html">虚假 Tensor（fake Tensors）</a>执行程序。通常无法用虚假张量调用 PyTorch 操作符的实际实现。因此，每个操作符都需要一个额外的虚假实现（也称为“元”实现），以虚假张量作为输入和输出，并且在虚假张量携带的形状及其他形式的元数据方面与实际实现的行为一致。</p>
 <p>例如，请注意 <a class="reference internal" href="../../../generated/torch.index_select.html#torch.index_select" title="torch.index_select"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.index_select()</span></code></a> 的虚假实现是如何使用输入的形状来计算输出的形状的（同时忽略输入数据并返回空的输出数据）。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">meta_index_select</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">dim</span><span class="p">,</span> <span class="n">index</span><span class="p">):</span>
     <span class="n">result_size</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">size</span><span class="p">())</span>
@@ -2640,18 +2569,14 @@ shapes and other forms of metadata carried by fake Tensors.</p>
 <section id="shape-propagation-backed-vs-unbacked-dynamic-shapes">
 <h4>形状传播：受支撑与不受支撑的动态形状<a class="headerlink" href="#shape-propagation-backed-vs-unbacked-dynamic-shapes" title="Link to this heading">#</a></h4>
 <p>形状是使用 PyTorch 操作符的虚假实现来传播的。</p>
-<p>A key concept to understand the propagation of dynamic shapes in particular
-is the difference between <em>受支撑（backed）</em> and <em>不受支撑（unbacked）</em> dynamic shapes: we know the
-concrete values of the former but not the latter.</p>
+<p>要理解动态形状的传播，尤其要区分<em>受支撑（backed）</em>和<em>不受支撑（unbacked）</em>的动态形状：我们知道前者的具体值，但不知道后者的具体值。</p>
 <p>形状的传播（包括跟踪受支撑和不受支撑的动态形状）按如下方式进行</p>
 <ul class="simple">
-<li><p>The shapes of Tensors representing inputs can be static or dynamic. When
-dynamic, they are described by symbols; moreover, <strong>这些符号是受支撑的，因为基于用户在导出时提供的“真实”示例输入，我们也可以知道它们的具体值</strong>.</p></li>
+<li><p>表示输入的张量的形状可以是静态或动态的。动态形状用符号描述；此外，<strong>这些符号是受支撑的，因为基于用户在导出时提供的“真实”示例输入，我们也可以知道它们的具体值</strong>。</p></li>
 <li><p>操作符的输出形状是由其虚假实现计算出来的，可以是静态的或动态的。当为动态时，它通常由符号表达式描述。此外</p>
 <ul>
 <li><p>如果输出形状仅取决于输入形状，那么只要输入形状全部为静态或受支撑动态，它就是静态或受支撑动态的。</p></li>
-<li><p>On the other hand, <strong>如果输出形状取决于输入数据</strong>, it is
-necessarily dynamic, and moreover, <strong>因为我们无法得知它的具体值，所以它是不受支撑的</strong>.</p></li>
+<li><p>另一方面，<strong>如果输出形状取决于输入数据</strong>，那么它必然是动态的，而且<strong>因为我们无法得知它的具体值，所以它是不受支撑的</strong>。</p></li>
 </ul>
 </li>
 </ul>
@@ -2664,20 +2589,8 @@ necessarily dynamic, and moreover, <strong>因为我们无法得知它的具体�
 <li><p>当该条件仅涉及受支撑的动态形状时，我们可以使用这些动态形状的具体值来计算条件为 <code class="docutils literal notranslate"><span class="pre">True</span></code> 或 <code class="docutils literal notranslate"><span class="pre">False</span></code>。然后，我们可以在形状环境中添加一个约束，声明相应的符号布尔表达式为 <code class="docutils literal notranslate"><span class="pre">True</span></code> 或 <code class="docutils literal notranslate"><span class="pre">False</span></code>，并继续进行追踪。</p></li>
 <li><p>否则，该条件涉及不受支撑的动态形状。通常在没有额外信息的情况下，我们无法计算此类条件；因此我们无法继续追踪，并且必须在导出时报错。用户需要使用显式的 PyTorch 操作符以让追踪得以继续。此信息会作为约束添加到形状环境中，并且也可能有助于计算随后遇到的其他条件为 <code class="docutils literal notranslate"><span class="pre">True</span></code> 或 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p></li>
 </ul>
-<p>Once the model is exported, <strong>所有基于受支撑动态形状的约束都可以被理解为对输入动态形状的条件</strong>. These are verified against
-a dynamic shape specification that must have been provided to export,
-describing conditions on dynamic shapes that not only example inputs but also
-all future inputs are expected to satisfy for the generated code to be
-correct. More precisely, the dynamic shape specification must logically imply
-the generated guards, otherwise an error is raised at export time (along with
-suggested fixes to the dynamic shape specification). On the other hand, when
-there are no generated guards on backed dynamic shapes (in particular, when
-all shapes are static) no dynamic shape specification needs to be provided to
-export. In general, the dynamic shape specification is converted to runtime
-assertions on the inputs of the generated code.</p>
-<p>Finally, <strong>所有基于不受支撑动态形状的约束都会被转换为“内联（inline）”运行时断言</strong>. These are added in the generated code at the locations
-where those unbacked dynamic shapes were created: typically, right after
-data-dependent operator calls.</p>
+<p>模型导出后，<strong>受支撑的动态形状上的所有守卫都可以理解为对输入动态形状的条件</strong>。这些条件将根据导出时必须提供的动态形状规范进行验证。该规范描述了为使生成的代码正确运行，示例输入以及所有未来输入的动态形状都应满足的条件。更确切地说，动态形状规范必须在逻辑上蕴含生成的守卫，否则导出时将引发错误（并给出修改动态形状规范的建议）。反之，如果没有为受支撑的动态形状生成守卫（特别是当所有形状都是静态时），导出时就不必提供动态形状规范。通常，动态形状规范会转换为针对生成代码的输入的运行时断言。</p>
+<p>最后，<strong>不受支撑的动态形状上的所有守卫都会转换为“内联”运行时断言</strong>。这些断言会添加在生成代码中创建相应的不受支撑的动态形状的位置，通常紧接在依赖数据的操作符调用之后。</p>
 </section>
 </section>
 <section id="allowed-pytorch-operators">
@@ -2685,10 +2598,7 @@ data-dependent operator calls.</p>
 <p>允许使用所有 PyTorch 操作符。</p>
 <section id="custom-operators">
 <h3>自定义操作符<a class="headerlink" href="#custom-operators" title="Link to this heading">#</a></h3>
-<p>In addition, you can define and use
-<a class="reference external" href="https://pytorch.org/tutorials/advanced/python_custom_ops#python-custom-ops-tutorial">自定义操作符</a>.
-Defining a custom operator includes defining a fake implementation for it,
-just like any other PyTorch operator (see previous section).</p>
+<p>此外，您还可以定义并使用<a class="reference external" href="https://pytorch.org/tutorials/advanced/python_custom_ops#python-custom-ops-tutorial">自定义操作符</a>。与其他 PyTorch 操作符一样，定义自定义操作符时也需要为其定义虚假实现（见上一节）。</p>
 <p>以下是封装了 NumPy 的自定义 <code class="docutils literal notranslate"><span class="pre">sin</span></code> 操作符及其已注册的（简单）虚假实现的示例。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@torch</span><span class="o">.</span><span class="n">library</span><span class="o">.</span><span class="n">custom_op</span><span class="p">(</span><span class="s2">"mylib::sin"</span><span class="p">,</span> <span class="n">mutates_args</span><span class="o">=</span><span class="p">())</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">sin</span><span class="p">(</span><span class="n">x</span><span class="p">:</span> <span class="n">Tensor</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tensor</span><span class="p">:</span>
@@ -2701,8 +2611,7 @@ just like any other PyTorch operator (see previous section).</p>
     <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">empty_like</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
 </pre></div>
 </div>
-<p><strong>有时，您的自定义操作符的虚假实现会涉及数据依赖型的形状</strong>. Here’s how a fake implementation for a custom
-<code class="docutils literal notranslate"><span class="pre">nonzero</span></code> might look like.</p>
+<p><strong>有时，您的自定义操作符的虚假实现会涉及数据依赖型的形状</strong>。下面展示了自定义 <code class="docutils literal notranslate"><span class="pre">nonzero</span></code> 的一种可能的虚假实现。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="o">...</span>
 
 <span class="nd">@torch</span><span class="o">.</span><span class="n">library</span><span class="o">.</span><span class="n">register_fake</span><span class="p">(</span><span class="s2">"mylib::custom_nonzero"</span><span class="p">)</span>
@@ -2722,28 +2631,17 @@ just like any other PyTorch operator (see previous section).</p>
 <li><p>另一方面，参数和缓冲区始终为 Tensor。</p></li>
 </ul>
 <p>模块状态可以是动态的或静态的，这取决于上文概述的它们的类型。例如，<code class="docutils literal notranslate"><span class="pre">self.training</span></code> 是一个 <code class="docutils literal notranslate"><span class="pre">bool</span></code> 值，这意味着它是静态的；另一方面，任何参数或缓冲区都是动态的。</p>
-<p>The <em>shapes</em> of any Tensors contained in module states cannot be dynamic, i.e.,
-those shapes are fixed at export time, and cannot change between executions
-of the exported program.</p>
+<p>模块状态中任何张量的<em>形状</em>都不能是动态的，也就是说，这些形状在导出时就已固定，在导出的程序多次执行期间不能改变。</p>
 <section id="access-rules">
 <h3>访问规则<a class="headerlink" href="#access-rules" title="Link to this heading">#</a></h3>
-<p><strong>所有模块状态都必须初始化</strong>. Accessing a module state that is
-not already initialized causes an error to be raised at export time.</p>
+<p><strong>所有模块状态都必须初始化</strong>。访问尚未初始化的模块状态会在导出时引发错误。</p>
 <p><strong>读取模块状态始终是允许的</strong>.</p>
 <p>更新模块状态是可行的，但必须遵循以下规则</p>
 <ul class="simple">
-<li><p><strong>可以更新静态常规属性</strong> (e.g., of primitive type) <strong>can be updated</strong>.
-Reads and updates can be freely interleaved, and as expected, any reads
-will always see the values of the latest updates. Because these attributes
-are static, we will also burn the values in, so the generated code will not
-have any instructions to actually “get” or “set” such attributes.</p></li>
-<li><p><strong>动态常规属性</strong> (e.g., of Tensor type) <strong>无法被更新</strong>.
-To do so, it must be registered as a buffer during module initialization.</p></li>
-<li><p><strong>缓冲区（buffer）可以被更新</strong>, where the updating can be in-place (e.g.,
-<code class="docutils literal notranslate"><span class="pre">self.buffer[:]</span> <span class="pre">=</span> <span class="pre">...</span></code>) or not (e.g., <code class="docutils literal notranslate"><span class="pre">self.buffer</span> <span class="pre">=</span> <span class="pre">...</span></code>).</p></li>
-<li><p><strong>参数（parameter）无法被更新</strong>. Typically parameters are updated only
-during training, not during inference. We recommend exporting with
-<a class="reference internal" href="../../../generated/torch.no_grad.html#torch.no_grad" title="torch.no_grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.no_grad()</span></code></a> to avoid parameter updates at export time.</p></li>
+<li><p><strong>静态常规属性</strong>（例如基元类型的属性）<strong>可以更新</strong>。读取和更新可以自由交替进行，并且如预期的那样，任何读取都会得到最近一次更新后的值。由于这些属性是静态的，我们也会固化其值，因此生成的代码不会包含实际“获取”或“设置”这些属性的指令。</p></li>
+<li><p><strong>动态常规属性</strong>（例如张量类型的属性）<strong>无法被更新</strong>。要更新此类属性，必须在模块初始化时将其注册为缓冲区。</p></li>
+<li><p><strong>缓冲区（buffer）可以被更新</strong>，更新既可以是原地的（例如 <code class="docutils literal notranslate"><span class="pre">self.buffer[:]</span> <span class="pre">=</span> <span class="pre">...</span></code>），也可以是非原地的（例如 <code class="docutils literal notranslate"><span class="pre">self.buffer</span> <span class="pre">=</span> <span class="pre">...</span></code>）。</p></li>
+<li><p><strong>参数（parameter）无法被更新</strong>。通常，参数仅在训练期间更新，在推理期间不会更新。我们建议使用 <a class="reference internal" href="../../../generated/torch.no_grad.html#torch.no_grad" title="torch.no_grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.no_grad()</span></code></a> 进行导出，以避免在导出时更新参数。</p></li>
 </ul>
 </section>
 <section id="effects-of-functionalization">

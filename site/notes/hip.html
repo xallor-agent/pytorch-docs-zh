@@ -2337,7 +2337,7 @@ document.write(`
   <section id="hip-rocm-semantics">
 <span id="hip-semantics"></span><h1>HIP（ROCm）语义<a class="headerlink" href="#hip-rocm-semantics" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： May 12, 2021 | 更新日期： Nov 05, 2026</p>
-<p>ROCm™ 是 AMD 的开源软件平台，用于 GPU 加速的高性能计算和机器学习。HIP 是 ROCm 的 C++ 方言，旨在简化将 CUDA 应用程序转换到便携式 C++ 代码的过程。在将现有的 CUDA 应用程序（如 PyTorch）转换为便携式 C++ 时，以及在需要 AMD 和 NVIDIA 之间可移植性的新项目时，都会使用 HIP。</p>
+<p>ROCm™ 是 AMD 的开源软件平台，用于 GPU 加速的高性能计算和机器学习。HIP 是 ROCm 的 C++ 方言，旨在简化将 CUDA 应用程序转换为可移植的 C++ 代码的过程。在将现有的 CUDA 应用程序（如 PyTorch）转换为可移植的 C++ 代码时，以及在需要 AMD 和 NVIDIA 之间可移植性的新项目时，都会使用 HIP。</p>
 <section id="hip-interfaces-reuse-the-cuda-interfaces">
 <span id="hip-as-cuda"></span><h2>HIP 接口复用 CUDA 接口<a class="headerlink" href="#hip-interfaces-reuse-the-cuda-interfaces" title="Link to this heading">#</a></h2>
 <p>PyTorch for HIP 特意复用了现有的 <a class="reference internal" href="../cuda.html#module-torch.cuda" title="torch.cuda"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch.cuda</span></code></a> 接口。这有助于加速移植现有的 PyTorch 代码和模型，因为只需要进行极少（甚至不需要）代码更改。</p>
@@ -2390,170 +2390,46 @@ document.write(`
 </section>
 <section id="tensorfloat-32-tf32-on-rocm">
 <span id="tf32-on-rocm"></span><h2>ROCm 上的 TensorFloat-32(TF32)<a class="headerlink" href="#tensorfloat-32-tf32-on-rocm" title="Link to this heading">#</a></h2>
-<p>TF32 is supported on AMD Instinct MI300 (gfx942, CDNA3) via hipBLASLt. The
-same <code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.matmul.fp32_precision</span></code> and
-<code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.matmul.allow_tf32</span></code> controls used on NVIDIA hardware
-also apply on ROCm, except that the <code class="docutils literal notranslate"><span class="pre">"bfx9"</span></code> precision mode is NVIDIA-only
-and raises an error on ROCm because rocBLAS and hipBLASLt have no corresponding
-nine-product compute mode. The TF32 path on MI300 has hardware-level numerical
-differences from the NVIDIA implementation; see <a class="reference internal" href="numerical_accuracy.html#tf32-on-mi300"><span class="std std-ref">TensorFloat-32（TF32）在 AMD Instinct MI300 设备上的表现</span></a> for
-details.</p>
+<p>AMD Instinct MI300（gfx942，CDNA3）通过 hipBLASLt 支持 TF32。NVIDIA 硬件上使用的 <code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.matmul.fp32_precision</span></code> 和 <code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.matmul.allow_tf32</span></code> 控制项也适用于 ROCm，但 <code class="docutils literal notranslate"><span class="pre">"bfx9"</span></code> 精度模式仅适用于 NVIDIA，在 ROCm 上会报错，因为 rocBLAS 和 hipBLASLt 都没有对应的九乘积计算模式。MI300 上的 TF32 路径与 NVIDIA 实现之间存在硬件层面的数值差异；详见 <a class="reference internal" href="numerical_accuracy.html#tf32-on-mi300"><span class="std std-ref">TensorFloat-32（TF32）在 AMD Instinct MI300 设备上的表现</span></a>。</p>
 </section>
 <section id="memory-management">
 <span id="rocm-memory-management"></span><h2>内存管理<a class="headerlink" href="#memory-management" title="Link to this heading">#</a></h2>
-<p>PyTorch uses a caching memory allocator to speed up memory allocations. This
-allows fast memory deallocation without device synchronizations. However, the
-unused memory managed by the allocator will still show as if used in
-<code class="docutils literal notranslate"><span class="pre">amd-smi</span></code>. You can use <code class="xref py py-meth docutils literal notranslate"><span class="pre">memory_allocated()</span></code> and
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">max_memory_allocated()</span></code> to monitor memory occupied by
-tensors, and use <code class="xref py py-meth docutils literal notranslate"><span class="pre">memory_reserved()</span></code> and
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">max_memory_reserved()</span></code> to monitor the total amount of memory
-managed by the caching allocator. Calling <code class="xref py py-meth docutils literal notranslate"><span class="pre">empty_cache()</span></code>
-releases all <strong>未使用</strong> cached memory from PyTorch so that those can be used
-by other GPU applications. However, the occupied GPU memory by tensors will not
-be freed so it can not increase the amount of GPU memory available for PyTorch.</p>
+<p>PyTorch 使用缓存内存分配器来加快内存分配。这样无需同步设备即可快速释放内存。不过，分配器管理的未使用内存在 <code class="docutils literal notranslate"><span class="pre">amd-smi</span></code> 中仍会显示为已使用。你可以用 <code class="xref py py-meth docutils literal notranslate"><span class="pre">memory_allocated()</span></code> 和 <code class="xref py py-meth docutils literal notranslate"><span class="pre">max_memory_allocated()</span></code> 监控张量占用的内存，用 <code class="xref py py-meth docutils literal notranslate"><span class="pre">memory_reserved()</span></code> 和 <code class="xref py py-meth docutils literal notranslate"><span class="pre">max_memory_reserved()</span></code> 监控缓存分配器管理的内存总量。调用 <code class="xref py py-meth docutils literal notranslate"><span class="pre">empty_cache()</span></code> 会释放 PyTorch 中所有<strong>未使用</strong>的缓存内存，供其他 GPU 应用程序使用。但张量占用的 GPU 内存不会被释放，因此这无法增加 PyTorch 可用的 GPU 内存量。</p>
 <p>对于更高级的用户，我们通过 <code class="xref py py-meth docutils literal notranslate"><span class="pre">memory_stats()</span></code> 提供更全面的内存基准测试。我们还提供了通过 <code class="xref py py-meth docutils literal notranslate"><span class="pre">memory_snapshot()</span></code> 捕获内存分配器状态的完整快照的功能，这可以帮助您了解代码产生的底层分配模式。</p>
 <p>若要调试内存错误，请在您的环境中设置 <code class="docutils literal notranslate"><span class="pre">PYTORCH_NO_HIP_MEMORY_CACHING=1</span></code> 以禁用缓存。为了便于移植，也接受使用 <code class="docutils literal notranslate"><span class="pre">PYTORCH_NO_CUDA_MEMORY_CACHING=1</span></code>。</p>
 </section>
 <section id="hipblas-workspaces">
 <span id="id2"></span><h2>hipBLAS 工作区<a class="headerlink" href="#hipblas-workspaces" title="Link to this heading">#</a></h2>
-<p>As on CUDA, ATen allocates a hipBLAS workspace for each operation from the HIP caching allocator and
-releases it when the operation returns. Set <code class="docutils literal notranslate"><span class="pre">TORCH_CUBLAS_WORKSPACE_CACHE=1</span></code> to instead retain one
-workspace for each hipBLAS handle and HIP stream, which was the default before PyTorch 2.15.
-Persistent workspaces must not be used when capturing multiple HIP graphs on the same stream.</p>
-<p>When ATen workspace caching is disabled, ATen operations bind their workspaces to handles that
-<code class="docutils literal notranslate"><span class="pre">torch.cuda.current_blas_handle()</span></code> never returns. That function returns a separate handle for each
-thread and stream, because a rocBLAS handle’s workspace must not be used by two streams at once. When
-the handle is created, ATen replaces the workspace rocBLAS allocated for it with a buffer from the HIP
-caching allocator, so <code class="docutils literal notranslate"><span class="pre">torch.cuda.memory_allocated()</span></code> counts it. The buffer comes from a memory pool
-reserved for these buffers, never from a pool selected with <code class="docutils literal notranslate"><span class="pre">torch.cuda.use_mem_pool</span></code> or by
-CUDA graphs, and so never shares a segment with other allocations. The buffer is as
-large as the workspace rocBLAS allocated (128 MiB on MI355X; the size depends on the GPU, the rocBLAS
-version and <code class="docutils literal notranslate"><span class="pre">ROCBLAS_DEVICE_MEMORY_SIZE</span></code>), and at least the hipBLAS workspace size described below,
-so a <code class="docutils literal notranslate"><span class="pre">ROCBLAS_DEVICE_MEMORY_SIZE</span></code> below that size has no effect.
-rocBLAS never grows a bound workspace: GEMMs that need more fall back to kernels that use less, and
-other calls that need more fail with <code class="docutils literal notranslate"><span class="pre">rocblas_status_memory_error</span></code>. Handles are never destroyed.
-When a thread exits, each of its handles passes only to a later thread using the same stream, and a
-handle for <code class="docutils literal notranslate"><span class="pre">hipStreamPerThread</span></code> passes to none, so the buffer stays allocated for the life of the
-process, and <code class="docutils literal notranslate"><span class="pre">torch.cuda.empty_cache()</span></code> does not release it. Where rocBLAS runs GEMMs through
-hipBLASLt, as on MI355X, each rocBLAS handle also holds about 25 MiB that hipBLASLt allocates when the
-handle is created, outside the caching allocator, and no API replaces it.</p>
-<p>ATen operations use rocBLAS handles of their own, which are also never destroyed: one for each
-thread and stream for eager operations, and one for each thread for captures, which a thread’s first
-rocBLAS operation or <code class="docutils literal notranslate"><span class="pre">torch.cuda.current_blas_handle()</span></code> call creates even if the thread never
-captures. Without workspaces bound, each holds about 1
-MiB, or about 27 MiB where rocBLAS runs GEMMs through hipBLASLt (measured on MI300X with ROCm 7.0
-and <code class="docutils literal notranslate"><span class="pre">ROCBLAS_USE_HIPBLASLT=1</span></code>).</p>
-<p>Each stream keeps the handles used on it, as many of each kind as threads used it at once. The
-default stream and the pool streams that <code class="docutils literal notranslate"><span class="pre">torch.cuda.Stream()</span></code> returns are a fixed set for each
-device, but each new address of a stream created outside PyTorch, such as one wrapped in
-<code class="docutils literal notranslate"><span class="pre">torch.cuda.ExternalStream</span></code>, adds handles that stay allocated after the stream is destroyed, until a
-stream created at the same address uses them. Besides the rocBLAS handles above, each hipBLASLt handle
-holds about 25 MiB of device memory, which hipBLASLt allocates outside the caching allocator.</p>
-<p>A workspace bound with <code class="docutils literal notranslate"><span class="pre">rocblas_set_workspace</span></code> stays bound, even after the buffer is freed, and
-after the thread exits and the handle passes to another thread using the same stream. Unbind it with
-<code class="docutils literal notranslate"><span class="pre">rocblas_set_workspace(handle,</span> <span class="pre">nullptr,</span> <span class="pre">0)</span></code> before freeing the buffer. The handle then has no
-workspace, and ATen does not bind its own buffer again, so GEMMs on it use kernels that need none and
-other calls make rocBLAS allocate a workspace outside the caching allocator, which is not allowed
-during capture. A caller that needs its own workspace can create its own rocBLAS handle instead.</p>
-<p>Outside capture, run work on a handle only on the stream it was returned for: calling
-<code class="docutils literal notranslate"><span class="pre">torch.cuda.current_blas_handle()</span></code> on that stream again points the handle back at it without waiting
-for other streams, and when its thread exits, the handle passes to the next thread on that stream,
-whose work is ordered only after work queued there. To move a handle to another stream with
-<code class="docutils literal notranslate"><span class="pre">rocblas_set_stream</span></code>, synchronize its stream first, as rocBLAS requires, and synchronize the other
-stream before calling the function on the original stream again or letting the thread exit. With
-caching enabled, the function returns the handle that ATen’s own rocBLAS operations use on that
-stream, and each of them points it back the same way, so also synchronize the other stream before
-running them on the original stream.</p>
-<p>Call <code class="docutils literal notranslate"><span class="pre">torch.cuda.current_blas_handle()</span></code> on each thread, on each stream it will use, before capture
-begins. It also creates ATen’s own rocBLAS handles for that thread and stream; with caching disabled,
-an ATen warmup operation alone does not create the handle the function returns. <code class="docutils literal notranslate"><span class="pre">hipblasCreate</span></code>
-initializes hipBLASLt, which allocates device memory that HIP rejects on a capturing stream.</p>
-<p>With caching disabled, while the current stream is capturing, <code class="docutils literal notranslate"><span class="pre">torch.cuda.current_blas_handle()</span></code>
-returns a capture handle instead. There is one per thread, and it serves every stream in the capture:
-each request points it at the current stream and binds a workspace for that stream allocated from the
-capture’s memory pool, so a graph shares its rocBLAS scratch memory neither with eager work nor with
-other graphs. Request the handle inside the capture instead of using one obtained before it, whose
-workspace eager work on that stream keeps using. When the capture
-ends, its workspaces return to the pool and the handle is unbound, so do not use it afterwards. Once a
-device’s handle has been requested, graph capture creates the capturing thread’s capture handle and
-one spare for another thread, such as an autograd worker, so side streams that first appear inside a
-capture can use the function too.</p>
-<p>hipBLASLt handles are created for each thread and stream on first use, and creating one on a
-capturing stream raises an error. Graph capture creates the capture stream’s hipBLASLt handle and one
-spare whenever the device supports hipBLASLt, in both workspace modes, so in a capture that forks two
-new side streams running hipBLASLt operations such as <code class="docutils literal notranslate"><span class="pre">torch._scaled_mm</span></code>, the second raises. Run a
-hipBLASLt operation on each such stream before capture begins. TunableOp’s tuning benchmarks must also
-run outside capture. ATen’s own rocBLAS handles for eager operations are likewise created for each
-thread and stream on first use, which allocates device memory and frees some, synchronizing the
-device. A capture in global mode, the default <code class="docutils literal notranslate"><span class="pre">capture_error_mode</span></code>, forbids creating either kind of
-handle from every thread, because both allocate device memory. So before one begins, on each thread
-that will run eager operations while it is underway and each stream that thread will use, run a
-hipBLASLt operation, and call <code class="docutils literal notranslate"><span class="pre">torch.cuda.current_blas_handle()</span></code> or run a rocBLAS operation. See
-<a class="reference external" href="https://github.com/ROCm/rocm-libraries/issues/11838">ROCm/rocm-libraries#11838</a>.</p>
-<p>Graph replay is not covered: a captured GEMM keeps using the handle it was captured with each time the
-graph is replayed, so a replay can overlap other work on that handle, and hang or produce wrong
-results. That work can be eager operations on the capture stream, from the capturing thread or a later
-thread on that stream, another graph the same thread captured, or, where rocBLAS runs GEMMs through
-hipBLASLt, a parallel branch of the same capture, since a capture’s branches share the thread’s rocBLAS
-handles. See <a class="reference external" href="https://github.com/pytorch/pytorch/issues/203474">#203474</a>.</p>
-<p>Extensions that call hipBLASLt themselves can use the workspace <code class="docutils literal notranslate"><span class="pre">at::cuda::getCUDABlasLtWorkspace()</span></code>
-returns: a buffer cached for each stream, or, with caching disabled while the stream is capturing, a
-buffer from the capture’s memory pool, one per stream and capture, which returns to the pool when the
-capture ends. Fetch it inside the capture: a buffer fetched before the capture must not be used in it.</p>
-<p>When caching is enabled, a hipBLAS workspace is allocated for each combination of hipBLAS handle and
-HIP stream that executes a hipBLAS kernel requiring a workspace.  In order to
-avoid repeatedly allocating workspaces, these workspaces are not deallocated unless
-<code class="docutils literal notranslate"><span class="pre">torch._C._cuda_clearCublasWorkspaces()</span></code> is called; note that it’s the same function for CUDA or
-HIP. Resetting a graph also frees every workspace cached for the stream it was captured on.
-The workspace size per allocation can be specified via the environment variable
-<code class="docutils literal notranslate"><span class="pre">HIPBLAS_WORKSPACE_CONFIG</span></code> with the format <code class="docutils literal notranslate"><span class="pre">:[SIZE]:[COUNT]</span></code>.  As an example, the environment
-variable <code class="docutils literal notranslate"><span class="pre">HIPBLAS_WORKSPACE_CONFIG=:4096:2:16:8</span></code> specifies a total size of <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">4096</span> <span class="pre">+</span> <span class="pre">8</span> <span class="pre">*</span> <span class="pre">16</span>
-<span class="pre">KiB</span></code> or 8 MIB. The default workspace size is 32 MiB; MI300 and newer defaults to 128 MiB.
-<code class="docutils literal notranslate"><span class="pre">HIPBLAS_WORKSPACE_CONFIG=:0:0</span></code> makes rocBLAS GEMMs use kernels that need no workspace. Unlike on
-CUDA, other rocBLAS calls such as <code class="docutils literal notranslate"><span class="pre">torch.dot</span></code> then have rocBLAS allocate a workspace itself, outside
-the caching allocator, so they cannot be captured. For convenience, <code class="docutils literal notranslate"><span class="pre">CUBLAS_WORKSPACE_CONFIG</span></code> is also
-accepted.</p>
-<p>With caching enabled, <code class="docutils literal notranslate"><span class="pre">torch.cuda.current_blas_handle()</span></code> returns ATen’s own handles: outside
-capture, the thread’s handle for the current stream; while the current stream is capturing, the
-thread’s own handle for the device, which serves every stream in the capture. That handle is not the
-capture handle described above: the thread’s first rocBLAS operation creates it, graph capture
-creates neither it nor a spare, and it is not unbound when the capture ends. So a pointer mode set on
-the handle returned outside capture does not apply inside it. Its workspace for each stream is first
-allocated during capture, from the graph’s memory pool; one for a stream other than the capture
-stream stays allocated, and keeps part of that pool in use, until the workspace cache is cleared.</p>
+<p>与 CUDA 一样，ATen 会为每个操作从 HIP 缓存分配器分配一个 hipBLAS 工作区，并在操作返回时释放它。设置 <code class="docutils literal notranslate"><span class="pre">TORCH_CUBLAS_WORKSPACE_CACHE=1</span></code> 则会为每个 hipBLAS 句柄与 HIP 流的组合保留一个工作区，这是 PyTorch 2.15 之前的默认行为。在同一流上捕获多个 HIP 图时，不得使用持久工作区。</p>
+<p>禁用 ATen 工作区缓存时，ATen 操作将其工作区绑定到一组句柄上，<code class="docutils literal notranslate"><span class="pre">torch.cuda.current_blas_handle()</span></code> 从不返回这些句柄。该函数会为每个线程与流的组合返回独立的句柄，因为两个流不得同时使用同一个 rocBLAS 句柄的工作区。创建句柄时，ATen 会将 rocBLAS 为它分配的工作区替换为来自 HIP 缓存分配器的缓冲区，因此 <code class="docutils literal notranslate"><span class="pre">torch.cuda.memory_allocated()</span></code> 会将其计入。该缓冲区取自专为这些缓冲区保留的内存池，绝不会取自通过 <code class="docutils literal notranslate"><span class="pre">torch.cuda.use_mem_pool</span></code> 或由 CUDA 图选定的池，因此不会与其他分配共享同一段。缓冲区与 rocBLAS 分配的工作区一样大（在 MI355X 上为 128 MiB；大小取决于 GPU、rocBLAS 版本和 <code class="docutils literal notranslate"><span class="pre">ROCBLAS_DEVICE_MEMORY_SIZE</span></code>），且至少与下文所述的 hipBLAS 工作区一样大，因此将 <code class="docutils literal notranslate"><span class="pre">ROCBLAS_DEVICE_MEMORY_SIZE</span></code> 设为低于该大小的值不会生效。rocBLAS 绝不会扩展已绑定的工作区：需要更大工作区的 GEMM 会回退到使用较小工作区的内核，其他需要更大工作区的调用则会失败并返回 <code class="docutils literal notranslate"><span class="pre">rocblas_status_memory_error</span></code>。句柄永远不会销毁。线程退出时，其每个句柄只会交给后续使用同一流的线程，而 <code class="docutils literal notranslate"><span class="pre">hipStreamPerThread</span></code> 对应的句柄不会交给任何线程。因此，缓冲区在整个进程生命周期内都会保持已分配状态，<code class="docutils literal notranslate"><span class="pre">torch.cuda.empty_cache()</span></code> 也不会释放它。在 rocBLAS 通过 hipBLASLt 运行 GEMM 的情况下（例如在 MI355X 上），每个 rocBLAS 句柄还持有约 25 MiB 内存，由 hipBLASLt 在创建句柄时绕过缓存分配器分配，没有任何 API 会替换它。</p>
+<p>ATen 操作使用自己的 rocBLAS 句柄，这些句柄也永远不会销毁：即时操作为每个线程与流的组合使用一个句柄，捕获则为每个线程使用一个句柄。即使线程从未执行捕获，它的首次 rocBLAS 操作或首次 <code class="docutils literal notranslate"><span class="pre">torch.cuda.current_blas_handle()</span></code> 调用也会创建捕获用的句柄。未绑定工作区时，每个句柄占用约 1 MiB；如果 rocBLAS 通过 hipBLASLt 运行 GEMM，则占用约 27 MiB（在 MI300X 上使用 ROCm 7.0 并设置了 <code class="docutils literal notranslate"><span class="pre">ROCBLAS_USE_HIPBLASLT=1</span></code> 时测得）。</p>
+<p>每个流都会保留其上用过的句柄，每种句柄的数量与同时使用该流的线程数相同。对于每个设备，默认流和 <code class="docutils literal notranslate"><span class="pre">torch.cuda.Stream()</span></code> 返回的池中流构成固定的集合，但在 PyTorch 之外创建的流（如包装在 <code class="docutils literal notranslate"><span class="pre">torch.cuda.ExternalStream</span></code> 中的流）每使用一个新地址，都会增加一些句柄。这些句柄在流销毁后仍保持已分配状态，直到在同一地址创建的流使用它们。除了上述 rocBLAS 句柄外，每个 hipBLASLt 句柄还持有约 25 MiB 的设备内存，由 hipBLASLt 在缓存分配器之外分配。</p>
+<p>通过 <code class="docutils literal notranslate"><span class="pre">rocblas_set_workspace</span></code> 绑定的工作区会保持绑定，即使缓冲区已释放，或线程已退出且句柄已交给使用同一流的另一个线程，也是如此。请在释放缓冲区之前使用 <code class="docutils literal notranslate"><span class="pre">rocblas_set_workspace(handle,</span> <span class="pre">nullptr,</span> <span class="pre">0)</span></code> 解除绑定。此后该句柄没有工作区，ATen 也不会重新绑定自己的缓冲区，因此使用该句柄的 GEMM 会采用无需工作区的内核，而其他调用会使 rocBLAS 在缓存分配器之外分配工作区，捕获期间不允许这样做。需要自己工作区的调用方也可以自行创建 rocBLAS 句柄。</p>
+<p>在捕获之外，只能在返回句柄时所针对的流上使用该句柄执行工作：在该流上再次调用 <code class="docutils literal notranslate"><span class="pre">torch.cuda.current_blas_handle()</span></code> 会直接将句柄重新指向该流，而不等待其他流；其线程退出时，句柄会交给该流上的下一个线程，而该线程的工作只保证排在该流上已入队的工作之后。要使用 <code class="docutils literal notranslate"><span class="pre">rocblas_set_stream</span></code> 将句柄移到另一个流上，请按 rocBLAS 的要求先同步原流，并在再次于原流上调用该函数或让线程退出前同步另一个流。启用缓存时，该函数返回 ATen 自身的 rocBLAS 操作在该流上使用的句柄，每个这样的操作都会以相同的方式将句柄重新指向该流，因此在原流上运行这些操作之前也要同步另一个流。</p>
+<p>在捕获开始前，在每个线程将要使用的每个流上调用 <code class="docutils literal notranslate"><span class="pre">torch.cuda.current_blas_handle()</span></code>。该调用还会为相应的线程和流创建 ATen 自己的 rocBLAS 句柄；禁用缓存时，仅执行 ATen 预热操作不会创建该函数返回的句柄。<code class="docutils literal notranslate"><span class="pre">hipblasCreate</span></code> 会初始化 hipBLASLt，后者会分配设备内存，而 HIP 不允许在处于捕获状态的流上这样做。</p>
+<p>禁用缓存时，如果当前流正处于捕获状态，<code class="docutils literal notranslate"><span class="pre">torch.cuda.current_blas_handle()</span></code> 会改为返回捕获句柄。每个线程有一个这样的句柄，供本次捕获中的所有流使用：每次请求都会将其指向当前流，并绑定一个从捕获所用的内存池为该流分配的工作区，因此图的 rocBLAS 临时内存既不与即时执行的工作共享，也不与其他图共享。请在捕获内部请求句柄，不要使用捕获之前获取的句柄，因为该流上即时执行的工作仍会使用后者的工作区。捕获结束时，其工作区会返回池中，句柄也会解除绑定，因此之后请勿使用该句柄。一旦请求过某个设备的句柄，图捕获就会为捕获线程创建捕获句柄，并为另一个线程（例如 autograd 工作线程）创建一个备用句柄，因此在捕获内部首次出现的辅助流也能使用该函数。</p>
+<p>每个线程与流的组合在首次使用时才会创建 hipBLASLt 句柄，而在处于捕获状态的流上创建句柄会报错。只要设备支持 hipBLASLt，在两种工作区模式下，图捕获都会为捕获流创建一个 hipBLASLt 句柄和一个备用句柄，因此，如果一次捕获分出两个新的辅助流来运行 <code class="docutils literal notranslate"><span class="pre">torch._scaled_mm</span></code> 等 hipBLASLt 操作，第二个流就会报错。请在捕获开始前在每个这样的流上运行一次 hipBLASLt 操作。TunableOp 的调优基准测试也必须在捕获之外运行。ATen 自己用于即时操作的 rocBLAS 句柄同样是在每个线程与流的组合首次使用时创建的，这会分配设备内存并释放一部分内存，从而同步设备。全局模式（<code class="docutils literal notranslate"><span class="pre">capture_error_mode</span></code> 的默认模式）下的捕获禁止任何线程创建这两种句柄，因为两者都会分配设备内存。因此，开始此类捕获之前，对于将在捕获期间运行即时操作的每个线程，需在该线程将使用的每个流上运行一次 hipBLASLt 操作，并调用 <code class="docutils literal notranslate"><span class="pre">torch.cuda.current_blas_handle()</span></code> 或运行一次 rocBLAS 操作。参见 <a class="reference external" href="https://github.com/ROCm/rocm-libraries/issues/11838">ROCm/rocm-libraries#11838</a>。</p>
+<p>以上情况不涵盖图重放：每次重放图时，已捕获的 GEMM 都会继续使用捕获时使用的句柄，因此重放可能与该句柄上的其他工作重叠，造成挂起或产生错误结果。这些工作可能是捕获线程或该流上后续线程在捕获流上执行的即时操作，也可能是同一线程捕获的另一张图。如果 rocBLAS 通过 hipBLASLt 运行 GEMM，还可能是同一次捕获的并行分支，因为一次捕获的各分支共享该线程的 rocBLAS 句柄。参见 <a class="reference external" href="https://github.com/pytorch/pytorch/issues/203474">#203474</a>。</p>
+<p>自行调用 hipBLASLt 的扩展可以使用 <code class="docutils literal notranslate"><span class="pre">at::cuda::getCUDABlasLtWorkspace()</span></code> 返回的工作区：它是为每个流缓存的缓冲区；若禁用缓存且流正处于捕获状态，则是从捕获所用的内存池分配的缓冲区，每个流与捕获的组合各有一个，捕获结束时会返回池中。请在捕获内部获取缓冲区：不得在捕获中使用捕获之前获取的缓冲区。</p>
+<p>启用缓存时，对于每个 hipBLAS 句柄与 HIP 流的组合，如果它执行的 hipBLAS 内核需要工作区，就会为它分配一个 hipBLAS 工作区。为了避免反复分配工作区，除非调用 <code class="docutils literal notranslate"><span class="pre">torch._C._cuda_clearCublasWorkspaces()</span></code>，否则不会释放这些工作区；注意，CUDA 和 HIP 使用的是同一个函数。重置图也会释放为捕获该图的流缓存的所有工作区。每次分配的工作区大小可以通过环境变量 <code class="docutils literal notranslate"><span class="pre">HIPBLAS_WORKSPACE_CONFIG</span></code> 按 <code class="docutils literal notranslate"><span class="pre">:[SIZE]:[COUNT]</span></code> 格式指定。例如，环境变量 <code class="docutils literal notranslate"><span class="pre">HIPBLAS_WORKSPACE_CONFIG=:4096:2:16:8</span></code> 指定的总大小为 <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">4096</span> <span class="pre">+</span> <span class="pre">8</span> <span class="pre">*</span> <span class="pre">16</span>
+<span class="pre">KiB</span></code>，即 8 MIB。默认工作区大小为 32 MiB；MI300 及更新型号默认为 128 MiB。<code class="docutils literal notranslate"><span class="pre">HIPBLAS_WORKSPACE_CONFIG=:0:0</span></code> 会让 rocBLAS GEMM 使用无需工作区的内核。与 CUDA 不同，此时 <code class="docutils literal notranslate"><span class="pre">torch.dot</span></code> 等其他 rocBLAS 调用会让 rocBLAS 在缓存分配器之外自行分配工作区，因此无法捕获这些调用。为方便使用，也接受 <code class="docutils literal notranslate"><span class="pre">CUBLAS_WORKSPACE_CONFIG</span></code>。</p>
+<p>启用缓存时，<code class="docutils literal notranslate"><span class="pre">torch.cuda.current_blas_handle()</span></code> 返回 ATen 自己的句柄：在捕获之外，返回线程针对当前流的句柄；当前流处于捕获状态时，返回线程自身针对该设备的句柄，供本次捕获中的所有流使用。该句柄并非上述捕获句柄：它由线程的首次 rocBLAS 操作创建，图捕获既不会创建该句柄，也不会创建备用句柄，且捕获结束时不会解除其绑定。因此，在捕获之外返回的句柄上设置的指针模式不适用于捕获内部。该句柄为每个流使用的工作区首次分配于捕获期间，来自图的内存池；为捕获流之外的流分配的工作区将保持已分配状态，一直占用该池的一部分内存，直到工作区缓存被清空。</p>
 </section>
 <section id="hipfft-rocfft-plan-cache">
 <span id="hipfft-plan-cache"></span><h2>hipFFT/rocFFT 方案缓存<a class="headerlink" href="#hipfft-rocfft-plan-cache" title="Link to this heading">#</a></h2>
 <p>不支持设置 hipFFT/rocFFT 方案的缓存大小。</p>
 </section>
 <section id="hipfile-gpudirect-storage">
-<span id="rocm-gds"></span><h2>hipFile (GPUDirect Storage)<a class="headerlink" href="#hipfile-gpudirect-storage" title="Link to this heading">#</a></h2>
-<p>The <code class="docutils literal notranslate"><span class="pre">torch.cuda.gds</span></code> APIs are implemented with <a class="reference external" href="https://rocm.docs.amd.com/projects/hipFile/en/latest/">hipFile</a> on ROCm, taking the
-place of cuFile on CUDA. hipFile ships with ROCm 7.14 and later; on older ROCm
-the build disables GDS support and <a class="reference internal" href="../generated/torch.cuda.gds.is_available.html#torch.cuda.gds.is_available" title="torch.cuda.gds.is_available"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cuda.gds.is_available()</span></code></a> returns
-<code class="docutils literal notranslate"><span class="pre">False</span></code>. As elsewhere in the HIP port, the build option keeps its CUDA name,
-so <code class="docutils literal notranslate"><span class="pre">USE_CUFILE=0</span></code> is what disables the support in a ROCm build. hipFile is
-Linux-only, so a Windows ROCm build never has GDS support.</p>
-<p>Each wrapper in <code class="docutils literal notranslate"><span class="pre">torch.cuda.gds</span></code> calls the hipFile counterpart of the
-cuFile function named in its docstring: <code class="docutils literal notranslate"><span class="pre">hipFileRead</span></code>, <code class="docutils literal notranslate"><span class="pre">hipFileWrite</span></code>,
-<code class="docutils literal notranslate"><span class="pre">hipFileReadAsync</span></code>, <code class="docutils literal notranslate"><span class="pre">hipFileWriteAsync</span></code>, <code class="docutils literal notranslate"><span class="pre">hipFileBufRegister</span></code>,
-<code class="docutils literal notranslate"><span class="pre">hipFileBufDeregister</span></code>, <code class="docutils literal notranslate"><span class="pre">hipFileHandleRegister</span></code> and
-<code class="docutils literal notranslate"><span class="pre">hipFileHandleDeregister</span></code>. Errors quote the hipFile name, so a failed read
-raises <code class="docutils literal notranslate"><span class="pre">hipFileRead</span> <span class="pre">failed:</span> <span class="pre">...</span></code>. hipFile is close to cuFile but not
-identical; the known divergences, including that numeric error codes are not
-guaranteed to match, are listed in <a class="reference external" href="https://rocm.docs.amd.com/projects/hipFile/en/latest/reference/hipFile-cuFile-compatibility.html">cuFile compatibility</a>.</p>
-<p>hipFile transfers at most <code class="docutils literal notranslate"><span class="pre">2**31</span></code> bytes minus the page size per call and
-silently truncates larger transfers, so the <a class="reference internal" href="../generated/torch.cuda.gds.GdsFile.html#torch.cuda.gds.GdsFile" title="torch.cuda.gds.GdsFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">GdsFile</span></code></a>
-load and save methods raise a <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> for a larger storage instead.</p>
-<p>Configuring a system for GDS on ROCm differs from CUDA, and the NVIDIA
-GPUDirect Storage installation and troubleshooting guide does not apply. Refer
-instead to the hipFile documentation:</p>
+<span id="rocm-gds"></span><h2>hipFile（GPUDirect Storage）<a class="headerlink" href="#hipfile-gpudirect-storage" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">torch.cuda.gds</span></code> API 在 ROCm 上使用 <a class="reference external" href="https://rocm.docs.amd.com/projects/hipFile/en/latest/">hipFile</a> 实现，取代 CUDA 上的 cuFile。ROCm 7.14 及更高版本随附 hipFile；在更早的 ROCm 版本上，构建时会禁用 GDS 支持，<a class="reference internal" href="../generated/torch.cuda.gds.is_available.html#torch.cuda.gds.is_available" title="torch.cuda.gds.is_available"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cuda.gds.is_available()</span></code></a> 返回 <code class="docutils literal notranslate"><span class="pre">False</span></code>。与 HIP 移植版的其他部分一样，该构建选项沿用 CUDA 中的名称，因此在 ROCm 构建中要用 <code class="docutils literal notranslate"><span class="pre">USE_CUFILE=0</span></code> 禁用此支持。hipFile 仅适用于 Linux，因此 Windows 上的 ROCm 构建始终不支持 GDS。</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.cuda.gds</span></code> 中的每个包装器都会调用与其文档字符串中所列 cuFile 函数对应的 hipFile 函数：<code class="docutils literal notranslate"><span class="pre">hipFileRead</span></code>、<code class="docutils literal notranslate"><span class="pre">hipFileWrite</span></code>、<code class="docutils literal notranslate"><span class="pre">hipFileReadAsync</span></code>、<code class="docutils literal notranslate"><span class="pre">hipFileWriteAsync</span></code>、<code class="docutils literal notranslate"><span class="pre">hipFileBufRegister</span></code>、<code class="docutils literal notranslate"><span class="pre">hipFileBufDeregister</span></code>、<code class="docutils literal notranslate"><span class="pre">hipFileHandleRegister</span></code> 和 <code class="docutils literal notranslate"><span class="pre">hipFileHandleDeregister</span></code>。错误消息会引用 hipFile 函数名，因此读取失败会抛出 <code class="docutils literal notranslate"><span class="pre">hipFileRead</span> <span class="pre">failed:</span> <span class="pre">...</span></code>。hipFile 与 cuFile 接近但并不完全相同；已知差异（包括不保证数值错误码一致）列于 <a class="reference external" href="https://rocm.docs.amd.com/projects/hipFile/en/latest/reference/hipFile-cuFile-compatibility.html">cuFile 兼容性</a> 中。</p>
+<p>hipFile 每次调用最多传输 <code class="docutils literal notranslate"><span class="pre">2**31</span></code> 字节减去一个页大小的数据，超过这一上限的传输会被静默截断，因此 <a class="reference internal" href="../generated/torch.cuda.gds.GdsFile.html#torch.cuda.gds.GdsFile" title="torch.cuda.gds.GdsFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">GdsFile</span></code></a> 的加载和保存方法遇到更大的存储时会改为抛出 <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>。</p>
+<p>在 ROCm 上为 GDS 配置系统的方式与 CUDA 不同，NVIDIA GPUDirect Storage 的安装与故障排查指南并不适用。请改为参阅 hipFile 文档：</p>
 <ul class="simple">
-<li><p><a class="reference external" href="https://rocm.docs.amd.com/projects/hipFile/en/latest/install/install.html">Install hipFile</a></p></li>
-<li><p><a class="reference external" href="https://rocm.docs.amd.com/projects/hipFile/en/latest/how-to/checking-system-compatibility.html">Check for fastpath compatibility</a></p></li>
-<li><p><a class="reference external" href="https://rocm.docs.amd.com/projects/hipFile/en/latest/how-to/setup-local-nvme.html">Set up a local NVMe drive</a></p></li>
-<li><p><a class="reference external" href="https://rocm.docs.amd.com/projects/hipFile/en/latest/troubleshooting/troubleshooting.html">Troubleshooting</a></p></li>
+<li><p><a class="reference external" href="https://rocm.docs.amd.com/projects/hipFile/en/latest/install/install.html">安装 hipFile</a></p></li>
+<li><p><a class="reference external" href="https://rocm.docs.amd.com/projects/hipFile/en/latest/how-to/checking-system-compatibility.html">检查快速路径兼容性</a></p></li>
+<li><p><a class="reference external" href="https://rocm.docs.amd.com/projects/hipFile/en/latest/how-to/setup-local-nvme.html">设置本地 NVMe 驱动器</a></p></li>
+<li><p><a class="reference external" href="https://rocm.docs.amd.com/projects/hipFile/en/latest/troubleshooting/troubleshooting.html">故障排查</a></p></li>
 </ul>
 </section>
 <section id="torch-distributed-backends">
@@ -2588,35 +2464,18 @@ instead to the hipFile documentation:</p>
 <section id="enabling-disabling-rocm-composable-kernel">
 <h2>启用/禁用 ROCm Composable Kernel<a class="headerlink" href="#enabling-disabling-rocm-composable-kernel" title="Link to this heading">#</a></h2>
 <p>为 SDPA 和 GEMM 启用 composable_kernel (CK) 是一个分为两部分的过程。首先，用户在构建 PyTorch 时必须将相应的环境变量设置为 '1'</p>
-<p>SDPA:
-<code class="docutils literal notranslate"><span class="pre">USE_ROCM_CK_SDPA=1</span></code></p>
-<p>GEMMs:
-<code class="docutils literal notranslate"><span class="pre">USE_ROCM_CK_GEMM=1</span></code></p>
+<p>SDPA：<code class="docutils literal notranslate"><span class="pre">USE_ROCM_CK_SDPA=1</span></code></p>
+<p>GEMM：<code class="docutils literal notranslate"><span class="pre">USE_ROCM_CK_GEMM=1</span></code></p>
 <p>其次，用户必须通过相应的 Python 调用，显式请求将 CK 用作后端库</p>
-<p>SDPA:
-<code class="docutils literal notranslate"><span class="pre">setROCmFAPreferredBackend('&lt;choice&gt;')</span></code></p>
-<p>GEMMs:
-<code class="docutils literal notranslate"><span class="pre">setBlasPreferredBackend('&lt;choice&gt;')</span></code></p>
+<p>SDPA：<code class="docutils literal notranslate"><span class="pre">setROCmFAPreferredBackend('&lt;choice&gt;')</span></code></p>
+<p>GEMM：<code class="docutils literal notranslate"><span class="pre">setBlasPreferredBackend('&lt;choice&gt;')</span></code></p>
 <p>要在上述任一场景中启用 CK，只需向这些函数传入 'ck' 即可。</p>
 <p>为了将后端设置为 CK，用户必须在构建时使用了正确的环境变量。否则，PyTorch 将打印警告并使用“默认”后端。对于 GEMM，这将路由到 hipblas；对于 SDPA，则路由到 aotriton。</p>
 </section>
 <section id="sdpa-input-layout-on-rocm">
-<span id="id5"></span><h2>SDPA input layout on ROCm<a class="headerlink" href="#sdpa-input-layout-on-rocm" title="Link to this heading">#</a></h2>
-<p>The AOTriton backend for
-<a class="reference internal" href="../generated/torch.nn.functional.scaled_dot_product_attention.html#torch.nn.functional.scaled_dot_product_attention" title="torch.nn.functional.scaled_dot_product_attention"><code class="xref py py-func docutils literal notranslate"><span class="pre">scaled_dot_product_attention()</span></code></a> selects kernel
-configurations from a tuning database that assumes contiguous BHSD
-(batch, heads, seqlen, head_dim) inputs. Inputs that are BHSD-shaped but
-not contiguous, such as the view produced by <code class="docutils literal notranslate"><span class="pre">permute(0,</span> <span class="pre">2,</span> <span class="pre">1,</span> <span class="pre">3)</span></code> on a
-BSHD tensor, fall outside the tuned configuration space and may select a
-suboptimal kernel.</p>
-<p>Materializing contiguous inputs first trades a copy for a better kernel
-choice, so whether it wins depends on device, shape and dtype. It is
-generally not profitable on discrete GPUs, where the copy overhead tends to
-outweigh the kernel benefit. It has been observed to be a large win on the
-AMD gfx1151 iGPU at long sequence lengths (see
-<a class="reference external" href="https://github.com/pytorch/pytorch/issues/190154">#190154</a> for measurements).
-Time both forms end to end, including the copies, on the shapes and dtype
-your model actually uses:</p>
+<span id="id5"></span><h2>ROCm 上的 SDPA 输入布局<a class="headerlink" href="#sdpa-input-layout-on-rocm" title="Link to this heading">#</a></h2>
+<p><a class="reference internal" href="../generated/torch.nn.functional.scaled_dot_product_attention.html#torch.nn.functional.scaled_dot_product_attention" title="torch.nn.functional.scaled_dot_product_attention"><code class="xref py py-func docutils literal notranslate"><span class="pre">scaled_dot_product_attention()</span></code></a> 的 AOTriton 后端从调优数据库中选择内核配置，该数据库假定输入是连续的 BHSD（批次、注意力头、序列长度、头维度）布局。形状为 BHSD 但不连续的输入（例如使用 <code class="docutils literal notranslate"><span class="pre">permute(0,</span> <span class="pre">2,</span> <span class="pre">1,</span> <span class="pre">3)</span></code> 对 BSHD 张量进行变换得到的视图）不在已调优的配置空间内，因此可能选到非最优内核。</p>
+<p>先将输入实体化为连续张量，是用一次复制来换取更合适的内核选择，因此能否获益取决于设备、形状和数据类型。在独立 GPU 上通常得不偿失，因为复制开销往往超过内核带来的收益。在 AMD gfx1151 集成 GPU 上，已观察到这种做法在序列较长时能带来很大收益（测量数据见 <a class="reference external" href="https://github.com/pytorch/pytorch/issues/190154">#190154</a>）。请针对模型实际使用的形状和数据类型，对两种形式进行端到端计时，并将复制时间计算在内：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">sdpa_permute</span><span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">):</span>
     <span class="n">q2</span><span class="p">,</span> <span class="n">k2</span><span class="p">,</span> <span class="n">v2</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">permute</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="n">q</span><span class="p">,</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span><span class="p">))</span>
     <span class="n">out</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">scaled_dot_product_attention</span><span class="p">(</span><span class="n">q2</span><span class="p">,</span> <span class="n">k2</span><span class="p">,</span> <span class="n">v2</span><span class="p">)</span>

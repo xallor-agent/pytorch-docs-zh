@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Functional Collectives — PyTorch 2.16 中文文档</title>
+    <title>函数式集合通信 — PyTorch 2.16 中文文档</title>
   
   
   
@@ -5832,12 +5832,10 @@ document.write(`
                 <article class="bd-article">
                   
   <section class="tex2jax_ignore mathjax_ignore" id="module-torch.distributed.functional_collectives">
-<span id="functional-collectives"></span><h1>Functional Collectives<a class="headerlink" href="#module-torch.distributed.functional_collectives" title="Link to this heading">#</a></h1>
+<span id="functional-collectives"></span><h1>函数式集合通信<a class="headerlink" href="#module-torch.distributed.functional_collectives" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Oct 12, 2026 | 更新日期： Oct 26, 2026</p>
-<p>Functional collectives return new tensors instead of mutating their inputs and
-are traceable by <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>. In eager mode the result is an
-<a class="reference internal" href="#torch.distributed.functional_collectives.AsyncCollectiveTensor" title="torch.distributed.functional_collectives.AsyncCollectiveTensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">AsyncCollectiveTensor</span></code></a> which waits on the collective on first use.</p>
-<p>Functional collectives take the group as an argument. Under <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> they are traced into the graph so the compiler can reorder and overlap communication.</p>
+<p>函数式集合通信返回新张量，保留输入不变，并且可由 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 追踪。在即时执行模式下，结果是一个 <a class="reference internal" href="#torch.distributed.functional_collectives.AsyncCollectiveTensor" title="torch.distributed.functional_collectives.AsyncCollectiveTensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">AsyncCollectiveTensor</span></code></a>，它会在首次使用时等待集合通信完成。</p>
+<p>函数式集合通信接受进程组作为参数。使用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 时，这些操作会被追踪到图中，从而使编译器能够调整通信顺序并让通信重叠执行。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed.functional_collectives</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">funcol</span>
 
@@ -5849,23 +5847,14 @@ are traceable by <code class="docutils literal notranslate"><span class="pre">to
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.functional_collectives.all_reduce">
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.functional_collectives.</span></span><span class="sig-name descname"><span class="pre">all_reduce</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reduceOp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_functional_collectives.py#L234"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.functional_collectives.all_reduce" title="Link to this definition">#</a></dt>
-<dd><p>Reduces the tensor data across all machines in such a way that all get
-the final result.</p>
-<p>The input tensor is left unmodified.</p>
+<dd><p>在所有机器间归约张量数据，使所有机器都得到最终结果。</p>
+<p>输入张量保持不变。</p>
 <dl class="simple">
-<dt>Group can be one of:</dt><dd><p>List[int]: ranks participating in the collective.
-List[List[int]]: 2D mesh of ranks taking part of this collective in MPMD.
-ProcessGroup: Will perform a collective using the ranks and tag of the PG.
-DeviceMesh: Do a SPMD collective over all ranks of the mesh
-(DeviceMesh, int): Do a MPMD collective over one dimension of the DeviceMesh</p>
+<dt>组可以是以下类型之一：</dt><dd><p>List[int]：参与集合通信的 rank。List[List[int]]：在 MPMD 中参与此集合通信的 rank 组成的 2 维网格。ProcessGroup：使用进程组的 rank 和标签执行集合通信。DeviceMesh：在网格的所有 rank 上执行 SPMD 集合通信。(DeviceMesh, int)：在 DeviceMesh 的一个维度上执行 MPMD 集合通信。</p>
 </dd>
 </dl>
-<p>:: N.B. If you pass a PG or a 1D list to perform a MPMD collective, the compiler won’t be able to recover
-that information and perform collective algebraic optimization. Use other forms of input for that.</p>
-<p>:: N.B. <code class="docutils literal notranslate"><span class="pre">premul_sum</span></code> backward assumes the pre-multiplier is identical on
-every rank. With a per-rank (or tensor) factor the backward is incorrect: it
-re-applies <code class="docutils literal notranslate"><span class="pre">premul_sum</span></code> to the gradient, yielding <code class="docutils literal notranslate"><span class="pre">sum_s</span> <span class="pre">k_s</span> <span class="pre">*</span> <span class="pre">g_s</span></code>,
-instead of scaling the summed gradient locally by this rank’s <code class="docutils literal notranslate"><span class="pre">k_r</span></code>.</p>
+<p>:: 注意：如果传入进程组或 1 维列表来执行 MPMD 集合通信，编译器将无法恢复该信息并对集合通信进行代数优化。为此请使用其他形式的输入。</p>
+<p>:: 注意：<code class="docutils literal notranslate"><span class="pre">premul_sum</span></code> 的反向传播假定所有 rank 上的预乘因子相同。如果为各 rank 分别设置因子（或使用张量作为因子），反向传播就会出错：它会对梯度再次应用 <code class="docutils literal notranslate"><span class="pre">premul_sum</span></code>，得到 <code class="docutils literal notranslate"><span class="pre">sum_s</span> <span class="pre">k_s</span> <span class="pre">*</span> <span class="pre">g_s</span></code>，而没有在本地用当前 rank 的 <code class="docutils literal notranslate"><span class="pre">k_r</span></code> 缩放求和后的梯度。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -5873,23 +5862,14 @@ instead of scaling the summed gradient locally by this rank’s <code class="doc
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.functional_collectives.all_reduce_coalesced">
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.functional_collectives.</span></span><span class="sig-name descname"><span class="pre">all_reduce_coalesced</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reduceOp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_functional_collectives.py#L487"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.functional_collectives.all_reduce_coalesced" title="Link to this definition">#</a></dt>
-<dd><p>Reduces a list of tensors across all machines in such a way that all get
-the final result.</p>
-<p>The all tensors in the input list are left unmodified.</p>
+<dd><p>在所有机器间归约张量列表，使所有机器都得到最终结果。</p>
+<p>输入列表中的所有张量均保持不变。</p>
 <dl class="simple">
-<dt>Group can be one of:</dt><dd><p>List[int]: ranks participating in the collective.
-List[List[int]]: 2D mesh of ranks taking part of this collective in MPMD.
-ProcessGroup: Will perform a collective using the ranks and tag of the PG.
-DeviceMesh: Do a SPMD collective over all ranks of the mesh
-(DeviceMesh, int): Do a MPMD collective over one dimension of the DeviceMesh</p>
+<dt>组可以是以下类型之一：</dt><dd><p>List[int]：参与集合通信的 rank。List[List[int]]：在 MPMD 中参与此集合通信的 rank 组成的 2 维网格。ProcessGroup：使用进程组的 rank 和标签执行集合通信。DeviceMesh：在网格的所有 rank 上执行 SPMD 集合通信。(DeviceMesh, int)：在 DeviceMesh 的一个维度上执行 MPMD 集合通信。</p>
 </dd>
 </dl>
-<p>:: N.B. If you pass a PG or a 1D list to perform a MPMD collective, the compiler won’t be able to recover
-that information and perform collective algebraic optimization. Use other forms of input for that.</p>
-<p>:: N.B. <code class="docutils literal notranslate"><span class="pre">premul_sum</span></code> backward assumes the pre-multiplier is identical on
-every rank. With a per-rank (or tensor) factor the backward is incorrect: it
-re-applies <code class="docutils literal notranslate"><span class="pre">premul_sum</span></code> to the gradient, yielding <code class="docutils literal notranslate"><span class="pre">sum_s</span> <span class="pre">k_s</span> <span class="pre">*</span> <span class="pre">g_s</span></code>,
-instead of scaling the summed gradient locally by this rank’s <code class="docutils literal notranslate"><span class="pre">k_r</span></code>.</p>
+<p>:: 注意：如果传入进程组或 1 维列表来执行 MPMD 集合通信，编译器将无法恢复该信息并对集合通信进行代数优化。为此请使用其他形式的输入。</p>
+<p>:: 注意：<code class="docutils literal notranslate"><span class="pre">premul_sum</span></code> 的反向传播假定所有 rank 上的预乘因子相同。如果为各 rank 分别设置因子（或使用张量作为因子），反向传播就会出错：它会对梯度再次应用 <code class="docutils literal notranslate"><span class="pre">premul_sum</span></code>，得到 <code class="docutils literal notranslate"><span class="pre">sum_s</span> <span class="pre">k_s</span> <span class="pre">*</span> <span class="pre">g_s</span></code>，而没有在本地用当前 rank 的 <code class="docutils literal notranslate"><span class="pre">k_r</span></code> 缩放求和后的梯度。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>]</p>
@@ -5900,18 +5880,13 @@ instead of scaling the summed gradient locally by this rank’s <code class="doc
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.functional_collectives.all_gather_single">
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.functional_collectives.</span></span><span class="sig-name descname"><span class="pre">all_gather_single</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gather_dim</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_functional_collectives.py#L274"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.functional_collectives.all_gather_single" title="Link to this definition">#</a></dt>
-<dd><p>Gather tensor data across from all machines and concatenate over <code class="docutils literal notranslate"><span class="pre">gather_dim</span></code>.</p>
-<p>The input tensor is left unmodified.</p>
+<dd><p>从所有机器收集张量数据，并沿 <code class="docutils literal notranslate"><span class="pre">gather_dim</span></code> 拼接。</p>
+<p>输入张量保持不变。</p>
 <dl class="simple">
-<dt>Group can be one of:</dt><dd><p>List[int]: ranks participating in the collective.
-List[List[int]]: 2D mesh of ranks taking part of this collective in MPMD.
-ProcessGroup: Will perform a collective using the ranks and tag of the PG.
-DeviceMesh: Do a SPMD collective over all ranks of the mesh
-(DeviceMesh, int): Do a MPMD collective over one dimension of the DeviceMesh</p>
+<dt>组可以是以下类型之一：</dt><dd><p>List[int]：参与集合通信的 rank。List[List[int]]：在 MPMD 中参与此集合通信的 rank 组成的 2 维网格。ProcessGroup：使用进程组的 rank 和标签执行集合通信。DeviceMesh：在网格的所有 rank 上执行 SPMD 集合通信。(DeviceMesh, int)：在 DeviceMesh 的一个维度上执行 MPMD 集合通信。</p>
 </dd>
 </dl>
-<p>:: N.B. If you pass a PG or a 1D list to perform a MPMD collective, the compiler won’t be able to recover
-that information and perform collective algebraic optimization. Use other forms of input for that.</p>
+<p>:: 注意：如果传入进程组或 1 维列表来执行 MPMD 集合通信，编译器将无法恢复该信息并对集合通信进行代数优化。为此请使用其他形式的输入。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a></p>
@@ -5922,19 +5897,14 @@ that information and perform collective algebraic optimization. Use other forms 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.functional_collectives.all_gather_single_coalesced">
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.functional_collectives.</span></span><span class="sig-name descname"><span class="pre">all_gather_single_coalesced</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_functional_collectives.py#L527"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.functional_collectives.all_gather_single_coalesced" title="Link to this definition">#</a></dt>
-<dd><p>Gather a list of tensors across from all machines.</p>
-<p>Note that it currently only supports gather_dim = 0.</p>
-<p>The input tensor is left unmodified.</p>
+<dd><p>从所有机器收集张量列表。</p>
+<p>注意，目前仅支持 gather_dim = 0。</p>
+<p>输入张量保持不变。</p>
 <dl class="simple">
-<dt>Group can be one of:</dt><dd><p>List[int]: ranks participating in the collective.
-List[List[int]]: 2D mesh of ranks taking part of this collective in MPMD.
-ProcessGroup: Will perform a collective using the ranks and tag of the PG.
-DeviceMesh: Do a SPMD collective over all ranks of the mesh
-(DeviceMesh, int): Do a MPMD collective over one dimension of the DeviceMesh</p>
+<dt>组可以是以下类型之一：</dt><dd><p>List[int]：参与集合通信的 rank。List[List[int]]：在 MPMD 中参与此集合通信的 rank 组成的 2 维网格。ProcessGroup：使用进程组的 rank 和标签执行集合通信。DeviceMesh：在网格的所有 rank 上执行 SPMD 集合通信。(DeviceMesh, int)：在 DeviceMesh 的一个维度上执行 MPMD 集合通信。</p>
 </dd>
 </dl>
-<p>:: N.B. If you pass a PG or a 1D list to perform a MPMD collective, the compiler won’t be able to recover
-that information and perform collective algebraic optimization. Use other forms of input for that.</p>
+<p>:: 注意：如果传入进程组或 1 维列表来执行 MPMD 集合通信，编译器将无法恢复该信息并对集合通信进行代数优化。为此请使用其他形式的输入。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>]</p>
@@ -5945,19 +5915,13 @@ that information and perform collective algebraic optimization. Use other forms 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.functional_collectives.reduce_scatter_single">
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.functional_collectives.</span></span><span class="sig-name descname"><span class="pre">reduce_scatter_single</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reduceOp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scatter_dim</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_functional_collectives.py#L342"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.functional_collectives.reduce_scatter_single" title="Link to this definition">#</a></dt>
-<dd><p>Reduces the tensor data across all machines in such a way that all get
-the final result, then scatter the results to corresponding ranks.</p>
-<p>The input tensor is left unmodified.</p>
+<dd><p>在所有机器间归约张量数据，使所有机器都得到最终结果，然后将结果分散到对应的 rank。</p>
+<p>输入张量保持不变。</p>
 <dl class="simple">
-<dt>Group can be one of:</dt><dd><p>List[int]: ranks participating in the collective.
-List[List[int]]: 2D mesh of ranks taking part of this collective in MPMD.
-ProcessGroup: Will perform a collective using the ranks and tag of the PG.
-DeviceMesh: Do a SPMD collective over all ranks of the mesh
-(DeviceMesh, int): Do a MPMD collective over one dimension of the DeviceMesh</p>
+<dt>组可以是以下类型之一：</dt><dd><p>List[int]：参与集合通信的 rank。List[List[int]]：在 MPMD 中参与此集合通信的 rank 组成的 2 维网格。ProcessGroup：使用进程组的 rank 和标签执行集合通信。DeviceMesh：在网格的所有 rank 上执行 SPMD 集合通信。(DeviceMesh, int)：在 DeviceMesh 的一个维度上执行 MPMD 集合通信。</p>
 </dd>
 </dl>
-<p>:: N.B. If you pass a PG or a 1D list to perform a MPMD collective, the compiler won’t be able to recover
-that information and perform collective algebraic optimization. Use other forms of input for that.</p>
+<p>:: 注意：如果传入进程组或 1 维列表来执行 MPMD 集合通信，编译器将无法恢复该信息并对集合通信进行代数优化。为此请使用其他形式的输入。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -5965,19 +5929,13 @@ that information and perform collective algebraic optimization. Use other forms 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.functional_collectives.reduce_scatter_single_coalesced">
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.functional_collectives.</span></span><span class="sig-name descname"><span class="pre">reduce_scatter_single_coalesced</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inputs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reduceOp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scatter_dim</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_functional_collectives.py#L558"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.functional_collectives.reduce_scatter_single_coalesced" title="Link to this definition">#</a></dt>
-<dd><p>Reduces a list of tensors across all machines in such a way that all get
-the final result, then scatter the results to corresponding ranks.</p>
-<p>The input tensors are left unmodified.</p>
+<dd><p>在所有机器间归约张量列表，使所有机器都得到最终结果，然后将结果分散到对应的 rank。</p>
+<p>各输入张量保持不变。</p>
 <dl class="simple">
-<dt>Group can be one of:</dt><dd><p>List[int]: ranks participating in the collective.
-List[List[int]]: 2D mesh of ranks taking part of this collective in MPMD.
-ProcessGroup: Will perform a collective using the ranks and tag of the PG.
-DeviceMesh: Do a SPMD collective over all ranks of the mesh
-(DeviceMesh, int): Do a MPMD collective over one dimension of the DeviceMesh</p>
+<dt>组可以是以下类型之一：</dt><dd><p>List[int]：参与集合通信的 rank。List[List[int]]：在 MPMD 中参与此集合通信的 rank 组成的 2 维网格。ProcessGroup：使用进程组的 rank 和标签执行集合通信。DeviceMesh：在网格的所有 rank 上执行 SPMD 集合通信。(DeviceMesh, int)：在 DeviceMesh 的一个维度上执行 MPMD 集合通信。</p>
 </dd>
 </dl>
-<p>:: N.B. If you pass a PG or a 1D list to perform a MPMD collective, the compiler won’t be able to recover
-that information and perform collective algebraic optimization. Use other forms of input for that.</p>
+<p>:: 注意：如果传入进程组或 1 维列表来执行 MPMD 集合通信，编译器将无法恢复该信息并对集合通信进行代数优化。为此请使用其他形式的输入。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>]</p>
@@ -5988,19 +5946,12 @@ that information and perform collective algebraic optimization. Use other forms 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.functional_collectives.all_to_all_single">
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.functional_collectives.</span></span><span class="sig-name descname"><span class="pre">all_to_all_single</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_split_sizes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_split_sizes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_functional_collectives.py#L661"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.functional_collectives.all_to_all_single" title="Link to this definition">#</a></dt>
-<dd><p>Each process splits input tensor and then scatters the split list
-to all processes in a group. Then concatenate the received tensors from all
-the processes in the group and return single output tensor.</p>
+<dd><p>每个进程拆分输入张量，然后将拆分所得列表分散到组内所有进程。接着，将从组内所有进程接收的张量拼接起来，返回单个输出张量。</p>
 <dl class="simple">
-<dt>Group can be one of:</dt><dd><p>List[int]: ranks participating in the collective.
-List[List[int]]: 2D mesh of ranks taking part of this collective in MPMD.
-ProcessGroup: Will perform a collective using the ranks and tag of the PG.
-DeviceMesh: Do a SPMD collective over all ranks of the mesh
-(DeviceMesh, int): Do a MPMD collective over one dimension of the DeviceMesh</p>
+<dt>组可以是以下类型之一：</dt><dd><p>List[int]：参与集合通信的 rank。List[List[int]]：在 MPMD 中参与此集合通信的 rank 组成的 2 维网格。ProcessGroup：使用进程组的 rank 和标签执行集合通信。DeviceMesh：在网格的所有 rank 上执行 SPMD 集合通信。(DeviceMesh, int)：在 DeviceMesh 的一个维度上执行 MPMD 集合通信。</p>
 </dd>
 </dl>
-<p>:: N.B. If you pass a PG or a 1D list to perform a MPMD collective, the compiler won’t be able to recover
-that information and perform collective algebraic optimization. Use other forms of input for that.</p>
+<p>:: 注意：如果传入进程组或 1 维列表来执行 MPMD 集合通信，编译器将无法恢复该信息并对集合通信进行代数优化。为此请使用其他形式的输入。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a></p>
@@ -6011,13 +5962,13 @@ that information and perform collective algebraic optimization. Use other forms 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.functional_collectives.broadcast">
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.functional_collectives.</span></span><span class="sig-name descname"><span class="pre">broadcast</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">src</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_functional_collectives.py#L154"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.functional_collectives.broadcast" title="Link to this definition">#</a></dt>
-<dd><p>Broadcasts the tensor to all processes in the given process group.</p>
+<dd><p>将张量广播到指定进程组内的所有进程。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>src</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Source rank</p></li>
-<li><p><strong>group</strong> (<a class="reference internal" href="../distributed.html#torch.distributed.ProcessGroup" title="torch.distributed.ProcessGroup"><em>ProcessGroup</em></a><em> 或 </em><em>List</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em>) – The process group to work on.</p></li>
-<li><p><strong>tag</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>可选</em>) – A unique identifier for the collective. Default: empty string</p></li>
+<li><p><strong>src</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 源 rank</p></li>
+<li><p><strong>group</strong>（<a class="reference internal" href="../distributed.html#torch.distributed.ProcessGroup" title="torch.distributed.ProcessGroup"><em>ProcessGroup</em></a><em> 或 </em><em>List</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em>）– 执行操作的进程组。</p></li>
+<li><p><strong>tag</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>可选</em>）– 集合通信的唯一标识符。默认值：空字符串</p></li>
 </ul>
 </dd>
 </dl>
@@ -6026,14 +5977,9 @@ that information and perform collective algebraic optimization. Use other forms 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.functional_collectives.permute_tensor">
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.functional_collectives.</span></span><span class="sig-name descname"><span class="pre">permute_tensor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">src_dst</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_functional_collectives.py#L1409"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.functional_collectives.permute_tensor" title="Link to this definition">#</a></dt>
-<dd><p>Permutes the elements of the tensor according to the given source/destination pairs. <cite>src_dst</cite> should
-be defined such that src_dst[m] == n means m sends to n.</p>
+<dd><p>根据给定的源和目标配对对张量元素进行置换。<cite>src_dst</cite> 应定义为：src_dst[m] == n 表示 m 向 n 发送数据。</p>
 <dl class="simple">
-<dt>Group can be one of:</dt><dd><p>List[int]: ranks participating in the collective.
-List[List[int]]: 2D mesh of ranks taking part of this collective in MPMD.
-ProcessGroup: Will perform a collective using the ranks and tag of the PG.
-DeviceMesh: Do a SPMD collective over all ranks of the mesh
-(DeviceMesh, int): Do a MPMD collective over one dimension of the DeviceMesh</p>
+<dt>组可以是以下类型之一：</dt><dd><p>List[int]：参与集合通信的 rank。List[List[int]]：在 MPMD 中参与此集合通信的 rank 组成的 2 维网格。ProcessGroup：使用进程组的 rank 和标签执行集合通信。DeviceMesh：在网格的所有 rank 上执行 SPMD 集合通信。(DeviceMesh, int)：在 DeviceMesh 的一个维度上执行 MPMD 集合通信。</p>
 </dd>
 </dl>
 <dl class="field-list simple">
@@ -6046,14 +5992,14 @@ DeviceMesh: Do a SPMD collective over all ranks of the mesh
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.functional_collectives.wait_tensor">
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.functional_collectives.</span></span><span class="sig-name descname"><span class="pre">wait_tensor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tensor</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_functional_collectives.py#L138"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.functional_collectives.wait_tensor" title="Link to this definition">#</a></dt>
-<dd><p>Wait on a tensor returned by the collectives ops.</p>
-<p>Waiting follows device semantics, which means blocking on CPU and synchronizing streams on CUDA.</p>
+<dd><p>等待集合通信操作返回的张量就绪。</p>
+<p>等待遵循设备语义，即在 CPU 上阻塞，在 CUDA 上同步流。</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.functional_collectives.wait_tensors">
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.functional_collectives.</span></span><span class="sig-name descname"><span class="pre">wait_tensors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tensors</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_functional_collectives.py#L147"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.functional_collectives.wait_tensors" title="Link to this definition">#</a></dt>
-<dd><p>Wait on tensors returned by the same multi-output collective.</p>
+<dd><p>等待同一多输出集合通信返回的张量就绪。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>]</p>
@@ -6064,9 +6010,7 @@ DeviceMesh: Do a SPMD collective over all ranks of the mesh
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.functional_collectives.AsyncCollectiveTensor">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.functional_collectives.</span></span><span class="sig-name descname"><span class="pre">AsyncCollectiveTensor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">elem</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#torch.distributed.functional_collectives.AsyncCollectiveTensor" title="Link to this definition">#</a></dt>
-<dd><p>A Tensor wrapper subclass that is used to trigger a call to wait
-prior to first use of the underlying tensor.
-Use it inside functional collective pytorch wrappers like the following:</p>
+<dd><p>一个 Tensor 包装器子类，用于在首次使用底层张量之前触发对 wait 的调用。可在 PyTorch 函数式集合通信包装器中使用，如下所示：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">functional_collective</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">group</span><span class="p">,</span> <span class="n">tag</span><span class="p">):</span>
     <span class="n">group_name</span> <span class="o">=</span> <span class="n">_resolve_group</span><span class="p">(</span><span class="n">group</span><span class="p">,</span> <span class="n">tag</span><span class="p">)</span>
     <span class="n">tensor</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ops</span><span class="o">.</span><span class="n">_c10d_functional</span><span class="o">.</span><span class="p">{</span><span class="n">collective</span><span class="p">}(</span><span class="bp">self</span><span class="p">,</span> <span class="o">...</span><span class="p">,</span> <span class="n">group_name</span><span class="p">)</span>
@@ -6078,25 +6022,25 @@ Use it inside functional collective pytorch wrappers like the following:</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.functional_collectives.AsyncCollectiveTensor.numpy">
 <span class="sig-name descname"><span class="pre">numpy</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_functional_collectives.py#L1556"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.functional_collectives.AsyncCollectiveTensor.numpy" title="Link to this definition">#</a></dt>
-<dd><p>Wait on the collective and return the result as a NumPy array.</p>
+<dd><p>等待集合通信完成，并以 NumPy 数组形式返回结果。</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.functional_collectives.AsyncCollectiveTensor.tolist">
 <span class="sig-name descname"><span class="pre">tolist</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_functional_collectives.py#L1476"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.functional_collectives.AsyncCollectiveTensor.tolist" title="Link to this definition">#</a></dt>
-<dd><p>Wait on the collective and return the result as a list.</p>
+<dd><p>等待集合通信完成，并以列表形式返回结果。</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.functional_collectives.AsyncCollectiveTensor.trigger_wait">
 <span class="sig-name descname"><span class="pre">trigger_wait</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_functional_collectives.py#L1500"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.functional_collectives.AsyncCollectiveTensor.trigger_wait" title="Link to this definition">#</a></dt>
-<dd><p>Wait on the collective if not yet completed and return the result tensor.</p>
+<dd><p>如果集合通信尚未完成，则等待其完成并返回结果张量。</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.functional_collectives.AsyncCollectiveTensor.wait">
 <span class="sig-name descname"><span class="pre">wait</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_functional_collectives.py#L1509"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.functional_collectives.AsyncCollectiveTensor.wait" title="Link to this definition">#</a></dt>
-<dd><p>Wait on the collective and return the result tensor.</p>
+<dd><p>等待集合通信完成并返回结果张量。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a></p>

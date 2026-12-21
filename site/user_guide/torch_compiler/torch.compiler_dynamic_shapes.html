@@ -2352,12 +2352,9 @@ document.write(`
 <p>动态形状允许 PyTorch 模型处理具有不同维度的输入，而无需重新编译。这使得模型更加灵活，能够在单个编译产物中处理不同的批次大小（batch size）、序列长度或图像尺寸。动态形状的工作原理是对张量维度进行符号化跟踪，而不是使用具体数值，从而创建一个能够在运行时适应不同输入形状的计算图。默认情况下，PyTorch 假定所有输入形状都是静态的。</p>
 <p>通常，深度学习编译器仅支持静态形状，当输入形状发生变化时需要进行重新编译。虽然这种方法适用于许多用例，但在某些情况下是不够的</p>
 <ul class="simple">
-<li><p><strong>可变维度</strong> - Batch sizes or sequence lengths vary, such as in
-adaptive batching.</p></li>
-<li><p><strong>依赖于数据的输出</strong> - Models produce outputs based on input data,
-like variable bounding boxes in detection models.</p></li>
-<li><p><strong>稀疏表示</strong> - Processing depends on data-varying sparse structures,
-such as in sparse tensors, jagged tensors, and graph neural networks.</p></li>
+<li><p><strong>可变维度</strong> – 批次大小或序列长度会变化，例如在自适应批处理时。</p></li>
+<li><p><strong>依赖于数据的输出</strong> – 模型根据输入数据生成输出，例如检测模型中的可变边界框。</p></li>
+<li><p><strong>稀疏表示</strong> – 处理过程依赖于随数据变化的稀疏结构，例如稀疏张量、不规则张量和图神经网络中的稀疏结构。</p></li>
 </ul>
 <p>动态形状不支持动态秩（dynamic rank）程序（即输入张量的维度数量发生变化的程序），因为这很不常见且过于复杂。</p>
 <section id="what-does-it-mean-for-a-size-integer-to-be-dynamic">
@@ -2365,9 +2362,7 @@ such as in sparse tensors, jagged tensors, and graph neural networks.</p></li>
 <p>通过使某些维度或整数动态化，动态形状可以避免重新编译。例如，如果函数 <code class="docutils literal notranslate"><span class="pre">f(x)</span></code> 是使用静态大小编译的，那么对于不同的大小，它将需要重新编译</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>For simplicity, this example uses <code class="docutils literal notranslate"><span class="pre">@torch.compile(dynamic=True)</span></code>. Note, that
-this option is not recommended due to it being error prone.
-For a recommended way of enabling dynamic shapes, see <a class="reference internal" href="#enable-dynamic-behavior"><span class="std std-ref">启用动态行为</span></a>.</p>
+<p>为简单起见，本例使用了 <code class="docutils literal notranslate"><span class="pre">@torch.compile(dynamic=True)</span></code>。请注意，该选项容易出错，因此不推荐使用。有关启用动态形状的推荐方法，请参阅<a class="reference internal" href="#enable-dynamic-behavior"><span class="std std-ref">启用动态行为</span></a>。</p>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -2384,8 +2379,7 @@ f(torch.rand(40))
 </div>
 </div>
 </div>
-<p>In the produced output, you can see that four graphs were generated.
-See the corresponding <a href="../../_static/img/dynamic_shapes/tlparse1_dynamic_shapes_false.png" target="_blank">tlparse 输出</a></p>
+<p>从输出中可以看到，共生成了四张图。请参阅相应的 <a href="../../_static/img/dynamic_shapes/tlparse1_dynamic_shapes_false.png" target="_blank">tlparse 输出</a>。</p>
 <p>通过将大小设置为动态，该函数可以处理各种大小而无需重新编译</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -2402,16 +2396,12 @@ f(torch.rand(40))
 </div>
 </div>
 </div>
-<p>With dynamic shapes enabled, only one graph is created. See the
-corresponding <a href="../../_static/img/dynamic_shapes/tlparse2_dynamic_shapes_true.png" target="_blank">tlparse 输出</a>.</p>
+<p>启用动态形状后，只会创建一张图。请参阅相应的 <a href="../../_static/img/dynamic_shapes/tlparse2_dynamic_shapes_true.png" target="_blank">tlparse 输出</a>。</p>
 <p>虽然对于这个小示例，编译时间的差异微乎其微，但更复杂的用例将会显示出显著的性能提升。</p>
 </section>
 <section id="what-is-a-specialization">
 <span id="id2"></span><h2>什么是特化（specialization）？<a class="headerlink" href="#what-is-a-specialization" title="Link to this heading">#</a></h2>
-<p><strong>特化（Specialization）</strong> refers to optimizing a computational graph for specific input shapes
-by examining shape conditions during control flow. If a branch is taken based on a
-shape condition, the graph is tailored for that condition. If a new input doesn’t meet
-this condition, the system will recompile the graph.</p>
+<p><strong>特化（Specialization）</strong>是指通过检查控制流中的形状条件，针对特定输入形状优化计算图。如果根据某个形状条件选择了一个分支，图就会针对该条件进行优化。如果新输入不满足此条件，系统就会重新编译图。</p>
 <p>特化允许您针对特定的输入形状创建优化的计算图，这可以显著提高执行速度。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -2436,7 +2426,7 @@ f(torch.rand(50))
 </div>
 </div>
 <p>在上面的代码中，我们特化了图需要大小为 10 的输入，在这种情况下它将返回 <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">*</span> <span class="pre">10</span></code>。如果输入大小小于 30，它将返回 <code class="docutils literal notranslate"><span class="pre">x</span> <span class="pre">*</span> <span class="pre">200</span></code>。在输出中，您可以看到这创建了三个图。</p>
-<p>See the corresponding <a href="../../_static/img/dynamic_shapes/tlparse3_specialization.png" target="_blank">tlparse 输出</a></p>
+<p>请参阅相应的 <a href="../../_static/img/dynamic_shapes/tlparse3_specialization.png" target="_blank">tlparse 输出</a>。</p>
 <p>这就是为上述函数创建图的方式</p>
 <img alt="../../_images/dynamic_shapes_example_specialization.png" src="../../_images/dynamic_shapes_example_specialization.png">
 </section>
@@ -2445,18 +2435,14 @@ f(torch.rand(50))
 <p>有以下几种使内容动态化的方法</p>
 <ul class="simple">
 <li><p><a class="reference internal" href="#automatic-dynamic"><span class="std std-ref">自动动态化（Automatic dynamic）</span></a></p></li>
-<li><p><a class="reference internal" href="#user-annotations"><span class="std std-ref">用户标注（User Annotations）</span></a> (preferred)</p></li>
-<li><p><a class="reference internal" href="#torch-compile-dynamic-true"><span class="std std-ref">torch.compile (dynamic=True)（不推荐）</span></a> (for testing only)</p></li>
-<li><p><a class="reference internal" href="compile/dynamic_shapes_advanced_control_options.html#dynamic-shapes-advanced-control-options"><span class="std std-ref">控制动态行为的高级选项</span></a> (for advanced use cases)</p></li>
+<li><p><a class="reference internal" href="#user-annotations"><span class="std std-ref">用户标注（User Annotations）</span></a>（首选）</p></li>
+<li><p><a class="reference internal" href="#torch-compile-dynamic-true"><span class="std std-ref">torch.compile (dynamic=true)（不推荐）</span></a>（仅用于测试）</p></li>
+<li><p><a class="reference internal" href="compile/dynamic_shapes_advanced_control_options.html#dynamic-shapes-advanced-control-options"><span class="std std-ref">控制动态行为的高级选项</span></a>（适用于高级用例）</p></li>
 </ul>
 <p>请在下方阅读关于每个选项的详细介绍。</p>
 <section id="automatic-dynamic">
 <span id="id3"></span><h3>自动动态化<a class="headerlink" href="#automatic-dynamic" title="Link to this heading">#</a></h3>
-<p><strong>自动动态化（Automatic dynamic）</strong> is the default behavior where <a class="reference internal" href="../../generated/torch.compile.html#torch.compile" title="torch.compile"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compile()</span></code></a> performs
-the initial compilation assuming static shapes are used, while tracking the
-input sizes from that first compilation. When a recompile is triggered, it
-uses this information to identify which dimensions have changed and marks
-those as dynamic for the second compilation.</p>
+<p><strong>自动动态化（Automatic dynamic）</strong>是默认行为。<a class="reference internal" href="../../generated/torch.compile.html#torch.compile" title="torch.compile"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compile()</span></code></a> 在首次编译时假设使用静态形状，同时跟踪此次编译的输入大小。触发重新编译时，它会利用这些信息确定哪些维度发生了变化，并在第二次编译时将这些维度标记为动态。</p>
 </section>
 <section id="user-annotations">
 <span id="id4"></span><h3>用户标注<a class="headerlink" href="#user-annotations" title="Link to this heading">#</a></h3>
@@ -2465,16 +2451,12 @@ those as dynamic for the second compilation.</p>
 <h4><code class="docutils literal notranslate"><span class="pre">mark_dynamic(tensor,</span> <span class="pre">dim,</span> <span class="pre">min=min,</span> <span class="pre">max=max)</span></code><a class="headerlink" href="#mark-dynamic-tensor-dim-min-min-max-max" title="Link to this heading">#</a></h4>
 <blockquote>
 <div><p>⚠️ <strong>警告</strong></p>
-<p><code class="docutils literal notranslate"><span class="pre">torch._dynamo.mark_dynamic()</span></code> must not be called inside any function
-that is being compiled by <code class="docutils literal notranslate"><span class="pre">torch.compile()</span></code> (for example, a model’s
-<code class="docutils literal notranslate"><span class="pre">forward()</span></code> method or any function it calls).</p>
-<p>This function is a <em>跟踪期（tracing-time）API</em>. If it is invoked from within
-compiled code, Dynamo will raise an error such as:</p>
+<p>调用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.mark_dynamic()</span></code> 的位置不得位于任何由 <code class="docutils literal notranslate"><span class="pre">torch.compile()</span></code> 编译的函数内（例如模型的 <code class="docutils literal notranslate"><span class="pre">forward()</span></code> 方法或它调用的任何函数）。</p>
+<p>此函数是<em>跟踪期（tracing-time）API</em>。如果在编译后的代码中调用它，Dynamo 将引发类似下面的错误：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="ne">AssertionError</span><span class="p">:</span> <span class="n">Attempt</span> <span class="n">to</span> <span class="n">trace</span> <span class="n">forbidden</span> <span class="nb">callable</span>
 </pre></div>
 </div>
-<p><strong>正确的用法</strong> is to call <code class="docutils literal notranslate"><span class="pre">mark_dynamic</span></code> on input tensors <em>之前</em>
-invoking <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>, for example:</p>
+<p><strong>正确的用法</strong>是：对输入张量调用 <code class="docutils literal notranslate"><span class="pre">mark_dynamic</span></code> 的时间应<em>早于</em>调用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的时间，例如：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">torch</span><span class="o">.</span><span class="n">_dynamo</span><span class="o">.</span><span class="n">mark_dynamic</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
 <span class="n">compiled_model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
 </pre></div>
@@ -2511,26 +2493,11 @@ f(torch.randn(40))
 </section>
 <section id="mark-unbacked-tensor-dim">
 <h4><code class="docutils literal notranslate"><span class="pre">mark_unbacked(tensor,</span> <span class="pre">dim)</span></code><a class="headerlink" href="#mark-unbacked-tensor-dim" title="Link to this heading">#</a></h4>
-<p>The <code class="xref py py-func docutils literal notranslate"><span class="pre">torch._dynamo.decorators.mark_unbacked()</span></code> function marks a tensor dimension
-as unbacked, so its concrete value is not used for specialization. Operations on
-that dimension must support unbacked symbols. For conditions that cannot be
-resolved at compile time, use explicit handling such as <code class="docutils literal notranslate"><span class="pre">guard_or_false</span></code>,
-<code class="docutils literal notranslate"><span class="pre">guard_or_true</span></code>, or <code class="docutils literal notranslate"><span class="pre">statically_known_true</span></code> when their semantics are appropriate.
-Otherwise, attempting to guard on the dimension can cause a data-dependent error
-or a graph break. See
-<a class="reference internal" href="compile/dynamic_shapes_troubleshooting_guardon_errors.html#troubleshooting-guardondatadependentsymnode-errors"><span class="std std-ref">Troubleshooting GuardOnDataDependentSymNode Errors</span></a> for guidance on diagnosing
-and resolving these errors.</p>
+<p><code class="xref py py-func docutils literal notranslate"><span class="pre">torch._dynamo.decorators.mark_unbacked()</span></code> 函数将张量的某个维度标记为未绑定，因此不会使用其具体值进行特化。对该维度的操作必须支持未绑定符号。对于编译时无法确定的条件，如果语义合适，请使用 <code class="docutils literal notranslate"><span class="pre">guard_or_false</span></code>、<code class="docutils literal notranslate"><span class="pre">guard_or_true</span></code> 或 <code class="docutils literal notranslate"><span class="pre">statically_known_true</span></code> 等方式显式处理。否则，尝试在该维度上设置守卫可能导致数据依赖错误或图中断。有关诊断和解决这些错误的指导，请参阅<a class="reference internal" href="compile/dynamic_shapes_troubleshooting_guardon_errors.html#troubleshooting-guardondatadependentsymnode-errors"><span class="std std-ref">排查 GuardOnDataDependentSymNode 错误</span></a>。</p>
 </section>
 <section id="dynamic-allow-list-dynamic-sources">
 <span id="dynamic-sources-allow-list"></span><h4>动态白名单 (<code class="docutils literal notranslate"><span class="pre">DYNAMIC_SOURCES</span></code>)<a class="headerlink" href="#dynamic-allow-list-dynamic-sources" title="Link to this heading">#</a></h4>
-<p>Use the evnironmental variable <code class="docutils literal notranslate"><span class="pre">TORCH_COMPILE_DYNAMIC_SOURCES</span></code> to pass a configuration
-list of source names to be marked as dynamic. For example:
-<code class="docutils literal notranslate"><span class="pre">TORCH_COMPILE_DYNAMIC_SOURCES=L[‘x’],L[‘y’]</span></code>
-It’s easiest to find these dynamic source names using the PGO artifact in <code class="docutils literal notranslate"><span class="pre">tlparse</span></code>.
-You can copy and paste the dynamic source names from the PGO artifact. This method works
-for integers and tensor sizes and has the highest precedence over all other flags
-that force static shapes. It will not throw an error if what is marked dynamic
-gets specialized or if the provided input does not exist.</p>
+<p>使用环境变量 <code class="docutils literal notranslate"><span class="pre">TORCH_COMPILE_DYNAMIC_SOURCES</span></code> 传入配置列表，其中包含要标记为动态的来源名称。例如：<code class="docutils literal notranslate"><span class="pre">TORCH_COMPILE_DYNAMIC_SOURCES=L[‘x’],L[‘y’]</span></code>。要找到这些动态来源名称，最简单的方法是使用 <code class="docutils literal notranslate"><span class="pre">tlparse</span></code> 中的 PGO 产物。可以从 PGO 产物中复制并粘贴动态来源名称。此方法既适用于整数，也适用于张量大小，其优先级高于其他所有强制使用静态形状的标志。如果标记为动态的值被特化，或提供的输入不存在，此方法都不会抛出错误。</p>
 <p>这是一个例子：</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -2551,16 +2518,9 @@ f(torch.rand(40))
 </div>
 </section>
 <section id="static-source-list-static-sources">
-<span id="static-sources-allow-list"></span><h4>Static Source List (<code class="docutils literal notranslate"><span class="pre">STATIC_SOURCES</span></code>)<a class="headerlink" href="#static-source-list-static-sources" title="Link to this heading">#</a></h4>
-<p>The inverse of the dynamic source list: use the environment variable
-<code class="docutils literal notranslate"><span class="pre">TORCH_COMPILE_STATIC_SOURCES</span></code> (or <code class="docutils literal notranslate"><span class="pre">torch.compiler.config.static_sources</span></code>) to pass a
-list of source names that should stay static. This is useful when automatic dynamic
-shapes or PGO makes something dynamic and that dynamism hurts you, for example when
-it produces a worse kernel. It accepts the same exact-name,
-regex and <code class="docutils literal notranslate"><span class="pre">:N</span></code> per-dim syntax as <code class="docutils literal notranslate"><span class="pre">TORCH_COMPILE_DYNAMIC_SOURCES</span></code>, and works for both
-integers and tensor sizes.</p>
-<p>Entries override automatic dynamic shapes, PGO and <code class="docutils literal notranslate"><span class="pre">dynamic=True</span></code>. They do not override
-an explicit <code class="xref py py-func docutils literal notranslate"><span class="pre">torch._dynamo.mark_dynamic()</span></code>.</p>
+<span id="static-sources-allow-list"></span><h4>静态来源列表（<code class="docutils literal notranslate"><span class="pre">STATIC_SOURCES</span></code>）<a class="headerlink" href="#static-source-list-static-sources" title="Link to this heading">#</a></h4>
+<p>与动态来源列表相反，可以使用环境变量 <code class="docutils literal notranslate"><span class="pre">TORCH_COMPILE_STATIC_SOURCES</span></code>（或 <code class="docutils literal notranslate"><span class="pre">torch.compiler.config.static_sources</span></code>）传入应保持静态的来源名称列表。当自动动态形状或 PGO 将某个值变为动态值，而这种动态性产生了不利影响（例如生成了性能更差的内核）时，这个列表很有用。它支持精确名称、正则表达式和按维度指定的 <code class="docutils literal notranslate"><span class="pre">:N</span></code> 语法，与 <code class="docutils literal notranslate"><span class="pre">TORCH_COMPILE_DYNAMIC_SOURCES</span></code> 相同，既适用于整数，也适用于张量大小。</p>
+<p>列表中的条目优先于自动动态形状、PGO 和 <code class="docutils literal notranslate"><span class="pre">dynamic=True</span></code>，但不会覆盖显式的 <code class="xref py py-func docutils literal notranslate"><span class="pre">torch._dynamo.mark_dynamic()</span></code> 调用。</p>
 <p>这是一个例子：</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -2581,18 +2541,13 @@ with torch.compiler.config.patch(static_sources="L['x']"):
 </section>
 <section id="torch-compiler-set-stance-eager-then-compile">
 <span id="id5"></span><h4><code class="docutils literal notranslate"><span class="pre">torch.compiler.set_stance</span> <span class="pre">("eager_then_compile")</span></code><a class="headerlink" href="#torch-compiler-set-stance-eager-then-compile" title="Link to this heading">#</a></h4>
-<p>At times, identifying the appropriate inputs to mark as dynamic can
-be challenging. If you are willing to accept a performance cost for
-the first batch, another convenient option is to use the
-<code class="docutils literal notranslate"><span class="pre">eager_then_compile</span></code> stances, which automatically determine dynamic
-inputs for you. For more information, see <a class="reference internal" href="../../generated/torch.compiler.set_stance.html#torch.compiler.set_stance" title="torch.compiler.set_stance"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compiler.set_stance()</span></code></a> and <a class="reference external" href="https://docs.pytorch.org/tutorials/recipes/torch_compiler_set_stance_tutorial.html">使用 torch.compiler.set_stance 控制动态编译</a>.</p>
+<p>有时很难确定应将哪些输入标记为动态。如果您愿意接受首个批次的性能开销，另一种便捷的选择是使用 <code class="docutils literal notranslate"><span class="pre">eager_then_compile</span></code> 策略，由它自动确定动态输入。更多信息请参阅 <a class="reference internal" href="../../generated/torch.compiler.set_stance.html#torch.compiler.set_stance" title="torch.compiler.set_stance"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compiler.set_stance()</span></code></a> 和<a class="reference external" href="https://docs.pytorch.org/tutorials/recipes/torch_compiler_set_stance_tutorial.html">使用 torch.compiler.set_stance 控制动态编译</a>。</p>
 </section>
 </section>
 <section id="torch-compile-dynamic-true-not-recommended">
 <span id="torch-compile-dynamic-true"></span><h3><code class="docutils literal notranslate"><span class="pre">torch.compile</span> <span class="pre">(dynamic=true)</span></code>（不推荐）<a class="headerlink" href="#torch-compile-dynamic-true-not-recommended" title="Link to this heading">#</a></h3>
 <p>此设置会强制所有大小和整数变为动态，这增加了遇到动态形状缺陷（bug）的风险。由于该选项容易出错，因此不推荐设置它。它会使每个输入大小都变成动态，这可能导致性能退化，并最终增加编译时间。</p>
-<p>PyTorch also provides advanced control options for dynamic shapes, see:
-<a class="reference internal" href="compile/dynamic_shapes_advanced_control_options.html#dynamic-shapes-advanced-control-options"><span class="std std-ref">控制动态行为的高级选项</span></a>.</p>
+<p>PyTorch 还为动态形状提供了高级控制选项，请参阅<a class="reference internal" href="compile/dynamic_shapes_advanced_control_options.html#dynamic-shapes-advanced-control-options"><span class="std std-ref">控制动态行为的高级选项</span></a>。</p>
 </section>
 </section>
 <section id="where-do-i-go-from-here">

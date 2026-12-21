@@ -3,7 +3,7 @@
     "h1: Control Flow - Associative Scan{0} | #": "控制流 - 关联扫描{0}",
     "p: {0} is a structured control flow operator that performs an inclusive scan with an associative combine function. It can logically be seen as implemented as follows: | torch.associative_scan": "{0} 是一个结构化控制流算子，它使用结合（关联）组合函数执行包容性扫描（inclusive scan）。逻辑上可以将其实现视为如下：",
     "p: Because {0} is required to be associative, the computation can be parallelized using a tree-reduction algorithm rather than executed sequentially. This enables efficient GPU implementations for operations like cumulative sums, products, or other associative accumulations. | combine_fn": "由于要求 {0} 必须具有结合性，因此可以使用树状归约（tree-reduction）算法来并行化计算，而不是按顺序执行。这使得累加和、累积积或其他结合性累积等操作能够在 GPU 上实现高效运行。",
-    "p: {0} is a prototype feature in PyTorch. You may run into miscompiles. Read more about feature classification at: https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype | torch.associative_scan": "{0} 是 PyTorch 中的一个原型（prototype）功能。您可能会遇到编译错误。了解更多关于功能分类的信息请访问：https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype",
+    "p: {0} is a prototype feature in PyTorch. You may run into miscompiles. Read more about feature classification at: https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype | torch.associative_scan": "{0} 是 PyTorch 中的一个原型（prototype）功能。编译结果可能有误。了解更多关于功能分类的信息请访问：https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype",
     "p: Below is an example that uses {0} to compute a cumulative sum: | associative_scan": "以下是使用 {0} 计算累加和的示例",
     "p: Here is an example computing a cumulative product:": "以下是计算累乘积的示例",
     "p: We can export the model with associative_scan for further transformations and deployment. This example uses dynamic shapes to allow variable sequence length:": "我们可以导出带有 associative_scan 的模型，以便进行进一步的转换和部署。本示例使用动态形状以允许可变的序列长度",
@@ -53,7 +53,7 @@
     "p: {0} ({1}{2}{3}{4}{5}{6}) – A boolean expression or a tensor with one element, indicating which branch function to apply. | pred | Union | [ | bool | , | torch.Tensor | ]": "{0} ({1}{2}{3}{4}{5}{6}) – 布尔表达式或单元素张量，指示要应用哪个分支函数。",
     "p: {0} ({1}) – A callable function (a -> b) that is within the scope that is being traced. | true_fn | Callable": "{0} ({1}) – 处于正在被追踪（trace）的作用域内的可调用函数（a -> b）。",
     "p: {0} ({1}) – A callable function (a -> b) that is within the scope that is being traced. The true branch and false branch must have consistent input and outputs, meaning the inputs have to be the same, and the outputs have to be the same type and shape. Int output is also allowed. We’ll make the output dynamic by turning it into a symint. | false_fn | Callable": "{0} ({1}) – 处于正在被追踪（trace）的作用域内的可调用函数（a -> b）。真分支和假分支必须具有一致的输入和输出，这意味着输入必须相同，输出也必须具有相同的类型和形状。也允许整型输出。我们会通过将其转换为 symint 来使输出动态化。",
-    "p: {0} ({1}{2}{3}{4}{5}) – A tuple of inputs to the true/false functions. It can be empty if true_fn/false_fn doesn’t require input. Defaults to (). | operands | Tuple | of | possibly nested dict/list/tuple | of | torch.Tensor": "{0} ({1}{2}{3}{4}{5}) – 真/假函数的输入元组。如果 true_fn/false_fn 不需要输入，它可以为空。默认值为 ()。",
+    "p: {0} ({1}{2}{3}{4}{5}) – A tuple of inputs to the true/false functions. It can be empty if true_fn/false_fn doesn’t require input. Defaults to (). | operands | Tuple | of | possibly nested dict/list/tuple | of | torch.Tensor": "{0} ({1}{2}{3}{4} {5}) – 真/假函数的输入元组。如果 true_fn/false_fn 不需要输入，它可以为空。默认值为 ()。",
     "dt: Restrictions:": "限制",
     "p: The conditional statement (aka {0}) must meet one of the following constraints: | pred": "条件语句（即 {0}）必须满足以下约束之一",
     "p: It’s a {0} with only one element, and torch.bool dtype | torch.Tensor": "它是一个只有一个元素且数据类型为 torch.bool 的 {0}",
@@ -62,7 +62,10 @@
     "p: The function signature must match with operands.": "函数签名必须与 operands（操作数）匹配。",
     "p: The function must return a tensor with the same metadata, e.g. shape, dtype, etc.": "函数必须返回具有相同元数据（例如形状、数据类型等）的张量。",
     "p: The function cannot have in-place mutations on global variables. (Note: in-place tensor operations such as {0} for intermediate results are allowed in a branch) | add_": "函数不能对全局变量进行就地（in-place）修改。（注意：在分支中允许使用对中间结果的就地张量操作，例如 {0}）",
-    "p: The function can perform in-place mutations on its input tensors during inference (i.e., when {0} is False). Note: When using {1} with a non-constant predicate, the outputs will always be new tensors that do not share object identity with the original inputs. | torch.is_grad_enabled() | torch.compile()": "在推理过程中（即当 {0} 为 False 时），该函数可以对其输入张量执行就地（in-place）修改。注意：当将 {1} 与非常量谓词一起使用时，输出将始终是新张量，不与原始输入共享对象标识（object identity）。"
+    "p: The function can perform in-place mutations on its input tensors during inference (i.e., when {0} is False). Note: When using {1} with a non-constant predicate, the outputs will always be new tensors that do not share object identity with the original inputs. | torch.is_grad_enabled() | torch.compile()": "在推理过程中（即当 {0} 为 False 时），该函数可以对其输入张量执行就地（in-place）修改。注意：当将 {1} 与非常量谓词一起使用时，输出将始终是新张量，不与原始输入共享对象标识（object identity）。",
+    "em: Tuple": "元组",
+    "em: of": "，其中包含",
+    "em: possibly nested dict/list/tuple": "可嵌套的 dict/list/tuple"
   },
   "higher_order_ops/index.html": {
     "h1: Control Flow Operators{0} | #": "控制流算子{0}",
@@ -85,7 +88,7 @@
     "a: Control Flow - Switch": "控制流 - Switch",
     "a: Control Flow - While Loop": "控制流 - While 循环",
     "a: Control Flow - Scan": "控制流 - Scan",
-    "a: Control Flow - Associative Scan": "控制流 - 关联 Scan",
+    "a: Control Flow - Associative Scan": "控制流 - 关联扫描",
     "a: Control Flow - Map": "控制流 - Map",
     "h3: Quick Comparison{0} | #": "快速对比{0}",
     "p: Operator": "算子",
@@ -99,7 +102,7 @@
   "higher_order_ops/map.html": {
     "h1: Control Flow - Map{0} | #": "控制流 - Map{0}",
     "p: {0} is a structured control flow operator that applies a function over the leading dimension of input tensors. It can logically be seen as implemented as follows: | torch.map": "{0} 是一个结构化控制流算子，它在输入张量的首维上应用一个函数。在逻辑上，它可以看作是按如下方式实现的",
-    "p: {0} is a prototype feature in PyTorch. You may run into miscompiles. Read more about feature classification at: https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype | torch._higher_order_ops.map": "{0} 是 PyTorch 中的一个原型（prototype）特性。您可能会遇到编译错误。请在以下网址阅读更多关于特性分类的信息：https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype",
+    "p: {0} is a prototype feature in PyTorch. You may run into miscompiles. Read more about feature classification at: https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype | torch._higher_order_ops.map": "{0} 是 PyTorch 中的一个原型（prototype）特性。编译结果可能有误。请在以下网址阅读更多关于特性分类的信息：https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype",
     "p: Below is an example that uses map to apply a function over a batch:": "下面是一个使用 map 在批次（batch）上应用函数的示例",
     "p: We can export the model with map for further transformations and deployment. This example uses dynamic shapes to allow variable batch size:": "我们可以使用 map 导出模型以进行进一步的转换和部署。本示例使用动态形状以允许可变的批次大小",
     "p: Notice that {0} is lowered to {1}, and the body function becomes a sub-graph attribute of the top-level graph module. | torch.map | torch.ops.higher_order.map_impl": "请注意，{0} 会被降低（lower）到 {1}，并且主体函数（body function）会成为顶级图模块（top-level graph module）的一个子图属性。",
@@ -117,7 +120,7 @@
   "higher_order_ops/scan.html": {
     "h1: Control Flow - Scan{0} | #": "控制流 - Scan{0}",
     "p: {0} is a structured control flow operator that performs an inclusive scan with a combine function. It is commonly used for cumulative operations like cumsum, cumprod, or more general recurrences. It can logically be seen as implemented as follows: | torch.scan": "{0} 是一个结构化控制流算子，它使用组合函数执行包容性扫描（inclusive scan）。它通常用于累积操作，如 cumsum、cumprod 或更通用的递推。在逻辑上，它可以被视为按如下方式实现",
-    "p: {0} is a prototype feature in PyTorch. You may run into miscompiles. Read more about feature classification at: https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype | torch.scan": "{0} 是 PyTorch 中的一个原型（prototype）功能。您可能会遇到编译错误。请在以下网址阅读有关功能分类的更多信息：https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype",
+    "p: {0} is a prototype feature in PyTorch. You may run into miscompiles. Read more about feature classification at: https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype | torch.scan": "{0} 是 PyTorch 中的一个原型（prototype）功能。编译结果可能有误。请在以下网址阅读有关功能分类的更多信息：https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype",
     "p: Below is an example that uses scan to compute a cumulative sum:": "下面是一个使用 scan 计算累积和的示例",
     "p: We can export the model with scan for further transformations and deployment. This example uses dynamic shapes to allow variable sequence length:": "我们可以导出带有 scan 的模型以便进行进一步的转换和部署。本示例使用动态形状以允许可变的序列长度",
     "p: Notice that the combine function becomes a sub-graph attribute of the top-level graph module.": "请注意，组合函数（combine function）会成为顶级图模块的子图属性。",
@@ -135,10 +138,10 @@
     "dt: final_carry (torch.Tensor or pytree with tensor leaves),": "final_carry (torch.Tensor 或 带有张量叶子的 pytree)，",
     "p: the final carry of the scan operation with same pytree structure as init.": "扫描操作的最终传递状态（carry），具有与 init 相同的 pytree 结构。",
     "dt: out (torch.Tensor or pytree with tensor leaves),": "out (torch.Tensor 或 带有张量叶子的 pytree)，",
-    "p: each tensor leaf is a stacked output along first dim, where each slice is the output of a scan iteration. If the scan dimension has size 0, {0} equals {1} unchanged and each output leaf has size 0 along {2}. The gradient of {3} with respect to {4} is the identity (not zero), since the body is never called and the carry passes through untouched. | final_carry | init | dim | final_carry | init": "每个张量叶子都是沿第一个维度堆叠的输出，其中每个切片是每次扫描迭代的输出。如果扫描维度大小为 0，则 {0} 与未更改的 {1} 相等，并且每个输出叶子在 {2} 上的大小为 0。由于循环体从未被调用且 carry 保持不变地传递，因此 {3} 相对于 {4} 的梯度是单位矩阵（并非为零）。",
+    "p: each tensor leaf is a stacked output along first dim, where each slice is the output of a scan iteration. If the scan dimension has size 0, {0} equals {1} unchanged and each output leaf has size 0 along {2}. The gradient of {3} with respect to {4} is the identity (not zero), since the body is never called and the carry passes through untouched. | final_carry | init | dim | final_carry | init": "每个张量叶子都是沿第一个维度堆叠的输出，其中每个切片是每次扫描迭代的输出。如果扫描维度大小为 0，则 {0} 与未更改的 {1} 相等，并且每个输出叶子在 {2} 上的大小为 0。由于循环体从未被调用且 carry 保持不变地传递，因此 {3} 相对于 {4} 的梯度是恒等映射（而非零）。",
     "dt: Restrictions:": "限制",
-    "dt: The combine_fn shouldn’t mutate any inputs. We’ll remove the mutation restriction for inference soon. Please file an issue": "combine_fn 不应该修改任何输入。我们很快将在推理中移除修改限制。请提交 issue",
-    "p: if you input mutation support for training is needed.": "如果您在训练中需要输入修改的支持。",
+    "dt: The combine_fn shouldn’t mutate any inputs. We’ll remove the mutation restriction for inference soon. Please file an issue": "combine_fn 不应该修改任何输入。我们很快将在推理中移除修改限制。请在以下情况下提交 issue：",
+    "p: if you input mutation support for training is needed.": "训练时需要支持修改输入。",
     "p: The combine_fn’s init carry should match the next_carry in pytree structure and in tensor metadata.": "combine_fn 的 init carry 应在 pytree 结构和张量元数据上与 next_carry 匹配。",
     "p: {0} ({1}{2}{3}) – The initial scan carry, a tensor, or nested pytree of tensors. The {4} is expected to have the same pytree structure as the first output element (i.e. carry) of {5}. | init | torch.Tensor | or | pytree with tensor leaves | init | combine_fn": "{0}（{1}{2}{3}）– 扫描的初始累积值，可以是张量或由张量组成的嵌套 pytree。{4} 的 pytree 结构应与 {5} 的第一个输出元素（即累积值）相同。",
     "p: {0} ({1}{2}{3}{4}{5}) – The input tensor, or nested pytree of tensors. May be {6} when {7} is provided, in which case {8} receives {9} as {10} each step (counter-loop mode). | xs | torch.Tensor | or | pytree with tensor leaves | or | None | None | length | combine_fn | None | x": "{0}（{1}{2}{3}{4}{5}）– 输入张量或由张量组成的嵌套 pytree。也可以传入 {6}，但此时必须指定 {7}。在这种情况下，{8} 每一步都会接收 {9} 作为 {10} 的值（计数循环模式）。",
@@ -179,10 +182,13 @@
     "p: Equivalent to: {0} with index in {1}. | branches[index](*operands) | [0, len(branches))": "等价于：{0}，其中 index 在 {1} 范围内。",
     "p: {0} ({1}{2}{3}{4}{5}{6}) – An int or single-element integer tensor indicating which branch to run. Out-of-range values are clamped into {7}. | index | Union | [ | int | , | torch.Tensor | ] | [0, len(branches))": "{0} ({1}{2}{3}{4}{5}{6}) – 一个整数或单元素整型张量，指示要运行的分支。超出范围的值会被夹紧到 {7} 范围内。",
     "p: {0} ({1}{2}{3}{4}{5}{6}{7}{8}{9}{10}{11}{12}{13}{14}) – Non-empty sequence of callables. Each must accept operands and return the same structure of outputs. | branches | Union | [ | tuple | [ | Callable | , | ... | ] | , | list | [ | Callable | ] | ]": "{0} ({1}{2}{3}{4}{5}{6}{7}{8}{9}{10}{11}{12}{13}{14}) – 可调用对象的非空序列。每个可调用对象必须接受 operands 并返回相同结构的输出。",
-    "p: {0} ({1}{2}{3}{4}{5}) – Inputs to the branch functions. Defaults to (). | operands | Tuple | of | possibly nested dict/list/tuple | of | torch.Tensor": "{0} ({1}{2}{3}{4}{5}) – 分支函数的输入。默认值为 ()。",
+    "p: {0} ({1}{2}{3}{4}{5}) – Inputs to the branch functions. Defaults to (). | operands | Tuple | of | possibly nested dict/list/tuple | of | torch.Tensor": "{0} ({1}{2}{3}{4} {5}) – 分支函数的输入。默认值为 ()。",
     "dt: Restrictions:": "限制",
-    "p: Each branch must have the same signature as operands and return the same output structure (shape, dtype, etc.). Constant {0} and {1} leaves are also permitted in branch outputs and are merged across branches (an unbacked SymInt is introduced when {2} leaves differ between branches). | int | None | int": "每个分支必须与 operands 具有相同的签名，并返回相同的输出结构（形状、数据类型等）。常量 {0} 和 {1} 叶节点也允许出现在分支输出中，并会跨分支进行合并（当各分支的 {2} 叶节点不同时，会引入无底层的 SymInt）。",
-    "p: Branches cannot have in-place mutations on inputs or global variables.": "分支不能对输入或全局变量进行就地修改。"
+    "p: Each branch must have the same signature as operands and return the same output structure (shape, dtype, etc.). Constant {0} and {1} leaves are also permitted in branch outputs and are merged across branches (an unbacked SymInt is introduced when {2} leaves differ between branches). | int | None | int": "每个分支必须与 operands 具有相同的签名，并返回相同的输出结构（形状、数据类型等）。常量 {0} 和 {1} 叶节点也允许出现在分支输出中，并会跨分支进行合并（当各分支的 {2} 叶节点不同时，会引入没有具体值支撑的 SymInt）。",
+    "p: Branches cannot have in-place mutations on inputs or global variables.": "分支不能对输入或全局变量进行就地修改。",
+    "em: Tuple": "元组",
+    "em: of": "，其中包含",
+    "em: possibly nested dict/list/tuple": "可嵌套的 dict/list/tuple"
   },
   "higher_order_ops/while_loop.html": {
     "h1: Control Flow - While Loop{0} | #": "控制流 - While 循环{0}",
@@ -210,6 +216,11 @@
     "p: body_fn and cond_fn must not mutate python variables (e.g. list/dict) created outside of the body_fn.": "body_fn 和 cond_fn 绝不能修改在 body_fn 外部创建的 Python 变量（例如列表/字典）。",
     "p: body_fn and cond_fn’s output cannot alias any of the inputs. A clone is required.": "body_fn 和 cond_fn 的输出不能是任何输入的别名。需要进行克隆。",
     "p: During inference, body_fn and cond_fn can in-place mutate tensors that are not carried_inputs, such as module buffers and captured tensors from the enclosing scope.": "在推理期间，body_fn 和 cond_fn 可以就地修改非 carried_inputs 的张量，例如模块缓冲区（module buffer）和来自闭包作用域的捕获张量。",
-    "p: {0} ({1}{2}{3}{4}{5}{6}{7}) – A tuple of inputs to cond_fn and body_fn. It’s also the initial value of states that are carried across iterations. Note that when pass an integer as carry, the corresponding return of while_loop will be another int with unknown values because we don’t know how many iterations while_loop will run. | carried_inputs | Tuple | of | possibly nested dict/list/tuple | of | tensors | or | ints": "{0}（{1} {2} {3} {4} {5} {6} {7}）– 传给 cond_fn 和 body_fn 的输入元组，也是各次迭代间传递的状态的初始值。注意，如果传入整数作为迭代状态，while_loop 对应的返回值将是另一个值未知的 int，因为无法预先确定 while_loop 的迭代次数。"
+    "p: {0} ({1}{2}{3}{4}{5}{6}{7}) – A tuple of inputs to cond_fn and body_fn. It’s also the initial value of states that are carried across iterations. Note that when pass an integer as carry, the corresponding return of while_loop will be another int with unknown values because we don’t know how many iterations while_loop will run. | carried_inputs | Tuple | of | possibly nested dict/list/tuple | of | tensors | or | ints": "{0}（{1}{2}{3}{4}{5}{6}{7}）– 传给 cond_fn 和 body_fn 的输入元组，也是各次迭代间传递的状态的初始值。注意，如果传入整数作为迭代状态，while_loop 对应的返回值将是另一个值未知的 int，因为无法预先确定 while_loop 的迭代次数。",
+    "em: Tuple": "元组",
+    "em: of": "，其中包含",
+    "em: possibly nested dict/list/tuple": "可嵌套的 dict/list/tuple",
+    "em: tensors": "张量",
+    "em: ints": "整数"
   }
 }

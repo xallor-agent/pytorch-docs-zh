@@ -2341,14 +2341,7 @@ document.write(`
 <dl class="py function">
 <dt class="sig sig-object py" id="torch._functorch.aot_autograd.aot_export_joint_with_descriptors">
 <span class="sig-prename descclassname"><span class="pre">torch._functorch.aot_autograd.</span></span><span class="sig-name descname"><span class="pre">aot_export_joint_with_descriptors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stack</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mod</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">decompositions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_inference_input_mutations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ignore_shape_env</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">disable_functionalization</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_record_nn_module_stack</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_disable_torch_fn_metadata_mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/_functorch/aot_autograd.py#L1319"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch._functorch.aot_autograd.aot_export_joint_with_descriptors" title="Link to this definition">#</a></dt>
-<dd><p>This API captures the joint graph for an nn.Module.  However, unlike
-aot_export_joint_simple or aot_export_module(trace_joint=True), the
-calling convention of the produced joint graph follows no fixed positional
-schema; for example, you cannot rely on the second argument of the traced
-joint graph to correspond to the second argument of the module you traced.
-However, the inputs and outputs of the traced graph are schematized
-with <strong>描述符（descriptors）</strong>, annotated on meta[‘desc’] on the placeholder and
-return FX nodes, which you can use to determine the meaning of arguments.</p>
+<dd><p>此 API 捕获 nn.Module 的联合图。不过，与 aot_export_joint_simple 或 aot_export_module(trace_joint=True) 不同，所生成联合图的调用约定不遵循固定的位置规则。例如，不能指望追踪得到的联合图的第二个参数对应于所追踪模块的第二个参数。不过，追踪所得图的输入和输出使用<strong>描述符（descriptors）</strong>来描述其模式。这些描述符标注在占位符和返回值 FX 节点的 meta[‘desc’] 中，可用来确定参数的含义。</p>
 <p>相比于 aot_export_joint_simple，使用此导出的主要好处在于，我们与 torch.compile 支持的所有情况（通过 aot_module_simplified）保持了功能等效，包括处理更复杂的情况，例如多个可微分输出、必须在图外处理的输入突变、张量子类等。</p>
 <p>你可以用这些带描述符的联合图做什么？最具代表性的用例（自动并行）包括：获取联合图、对其进行优化，然后将其重新变回可调用对象，以便在以后的时间点对其进行 torch.compile。出于以下两个原因，这无法通过传统的 torch.compile 联合图 pass 来完成：</p>
 <blockquote>
@@ -2570,10 +2563,7 @@ return FX nodes, which you can use to determine the meaning of arguments.</p>
 <dt class="sig sig-object py" id="torch._functorch._aot_autograd.descriptors.PlainAOTInput">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch._functorch._aot_autograd.descriptors.</span></span><span class="sig-name descname"><span class="pre">PlainAOTInput</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">idx</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/_functorch/_aot_autograd/descriptors.py#L427"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch._functorch._aot_autograd.descriptors.PlainAOTInput" title="Link to this definition">#</a></dt>
 <dd><p>输入是普通输入，对应于特定的位置索引。</p>
-<p>Note that AOTInput is always relative to a function with a <em>扁平化（flat）</em> calling convention,
-e.g., as accepted by <cite>aot_module_simplified</cite>.  There are some AOTAutograd APIs that
-flatten pytrees, and we don’t record PyTree key paths from the flattening (but we
-could and should!)</p>
+<p>请注意，AOTInput 始终相对于采用<em>扁平化（flat）</em>调用约定的函数而言，例如 <cite>aot_module_simplified</cite> 接受的函数。有些 AOTAutograd API 会将 pytree 扁平化，而我们没有记录扁平化时的 PyTree 键路径（不过我们可以也应该记录！）。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -2666,10 +2656,7 @@ could and should!)</p>
 <dt class="sig sig-object py" id="torch._functorch._aot_autograd.fx_utils.get_all_input_and_grad_nodes">
 <span class="sig-prename descclassname"><span class="pre">torch._functorch._aot_autograd.fx_utils.</span></span><span class="sig-name descname"><span class="pre">get_all_input_and_grad_nodes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">g</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/_functorch/_aot_autograd/fx_utils.py#L44"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch._functorch._aot_autograd.fx_utils.get_all_input_and_grad_nodes" title="Link to this definition">#</a></dt>
 <dd><p>给定一个带描述符（在占位符和输出上有 meta['desc']）的联合图，返回每个输入的节点及其对应的梯度输出节点（如果存在）。这些元组包含在一个字典中，该字典以描述输入的 AOTInput 描述符作为索引。</p>
-<p>NB: <em>所有</em> forward tensor inputs are returned, including non-differentiable
-inputs (which simply have a None grad), so it is safe to use this function
-to perform operations on all inputs.  (Non-tensor inputs like symbolic
-integers, tokens or RNG state are NOT traversed by this function.)</p>
+<p>请注意：此函数返回<em>所有</em>前向张量输入，包括不可微的输入（其梯度为 None），因此可以放心地使用此函数对所有输入执行操作。（此函数不会遍历符号整数、令牌或 RNG 状态等非张量输入。）</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>g</strong> (<a class="reference internal" href="../../../fx.html#torch.fx.Graph" title="torch.fx.graph.Graph"><em>Graph</em></a>) – 带描述符的 FX 联合图</p>
@@ -2679,9 +2666,9 @@ integers, tokens or RNG state are NOT traversed by this function.)</p>
 </dd>
 <dt class="field-odd">异常<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – 如果联合图具有子类张量输入/输出；此操作</p></li>
-<li><p><strong>is not supported by API as there is not necessarily a 1-1 correspondence</strong> – </p></li>
-<li><p><strong>between inputs and grads when subclasses are involved.</strong> – </p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – 如果联合图的输入或输出中有张量子类的实例，则引发此异常。</p></li>
+<li><p><strong>此 API 不支持这种情况，因为涉及子类时不一定存在 1-1 对应关系，</strong></p></li>
+<li><p><strong>这里指的是输入与梯度之间的对应关系。</strong></p></li>
 </ul>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
@@ -2695,8 +2682,7 @@ integers, tokens or RNG state are NOT traversed by this function.)</p>
 <span class="sig-prename descclassname"><span class="pre">torch._functorch._aot_autograd.fx_utils.</span></span><span class="sig-name descname"><span class="pre">get_all_output_and_tangent_nodes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">g</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/_functorch/_aot_autograd/fx_utils.py#L100"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch._functorch._aot_autograd.fx_utils.get_all_output_and_tangent_nodes" title="Link to this definition">#</a></dt>
 <dd><p>从联合图中获取所有输出节点及其对应的切线（tangent）节点。</p>
 <p>类似于 get_all_input_and_grad_nodes，但返回的是输出节点及其切线节点（如果存在）的配对。该函数遍历图以找到所有可微分输出，并将其与前向模式自动微分（autodiff）中使用的相应切线输入相匹配。</p>
-<p>NB: <em>所有</em> forward tensor outputs are returned, including non-differentiable outputs,
-so you can use this function to perform operations on all outputs.</p>
+<p>请注意：此函数返回<em>所有</em>前向张量输出，包括不可微的输出，因此可以使用此函数对所有输出执行操作。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>g</strong> (<a class="reference internal" href="../../../fx.html#torch.fx.Graph" title="torch.fx.graph.Graph"><em>Graph</em></a>) – 带描述符的 FX 联合图</p>
@@ -2706,9 +2692,9 @@ so you can use this function to perform operations on all outputs.</p>
 </dd>
 <dt class="field-odd">异常<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – 如果联合图具有子类张量输入/输出；此操作</p></li>
-<li><p><strong>is not supported by API as there is not necessarily a 1-1 correspondence</strong> – </p></li>
-<li><p><strong>between outputs and tangents when subclasses are involved.</strong> – </p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – 如果联合图的输入或输出中有张量子类的实例，则引发此异常。</p></li>
+<li><p><strong>此 API 不支持这种情况，因为涉及子类时不一定存在 1-1 对应关系，</strong></p></li>
+<li><p><strong>这里指的是输出与切向量之间的对应关系。</strong></p></li>
 </ul>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
@@ -2731,9 +2717,9 @@ so you can use this function to perform operations on all outputs.</p>
 </dd>
 <dt class="field-odd">异常<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – 如果遇到子类张量（尚不支持），因为</p></li>
-<li><p><strong>it is not clear if you wanted each individual constituent piece</strong><strong> of </strong><strong>the</strong> – </p></li>
-<li><p><strong>subclasses</strong><strong>, or </strong><strong>have them grouped up in some way.</strong> – </p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – 如果遇到子类张量（尚不支持），则引发此异常，因为</p></li>
+<li><p><strong>无法确定您希望</strong><strong>逐一</strong><strong>获取</strong></p></li>
+<li><p><strong>子类的各个组成部分</strong><strong>，还是</strong><strong>希望以某种方式将它们分组。</strong></p></li>
 </ul>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
@@ -2756,8 +2742,8 @@ so you can use this function to perform operations on all outputs.</p>
 </dd>
 <dt class="field-odd">异常<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – 如果遇到子类张量（尚不支持），因为</p></li>
-<li><p><strong>with subclasses a FQN does not necessarily map to a single plain tensor.</strong> – </p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – 如果遇到子类张量（尚不支持），则引发此异常，因为</p></li>
+<li><p><strong>涉及子类时，一个 FQN 不一定映射到单个普通张量。</strong></p></li>
 </ul>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
@@ -2780,8 +2766,8 @@ so you can use this function to perform operations on all outputs.</p>
 </dd>
 <dt class="field-odd">异常<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – 如果遇到子类张量（尚不支持），因为</p></li>
-<li><p><strong>with subclasses a FQN does not necessarily map to a single plain tensor.</strong> – </p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – 如果遇到子类张量（尚不支持），则引发此异常，因为</p></li>
+<li><p><strong>涉及子类时，一个 FQN 不一定映射到单个普通张量。</strong></p></li>
 </ul>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
@@ -2825,9 +2811,9 @@ so you can use this function to perform operations on all outputs.</p>
 </dd>
 <dt class="field-odd">异常<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – 如果遇到子类张量（尚不支持），因为</p></li>
-<li><p><strong>it is not clear if you wanted each individual constituent piece</strong><strong> of </strong><strong>the</strong> – </p></li>
-<li><p><strong>subclasses</strong><strong>, or </strong><strong>have them grouped up in some way.</strong> – </p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – 如果遇到子类张量（尚不支持），则引发此异常，因为</p></li>
+<li><p><strong>无法确定您希望</strong><strong>逐一</strong><strong>获取</strong></p></li>
+<li><p><strong>子类的各个组成部分</strong><strong>，还是</strong><strong>希望以某种方式将它们分组。</strong></p></li>
 </ul>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>

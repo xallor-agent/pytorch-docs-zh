@@ -2352,15 +2352,8 @@ document.write(`
 <p class="admonition-title">注意</p>
 <p>在本文档中，<code class="docutils literal notranslate"><span class="pre">torch.compiler.compile</span></code> 和 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 可以互换使用。这两个版本在您的代码中都将起作用。</p>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> performs TorchDynamo tracing on the whole user model.
-However, it is possible that a small part of the model code cannot be
-handled by <code class="docutils literal notranslate"><span class="pre">torch.compiler</span></code>. In this case, you might want to disable
-the compiler on that particular portion, while running compilation on
-the rest of the model. This section describes the existing APIs that you can
-use to define parts of your code in which you want to skip compilation
-and the relevant use cases.</p>
-<p>The APIs that you can use to define portions of the code on which you can
-disable compilation are listed in the following table:</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 使用 TorchDynamo 追踪用户的整个模型。不过，模型中可能有一小部分代码是 <code class="docutils literal notranslate"><span class="pre">torch.compiler</span></code> 无法处理的。这种情况下，您可能希望对这一特定部分禁用编译器，同时编译模型的其余部分。本节介绍可用于指定哪些代码要跳过编译的现有 API 及其适用场景。</p>
+<p>下表列出了可用于指定哪些代码要禁用编译的 API：</p>
 <div class="pst-scrollable-table-container"><table class="table" id="id1">
 <caption><span class="caption-text">用于控制细粒度追踪的 TorchDynamo API</span><a class="headerlink" href="#id1" title="Link to this table">#</a></caption>
 <thead>
@@ -2375,28 +2368,28 @@ disable compilation are listed in the following table:</p>
 <td><p>如果模型的一小部分无法用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 处理，这对于帮助用户解决受阻问题非常有用。</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">torch._dynamo.disallow_in_graph</span></code></p></td>
-<td><p>Disallows the marked op in the TorchDynamo graph. TorchDynamo causes graph break, and runs the op in the eager (no compile) mode.</p>
+<td><p>不允许在 TorchDynamo 图中出现标记的算子。TorchDynamo 会中断图，并在即时执行（不编译）模式下运行该算子。</p>
 <blockquote>
-<div><p>This is suitable for the ops, while <code class="docutils literal notranslate"><span class="pre">torch.compiler.disable</span></code> is suitable for decorating functions.</p>
+<div><p>适用于算子，而 <code class="docutils literal notranslate"><span class="pre">torch.compiler.disable</span></code> 适合用来修饰函数。</p>
 </div></blockquote>
 </td>
 <td><p>如果像 <code class="docutils literal notranslate"><span class="pre">torch.ops.fbgemm.*</span></code> 这样的自定义算子导致 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 函数出现问题，该 API 对于调试和解决阻碍都非常有效。</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">torch.compiler.nonstrict_trace</span></code></p></td>
-<td><p>Disables Dynamo and instead traces via PyTorch’s operator overloading capabilities. This has fewer guarantees than Dynamo and may result in incorrect compiled code, but is also more flexible. See <a class="reference internal" href="compile/programming_model.dynamo_nonstrict_trace.html"><span class="doc">Non-strict Tracing</span></a> for more details</p></td>
-<td><p>Useful for functions that are known to be safe but are hard for Dynamo to trace. This avoids graph breaks at the cost of possibly losing soundness</p></td>
+<td><p>禁用 Dynamo，改用 PyTorch 的算子重载能力进行追踪。与 Dynamo 相比，这种方式提供的保证较少，可能导致编译后的代码有误，但也更加灵活。详情请参阅<a class="reference internal" href="compile/programming_model.dynamo_nonstrict_trace.html"><span class="doc">非严格追踪</span></a>。</p></td>
+<td><p>适用于已知安全但 Dynamo 难以追踪的函数。这能避免图中断，代价是可能无法保证可靠性。</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">torch.compile.allow_in_graph</span></code></p></td>
-<td><p>The annotated callable goes as is in the TorchDynamo graph. For example, a black-box for TorchDynamo Dynamo.  Note that AOT Autograd will trace through it, so <code class="docutils literal notranslate"><span class="pre">allow_in_graph</span></code> is only a Dynamo-level concept.  This is similar to <code class="docutils literal notranslate"><span class="pre">nonstrict_trace</span></code> but has additional restrictions on the inputs - for this reason, prefer <code class="docutils literal notranslate"><span class="pre">nonstrict_trace</span></code></p></td>
-<td><p>This API is useful for portions of the model which have known TorchDynamo hard-to-support features, like hooks or <code class="docutils literal notranslate"><span class="pre">autograd.Function</span></code>. However, each usage of <code class="docutils literal notranslate"><span class="pre">allow_in_graph</span></code> <strong>都必须经过仔细筛选</strong> (no graph breaks, no closures).</p></td>
+<td><p>标注的可调用对象会原样放入 TorchDynamo 图中。例如，对 TorchDynamo 而言，它是一个黑盒。请注意，AOT Autograd 会追踪其内部操作，因此 <code class="docutils literal notranslate"><span class="pre">allow_in_graph</span></code> 只是 Dynamo 层面的概念。这与 <code class="docutils literal notranslate"><span class="pre">nonstrict_trace</span></code> 类似，但对输入有额外限制，因此建议优先使用 <code class="docutils literal notranslate"><span class="pre">nonstrict_trace</span></code>。</p></td>
+<td><p>此 API 适用于模型中包含已知 TorchDynamo 难以支持的特性的部分，例如钩子或 <code class="docutils literal notranslate"><span class="pre">autograd.Function</span></code>。不过，每次使用 <code class="docutils literal notranslate"><span class="pre">allow_in_graph</span></code> <strong>都必须经过仔细筛选</strong>（不能有图中断或闭包）。</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">torch._dynamo.graph_break</span></code></p></td>
 <td><p>添加一个图中断。图中断之前和之后的代码都将通过 TorchDynamo 运行。</p></td>
-<td><p><strong>很少用于部署</strong> - If you think you need this, most probably you need either <code class="docutils literal notranslate"><span class="pre">disable</span></code> or <code class="docutils literal notranslate"><span class="pre">disallow_in_graph</span></code>.</p></td>
+<td><p><strong>很少用于部署</strong> – 如果您认为需要它，实际上很可能需要的是 <code class="docutils literal notranslate"><span class="pre">disable</span></code> 或 <code class="docutils literal notranslate"><span class="pre">disallow_in_graph</span></code>。</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">torch.compiler.is_compiling</span></code></p></td>
 <td><p>指示某个图是否作为 torch.compile() 或 torch.export() 的一部分被执行/追踪。</p></td>
-<td><p>Useful for selectively disabling parts of a function that cannot be compiled (i.e. logging statements, general I/O, network access, etc). See also <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.ignore_logging_functions</span></code></p></td>
+<td><p>适用于选择性地对函数中无法编译的部分（例如日志记录语句、常规 I/O、网络访问等）禁用编译。另请参阅 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.ignore_logging_functions</span></code>。</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">torch.compiler.is_dynamo_compiling</span></code></p></td>
 <td><p>指示某个图是否通过 TorchDynamo 被追踪。它比 torch.compiler.is_compiling() 标志更严格，因为只有在使用 TorchDynamo 时它才会被设置为 True。</p></td>
@@ -2407,12 +2400,12 @@ disable compilation are listed in the following table:</p>
 <td></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">torch.compiler.assume_constant_result</span></code></p></td>
-<td><p>Allows Dynamo to assume that the function always produces the same result given the same arguments (but see below for some caveats). The function is executed at trace time to determine the result, which is then baked into the graph</p></td>
-<td><p>Useful for functions with expensive or untraceable computations that produce constant results and have no side effects</p></td>
+<td><p>允许 Dynamo 假设在给定相同参数时，函数始终产生相同结果（但请参阅下文的注意事项）。系统会在追踪时执行该函数以确定结果，然后将结果固化到图中。</p></td>
+<td><p>适用于计算开销大或无法追踪、结果恒定且无副作用的函数。</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">torch.compiler.substitute_in_graph</span></code></p></td>
-<td><p>Registers a polyfill (an equivalent Python implementation) that Dynamo will trace instead of the substituted function</p></td>
-<td><p>Useful for adding compile support for native functions that Dynamo does not yet support.</p></td>
+<td><p>注册一个替代实现（polyfill，即等价的 Python 实现），使 Dynamo 追踪这一实现而非被替换的函数。</p></td>
+<td><p>适用于为 Dynamo 尚不支持的原生函数添加编译支持。</p></td>
 </tr>
 </tbody>
 </table>
@@ -2424,10 +2417,7 @@ disable compilation are listed in the following table:</p>
 <figure class="align-default">
 <img alt="Callstack diagram of different apis." src="../../_images/api_diagram.png">
 </figure>
-<p>Let’s imagine, that function <code class="docutils literal notranslate"><span class="pre">a_fn</span></code> is causing troubles with <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>.
-And this is a non-critical portion of the model. You can use <code class="docutils literal notranslate"><span class="pre">compiler.disable</span></code>
-on function <code class="docutils literal notranslate"><span class="pre">a_fn</span></code>. As shown above, TorchDynamo will stop looking at frames
-originating from the <code class="docutils literal notranslate"><span class="pre">a_fn</span></code> call (white color indicates original Python behavior).</p>
+<p>假设函数 <code class="docutils literal notranslate"><span class="pre">a_fn</span></code> 给 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 带来了麻烦，而它并非模型的关键部分。您可以使用 <code class="docutils literal notranslate"><span class="pre">compiler.disable</span></code> 修饰函数 <code class="docutils literal notranslate"><span class="pre">a_fn</span></code>。如上图所示，TorchDynamo 将不再检查源自 <code class="docutils literal notranslate"><span class="pre">a_fn</span></code> 调用的帧（白色表示原始 Python 行为）。</p>
 <p>要跳过编译，您可以使用 <code class="docutils literal notranslate"><span class="pre">@torch.compiler.disable</span></code> 修饰引起问题的函数。</p>
 <p>如果您不想更改源代码，也可以使用非修饰器语法。但是，我们建议您尽可能避免这种风格。在这种情况下，您必须确保该原始函数的所有使用者现在都在使用修补后的版本。</p>
 </section>
@@ -2443,12 +2433,7 @@ originating from the <code class="docutils literal notranslate"><span class="pre
 </section>
 <section id="torch-compiler-allow-in-graph">
 <h2><code class="docutils literal notranslate"><span class="pre">torch.compiler.allow_in_graph</span></code><a class="headerlink" href="#torch-compiler-allow-in-graph" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">torch.compiler.allow_in_graph</span></code> is useful when the relevant function frame
-has some known hard-to-support TorchDynamo feature, such as hooks and
-<code class="docutils literal notranslate"><span class="pre">autograd.Function</span></code>, and you are confident that downstream PyTorch components
-such as AOTAutograd can safely trace through the decorated function. When a
-function is decorated with <code class="docutils literal notranslate"><span class="pre">allow_in_graph</span></code>, TorchDynamo treats it as a
-black-box and puts it as is in the generated graph.</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.compiler.allow_in_graph</span></code> 适用于以下情况：相关函数帧包含已知 TorchDynamo 难以支持的特性（例如钩子和 <code class="docutils literal notranslate"><span class="pre">autograd.Function</span></code>），并且您确信 AOTAutograd 等下游 PyTorch 组件可以安全地追踪被修饰函数的内部操作。当函数由 <code class="docutils literal notranslate"><span class="pre">allow_in_graph</span></code> 修饰时，TorchDynamo 会将其视为黑盒，原样放入生成的图中。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
 <p><code class="docutils literal notranslate"><span class="pre">allow_in_graph</span></code> 在修饰的函数上完全跳过 TorchDynamo，从而省略了所有 TorchDynamo 安全检查，包括图中断、处理闭包等。请谨慎使用 <code class="docutils literal notranslate"><span class="pre">allow_in_graph</span></code>。PyTorch 下游组件（如 AOTAutograd）依赖 TorchDynamo 来处理复杂的 Python 特性，但 <code class="docutils literal notranslate"><span class="pre">allow_in_graph</span></code> 绕过了 TorchDynamo。使用 <code class="docutils literal notranslate"><span class="pre">allow_in_graph</span></code> 可能会导致正确性问题和难以调试的问题。</p>
@@ -2456,9 +2441,7 @@ black-box and puts it as is in the generated graph.</p>
 </section>
 <section id="torch-compiler-assume-constant-result">
 <h2><code class="docutils literal notranslate"><span class="pre">torch.compiler.assume_constant_result</span></code><a class="headerlink" href="#torch-compiler-assume-constant-result" title="Link to this heading">#</a></h2>
-<p>This causes Dynamo to execute the function at trace time, then assume the result never changes for the same
-arguments. In addition to making sure that this assumption holds, you should also make sure that the function has no
-side effects. As an example</p>
+<p>这会使 Dynamo 在追踪时执行函数，然后假设对于相同的参数，结果永远不会改变。除了确保这个假设成立，还应确保函数没有副作用。例如：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nd">@torch</span><span class="o">.</span><span class="n">compiler</span><span class="o">.</span><span class="n">assume_constant_result</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">use_fused_rmsnorm</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
     <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">CONFIG_PATH</span><span class="p">)</span> <span class="k">as</span> <span class="n">fh</span><span class="p">:</span>
@@ -2471,12 +2454,8 @@ side effects. As an example</p>
     <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="n">torch</span><span class="o">.</span><span class="n">rsqrt</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">pow</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdim</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="o">+</span> <span class="mf">1e-6</span><span class="p">)</span> <span class="o">*</span> <span class="n">weight</span>
 </pre></div>
 </div>
-<p>Dynamo is unable to trace file reads, so compilation would fail without <code class="docutils literal notranslate"><span class="pre">assume_constant_result</span></code>.
-If the return value were to change (i.e. the contents of the config file changed, or <code class="docutils literal notranslate"><span class="pre">CONFIG_PATH</span></code>
-were changed), the compiled program would no longer be valid.</p>
-<p>Dynamo will produce guards on function arguments in an attempt to recompile when/if the arguments
-change.  These guards cover common cases (i.e. basic python types like int/str/…, object identity,
-etc.).  If you run into a case where stale results are being reused, please file a bug.</p>
+<p>Dynamo 无法追踪文件读取操作，因此如果没有 <code class="docutils literal notranslate"><span class="pre">assume_constant_result</span></code>，编译就会失败。如果返回值发生变化（即配置文件内容发生变化，或者 <code class="docutils literal notranslate"><span class="pre">CONFIG_PATH</span></code> 被更改），编译后的程序就不再有效。</p>
+<p>Dynamo 会针对函数参数生成守卫，以便在参数发生变化时尝试重新编译。这些守卫涵盖了常见情况（例如 int/str/… 等基本 Python 类型、对象标识等）。如果您遇到过期结果被复用的情况，请提交缺陷报告。</p>
 </section>
 <section id="limitations">
 <h2>限制<a class="headerlink" href="#limitations" title="Link to this heading">#</a></h2>

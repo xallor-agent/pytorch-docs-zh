@@ -5840,10 +5840,7 @@ document.write(`
 </div>
 <section id="why-pipeline-parallel">
 <h2>为什么使用流水线并行？<a class="headerlink" href="#why-pipeline-parallel" title="Link to this heading">#</a></h2>
-<p>Pipeline Parallelism is one of the primitive forms of parallelism for deep learning.
-It allows the <strong>执行</strong> of a model to be partitioned such that multiple
-<strong>微批次（micro-batch）</strong> can execute different parts of the model code concurrently.
-Pipeline parallelism can be an effective technique for:</p>
+<p>流水线并行是深度学习的基本并行形式之一。它允许对模型的<strong>执行</strong>过程进行分区，使多个<strong>微批次（micro-batch）</strong>能够并发执行模型代码的不同部分。流水线并行可有效用于以下场景：</p>
 <ul class="simple">
 <li><p>大规模训练</p></li>
 <li><p>带宽受限的集群</p></li>
@@ -5853,20 +5850,9 @@ Pipeline parallelism can be an effective technique for:</p>
 </section>
 <section id="what-is-torch-distributed-pipelining">
 <h2>什么是 <code class="docutils literal notranslate"><span class="pre">torch.distributed.pipelining</span></code>？<a class="headerlink" href="#what-is-torch-distributed-pipelining" title="Link to this heading">#</a></h2>
-<p>While promising for scaling, pipelining is often difficult to implement because
-it needs to <strong>对模型的执行进行分区</strong> of a model in addition to model weights.
-The partitioning of execution often requires intrusive code changes to your
-model. Another aspect of complexity comes from <strong>在分布式环境中调度微批次</strong>, with <strong>数据流依赖性</strong> considered.</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">pipelining</span></code> package provides a toolkit that does said things
-<strong>自动</strong> which allows easy implementation of pipeline parallelism
-on <strong>通用</strong> models.</p>
-<p>It consists of two parts: a
-<strong>切分前端</strong> and a <strong>分布式运行时</strong>.
-The splitting frontend takes your model code as-is, splits it up into “model
-partitions”, and captures the data-flow relationship. The distributed runtime
-executes the pipeline stages on different devices in parallel, handling things
-like micro-batch splitting, scheduling, communication, and gradient propagation,
-etc.</p>
+<p>尽管流水线有利于扩展规模，但实现起来往往很困难，因为除了对模型权重分区外，还需要<strong>对模型的执行进行分区</strong>。对执行过程进行分区通常需要侵入式地修改模型代码。另一个难点是<strong>在分布式环境中调度微批次</strong>，这时还要考虑<strong>数据流依赖性</strong>。</p>
+<p><code class="docutils literal notranslate"><span class="pre">pipelining</span></code> 包提供了一套工具，可以<strong>自动</strong>完成上述工作，从而轻松地在<strong>通用</strong>模型上实现流水线并行。</p>
+<p>它由两部分组成：<strong>切分前端</strong>和<strong>分布式运行时</strong>。切分前端直接使用现有模型代码，将其拆分为多个“模型分区”，并捕获数据流关系。分布式运行时在不同设备上并行执行各个流水线阶段，负责微批次切分、调度、通信和梯度传播等工作。</p>
 <p>总之，<code class="docutils literal notranslate"><span class="pre">pipelining</span></code> 包提供了以下功能：</p>
 <ul class="simple">
 <li><p>基于简单规范分割模型代码。</p></li>
@@ -5878,30 +5864,9 @@ etc.</p>
 <section id="step-1-build-pipelinestage">
 <h2>步骤 1：构建 <code class="docutils literal notranslate"><span class="pre">PipelineStage</span></code><a class="headerlink" href="#step-1-build-pipelinestage" title="Link to this heading">#</a></h2>
 <p>在使用 <code class="docutils literal notranslate"><span class="pre">PipelineSchedule</span></code> 之前，我们需要创建 <code class="docutils literal notranslate"><span class="pre">PipelineStage</span></code> 对象，以封装在该阶段运行的模型部分。<code class="docutils literal notranslate"><span class="pre">PipelineStage</span></code> 负责分配通信缓冲区并创建发送/接收（send/recv）操作以与其对等体进行通信。它管理中间缓冲区，例如尚未被消耗的前向传播（forward）输出，并提供运行该阶段模型反向传播（backward）的实用程序。</p>
-<p>A <code class="docutils literal notranslate"><span class="pre">PipelineStage</span></code> needs to know the input and output metadata (shape, dtype,
-and DTensor placements) for the stage model, so that it can correctly allocate
-communication buffers. If every stage in the pipeline is constructed with
-complete metadata (<code class="docutils literal notranslate"><span class="pre">input_args</span></code> and <code class="docutils literal notranslate"><span class="pre">output_args</span></code>, plus <code class="docutils literal notranslate"><span class="pre">input_grads</span></code> and
-<code class="docutils literal notranslate"><span class="pre">output_grads</span></code> for DTensors with backward), it is used as is (static mode).
-Otherwise all stages infer it by running the first microbatch of the first step
-(dynamic mode); any provided args are then only used to validate the inferred
-metadata. Either way, the metadata is fixed after the first step, so shapes can
-not change from step to step. Set <code class="docutils literal notranslate"><span class="pre">TORCH_DISTRIBUTED_DEBUG=DETAIL</span></code> to
-validate runtime tensors against it. When passing static metadata while composing with other
-parallelisms or applying mixed precision, these techniques must be taken into
-account so the <code class="docutils literal notranslate"><span class="pre">PipelineStage</span></code> knows the correct shape (and dtype) for the
-output of the stage module at runtime.</p>
-<p>Users may construct a <code class="docutils literal notranslate"><span class="pre">PipelineStage</span></code> instance directly, by passing in an
-<code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> representing the portion of the model that should run on the
-stage. This may require changes to the original model code. See the example
-in <a class="reference internal" href="#option-1-manual"><span class="std std-ref">选项 1：手动分割模型</span></a>.</p>
-<p>Alternatively, the splitting frontend can use graph partitioning to split your
-model into a series of <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> automatically. This technique requires the
-model is traceable with <code class="docutils literal notranslate"><span class="pre">torch.Export</span></code>. Composability of the resulting
-<code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> with other parallelism techniques is experimental, and may require
-some workarounds. Usage of this frontend may be more appealing if the user
-cannot easily change the model code. See <a class="reference internal" href="#option-2-tracer"><span class="std std-ref">选项 2：自动分割模型</span></a> for more
-information.</p>
+<p><code class="docutils literal notranslate"><span class="pre">PipelineStage</span></code> 需要知道阶段模型的输入和输出元数据（形状、dtype 和 DTensor 放置方式），以便正确分配通信缓冲区。如果构建流水线的每个阶段时都提供了完整的元数据（<code class="docutils literal notranslate"><span class="pre">input_args</span></code> 和 <code class="docutils literal notranslate"><span class="pre">output_args</span></code>，对于涉及反向传播的 DTensor，还包括 <code class="docutils literal notranslate"><span class="pre">input_grads</span></code> 和 <code class="docutils literal notranslate"><span class="pre">output_grads</span></code>），则直接使用这些元数据（静态模式）。否则，所有阶段都会通过运行第一步的第一个微批次来推断元数据（动态模式）；此时提供的参数仅用于验证推断出的元数据。无论哪种模式，元数据在第一步后就固定下来，因此各步之间的形状不能改变。设置 <code class="docutils literal notranslate"><span class="pre">TORCH_DISTRIBUTED_DEBUG=DETAIL</span></code> 可根据元数据验证运行时张量。与其他并行方式组合使用或应用混合精度时，传入静态元数据需要考虑这些技术的影响，以便 <code class="docutils literal notranslate"><span class="pre">PipelineStage</span></code> 知道阶段模块在运行时输出的正确形状（和 dtype）。</p>
+<p>用户可以直接构造 <code class="docutils literal notranslate"><span class="pre">PipelineStage</span></code> 实例，只需传入表示模型中应在该阶段运行的部分的 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>。这可能需要修改原始模型代码。请参阅<a class="reference internal" href="#option-1-manual"><span class="std std-ref">选项 1：手动分割模型</span></a>中的示例。</p>
+<p>另一种方式是让切分前端通过图分区自动将模型拆分为一系列 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>。这要求模型可由 <code class="docutils literal notranslate"><span class="pre">torch.Export</span></code> 追踪。将所得 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 与其他并行技术组合使用仍属实验性功能，可能需要一些变通措施。如果用户不方便修改模型代码，使用此前端可能更有吸引力。详情请参阅<a class="reference internal" href="#option-2-tracer"><span class="std std-ref">选项 2：自动分割模型</span></a>。</p>
 </section>
 <section id="step-2-use-pipelineschedule-for-execution">
 <h2>步骤 2：使用 <code class="docutils literal notranslate"><span class="pre">PipelineSchedule</span></code> 进行执行<a class="headerlink" href="#step-2-use-pipelineschedule-for-execution" title="Link to this heading">#</a></h2>
@@ -5934,12 +5899,7 @@ information.</p>
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>If your loss takes extra arguments, pass the ones shared by every microbatch in
-<code class="docutils literal notranslate"><span class="pre">loss_kwargs</span></code>, and the ones that differ per microbatch, such as per-token
-weights, in <code class="docutils literal notranslate"><span class="pre">loss_kwarg_mbs</span></code>, one dict per microbatch. Like the other pre-split
-inputs, <code class="docutils literal notranslate"><span class="pre">loss_kwarg_mbs</span></code> goes with <code class="docutils literal notranslate"><span class="pre">target_mbs</span></code>. Microbatch <code class="docutils literal notranslate"><span class="pre">i</span></code> computes
-<code class="docutils literal notranslate"><span class="pre">loss_fn(output,</span> <span class="pre">target_mbs[i],</span> <span class="pre">**loss_kwargs,</span> <span class="pre">**loss_kwarg_mbs[i])</span></code>, so a key
-must not appear in both:</p>
+<p>如果损失函数接受额外的参数，请通过 <code class="docutils literal notranslate"><span class="pre">loss_kwargs</span></code> 传入各微批次共用的参数，通过 <code class="docutils literal notranslate"><span class="pre">loss_kwarg_mbs</span></code> 传入随微批次而异的参数（如每个词元的权重），每个微批次一个字典。与其他预先切分的输入一样，<code class="docutils literal notranslate"><span class="pre">loss_kwarg_mbs</span></code> 与 <code class="docutils literal notranslate"><span class="pre">target_mbs</span></code> 配合使用。微批次 <code class="docutils literal notranslate"><span class="pre">i</span></code> 计算的是 <code class="docutils literal notranslate"><span class="pre">loss_fn(output,</span> <span class="pre">target_mbs[i],</span> <span class="pre">**loss_kwargs,</span> <span class="pre">**loss_kwarg_mbs[i])</span></code>，因此同一个键不能同时出现在两者中：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">loss_fn</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">num_tokens</span><span class="p">,</span> <span class="n">token_weights</span><span class="p">):</span>
     <span class="n">per_token_loss</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">functional</span><span class="o">.</span><span class="n">cross_entropy</span><span class="p">(</span>
         <span class="n">output</span><span class="o">.</span><span class="n">transpose</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="n">target</span><span class="p">,</span> <span class="n">reduction</span><span class="o">=</span><span class="s2">"none"</span>
@@ -5956,9 +5916,7 @@ must not appear in both:</p>
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>While inferring stage metadata (on the first step by default), the schedule
-also calls <code class="docutils literal notranslate"><span class="pre">loss_fn</span></code> once with microbatch 0’s inputs, so <code class="docutils literal notranslate"><span class="pre">loss_fn</span></code> must not
-accumulate into objects passed through <code class="docutils literal notranslate"><span class="pre">loss_kwarg_mbs</span></code>.</p>
+<p>推断阶段元数据时（默认在第一步），调度器还会用微批次 0 的输入调用一次 <code class="docutils literal notranslate"><span class="pre">loss_fn</span></code>，因此 <code class="docutils literal notranslate"><span class="pre">loss_fn</span></code> 不得将值累加到通过 <code class="docutils literal notranslate"><span class="pre">loss_kwarg_mbs</span></code> 传入的对象中。</p>
 <p>请注意，上述代码需要在每个 Worker 上启动，因此我们使用启动程序（launcher）服务来启动多个进程：</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>torchrun<span class="w"> </span>--nproc_per_node<span class="o">=</span><span class="m">2</span><span class="w"> </span>example.py
 </pre></div>
@@ -5968,12 +5926,7 @@ accumulate into objects passed through <code class="docutils literal notranslate
 <h2>分割模型的选项<a class="headerlink" href="#options-for-splitting-a-model" title="Link to this heading">#</a></h2>
 <section id="option-1-splitting-a-model-manually">
 <span id="option-1-manual"></span><h3>选项 1：手动分割模型<a class="headerlink" href="#option-1-splitting-a-model-manually" title="Link to this heading">#</a></h3>
-<p>To directly construct a <code class="docutils literal notranslate"><span class="pre">PipelineStage</span></code>, the user is responsible for providing
-a single <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> instance that owns the relevant <code class="docutils literal notranslate"><span class="pre">nn.Parameters</span></code> and
-<code class="docutils literal notranslate"><span class="pre">nn.Buffers</span></code>, and defines a <code class="docutils literal notranslate"><span class="pre">forward()</span></code> method that executes the operations
-relevant for that stage. For example, a condensed version of the Transformer
-class defined in Torchtitan shows a pattern of building an easily partitionable
-model.</p>
+<p>要直接构造 <code class="docutils literal notranslate"><span class="pre">PipelineStage</span></code>，用户需要提供单个 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 实例，该实例应拥有相关的 <code class="docutils literal notranslate"><span class="pre">nn.Parameters</span></code> 和 <code class="docutils literal notranslate"><span class="pre">nn.Buffers</span></code>，并定义一个 <code class="docutils literal notranslate"><span class="pre">forward()</span></code> 方法来执行该阶段的相关操作。例如，下面精简后的 Torchtitan 中定义的 Transformer 类展示了一种构建易于分区的模型的方式。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Transformer</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">model_args</span><span class="p">:</span> <span class="n">ModelArgs</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
@@ -6079,10 +6032,7 @@ model.</p>
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>The <code class="docutils literal notranslate"><span class="pre">pipeline</span></code> API splits your model given a <code class="docutils literal notranslate"><span class="pre">split_spec</span></code>, where
-<code class="docutils literal notranslate"><span class="pre">SplitPoint.BEGINNING</span></code> stands for adding a split point
-<em>之前</em> execution of certain submodule in the <code class="docutils literal notranslate"><span class="pre">forward</span></code> function, and
-similarly, <code class="docutils literal notranslate"><span class="pre">SplitPoint.END</span></code> for split point <em>之后</em> such.</p>
+<p><code class="docutils literal notranslate"><span class="pre">pipeline</span></code> API 根据给定的 <code class="docutils literal notranslate"><span class="pre">split_spec</span></code> 切分模型，其中 <code class="docutils literal notranslate"><span class="pre">SplitPoint.BEGINNING</span></code> 表示在执行某个子模块<em>之前</em>添加切分点（该子模块在 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 函数中执行）；类似地，<code class="docutils literal notranslate"><span class="pre">SplitPoint.END</span></code> 表示在执行该子模块<em>之后</em>添加切分点。</p>
 <p>如果我们 <code class="docutils literal notranslate"><span class="pre">print(pipe)</span></code>，可以看到：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">GraphModule</span><span class="p">(</span>
   <span class="p">(</span><span class="n">submod_0</span><span class="p">):</span> <span class="n">GraphModule</span><span class="p">(</span>
@@ -6117,8 +6067,7 @@ similarly, <code class="docutils literal notranslate"><span class="pre">SplitPoi
 </pre></div>
 </div>
 <p>返回的 <code class="docutils literal notranslate"><span class="pre">stage_mod</span></code> 是一个 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>，您可以用它来创建优化器、保存或加载检查点，或应用其他并行机制。</p>
-<p><code class="docutils literal notranslate"><span class="pre">Pipe</span></code> also allows you to create a distributed stage runtime on a device given
-a <code class="docutils literal notranslate"><span class="pre">ProcessGroup</span></code>:</p>
+<p><code class="docutils literal notranslate"><span class="pre">Pipe</span></code> 还允许你在设备上创建分布式阶段运行时，只需给定一个 <code class="docutils literal notranslate"><span class="pre">ProcessGroup</span></code>：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">stage</span> <span class="o">=</span> <span class="n">pipe</span><span class="o">.</span><span class="n">build_stage</span><span class="p">(</span><span class="n">stage_idx</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="n">group</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -6133,9 +6082,7 @@ a <code class="docutils literal notranslate"><span class="pre">ProcessGroup</spa
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">pipeline</span></code> frontend uses a tracer (<code class="docutils literal notranslate"><span class="pre">torch.export</span></code>) to capture your
-model into a single graph. If your model is not full-graph’able, you can use
-our manual frontend above.</p>
+<p><code class="docutils literal notranslate"><span class="pre">pipeline</span></code> 前端使用追踪器（<code class="docutils literal notranslate"><span class="pre">torch.export</span></code>）将模型捕获为单个图。如果无法将模型捕获为完整的图，可以使用上面的手动切分前端。</p>
 </div>
 </section>
 </section>
@@ -6153,11 +6100,8 @@ our manual frontend above.</p>
 <section id="how-does-the-pipeline-api-split-a-model">
 <h3><code class="docutils literal notranslate"><span class="pre">pipeline</span></code> API 是如何切分模型的？<a class="headerlink" href="#how-does-the-pipeline-api-split-a-model" title="Link to this heading">#</a></h3>
 <p>首先，<code class="docutils literal notranslate"><span class="pre">pipeline</span></code> API 通过跟踪（tracing）模型将我们的模型转换为有向无环图（DAG）。它使用 <code class="docutils literal notranslate"><span class="pre">torch.export</span></code>（一个 PyTorch 2 的全图捕获工具）来跟踪模型。</p>
-<p>Then, it groups together the <strong>操作和参数</strong> needed by a stage
-into a reconstructed submodule: <code class="docutils literal notranslate"><span class="pre">submod_0</span></code>, <code class="docutils literal notranslate"><span class="pre">submod_1</span></code>, …</p>
-<p>Different from conventional submodule access methods like <code class="docutils literal notranslate"><span class="pre">Module.children()</span></code>,
-the <code class="docutils literal notranslate"><span class="pre">pipeline</span></code> API does not only cut the module structure of your model, but
-also the <strong>前向（forward）</strong> function of your model.</p>
+<p>然后，它会将某个阶段所需的<strong>操作和参数</strong>组合到重建的子模块中：<code class="docutils literal notranslate"><span class="pre">submod_0</span></code>、<code class="docutils literal notranslate"><span class="pre">submod_1</span></code>、……</p>
+<p>与 <code class="docutils literal notranslate"><span class="pre">Module.children()</span></code> 等常规子模块访问方法不同，<code class="docutils literal notranslate"><span class="pre">pipeline</span></code> API 不仅切分模型的模块结构，还会切分模型的 <strong>前向（forward）</strong> 函数。</p>
 <p>这是非常有必要的，因为像 <code class="docutils literal notranslate"><span class="pre">Module.children()</span></code> 这样的模型结构仅捕获了 <code class="docutils literal notranslate"><span class="pre">Module.__init__()</span></code> 期间的信息，并没有捕获关于 <code class="docutils literal notranslate"><span class="pre">Module.forward()</span></code> 的任何信息。换句话说，<code class="docutils literal notranslate"><span class="pre">Module.children()</span></code> 缺乏对流水线化至关重要的以下方面的信息：</p>
 <ul class="simple">
 <li><p>子模块在 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 中的执行顺序</p></li>
@@ -6175,21 +6119,12 @@ also the <strong>前向（forward）</strong> function of your model.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">PipelineScheduleSingle</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">PipelineScheduleMulti</span></code></p></li>
 </ul>
-<p><code class="docutils literal notranslate"><span class="pre">PipelineScheduleSingle</span></code> is for schedules that assigns <em>只分配一个</em> stage per rank.
-<code class="docutils literal notranslate"><span class="pre">PipelineScheduleMulti</span></code> is for schedules that assigns multiple stages per rank.
-All stages assigned to one rank must execute on one device; adjacent same-rank
-stages pass activations and gradients directly without device copies.</p>
-<p>For example, <code class="docutils literal notranslate"><span class="pre">ScheduleGPipe</span></code> and <code class="docutils literal notranslate"><span class="pre">Schedule1F1B</span></code> are subclasses of <code class="docutils literal notranslate"><span class="pre">PipelineScheduleSingle</span></code>.
-Whereas, <code class="docutils literal notranslate"><span class="pre">ScheduleInterleaved1F1B</span></code>, <code class="docutils literal notranslate"><span class="pre">ScheduleLoopedBFS</span></code>, <code class="docutils literal notranslate"><span class="pre">ScheduleInterleavedZeroBubble</span></code>, <code class="docutils literal notranslate"><span class="pre">ScheduleZBVZeroBubble</span></code>,
-and <code class="docutils literal notranslate"><span class="pre">ScheduleDualPipeV</span></code> are subclasses of <code class="docutils literal notranslate"><span class="pre">PipelineScheduleMulti</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">PipelineScheduleSingle</span></code> 用于给每个 rank <em>只分配一个</em>阶段的调度方案。<code class="docutils literal notranslate"><span class="pre">PipelineScheduleMulti</span></code> 用于给每个 rank 分配多个阶段的调度方案。分配给同一 rank 的所有阶段都必须在同一设备上执行；同一 rank 上的相邻阶段直接传递激活和梯度，无需在设备间复制。</p>
+<p>例如，<code class="docutils literal notranslate"><span class="pre">ScheduleGPipe</span></code> 和 <code class="docutils literal notranslate"><span class="pre">Schedule1F1B</span></code> 是 <code class="docutils literal notranslate"><span class="pre">PipelineScheduleSingle</span></code> 的子类。而 <code class="docutils literal notranslate"><span class="pre">ScheduleInterleaved1F1B</span></code>、<code class="docutils literal notranslate"><span class="pre">ScheduleLoopedBFS</span></code>、<code class="docutils literal notranslate"><span class="pre">ScheduleInterleavedZeroBubble</span></code>、<code class="docutils literal notranslate"><span class="pre">ScheduleZBVZeroBubble</span></code> 和 <code class="docutils literal notranslate"><span class="pre">ScheduleDualPipeV</span></code> 是 <code class="docutils literal notranslate"><span class="pre">PipelineScheduleMulti</span></code> 的子类。</p>
 <section id="accessing-stage-forward-information">
-<h3>Accessing Stage Forward Information<a class="headerlink" href="#accessing-stage-forward-information" title="Link to this heading">#</a></h3>
-<p>A runtime surrounding a pipeline stage may need to select resources by the
-global logical stage and current microbatch. Physical pipeline rank is not a
-substitute for logical stage identity because one rank may own several stages
-in an interleaved schedule.</p>
-<p>Register a context factory on the stage without changing the wrapped module’s
-forward signature:</p>
+<h3>访问阶段前向传播信息<a class="headerlink" href="#accessing-stage-forward-information" title="Link to this heading">#</a></h3>
+<p>负责执行流水线阶段的运行时可能需要根据全局逻辑阶段和当前微批次选择资源。物理流水线 rank 不能代替逻辑阶段标识，因为在交错调度中，一个 rank 可能拥有多个阶段。</p>
+<p>在阶段上注册上下文工厂，无需更改被包装模块的 forward 签名：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">contextlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">contextmanager</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch.distributed.pipelining</span><span class="w"> </span><span class="kn">import</span> <span class="n">PipelineStageInfo</span>
@@ -6211,35 +6146,20 @@ forward signature:</p>
 <span class="n">handle</span> <span class="o">=</span> <span class="n">stage</span><span class="o">.</span><span class="n">register_forward_context</span><span class="p">(</span><span class="n">stage_forward_context</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The factory is called around each built-in stage forward. Dynamic metadata
-inference uses microbatch zero and sets <code class="docutils literal notranslate"><span class="pre">is_metadata_inference=True</span></code>, allowing a
-consumer to distinguish the representative probe from real microbatch-zero
-execution. Static metadata setup does not execute the module and therefore does
-not enter the context.</p>
-<p>Only one context can be registered on a stage at a time. Remove its handle
-before registering another context. Register before the first schedule step if
-the consumer must observe dynamic metadata inference.</p>
-<p>The context executes outside a compiled or exported stage module, so it does
-not add graph inputs or change the module signature. CUDA graph capture runs
-the Python context while recording the stage computation, but replay does not
-re-enter Python; consumers must bind replay-stable state during capture. A
-custom schedule action receives this context only when it delegates execution
-to <code class="docutils literal notranslate"><span class="pre">stage.forward_one_chunk()</span></code>.</p>
+<p>每次执行内置阶段前向传播时都会调用该工厂。动态元数据推断使用第零个微批次并设置 <code class="docutils literal notranslate"><span class="pre">is_metadata_inference=True</span></code>，以便使用方区分用于推断的代表性探测与第零个微批次的实际执行。静态元数据设置不执行模块，因此不会进入上下文。</p>
+<p>一个阶段一次只能注册一个上下文。注册另一个上下文前，请通过句柄移除已有的注册。如果使用方必须观察动态元数据推断，请在第一个调度步之前注册。</p>
+<p>上下文在编译或导出的阶段模块之外执行，因此不会增加图输入或更改模块签名。CUDA 图捕获在记录阶段计算时会运行 Python 上下文，但重放时不会重新进入 Python；使用方必须在捕获期间绑定重放时保持稳定的状态。自定义调度操作只有在将执行委托给 <code class="docutils literal notranslate"><span class="pre">stage.forward_one_chunk()</span></code> 时才会收到此上下文。</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.pipelining.PipelineStageInfo">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.pipelining.</span></span><span class="sig-name descname"><span class="pre">PipelineStageInfo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stage_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">microbatch_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">is_metadata_inference</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/pipelining/stage.py#L73"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.pipelining.PipelineStageInfo" title="Link to this definition">#</a></dt>
-<dd><p>Identify one pipeline-stage forward invocation.</p>
-<p>This immutable value owns no tensors, process groups, schedule state, or
-storage. Future fields must have defaults so existing keyword-only
-construction remains source compatible.</p>
+<dd><p>标识一次流水线阶段前向调用。</p>
+<p>此不可变值不持有任何张量、进程组、调度状态或存储。今后新增的字段必须有默认值，以便现有仅使用关键字参数的构造方式保持源码兼容。</p>
 <dl class="field-list simple">
 <dt class="field-odd">变量<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>stage_index</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Global logical pipeline-stage index. A physical pipeline
-rank may own several logical stages.</p></li>
-<li><p><strong>microbatch_index</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Microbatch index within the current pipeline step.</p></li>
-<li><p><strong>is_metadata_inference</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether this invocation is the representative
-dynamic metadata-inference probe rather than real execution.</p></li>
+<li><p><strong>stage_index</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 全局逻辑流水线阶段索引。一个物理流水线 rank 可能拥有多个逻辑阶段。</p></li>
+<li><p><strong>microbatch_index</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 当前流水线步中的微批次索引。</p></li>
+<li><p><strong>is_metadata_inference</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>）– 此次调用是否为动态元数据推断所用的代表性探测，而非实际执行。</p></li>
 </ul>
 </dd>
 </dl>
@@ -6248,27 +6168,18 @@ dynamic metadata-inference probe rather than real execution.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.pipelining.PipelineStage.register_forward_context">
 <span class="sig-prename descclassname"><span class="pre">PipelineStage.</span></span><span class="sig-name descname"><span class="pre">register_forward_context</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context_factory</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/pipelining/stage.py#L263"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.pipelining.PipelineStage.register_forward_context" title="Link to this definition">#</a></dt>
-<dd><p>Register a context manager around this stage’s forward computation.</p>
-<p>The factory receives a <a class="reference internal" href="#torch.distributed.pipelining.PipelineStageInfo" title="torch.distributed.pipelining.PipelineStageInfo"><code class="xref py py-class docutils literal notranslate"><span class="pre">PipelineStageInfo</span></code></a> for every built-in
-runtime forward and dynamic metadata-inference probe. Static metadata
-setup does not execute the stage module and therefore does not invoke
-the factory. The returned handle removes the registration.</p>
-<p>Only one context may be registered at a time. A custom schedule action
-receives the context only when it delegates execution to
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">forward_one_chunk()</span></code>. CUDA graph replay does not execute this
-Python callback; consumers must bind replay-stable state during capture.</p>
+<dd><p>为此阶段的前向计算注册上下文管理器。</p>
+<p>每次内置运行时执行前向传播或进行动态元数据推断探测时，工厂都会收到一个 <a class="reference internal" href="#torch.distributed.pipelining.PipelineStageInfo" title="torch.distributed.pipelining.PipelineStageInfo"><code class="xref py py-class docutils literal notranslate"><span class="pre">PipelineStageInfo</span></code></a>。静态元数据设置不执行阶段模块，因此不会调用工厂。可用返回的句柄移除注册。</p>
+<p>一次只能注册一个上下文。自定义调度操作只有在将执行委托给 <code class="xref py py-meth docutils literal notranslate"><span class="pre">forward_one_chunk()</span></code> 时才会收到上下文。CUDA 图重放不会执行此 Python 回调；使用方必须在捕获期间绑定重放时保持稳定的状态。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>context_factory</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>Callable</em></a><em>[</em><em>[</em><a class="reference internal" href="#torch.distributed.pipelining.PipelineStageInfo" title="torch.distributed.pipelining.stage.PipelineStageInfo"><em>PipelineStageInfo</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/library/contextlib.html#contextlib.AbstractContextManager" title="(in Python v3.15)"><em>AbstractContextManager</em></a><em>[</em><em>None</em><em>]</em><em>]</em>) – Callable that returns a fresh context manager for
-each stage invocation. The context must not suppress exceptions
-raised by the stage module.</p>
+<dd class="field-odd"><p><strong>context_factory</strong>（<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>Callable</em></a><em>[</em><em>[</em><a class="reference internal" href="#torch.distributed.pipelining.PipelineStageInfo" title="torch.distributed.pipelining.stage.PipelineStageInfo"><em>PipelineStageInfo</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/library/contextlib.html#contextlib.AbstractContextManager" title="(in Python v3.15)"><em>AbstractContextManager</em></a><em>[</em><em>None</em><em>]</em><em>]</em>）– 每次调用阶段时都返回新上下文管理器的可调用对象。上下文不得抑制阶段模块引发的异常。</p>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
-<dd class="field-even"><p>A handle whose <code class="xref py py-meth docutils literal notranslate"><span class="pre">remove()</span></code>
-method removes the registration.</p>
+<dd class="field-even"><p>一个句柄，调用其 <code class="xref py py-meth docutils literal notranslate"><span class="pre">remove()</span></code> 方法可移除注册。</p>
 </dd>
 <dt class="field-odd">异常<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – If a forward context is already registered.</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – 已注册前向上下文时。</p>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
 <dd class="field-even"><p><em>RemovableHandle</em></p>
@@ -6278,19 +6189,13 @@ method removes the registration.</p>
 
 </section>
 <section id="controlling-fsdp-unshard-lookahead">
-<h3>Controlling FSDP Unshard Lookahead<a class="headerlink" href="#controlling-fsdp-unshard-lookahead" title="Link to this heading">#</a></h3>
-<p>Multi-stage runtime schedules lower a compute-only schedule into explicit FSDP
-<code class="docutils literal notranslate"><span class="pre">UNSHARD</span></code> and <code class="docutils literal notranslate"><span class="pre">RESHARD</span></code> actions. Two parameters control different parts of
-that lowering:</p>
+<h3>控制 FSDP 取消分片的前瞻距离<a class="headerlink" href="#controlling-fsdp-unshard-lookahead" title="Link to this heading">#</a></h3>
+<p>多阶段运行时调度会将仅含计算的调度方案细化为包含显式 FSDP <code class="docutils literal notranslate"><span class="pre">UNSHARD</span></code> 和 <code class="docutils literal notranslate"><span class="pre">RESHARD</span></code> 操作的方案。以下两个参数分别控制这一过程的不同方面：</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">max_active_stages</span></code> is the target parameter-residency window. It determines
-which stages remain unsharded and where <code class="docutils literal notranslate"><span class="pre">RESHARD</span></code> actions are inserted.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">unshard_lookahead</span></code> is the issue-distance window. It determines how many
-upcoming distinct logical stages may begin unsharding.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">max_active_stages</span></code> 是目标参数驻留窗口。它决定哪些阶段保持未分片状态，以及在何处插入 <code class="docutils literal notranslate"><span class="pre">RESHARD</span></code> 操作。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">unshard_lookahead</span></code> 是发起距离窗口。它决定接下来有多少个不同的逻辑阶段可以开始取消分片。</p></li>
 </ul>
-<p>Separating these windows allows a schedule to issue fewer all-gathers early
-without evicting parameters sooner or adding another unshard/reshard cycle.
-An asynchronous unshard is still real GPU work:</p>
+<p>将这两个窗口分开后，调度器可以减少提前发起的 all-gather 次数，而无需提前逐出参数或额外执行一轮取消分片和重新分片。异步取消分片仍然会在 GPU 上执行实际工作：</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>pre-all-gather cast or quantization
   -&gt; copy-in and packing
   -&gt; all-gather
@@ -6299,19 +6204,9 @@ An asynchronous unshard is still real GPU work:</p>
   -&gt; parameter ready
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">async_op=True</span></code> avoids a host-side wait, but these kernels, copies, collective
-traffic, allocations, and stream dependencies can still contend with the
-forward. Issuing the entire residency window at once can therefore put
-non-critical parameter preparation ahead of useful compute.</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">"auto"</span></code> policy estimates how much of this work fits into each rank’s
-pipeline startup bubble. Let a balanced stage forward take <code class="docutils literal notranslate"><span class="pre">F</span></code>, and let the
-composite critical-path cost of preparing one stage’s unsharded parameters be
-<code class="docutils literal notranslate"><span class="pre">U</span></code>. Ignoring pipeline transfer latency, rank <code class="docutils literal notranslate"><span class="pre">r</span></code> waits approximately
-<code class="docutils literal notranslate"><span class="pre">U</span> <span class="pre">+</span> <span class="pre">rF</span></code> before its first useful forward. This can complete approximately
-<code class="docutils literal notranslate"><span class="pre">floor((U</span> <span class="pre">+</span> <span class="pre">rF)</span> <span class="pre">/</span> <span class="pre">U)</span></code> unshards; issuing one more allows the next unshard to
-overlap that first forward. With the simplifying assumption <code class="docutils literal notranslate"><span class="pre">F</span> <span class="pre">=</span> <span class="pre">U</span> <span class="pre">=</span> <span class="pre">T</span></code>, the
-lookahead is <code class="docutils literal notranslate"><span class="pre">r</span> <span class="pre">+</span> <span class="pre">2</span></code>, capped by <code class="docutils literal notranslate"><span class="pre">max_active_stages</span></code>.</p>
-<p>For PP4 with <code class="docutils literal notranslate"><span class="pre">max_active_stages=4</span></code>, <code class="docutils literal notranslate"><span class="pre">"auto"</span></code> resolves to <code class="docutils literal notranslate"><span class="pre">(2,</span> <span class="pre">3,</span> <span class="pre">4,</span> <span class="pre">4)</span></code>:</p>
+<p><code class="docutils literal notranslate"><span class="pre">async_op=True</span></code> 避免了主机端等待，但这些内核、复制、集合通信流量、内存分配和流依赖仍可能与前向传播争用资源。因此，一次性发起整个驻留窗口内的工作可能导致非关键参数的准备工作排在有效计算之前。</p>
+<p><code class="docutils literal notranslate"><span class="pre">"auto"</span></code> 策略估算每个 rank 在流水线启动时的空闲期内能完成多少此类工作。假设各阶段负载均衡，每阶段前向传播耗时 <code class="docutils literal notranslate"><span class="pre">F</span></code>，准备一个阶段的未分片参数在关键路径上的综合开销为 <code class="docutils literal notranslate"><span class="pre">U</span></code>。忽略流水线传输延迟，rank <code class="docutils literal notranslate"><span class="pre">r</span></code> 在第一次有效前向传播之前大约要等待 <code class="docutils literal notranslate"><span class="pre">U</span> <span class="pre">+</span> <span class="pre">rF</span></code>。这段时间可以完成约 <code class="docutils literal notranslate"><span class="pre">floor((U</span> <span class="pre">+</span> <span class="pre">rF)</span> <span class="pre">/</span> <span class="pre">U)</span></code> 次取消分片；多发起一次就能让下一次取消分片与首次前向传播重叠执行。在简化假设 <code class="docutils literal notranslate"><span class="pre">F</span> <span class="pre">=</span> <span class="pre">U</span> <span class="pre">=</span> <span class="pre">T</span></code> 下，前瞻距离为 <code class="docutils literal notranslate"><span class="pre">r</span> <span class="pre">+</span> <span class="pre">2</span></code>，上限为 <code class="docutils literal notranslate"><span class="pre">max_active_stages</span></code>。</p>
+<p>对于 PP4，设置 <code class="docutils literal notranslate"><span class="pre">max_active_stages=4</span></code> 时，<code class="docutils literal notranslate"><span class="pre">"auto"</span></code> 会解析为 <code class="docutils literal notranslate"><span class="pre">(2,</span> <span class="pre">3,</span> <span class="pre">4,</span> <span class="pre">4)</span></code>：</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>interval           | 0..T    | T..2T   | 2T..3T  | 3T..4T  | 4T..5T
 -------------------+---------+----------+----------+----------+---------
 rank 0 forward     | blocked | F(first) |          |          |
@@ -6327,51 +6222,37 @@ rank 3 forward     | blocked | blocked  | blocked  | blocked  | F(first)
 rank 3 preparation | U0      | U1       | U2       | U3       |  =&gt; 4
 </pre></div>
 </div>
-<p>The diagram is an analytical starting point, not an exact CUDA-stream model.
-<code class="docutils literal notranslate"><span class="pre">Uk</span></code> denotes preparation of the kth upcoming rank-local stage, not a global
-stage index. Vertically aligned preparation and forward cells are intended to
-overlap.
-Real stages may be unbalanced, unshard phases may overlap only partially, and
-network or memory-bandwidth contention may change the best distance. Choose a
-policy accordingly:</p>
+<p>该图是分析的起点，并非精确的 CUDA 流模型。<code class="docutils literal notranslate"><span class="pre">Uk</span></code> 表示为当前 rank 上即将执行的第 k 个本地阶段做准备，而非全局阶段索引。纵向对齐的准备和前向传播单元预期会重叠执行。实际各阶段的负载可能不均衡，取消分片的各阶段可能仅部分重叠，网络或内存带宽争用也可能改变最佳距离。请据此选择策略：</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>Policy</p></th>
-<th class="head"><p>Per-rank issue distance</p></th>
-<th class="head"><p>Intended use</p></th>
+<tr class="row-odd"><th class="head"><p>策略</p></th>
+<th class="head"><p>每个 rank 的发起距离</p></th>
+<th class="head"><p>预期用途</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">"full"</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">max_active_stages</span></code></p></td>
-<td><p>Compatibility default matching the original full-window behavior.</p></td>
+<td><p>为兼容性设置的默认值，与原有的全窗口行为一致。</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">"auto"</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">min(pp_rank</span> <span class="pre">+</span> <span class="pre">2,</span> <span class="pre">max_active_stages)</span></code></p></td>
-<td><p>Deterministic startup-bubble estimate that avoids recipe-level tuning; not a universal optimum.</p></td>
+<td><p>对启动空闲期进行确定性估算，无需针对具体方案调优；并非普遍最优。</p></td>
 </tr>
 <tr class="row-even"><td><p>Tuple</p></td>
-<td><p>The corresponding positive integer for each PP rank</p></td>
-<td><p>Expert tuning for measured model, topology, and fabric behavior.</p></td>
+<td><p>每个 PP rank 对应的正整数</p></td>
+<td><p>由专家根据模型、拓扑和互连网络的实测表现进行调优。</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>A custom compute-only schedule may be combined with a tuple before lowering.
-For exact <code class="docutils literal notranslate"><span class="pre">UNSHARD</span></code> and communication placement, supply an already lowered
-<code class="docutils literal notranslate"><span class="pre">compute_comms</span></code> schedule; <code class="docutils literal notranslate"><span class="pre">unshard_lookahead</span></code> cannot retune actions that are
-already present.</p>
-<p>An atomic compound action remains indivisible, so it may extend either window
-by up to the action’s number of stages minus one. Non-full policies can also
-move absolute P2P action positions because unshards consume lowering rounds.
-They do not change compute order, <code class="docutils literal notranslate"><span class="pre">RESHARD</span></code> placement, residency episodes, or
-collective counts. Applications should benchmark an explicit tuple when stage
-costs differ materially from the balanced model.</p>
+<p>可以在细化之前将自定义的纯计算调度方案与元组结合使用。如果要精确指定 <code class="docutils literal notranslate"><span class="pre">UNSHARD</span></code> 和通信的位置，请提供已细化的 <code class="docutils literal notranslate"><span class="pre">compute_comms</span></code> 调度方案；<code class="docutils literal notranslate"><span class="pre">unshard_lookahead</span></code> 无法重新调整已有的操作。</p>
+<p>原子复合操作仍然不可拆分，因此任一窗口最多可扩展该操作所含的阶段数减一。由于取消分片会占用细化轮次，非全窗口策略还可能改变 P2P 操作的绝对位置。这些策略不会改变计算顺序、<code class="docutils literal notranslate"><span class="pre">RESHARD</span></code> 的位置、驻留时段或集合通信次数。当阶段开销明显偏离均衡模型时，应用应对显式指定的元组进行基准测试。</p>
 </section>
 </section>
 <section id="logging">
 <h2>日志记录<a class="headerlink" href="#logging" title="Link to this heading">#</a></h2>
-<p>You can turn on additional logging using the <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS</span></code> environment variable from <a class="reference external" href="https://pytorch.org/docs/main/logging.html#module-torch._logging">torch._logging</a>:</p>
+<p>可以使用 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS</span></code> 环境变量开启额外的日志记录，该变量由 <a class="reference external" href="https://pytorch.org/docs/main/logging.html#module-torch._logging">torch._logging</a> 提供：</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">TORCH_LOGS=+pp</span></code> 将显示 <code class="docutils literal notranslate"><span class="pre">logging.DEBUG</span></code> 消息及其之上的所有级别。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">TORCH_LOGS=pp</span></code> 将显示 <code class="docutils literal notranslate"><span class="pre">logging.INFO</span></code> 消息及以上。</p></li>
@@ -6386,9 +6267,7 @@ costs differ materially from the balanced model.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.pipelining.SplitPoint">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.pipelining.</span></span><span class="sig-name descname"><span class="pre">SplitPoint</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">module</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qualname</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">boundary</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/pipelining/_IR.py#L1192"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.pipelining.SplitPoint" title="Link to this definition">#</a></dt>
-<dd><p>Enum representing the points at which a split can occur in the execution of a submodule.
-:ivar BEGINNING: Represents adding a split point <em>之前</em> the execution of a certain submodule in the <cite>forward</cite> function.
-:ivar END: Represents adding a split point <em>之后</em> the execution of a certain submodule in the <cite>forward</cite> function.</p>
+<dd><p>表示子模块执行过程中可切分位置的枚举。:ivar BEGINNING: 表示在执行某个子模块<em>之前</em>添加切分点（该子模块在 <cite>forward</cite> 函数中执行）。:ivar END: 表示在执行某个子模块<em>之后</em>添加切分点（该子模块在 <cite>forward</cite> 函数中执行）。</p>
 </dd></dl>
 
 <dl class="py function">
@@ -6496,7 +6375,7 @@ costs differ materially from the balanced model.</p>
 <dt class="sig sig-object py" id="torch.distributed.pipelining.stage.PipelineStage">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.pipelining.stage.</span></span><span class="sig-name descname"><span class="pre">PipelineStage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">submodule</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stage_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_stages</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_args</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_args</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_grads</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_grads</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">group</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dw_builder</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">get_mesh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/pipelining/stage.py#L1882"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.pipelining.stage.PipelineStage" title="Link to this definition">#</a></dt>
 <dd><p>用于顺序模型分区的流水线并行的流水线阶段。</p>
-<p>Supports both <strong>静态</strong> and <strong>动态</strong> metadata inference:</p>
+<p>支持<strong>静态</strong>和<strong>动态</strong>两种元数据推断方式：</p>
 <dl class="simple">
 <dt>静态模式</dt><dd><p>所有的 <code class="docutils literal notranslate"><span class="pre">input_args</span></code>、<code class="docutils literal notranslate"><span class="pre">output_args</span></code>（以及在存在 DTensor 时的 <code class="docutils literal notranslate"><span class="pre">input_grads</span></code>/<code class="docutils literal notranslate"><span class="pre">output_grads</span></code>）都在构建时提供。</p>
 </dd>
@@ -6514,8 +6393,7 @@ costs differ materially from the balanced model.</p>
 <li><p><strong>output_args</strong> (<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em>, </em><em>...</em><em>] </em><em>| </em><em>None</em>) – 示例输出张量。可选。</p></li>
 <li><p><strong>output_grads</strong> (<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em> | </em><em>None</em><em>, </em><em>...</em><em>] </em><em>| </em><em>None</em>) – 示例输出梯度（从下一阶段接收）。可选。</p></li>
 <li><p><strong>input_grads</strong> (<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em> | </em><em>None</em><em>, </em><em>...</em><em>] </em><em>| </em><em>None</em>) – 示例输入梯度（发送到上一阶段）。可选。</p></li>
-<li><p><strong>group</strong> (<a class="reference internal" href="../distributed.html#torch.distributed.ProcessGroup" title="torch.distributed.distributed_c10d.ProcessGroup"><em>ProcessGroup</em></a><em> | </em><em>None</em>) – Process group for P2P communication. Defaults to the
-world process group.</p></li>
+<li><p><strong>group</strong>（<a class="reference internal" href="../distributed.html#torch.distributed.ProcessGroup" title="torch.distributed.distributed_c10d.ProcessGroup"><em>ProcessGroup</em></a><em> | </em><em>None</em>）– 用于 P2P 通信的进程组。默认为全局进程组。</p></li>
 <li><p><strong>dw_builder</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>Callable</em></a><em>[</em><em>[</em><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>Callable</em></a><em>[</em><em>[</em><em>...</em><em>]</em><em>, </em><em>None</em><em>]</em><em>] </em><em>| </em><em>None</em>) – 用于零气泡（F/I/W）调度的延迟权重更新（deferred weight-update）运行器的构建器。</p></li>
 <li><p><strong>get_mesh</strong> (<em>GetMeshCallback</em><em> | </em><em>None</em>) – 在动态 DTensor 推断期间使用的 <cite>GetMeshCallback</cite>。在完全静态 DTensor 模式下将被忽略。</p></li>
 </ul>
@@ -6538,8 +6416,7 @@ world process group.</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
-<dd class="field-even"><p>A pipeline stage that can run with the pipeline schedules, e.g.
-<a class="reference internal" href="#torch.distributed.pipelining.schedules.ScheduleGPipe" title="torch.distributed.pipelining.schedules.ScheduleGPipe"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScheduleGPipe</span></code></a>.</p>
+<dd class="field-even"><p>可以配合流水线调度方案（例如 <a class="reference internal" href="#torch.distributed.pipelining.schedules.ScheduleGPipe" title="torch.distributed.pipelining.schedules.ScheduleGPipe"><code class="xref py py-class docutils literal notranslate"><span class="pre">ScheduleGPipe</span></code></a>）运行的流水线阶段。</p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><em>_PipelineStage</em></p>
@@ -6551,74 +6428,35 @@ world process group.</p></li>
 <section id="pipeline-schedules">
 <h3>流水线调度<a class="headerlink" href="#pipeline-schedules" title="Link to this heading">#</a></h3>
 <section id="activation-liveness-analysis">
-<h4>Activation-liveness analysis<a class="headerlink" href="#activation-liveness-analysis" title="Link to this heading">#</a></h4>
-<p>Pipeline runtimes and memory planners can use
-<code class="docutils literal notranslate"><span class="pre">analyze_pipeline_activation_liveness</span></code> to determine how many reusable logical
-slots are needed for activations retained from forward through backward. The
-analysis does not allocate tensors. It returns a
-<code class="docutils literal notranslate"><span class="pre">PipelineActivationLiveness</span></code> plan whose
-<code class="docutils literal notranslate"><span class="pre">slot_by_stage_and_microbatch[(stage_index,</span> <span class="pre">microbatch_index)]</span></code> values are slot
-IDs that a caller may map to buffers or arena regions.</p>
-<p>An activation becomes live at its forward (<code class="docutils literal notranslate"><span class="pre">F</span></code>) action. Full backward (<code class="docutils literal notranslate"><span class="pre">B</span></code>)
-releases it. For schedules that separate input backward (<code class="docutils literal notranslate"><span class="pre">I</span></code>) from weight
-backward (<code class="docutils literal notranslate"><span class="pre">W</span></code>), <code class="docutils literal notranslate"><span class="pre">I</span></code> does not release the activation because <code class="docutils literal notranslate"><span class="pre">W</span></code> may still need
-the saved forward state; <code class="docutils literal notranslate"><span class="pre">W</span></code> releases it. Lifetimes include both endpoint
-positions, so actions grouped into the same compound schedule position overlap.</p>
-<p>For example, consider two stages and two microbatches on one pipeline rank:</p>
+<h4>激活值存活性分析<a class="headerlink" href="#activation-liveness-analysis" title="Link to this heading">#</a></h4>
+<p>流水线运行时和内存规划器可以使用 <code class="docutils literal notranslate"><span class="pre">analyze_pipeline_activation_liveness</span></code> 来确定从前向传播保留至反向传播的激活值需要多少个可复用的逻辑槽位。该分析不分配张量。它会返回一个 <code class="docutils literal notranslate"><span class="pre">PipelineActivationLiveness</span></code> 方案，其中 <code class="docutils literal notranslate"><span class="pre">slot_by_stage_and_microbatch[(stage_index,</span> <span class="pre">microbatch_index)]</span></code> 的值是槽位 ID，调用方可将其映射到缓冲区或内存池中的区域。</p>
+<p>激活值从前向传播（<code class="docutils literal notranslate"><span class="pre">F</span></code>）操作开始存活。完整反向传播（<code class="docutils literal notranslate"><span class="pre">B</span></code>）会释放它。对于将输入反向传播（<code class="docutils literal notranslate"><span class="pre">I</span></code>）与权重反向传播（<code class="docutils literal notranslate"><span class="pre">W</span></code>）分开的调度方案，<code class="docutils literal notranslate"><span class="pre">I</span></code> 不会释放激活值，因为 <code class="docutils literal notranslate"><span class="pre">W</span></code> 可能还需要保存的前向传播状态；<code class="docutils literal notranslate"><span class="pre">W</span></code> 会释放它。生命周期包含两个端点位置，因此归入同一复合调度位置的操作存在重叠。</p>
+<p>例如，考虑同一流水线 rank 上的两个阶段和两个微批次：</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>position:  0     1     2     3     4     5     6     7
 action:   F0,0  F1,0  F0,1  B1,0  B0,0  F1,1  B1,1  B0,1
 </pre></div>
 </div>
-<p>With <code class="docutils literal notranslate"><span class="pre">granularity="stage_microbatch"</span></code>, the four activation lifetimes are
-<code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">4)</span></code>, <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">3)</span></code>, <code class="docutils literal notranslate"><span class="pre">(2,</span> <span class="pre">7)</span></code>, and <code class="docutils literal notranslate"><span class="pre">(5,</span> <span class="pre">6)</span></code>; the final lifetime may reuse the
-first slot. With <code class="docutils literal notranslate"><span class="pre">granularity="microbatch"</span></code>, the selected stages for each
-microbatch share one conservative lifetime: <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">4)</span></code> for microbatch 0 and
-<code class="docutils literal notranslate"><span class="pre">(2,</span> <span class="pre">7)</span></code> for microbatch 1. The latter mode is useful when a consumer manages
-all selected stages for one microbatch as one storage unit. Stage indices are
-global logical indices and commonly identify virtual stages hosted by the same
-pipeline rank.</p>
+<p>设置 <code class="docutils literal notranslate"><span class="pre">granularity="stage_microbatch"</span></code> 时，四个激活值的生命周期分别为 <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">4)</span></code>、<code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">3)</span></code>、<code class="docutils literal notranslate"><span class="pre">(2,</span> <span class="pre">7)</span></code> 和 <code class="docutils literal notranslate"><span class="pre">(5,</span> <span class="pre">6)</span></code>；最后一个生命周期可复用第一个槽位。设置 <code class="docutils literal notranslate"><span class="pre">granularity="microbatch"</span></code> 时，每个微批次中选定的阶段共用一个保守估算的生命周期：<code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">4)</span></code> 对应微批次 0，<code class="docutils literal notranslate"><span class="pre">(2,</span> <span class="pre">7)</span></code> 对应微批次 1。当使用方将一个微批次的所有选定阶段作为一个存储单元管理时，后一种模式很有用。阶段索引是全局逻辑索引，通常用于标识同一流水线 rank 承载的虚拟阶段。</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.pipelining.schedules.analyze_pipeline_activation_liveness">
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.pipelining.schedules.</span></span><span class="sig-name descname"><span class="pre">analyze_pipeline_activation_liveness</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">schedule</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pp_rank</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stage_indices</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">granularity</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/pipelining/schedules.py#L5131"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.pipelining.schedules.analyze_pipeline_activation_liveness" title="Link to this definition">#</a></dt>
-<dd><p>Analyze activation lifetimes and assign reusable pipeline slots.</p>
-<p>The analysis follows the finalized action sequence for <code class="docutils literal notranslate"><span class="pre">pp_rank</span></code>. A
-forward action starts the lifetime of activation state retained for
-backward. Full backward ends that lifetime; when input and weight backward
-are split, weight backward ends it. Input backward does not release the
-activation because weight backward may still consume it. Both interval
-endpoints are inclusive, including sub-actions in one compound schedule
-position.</p>
-<p>This utility only computes liveness and logical slot IDs. It does not
-allocate tensors or prescribe a storage layout. Consumers can use the plan
-to reason about peak activation memory or map slots to stable buffers and
-arena regions.</p>
+<dd><p>分析激活值的生命周期并分配可复用的流水线槽位。</p>
+<p>分析遵循 <code class="docutils literal notranslate"><span class="pre">pp_rank</span></code> 的最终操作序列。前向操作标志着为反向传播保留的激活状态的生命周期开始。完整反向传播会结束该生命周期；如果输入和权重的反向传播分开，则由权重反向传播结束该生命周期。输入反向传播不会释放激活值，因为权重反向传播可能还会使用它。区间包含两端点，同一复合调度位置中的子操作也遵循此规则。</p>
+<p>此工具仅计算存活性和逻辑槽位 ID。它不分配张量，也不规定存储布局。使用方可以根据该方案推算激活值的峰值内存占用，或将槽位映射到固定缓冲区和内存池区域。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>schedule</strong> (<a class="reference internal" href="#torch.distributed.pipelining.schedules.PipelineScheduleMulti" title="torch.distributed.pipelining.schedules.PipelineScheduleMulti"><em>PipelineScheduleMulti</em></a>) – Constructed multi-stage schedule whose finalized order will
-execute the pipeline step.</p></li>
-<li><p><strong>pp_rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Rank within the pipeline process group to analyze. This may
-differ from the rank constructing <code class="docutils literal notranslate"><span class="pre">schedule</span></code> because every rank
-holds the complete finalized schedule.</p></li>
-<li><p><strong>stage_indices</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><em>Sequence</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em>) – Global logical stages whose activations should be
-analyzed. One pipeline rank commonly hosts multiple such virtual
-stages. Every selected stage must execute once per microbatch on
-<code class="docutils literal notranslate"><span class="pre">pp_rank</span></code>.</p></li>
-<li><p><strong>granularity</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><em>Literal</em></a><em>[</em><em>'microbatch'</em><em>, </em><em>'stage_microbatch'</em><em>]</em>) – <code class="docutils literal notranslate"><span class="pre">"stage_microbatch"</span></code> assigns independent lifetimes to
-every selected <code class="docutils literal notranslate"><span class="pre">(stage,</span> <span class="pre">microbatch)</span></code> pair. <code class="docutils literal notranslate"><span class="pre">"microbatch"</span></code> uses
-one lifetime per microbatch spanning the earliest selected-stage
-forward through the latest selected-stage release.</p></li>
+<li><p><strong>schedule</strong>（<a class="reference internal" href="#torch.distributed.pipelining.schedules.PipelineScheduleMulti" title="torch.distributed.pipelining.schedules.PipelineScheduleMulti"><em>PipelineScheduleMulti</em></a>）– 已构建的多阶段调度方案，流水线步将按该方案的最终顺序执行。</p></li>
+<li><p><strong>pp_rank</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 要分析的流水线进程组内的 rank。它可能不同于构建 <code class="docutils literal notranslate"><span class="pre">schedule</span></code> 的 rank，因为每个 rank 都持有完整的最终调度方案。</p></li>
+<li><p><strong>stage_indices</strong>（<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence" title="(in Python v3.15)"><em>Sequence</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em>）– 要分析其激活值的全局逻辑阶段。一个流水线 rank 通常承载多个这样的虚拟阶段。对于每个微批次，每个选定阶段都必须在 <code class="docutils literal notranslate"><span class="pre">pp_rank</span></code> 上执行一次。</p></li>
+<li><p><strong>granularity</strong>（<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><em>Literal</em></a><em>[</em><em>'microbatch'</em><em>, </em><em>'stage_microbatch'</em><em>]</em>）– <code class="docutils literal notranslate"><span class="pre">"stage_microbatch"</span></code> 为每个选定的 <code class="docutils literal notranslate"><span class="pre">(stage,</span> <span class="pre">microbatch)</span></code> 对分别指定独立的生命周期。<code class="docutils literal notranslate"><span class="pre">"microbatch"</span></code> 为每个微批次使用一个生命周期，覆盖选定阶段中最早的前向操作到最晚的释放操作。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
-<dd class="field-even"><p>An immutable activation-liveness plan. Its
-<code class="xref py py-attr docutils literal notranslate"><span class="pre">PipelineActivationLiveness.slot_by_stage_and_microbatch</span></code> mapping
-contains a logical slot ID for every selected stage and microbatch.</p>
+<dd class="field-even"><p>不可变的激活值存活性方案。其 <code class="xref py py-attr docutils literal notranslate"><span class="pre">PipelineActivationLiveness.slot_by_stage_and_microbatch</span></code> 映射包含每个选定阶段与微批次组合的逻辑槽位 ID。</p>
 </dd>
 <dt class="field-odd">异常<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the granularity or stage selection is invalid, the rank
-    is absent, or the finalized schedule does not contain one valid
-    forward-to-backward activation lifetime for every selected pair.</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – 粒度或阶段选择无效、rank 不存在，或最终调度方案未对每个选定组合都包含一个从前向到反向传播的有效激活值生命周期。</p>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference internal" href="#torch.distributed.pipelining.schedules.PipelineActivationLiveness" title="torch.distributed.pipelining.schedules.PipelineActivationLiveness"><em>PipelineActivationLiveness</em></a></p>
@@ -6629,67 +6467,41 @@ contains a logical slot ID for every selected stage and microbatch.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.pipelining.schedules.PipelineActivationLiveness">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.pipelining.schedules.</span></span><span class="sig-name descname"><span class="pre">PipelineActivationLiveness</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">pp_rank</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">granularity</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stage_indices</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_microbatches</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">slot_by_stage_and_microbatch</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_slots</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_activation_lifetime_by_stage_and_microbatch</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/pipelining/schedules.py#L4981"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.pipelining.schedules.PipelineActivationLiveness" title="Link to this definition">#</a></dt>
-<dd><p>Reusable activation slots derived from a pipeline schedule.</p>
-<p>This result describes logical storage slots; it does not allocate or own
-tensors. Each key in <code class="xref py py-attr docutils literal notranslate"><span class="pre">slot_by_stage_and_microbatch</span></code> is a global
-<code class="docutils literal notranslate"><span class="pre">(stage_index,</span> <span class="pre">microbatch_index)</span></code> pair, and each value is the integer ID
-of the slot assigned to that activation. A caller may map those IDs to its
-own buffers or arena regions. If activations have different sizes, the
-caller must size a shared slot for every activation assigned to it or group
-compatible activations before allocating storage.</p>
-<p>An activation becomes live when its forward action executes and remains
-live through its full-backward or weight-backward action. Input-backward
-alone does not end the lifetime because a later weight-backward action may
-still need the forward activation. Schedule positions are inclusive, so
-two lifetimes that end and begin in the same compound action cannot share a
-slot.</p>
-<p>With <code class="docutils literal notranslate"><span class="pre">granularity="stage_microbatch"</span></code>, each stage and microbatch pair has
-its own lifetime. With <code class="docutils literal notranslate"><span class="pre">granularity="microbatch"</span></code>, all selected stages
-for a microbatch share one lifetime from the earliest forward through the
-latest release, and therefore share one slot ID.</p>
-<p>Instances are returned by <a class="reference internal" href="#torch.distributed.pipelining.schedules.analyze_pipeline_activation_liveness" title="torch.distributed.pipelining.schedules.analyze_pipeline_activation_liveness"><code class="xref py py-func docutils literal notranslate"><span class="pre">analyze_pipeline_activation_liveness()</span></code></a>.</p>
+<dd><p>根据流水线调度方案推导出的可复用激活值槽位。</p>
+<p>此结果描述逻辑存储槽位，既不分配也不持有张量。<code class="xref py py-attr docutils literal notranslate"><span class="pre">slot_by_stage_and_microbatch</span></code> 中的每个键都是全局 <code class="docutils literal notranslate"><span class="pre">(stage_index,</span> <span class="pre">microbatch_index)</span></code> 对，每个值都是分配给相应激活值的槽位的整数 ID。调用方可将这些 ID 映射到自己的缓冲区或内存池区域。如果激活值大小不同，调用方必须确保共享槽位足够容纳分配给它的任一激活值，或在分配存储之前将相互兼容的激活值分组。</p>
+<p>激活值从其前向操作执行时开始存活，一直持续到完整反向操作或权重反向操作结束。仅执行输入反向操作并不会结束其生命周期，因为后续的权重反向操作可能仍需使用前向激活值。调度位置包含端点，因此如果一个生命周期在某个复合操作中结束，而另一个在同一操作中开始，则两者不能共用一个槽位。</p>
+<p>设置 <code class="docutils literal notranslate"><span class="pre">granularity="stage_microbatch"</span></code> 时，每个阶段与微批次的组合都有自己的生命周期。设置 <code class="docutils literal notranslate"><span class="pre">granularity="microbatch"</span></code> 时，一个微批次的所有选定阶段共用一个生命周期，从最早的前向操作一直持续到最晚的释放操作，因此也共用一个槽位 ID。</p>
+<p>实例由 <a class="reference internal" href="#torch.distributed.pipelining.schedules.analyze_pipeline_activation_liveness" title="torch.distributed.pipelining.schedules.analyze_pipeline_activation_liveness"><code class="xref py py-func docutils literal notranslate"><span class="pre">analyze_pipeline_activation_liveness()</span></code></a> 返回。</p>
 <dl class="field-list simple">
 <dt class="field-odd">变量<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>pp_rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Rank in the pipeline process group whose schedule was
-analyzed. This is not necessarily the global distributed rank.</p></li>
-<li><p><strong>granularity</strong> (<em>Literal</em><em>[</em><em>'microbatch'</em><em>, </em><em>'stage_microbatch'</em><em>]</em>) – Whether slots represent individual stage/microbatch pairs
-or whole microbatches across all selected stages.</p></li>
-<li><p><strong>stage_indices</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>...</em><em>]</em>) – Global logical pipeline-stage indices included in the
-analysis. These commonly identify virtual stages hosted by
-<code class="docutils literal notranslate"><span class="pre">pp_rank</span></code>.</p></li>
-<li><p><strong>num_microbatches</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of microbatches in the analyzed schedule.</p></li>
-<li><p><strong>slot_by_stage_and_microbatch</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><em>collections.abc.Mapping</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em>) – Immutable mapping from
-<code class="docutils literal notranslate"><span class="pre">(stage_index,</span> <span class="pre">microbatch_index)</span></code> to logical activation-slot ID.</p></li>
-<li><p><strong>num_slots</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of logical slots required by the assignment.</p></li>
+<li><p><strong>pp_rank</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 流水线进程组中接受调度分析的 rank。不一定是全局分布式 rank。</p></li>
+<li><p><strong>granularity</strong>（<em>Literal</em><em>[</em><em>'microbatch'</em><em>, </em><em>'stage_microbatch'</em><em>]</em>）– 指定槽位代表单个阶段与微批次的组合，还是涵盖所有选定阶段的整个微批次。</p></li>
+<li><p><strong>stage_indices</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>...</em><em>]</em>）– 纳入分析的全局逻辑流水线阶段索引。它们通常标识由 <code class="docutils literal notranslate"><span class="pre">pp_rank</span></code> 承载的虚拟阶段。</p></li>
+<li><p><strong>num_microbatches</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 所分析的调度方案中的微批次数。</p></li>
+<li><p><strong>slot_by_stage_and_microbatch</strong>（<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><em>collections.abc.Mapping</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em>）– 从 <code class="docutils literal notranslate"><span class="pre">(stage_index,</span> <span class="pre">microbatch_index)</span></code> 到逻辑激活值槽位 ID 的不可变映射。</p></li>
+<li><p><strong>num_slots</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 此分配方案所需的逻辑槽位数。</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.pipelining.schedules.PipelineActivationLiveness.get_activation_lifetime">
 <span class="sig-name descname"><span class="pre">get_activation_lifetime</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stage_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">microbatch_index</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/pipelining/schedules.py#L5055"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.pipelining.schedules.PipelineActivationLiveness.get_activation_lifetime" title="Link to this definition">#</a></dt>
-<dd><p>Return the inclusive schedule interval for an activation.</p>
-<p>The returned <code class="docutils literal notranslate"><span class="pre">(forward_position,</span> <span class="pre">release_position)</span></code> indexes the
-finalized action sequence analyzed for <code class="xref py py-attr docutils literal notranslate"><span class="pre">pp_rank</span></code>. Runtime
-schedules use their compute-and-communication sequence; other
-multi-stage schedules use their compute sequence.</p>
-<p>At <code class="docutils literal notranslate"><span class="pre">stage_microbatch</span></code> granularity, the interval belongs to the exact
-stage and microbatch pair. At <code class="docutils literal notranslate"><span class="pre">microbatch</span></code> granularity, every selected
-stage for the microbatch returns the same interval: the convex hull from
-the earliest selected-stage forward to the latest selected-stage full-
-or weight-backward action.</p>
+<dd><p>返回激活值的调度区间（包含两端点）。</p>
+<p>返回的 <code class="docutils literal notranslate"><span class="pre">(forward_position,</span> <span class="pre">release_position)</span></code> 用于索引分析时采用的最终操作序列，该序列对应 <code class="xref py py-attr docutils literal notranslate"><span class="pre">pp_rank</span></code>。运行时调度方案使用计算与通信序列，其他多阶段调度方案使用计算序列。</p>
+<p>在 <code class="docutils literal notranslate"><span class="pre">stage_microbatch</span></code> 粒度下，区间对应指定的阶段与微批次组合。在 <code class="docutils literal notranslate"><span class="pre">microbatch</span></code> 粒度下，该微批次的每个选定阶段都返回同一区间，即从选定阶段中最早的前向操作到最晚的完整反向或权重反向操作所形成的凸包。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>stage_index</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Global logical pipeline-stage index.</p></li>
-<li><p><strong>microbatch_index</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Microbatch index within the pipeline step.</p></li>
+<li><p><strong>stage_index</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 全局逻辑流水线阶段索引。</p></li>
+<li><p><strong>microbatch_index</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 流水线步内的微批次索引。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
-<dd class="field-even"><p>The inclusive <code class="docutils literal notranslate"><span class="pre">(forward_position,</span> <span class="pre">release_position)</span></code> interval.</p>
+<dd class="field-even"><p>包含两端点的 <code class="docutils literal notranslate"><span class="pre">(forward_position,</span> <span class="pre">release_position)</span></code> 区间。</p>
 </dd>
 <dt class="field-odd">异常<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the pair was not included in the analysis.</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – 如果未将该组合纳入分析。</p>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>]</p>
@@ -6700,19 +6512,19 @@ or weight-backward action.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.pipelining.schedules.PipelineActivationLiveness.slot_for">
 <span class="sig-name descname"><span class="pre">slot_for</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stage_index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">microbatch_index</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/pipelining/schedules.py#L5034"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.pipelining.schedules.PipelineActivationLiveness.slot_for" title="Link to this definition">#</a></dt>
-<dd><p>Return the activation slot for a stage and microbatch.</p>
+<dd><p>返回给定阶段与微批次的激活值槽位。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>stage_index</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Global logical pipeline-stage index.</p></li>
-<li><p><strong>microbatch_index</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Microbatch index within the pipeline step.</p></li>
+<li><p><strong>stage_index</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 全局逻辑流水线阶段索引。</p></li>
+<li><p><strong>microbatch_index</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 流水线步内的微批次索引。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
-<dd class="field-even"><p>The logical activation-slot ID assigned to the pair.</p>
+<dd class="field-even"><p>分配给该组合的逻辑激活值槽位 ID。</p>
 </dd>
 <dt class="field-odd">异常<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – If the pair was not included in the analysis.</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – 如果未将该组合纳入分析。</p>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
@@ -6750,23 +6562,10 @@ or weight-backward action.</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>max_active_stages</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Positive target number of local FSDP stages whose
-unsharded parameters may remain resident. An atomic compound action may
-transiently require up to its size minus one additional stages.</p></li>
-<li><p><strong>unshard_lookahead</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><em>Literal</em></a><em>[</em><em>'full'</em><em>, </em><em>'auto'</em><em>] </em><em>| </em><em>tuple</em><em>[</em><em>python:int</em><em>, </em><em>...</em><em>]</em>) – Number of upcoming distinct stages whose asynchronous
-unshards may be issued. <code class="docutils literal notranslate"><span class="pre">"full"</span></code> matches <code class="docutils literal notranslate"><span class="pre">max_active_stages</span></code>;
-<code class="docutils literal notranslate"><span class="pre">"auto"</span></code> uses <code class="docutils literal notranslate"><span class="pre">min(rank</span> <span class="pre">+</span> <span class="pre">2,</span> <span class="pre">max_active_stages)</span></code>; a tuple
-supplies one positive integer per pipeline rank.</p></li>
-<li><p><strong>defer_reduce_grad_wait</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, delay each FSDP
-<code class="docutils literal notranslate"><span class="pre">WAIT_REDUCE_GRAD</span></code> until before the next reduction or schedule
-end. Otherwise, each wait follows its <code class="docutils literal notranslate"><span class="pre">REDUCE_GRAD</span></code>. At most one
-reduction may be pending per pipeline rank.</p></li>
-<li><p><strong>max_outstanding_sends</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Maximum number of pending forward and backward
-send batches on each pipeline rank. <code class="docutils literal notranslate"><span class="pre">None</span></code> applies no hard limit.
-A smaller limit may move a wait before its receive is guaranteed
-to be posted and may stall. Schedule construction raises
-<code class="docutils literal notranslate"><span class="pre">ValueError</span></code> when no causally safe wait placement can meet the
-limit.</p></li>
+<li><p><strong>max_active_stages</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 允许未分片参数保持驻留的本地 FSDP 阶段目标数量，必须为正数。原子复合操作可能短暂需要额外的阶段，最多为其自身大小减一。</p></li>
+<li><p><strong>unshard_lookahead</strong>（<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><em>Literal</em></a><em>[</em><em>'full'</em><em>, </em><em>'auto'</em><em>] </em><em>| </em><em>tuple</em><em>[</em><em>python:int</em><em>, </em><em>...</em><em>]</em>）– 可以提前发起异步取消分片的后续不同阶段的数量。<code class="docutils literal notranslate"><span class="pre">"full"</span></code> 与 <code class="docutils literal notranslate"><span class="pre">max_active_stages</span></code> 一致；<code class="docutils literal notranslate"><span class="pre">"auto"</span></code> 使用 <code class="docutils literal notranslate"><span class="pre">min(rank</span> <span class="pre">+</span> <span class="pre">2,</span> <span class="pre">max_active_stages)</span></code>；如果传入元组，则为每个流水线 rank 提供一个正整数。</p></li>
+<li><p><strong>defer_reduce_grad_wait</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>）– 如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，则将 FSDP 的每次 <code class="docutils literal notranslate"><span class="pre">WAIT_REDUCE_GRAD</span></code> 延迟到下一次归约或调度结束之前。否则，每次等待都紧跟在对应的 <code class="docutils literal notranslate"><span class="pre">REDUCE_GRAD</span></code> 之后。每个流水线 rank 最多只能有一个待完成的归约。</p></li>
+<li><p><strong>max_outstanding_sends</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>）– 每个流水线 rank 上待完成的前向和反向发送批次的最大数量。<code class="docutils literal notranslate"><span class="pre">None</span></code> 表示不设硬性限制。较小的上限可能使等待提前到尚不能保证已发起对应接收的时刻，从而可能导致停滞。如果不存在既满足因果顺序又能符合该限制的等待位置，则在构建调度方案时引发 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>。</p></li>
 </ul>
 </dd>
 </dl>
@@ -6779,19 +6578,10 @@ limit.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>max_active_stages</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Positive target number of local FSDP stages whose
-unsharded parameters may remain resident. An atomic compound action may
-transiently require up to its size minus one additional stages.</p></li>
-<li><p><strong>unshard_lookahead</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><em>Literal</em></a><em>[</em><em>'full'</em><em>, </em><em>'auto'</em><em>] </em><em>| </em><em>tuple</em><em>[</em><em>python:int</em><em>, </em><em>...</em><em>]</em>) – Number of upcoming distinct stages whose asynchronous
-unshards may be issued. <code class="docutils literal notranslate"><span class="pre">"full"</span></code> matches <code class="docutils literal notranslate"><span class="pre">max_active_stages</span></code>;
-<code class="docutils literal notranslate"><span class="pre">"auto"</span></code> uses <code class="docutils literal notranslate"><span class="pre">min(rank</span> <span class="pre">+</span> <span class="pre">2,</span> <span class="pre">max_active_stages)</span></code>; a tuple
-supplies one positive integer per pipeline rank.</p></li>
-<li><p><strong>defer_reduce_grad_wait</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, delay each FSDP
-<code class="docutils literal notranslate"><span class="pre">WAIT_REDUCE_GRAD</span></code> until before the next reduction or schedule
-end. Otherwise, each wait follows its <code class="docutils literal notranslate"><span class="pre">REDUCE_GRAD</span></code>. At most one
-reduction may be pending per pipeline rank.</p></li>
-<li><p><strong>max_outstanding_sends</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Maximum number of pending forward and backward
-send batches on each pipeline rank. <code class="docutils literal notranslate"><span class="pre">None</span></code> applies no hard limit.</p></li>
+<li><p><strong>max_active_stages</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 允许未分片参数保持驻留的本地 FSDP 阶段目标数量，必须为正数。原子复合操作可能短暂需要额外的阶段，最多为其自身大小减一。</p></li>
+<li><p><strong>unshard_lookahead</strong>（<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><em>Literal</em></a><em>[</em><em>'full'</em><em>, </em><em>'auto'</em><em>] </em><em>| </em><em>tuple</em><em>[</em><em>python:int</em><em>, </em><em>...</em><em>]</em>）– 可以提前发起异步取消分片的后续不同阶段的数量。<code class="docutils literal notranslate"><span class="pre">"full"</span></code> 与 <code class="docutils literal notranslate"><span class="pre">max_active_stages</span></code> 一致；<code class="docutils literal notranslate"><span class="pre">"auto"</span></code> 使用 <code class="docutils literal notranslate"><span class="pre">min(rank</span> <span class="pre">+</span> <span class="pre">2,</span> <span class="pre">max_active_stages)</span></code>；如果传入元组，则为每个流水线 rank 提供一个正整数。</p></li>
+<li><p><strong>defer_reduce_grad_wait</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>）– 如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，则将 FSDP 的每次 <code class="docutils literal notranslate"><span class="pre">WAIT_REDUCE_GRAD</span></code> 延迟到下一次归约或调度结束之前。否则，每次等待都紧跟在对应的 <code class="docutils literal notranslate"><span class="pre">REDUCE_GRAD</span></code> 之后。每个流水线 rank 最多只能有一个待完成的归约。</p></li>
+<li><p><strong>max_outstanding_sends</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>）– 每个流水线 rank 上待完成的前向和反向发送批次的最大数量。<code class="docutils literal notranslate"><span class="pre">None</span></code> 表示不设硬性限制。</p></li>
 </ul>
 </dd>
 </dl>
@@ -6805,19 +6595,10 @@ send batches on each pipeline rank. <code class="docutils literal notranslate"><
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>max_active_stages</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Positive target number of local FSDP stages whose
-unsharded parameters may remain resident. An atomic compound action may
-transiently require up to its size minus one additional stages.</p></li>
-<li><p><strong>unshard_lookahead</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><em>Literal</em></a><em>[</em><em>'full'</em><em>, </em><em>'auto'</em><em>] </em><em>| </em><em>tuple</em><em>[</em><em>python:int</em><em>, </em><em>...</em><em>]</em>) – Number of upcoming distinct stages whose asynchronous
-unshards may be issued. <code class="docutils literal notranslate"><span class="pre">"full"</span></code> matches <code class="docutils literal notranslate"><span class="pre">max_active_stages</span></code>;
-<code class="docutils literal notranslate"><span class="pre">"auto"</span></code> uses <code class="docutils literal notranslate"><span class="pre">min(rank</span> <span class="pre">+</span> <span class="pre">2,</span> <span class="pre">max_active_stages)</span></code>; a tuple
-supplies one positive integer per pipeline rank.</p></li>
-<li><p><strong>defer_reduce_grad_wait</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, delay each FSDP
-<code class="docutils literal notranslate"><span class="pre">WAIT_REDUCE_GRAD</span></code> until before the next reduction or schedule
-end. Otherwise, each wait follows its <code class="docutils literal notranslate"><span class="pre">REDUCE_GRAD</span></code>. At most one
-reduction may be pending per pipeline rank.</p></li>
-<li><p><strong>max_outstanding_sends</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Maximum number of pending forward and backward
-send batches on each pipeline rank. <code class="docutils literal notranslate"><span class="pre">None</span></code> applies no hard limit.</p></li>
+<li><p><strong>max_active_stages</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 允许未分片参数保持驻留的本地 FSDP 阶段目标数量，必须为正数。原子复合操作可能短暂需要额外的阶段，最多为其自身大小减一。</p></li>
+<li><p><strong>unshard_lookahead</strong>（<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><em>Literal</em></a><em>[</em><em>'full'</em><em>, </em><em>'auto'</em><em>] </em><em>| </em><em>tuple</em><em>[</em><em>python:int</em><em>, </em><em>...</em><em>]</em>）– 可以提前发起异步取消分片的后续不同阶段的数量。<code class="docutils literal notranslate"><span class="pre">"full"</span></code> 与 <code class="docutils literal notranslate"><span class="pre">max_active_stages</span></code> 一致；<code class="docutils literal notranslate"><span class="pre">"auto"</span></code> 使用 <code class="docutils literal notranslate"><span class="pre">min(rank</span> <span class="pre">+</span> <span class="pre">2,</span> <span class="pre">max_active_stages)</span></code>；如果传入元组，则为每个流水线 rank 提供一个正整数。</p></li>
+<li><p><strong>defer_reduce_grad_wait</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>）– 如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，则将 FSDP 的每次 <code class="docutils literal notranslate"><span class="pre">WAIT_REDUCE_GRAD</span></code> 延迟到下一次归约或调度结束之前。否则，每次等待都紧跟在对应的 <code class="docutils literal notranslate"><span class="pre">REDUCE_GRAD</span></code> 之后。每个流水线 rank 最多只能有一个待完成的归约。</p></li>
+<li><p><strong>max_outstanding_sends</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>）– 每个流水线 rank 上待完成的前向和反向发送批次的最大数量。<code class="docutils literal notranslate"><span class="pre">None</span></code> 表示不设硬性限制。</p></li>
 </ul>
 </dd>
 </dl>
@@ -6833,19 +6614,10 @@ send batches on each pipeline rank. <code class="docutils literal notranslate"><
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>max_active_stages</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Positive target number of local FSDP stages whose
-unsharded parameters may remain resident. An atomic compound action may
-transiently require up to its size minus one additional stages.</p></li>
-<li><p><strong>unshard_lookahead</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><em>Literal</em></a><em>[</em><em>'full'</em><em>, </em><em>'auto'</em><em>] </em><em>| </em><em>tuple</em><em>[</em><em>python:int</em><em>, </em><em>...</em><em>]</em>) – Number of upcoming distinct stages whose asynchronous
-unshards may be issued. <code class="docutils literal notranslate"><span class="pre">"full"</span></code> matches <code class="docutils literal notranslate"><span class="pre">max_active_stages</span></code>;
-<code class="docutils literal notranslate"><span class="pre">"auto"</span></code> uses <code class="docutils literal notranslate"><span class="pre">min(rank</span> <span class="pre">+</span> <span class="pre">2,</span> <span class="pre">max_active_stages)</span></code>; a tuple
-supplies one positive integer per pipeline rank.</p></li>
-<li><p><strong>defer_reduce_grad_wait</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, delay each FSDP
-<code class="docutils literal notranslate"><span class="pre">WAIT_REDUCE_GRAD</span></code> until before the next reduction or schedule
-end. Otherwise, each wait follows its <code class="docutils literal notranslate"><span class="pre">REDUCE_GRAD</span></code>. At most one
-reduction may be pending per pipeline rank.</p></li>
-<li><p><strong>max_outstanding_sends</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Maximum number of pending forward and backward
-send batches on each pipeline rank. <code class="docutils literal notranslate"><span class="pre">None</span></code> applies no hard limit.</p></li>
+<li><p><strong>max_active_stages</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 允许未分片参数保持驻留的本地 FSDP 阶段目标数量，必须为正数。原子复合操作可能短暂需要额外的阶段，最多为其自身大小减一。</p></li>
+<li><p><strong>unshard_lookahead</strong>（<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><em>Literal</em></a><em>[</em><em>'full'</em><em>, </em><em>'auto'</em><em>] </em><em>| </em><em>tuple</em><em>[</em><em>python:int</em><em>, </em><em>...</em><em>]</em>）– 可以提前发起异步取消分片的后续不同阶段的数量。<code class="docutils literal notranslate"><span class="pre">"full"</span></code> 与 <code class="docutils literal notranslate"><span class="pre">max_active_stages</span></code> 一致；<code class="docutils literal notranslate"><span class="pre">"auto"</span></code> 使用 <code class="docutils literal notranslate"><span class="pre">min(rank</span> <span class="pre">+</span> <span class="pre">2,</span> <span class="pre">max_active_stages)</span></code>；如果传入元组，则为每个流水线 rank 提供一个正整数。</p></li>
+<li><p><strong>defer_reduce_grad_wait</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>）– 如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，则将 FSDP 的每次 <code class="docutils literal notranslate"><span class="pre">WAIT_REDUCE_GRAD</span></code> 延迟到下一次归约或调度结束之前。否则，每次等待都紧跟在对应的 <code class="docutils literal notranslate"><span class="pre">REDUCE_GRAD</span></code> 之后。每个流水线 rank 最多只能有一个待完成的归约。</p></li>
+<li><p><strong>max_outstanding_sends</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>）– 每个流水线 rank 上待完成的前向和反向发送批次的最大数量。<code class="docutils literal notranslate"><span class="pre">None</span></code> 表示不设硬性限制。</p></li>
 </ul>
 </dd>
 </dl>
@@ -6859,19 +6631,10 @@ send batches on each pipeline rank. <code class="docutils literal notranslate"><
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>max_active_stages</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Positive target number of local FSDP stages whose
-unsharded parameters may remain resident. An atomic compound action may
-transiently require up to its size minus one additional stages.</p></li>
-<li><p><strong>unshard_lookahead</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><em>Literal</em></a><em>[</em><em>'full'</em><em>, </em><em>'auto'</em><em>] </em><em>| </em><em>tuple</em><em>[</em><em>python:int</em><em>, </em><em>...</em><em>]</em>) – Number of upcoming distinct stages whose asynchronous
-unshards may be issued. <code class="docutils literal notranslate"><span class="pre">"full"</span></code> matches <code class="docutils literal notranslate"><span class="pre">max_active_stages</span></code>;
-<code class="docutils literal notranslate"><span class="pre">"auto"</span></code> uses <code class="docutils literal notranslate"><span class="pre">min(rank</span> <span class="pre">+</span> <span class="pre">2,</span> <span class="pre">max_active_stages)</span></code>; a tuple
-supplies one positive integer per pipeline rank.</p></li>
-<li><p><strong>defer_reduce_grad_wait</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, delay each FSDP
-<code class="docutils literal notranslate"><span class="pre">WAIT_REDUCE_GRAD</span></code> until before the next reduction or schedule
-end. Otherwise, each wait follows its <code class="docutils literal notranslate"><span class="pre">REDUCE_GRAD</span></code>. At most one
-reduction may be pending per pipeline rank.</p></li>
-<li><p><strong>max_outstanding_sends</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Maximum number of pending forward and backward
-send batches on each pipeline rank. <code class="docutils literal notranslate"><span class="pre">None</span></code> applies no hard limit.</p></li>
+<li><p><strong>max_active_stages</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 允许未分片参数保持驻留的本地 FSDP 阶段目标数量，必须为正数。原子复合操作可能短暂需要额外的阶段，最多为其自身大小减一。</p></li>
+<li><p><strong>unshard_lookahead</strong>（<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><em>Literal</em></a><em>[</em><em>'full'</em><em>, </em><em>'auto'</em><em>] </em><em>| </em><em>tuple</em><em>[</em><em>python:int</em><em>, </em><em>...</em><em>]</em>）– 可以提前发起异步取消分片的后续不同阶段的数量。<code class="docutils literal notranslate"><span class="pre">"full"</span></code> 与 <code class="docutils literal notranslate"><span class="pre">max_active_stages</span></code> 一致；<code class="docutils literal notranslate"><span class="pre">"auto"</span></code> 使用 <code class="docutils literal notranslate"><span class="pre">min(rank</span> <span class="pre">+</span> <span class="pre">2,</span> <span class="pre">max_active_stages)</span></code>；如果传入元组，则为每个流水线 rank 提供一个正整数。</p></li>
+<li><p><strong>defer_reduce_grad_wait</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>）– 如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，则将 FSDP 的每次 <code class="docutils literal notranslate"><span class="pre">WAIT_REDUCE_GRAD</span></code> 延迟到下一次归约或调度结束之前。否则，每次等待都紧跟在对应的 <code class="docutils literal notranslate"><span class="pre">REDUCE_GRAD</span></code> 之后。每个流水线 rank 最多只能有一个待完成的归约。</p></li>
+<li><p><strong>max_outstanding_sends</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>）– 每个流水线 rank 上待完成的前向和反向发送批次的最大数量。<code class="docutils literal notranslate"><span class="pre">None</span></code> 表示不设硬性限制。</p></li>
 </ul>
 </dd>
 </dl>
@@ -6896,37 +6659,19 @@ send batches on each pipeline rank. <code class="docutils literal notranslate"><
 <li><p><strong>target</strong> (<em>Any</em><em>, </em><em>可选</em>) – 用于损失计算的整批目标值。当使用预切分输入时，请改通过 <code class="docutils literal notranslate"><span class="pre">target_mbs</span></code> 传递目标值。默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>。</p></li>
 <li><p><strong>losses</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>, </em><em>可选</em>) – 当该调度拥有最后一个阶段并且配置了 <code class="docutils literal notranslate"><span class="pre">loss_fn</span></code> 时，该可变列表会为每个微批次填充一个损失。默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>。</p></li>
 <li><p><strong>return_outputs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 是否在最后一个阶段合并并返回输出分块。默认值：<code class="docutils literal notranslate"><span class="pre">True</span></code>。</p></li>
-<li><p><strong>loss_kwargs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>, </em><em>可选</em>) – Keyword arguments passed unchanged
-to the configured <code class="docutils literal notranslate"><span class="pre">loss_fn</span></code> for every microbatch. Unlike
-<code class="docutils literal notranslate"><span class="pre">kwargs</span></code>, they are not split. Default: <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>loss_kwargs</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>, </em><em>可选</em>）– 在每个微批次中原样传给已配置的 <code class="docutils literal notranslate"><span class="pre">loss_fn</span></code> 的关键字参数。与 <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> 不同，这些参数不会被切分。默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>。</p></li>
 <li><p><strong>arg_mbs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>]</em><em>, </em><em>可选</em>) – 预切分的位置输入，每个微批次一个元组。默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>。</p></li>
 <li><p><strong>kwarg_mbs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>]</em><em>, </em><em>可选</em>) – 预切分的关键字输入，每个微批次一个字典。默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>。</p></li>
 <li><p><strong>target_mbs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>, </em><em>可选</em>) – 预切分的目标值，每个微批次一条记录。默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>。</p></li>
-<li><p><strong>loss_kwarg_mbs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>]</em><em>, </em><em>可选</em>) – Pre-split loss keyword
-arguments, one dict per microbatch, such as per-token tensors.
-Like the other pre-split inputs, pass targets through
-<code class="docutils literal notranslate"><span class="pre">target_mbs</span></code> with it. Microbatch <code class="docutils literal notranslate"><span class="pre">i</span></code> computes
-<code class="docutils literal notranslate"><span class="pre">loss_fn(output,</span> <span class="pre">target_mbs[i],</span> <span class="pre">**loss_kwargs,</span>
-<span class="pre">**loss_kwarg_mbs[i])</span></code>, so a key must not appear in both. While
-inferring stage metadata (on the first step by default), the
-schedule also calls <code class="docutils literal notranslate"><span class="pre">loss_fn</span></code> once with microbatch 0’s
-inputs, so <code class="docutils literal notranslate"><span class="pre">loss_fn</span></code> must not accumulate into objects passed
-this way. Default: <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
-<li><p><strong>finalize_gradients</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – Whether to reduce accumulated
-FSDP gradients and reshard FSDP parameters at the end of this
-call. If <code class="docutils literal notranslate"><span class="pre">False</span></code>, FSDP parameters stay unsharded, and a later
-call with <code class="docutils literal notranslate"><span class="pre">True</span></code> is required before reading <code class="docutils literal notranslate"><span class="pre">.grad</span></code>. With
-<code class="docutils literal notranslate"><span class="pre">scale_grads=True</span></code>, the final call divides by
-<code class="docutils literal notranslate"><span class="pre">n_microbatches</span></code> only. Divide by the number of accumulated
-calls separately if needed. This has no effect on non-FSDP
-stages. Default: <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
+<li><p><strong>loss_kwarg_mbs</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>]</em><em>, </em><em>可选</em>）– 预先切分的损失函数关键字参数，每个微批次一个字典，例如按词元提供的张量。与其他预先切分的输入一样，使用此参数时请通过 <code class="docutils literal notranslate"><span class="pre">target_mbs</span></code> 传入目标。微批次 <code class="docutils literal notranslate"><span class="pre">i</span></code> 计算的是 <code class="docutils literal notranslate"><span class="pre">loss_fn(output,</span> <span class="pre">target_mbs[i],</span> <span class="pre">**loss_kwargs,</span>
+<span class="pre">**loss_kwarg_mbs[i])</span></code>，因此同一个键不能同时出现在两者中。推断阶段元数据时（默认在第一步），调度器还会用微批次 0 的输入调用一次 <code class="docutils literal notranslate"><span class="pre">loss_fn</span></code>，因此 <code class="docutils literal notranslate"><span class="pre">loss_fn</span></code> 不得将值累加到以这种方式传入的对象中。默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>。</p></li>
+<li><p><strong>finalize_gradients</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>）– 是否在本次调用结束时归约累积的 FSDP 梯度并对 FSDP 参数重新分片。如果为 <code class="docutils literal notranslate"><span class="pre">False</span></code>，FSDP 参数将保持未分片状态，之后必须再以 <code class="docutils literal notranslate"><span class="pre">True</span></code> 调用一次，才能读取 <code class="docutils literal notranslate"><span class="pre">.grad</span></code>。设置 <code class="docutils literal notranslate"><span class="pre">scale_grads=True</span></code> 时，最终调用仅除以 <code class="docutils literal notranslate"><span class="pre">n_microbatches</span></code>。如有需要，请另行除以累积的调用次数。此选项对非 FSDP 阶段无效。默认值：<code class="docutils literal notranslate"><span class="pre">True</span></code>。</p></li>
 <li><p><strong>**kwargs</strong> (<em>Any</em>) – 第一流水线阶段的整批关键字输入。如果使用预切分的输入，请勿传递整批关键字输入。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
 <dd class="field-even"><p></p><dl class="simple">
-<dt>The merged output from the last stage when this rank</dt><dd><p>owns the last stage and <code class="docutils literal notranslate"><span class="pre">return_outputs=True</span></code>; otherwise
-<code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<dt>返回最后一个阶段合并后的输出，条件是当前 rank</dt><dd><p>拥有最后一个阶段且 <code class="docutils literal notranslate"><span class="pre">return_outputs=True</span></code>；否则返回 <code class="docutils literal notranslate"><span class="pre">None</span></code>。</p>
 </dd>
 </dl>
 
@@ -6936,9 +6681,7 @@ stages. Default: <code class="docutils literal notranslate"><span class="pre">Tr
 </dd>
 <dt class="field-even">异常<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – If backward computation is enabled and <code class="docutils literal notranslate"><span class="pre">step</span></code> is
-    called under <code class="docutils literal notranslate"><span class="pre">torch.no_grad()</span></code>. Use <code class="xref py py-meth docutils literal notranslate"><span class="pre">eval()</span></code> for
-    forward-only execution.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – 如果启用了反向计算且调用 <code class="docutils literal notranslate"><span class="pre">step</span></code> 时处于 <code class="docutils literal notranslate"><span class="pre">torch.no_grad()</span></code> 上下文中。仅执行前向传播时，请使用 <code class="xref py py-meth docutils literal notranslate"><span class="pre">eval()</span></code>。</p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – 如果预切分的微批次容器的类型不正确。</p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – 如果混合了整批和预切分的输入，或者预切分容器不是每个微批次对应一条记录。</p></li>
 </ul>
@@ -6979,37 +6722,19 @@ stages. Default: <code class="docutils literal notranslate"><span class="pre">Tr
 <li><p><strong>target</strong> (<em>Any</em><em>, </em><em>可选</em>) – 用于损失计算的整批目标值。当使用预切分输入时，请改通过 <code class="docutils literal notranslate"><span class="pre">target_mbs</span></code> 传递目标值。默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>。</p></li>
 <li><p><strong>losses</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>, </em><em>可选</em>) – 当该调度拥有最后一个阶段并且配置了 <code class="docutils literal notranslate"><span class="pre">loss_fn</span></code> 时，该可变列表会为每个微批次填充一个损失。默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>。</p></li>
 <li><p><strong>return_outputs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 是否在最后一个阶段合并并返回输出分块。默认值：<code class="docutils literal notranslate"><span class="pre">True</span></code>。</p></li>
-<li><p><strong>loss_kwargs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>, </em><em>可选</em>) – Keyword arguments passed unchanged
-to the configured <code class="docutils literal notranslate"><span class="pre">loss_fn</span></code> for every microbatch. Unlike
-<code class="docutils literal notranslate"><span class="pre">kwargs</span></code>, they are not split. Default: <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
+<li><p><strong>loss_kwargs</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>, </em><em>可选</em>）– 在每个微批次中原样传给已配置的 <code class="docutils literal notranslate"><span class="pre">loss_fn</span></code> 的关键字参数。与 <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> 不同，这些参数不会被切分。默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>。</p></li>
 <li><p><strong>arg_mbs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>]</em><em>, </em><em>可选</em>) – 预切分的位置输入，每个微批次一个元组。默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>。</p></li>
 <li><p><strong>kwarg_mbs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>]</em><em>, </em><em>可选</em>) – 预切分的关键字输入，每个微批次一个字典。默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>。</p></li>
 <li><p><strong>target_mbs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>, </em><em>可选</em>) – 预切分的目标值，每个微批次一条记录。默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>。</p></li>
-<li><p><strong>loss_kwarg_mbs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>]</em><em>, </em><em>可选</em>) – Pre-split loss keyword
-arguments, one dict per microbatch, such as per-token tensors.
-Like the other pre-split inputs, pass targets through
-<code class="docutils literal notranslate"><span class="pre">target_mbs</span></code> with it. Microbatch <code class="docutils literal notranslate"><span class="pre">i</span></code> computes
-<code class="docutils literal notranslate"><span class="pre">loss_fn(output,</span> <span class="pre">target_mbs[i],</span> <span class="pre">**loss_kwargs,</span>
-<span class="pre">**loss_kwarg_mbs[i])</span></code>, so a key must not appear in both. While
-inferring stage metadata (on the first step by default), the
-schedule also calls <code class="docutils literal notranslate"><span class="pre">loss_fn</span></code> once with microbatch 0’s
-inputs, so <code class="docutils literal notranslate"><span class="pre">loss_fn</span></code> must not accumulate into objects passed
-this way. Default: <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></li>
-<li><p><strong>finalize_gradients</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – Whether to reduce accumulated
-FSDP gradients and reshard FSDP parameters at the end of this
-call. If <code class="docutils literal notranslate"><span class="pre">False</span></code>, FSDP parameters stay unsharded, and a later
-call with <code class="docutils literal notranslate"><span class="pre">True</span></code> is required before reading <code class="docutils literal notranslate"><span class="pre">.grad</span></code>. With
-<code class="docutils literal notranslate"><span class="pre">scale_grads=True</span></code>, the final call divides by
-<code class="docutils literal notranslate"><span class="pre">n_microbatches</span></code> only. Divide by the number of accumulated
-calls separately if needed. This has no effect on non-FSDP
-stages. Default: <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
+<li><p><strong>loss_kwarg_mbs</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>]</em><em>, </em><em>可选</em>）– 预先切分的损失函数关键字参数，每个微批次一个字典，例如按词元提供的张量。与其他预先切分的输入一样，使用此参数时请通过 <code class="docutils literal notranslate"><span class="pre">target_mbs</span></code> 传入目标。微批次 <code class="docutils literal notranslate"><span class="pre">i</span></code> 计算的是 <code class="docutils literal notranslate"><span class="pre">loss_fn(output,</span> <span class="pre">target_mbs[i],</span> <span class="pre">**loss_kwargs,</span>
+<span class="pre">**loss_kwarg_mbs[i])</span></code>，因此同一个键不能同时出现在两者中。推断阶段元数据时（默认在第一步），调度器还会用微批次 0 的输入调用一次 <code class="docutils literal notranslate"><span class="pre">loss_fn</span></code>，因此 <code class="docutils literal notranslate"><span class="pre">loss_fn</span></code> 不得将值累加到以这种方式传入的对象中。默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>。</p></li>
+<li><p><strong>finalize_gradients</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>）– 是否在本次调用结束时归约累积的 FSDP 梯度并对 FSDP 参数重新分片。如果为 <code class="docutils literal notranslate"><span class="pre">False</span></code>，FSDP 参数将保持未分片状态，之后必须再以 <code class="docutils literal notranslate"><span class="pre">True</span></code> 调用一次，才能读取 <code class="docutils literal notranslate"><span class="pre">.grad</span></code>。设置 <code class="docutils literal notranslate"><span class="pre">scale_grads=True</span></code> 时，最终调用仅除以 <code class="docutils literal notranslate"><span class="pre">n_microbatches</span></code>。如有需要，请另行除以累积的调用次数。此选项对非 FSDP 阶段无效。默认值：<code class="docutils literal notranslate"><span class="pre">True</span></code>。</p></li>
 <li><p><strong>**kwargs</strong> (<em>Any</em>) – 当该 Rank 拥有第一个流水线阶段时的整批关键字根输入。如果使用预切分的输入，请勿传递关键字输入。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
 <dd class="field-even"><p></p><dl class="simple">
-<dt>The merged output from the last stage when this rank</dt><dd><p>owns the last stage and <code class="docutils literal notranslate"><span class="pre">return_outputs=True</span></code>; otherwise
-<code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
+<dt>返回最后一个阶段合并后的输出，条件是当前 rank</dt><dd><p>拥有最后一个阶段且 <code class="docutils literal notranslate"><span class="pre">return_outputs=True</span></code>；否则返回 <code class="docutils literal notranslate"><span class="pre">None</span></code>。</p>
 </dd>
 </dl>
 
@@ -7019,9 +6744,7 @@ stages. Default: <code class="docutils literal notranslate"><span class="pre">Tr
 </dd>
 <dt class="field-even">异常<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – If backward computation is enabled and <code class="docutils literal notranslate"><span class="pre">step</span></code> is
-    called under <code class="docutils literal notranslate"><span class="pre">torch.no_grad()</span></code>. Use <code class="xref py py-meth docutils literal notranslate"><span class="pre">eval()</span></code> for
-    forward-only execution.</p></li>
+<li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – 如果启用了反向计算且调用 <code class="docutils literal notranslate"><span class="pre">step</span></code> 时处于 <code class="docutils literal notranslate"><span class="pre">torch.no_grad()</span></code> 上下文中。仅执行前向传播时，请使用 <code class="xref py py-meth docutils literal notranslate"><span class="pre">eval()</span></code>。</p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#TypeError" title="(in Python v3.15)"><strong>TypeError</strong></a> – 如果预切分的微批次容器的类型不正确。</p></li>
 <li><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><strong>ValueError</strong></a> – 如果混合了整批和预切分的输入，或者预切分容器不是每个微批次对应一条记录。</p></li>
 </ul>

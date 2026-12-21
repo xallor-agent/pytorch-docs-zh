@@ -5833,13 +5833,8 @@ document.write(`
 </div>
 <p>嵌套张量允许在一个张量中包含不规则形状（ragged-shaped）的数据并对其进行操作。这些数据在底层以一种高效的打包（packed）表示形式进行存储，同时暴露出标准的 PyTorch 张量接口以用于执行操作。</p>
 <p>嵌套张量的一个常见应用是表示各个领域中存在的变长序列数据批次，例如不同的句子长度、图像大小以及音频/视频剪辑长度。传统上，此类数据的处理方式是将序列填充（padding）到批次中的最大长度，在填充后的形式上进行计算，随后再通过掩码（masking）来移除填充。这种方式效率低下且容易出错，而嵌套张量的存在就是为了解决这些问题。</p>
-<p>The API for calling operations on a nested tensor is no different from that of a regular
-<code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code>, allowing for seamless integration with existing models, with the main
-difference being <a class="reference internal" href="#construction"><span class="std std-ref">输入的构建</span></a>.</p>
-<p>As this is a prototype feature, the set of <a class="reference internal" href="#supported-operations"><span class="std std-ref">支持的操作</span></a> is
-limited, but growing. We welcome issues, feature requests, and contributions.
-More information on contributing can be found
-<a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/aten/src/ATen/native/nested/README.md">此 Readme</a>.</p>
+<p>在嵌套张量上调用操作的 API 与普通 <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code> 相同，因此可以直接集成到现有模型中，主要区别在于<a class="reference internal" href="#construction"><span class="std std-ref">输入的构建</span></a>。</p>
+<p>由于这是原型功能，目前<a class="reference internal" href="#supported-operations"><span class="std std-ref">支持的操作</span></a>还比较有限，但会逐渐增加。欢迎提交议题、提出功能需求或参与贡献。更多参与方式见<a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/aten/src/ATen/native/nested/README.md">此 Readme</a>。</p>
 </section>
 <section id="construction">
 <span id="id1"></span><h2>构造<a class="headerlink" href="#construction" title="Link to this heading">#</a></h2>
@@ -5951,11 +5946,7 @@ More information on contributing can be found
 <span class="go">RuntimeError: cannot call binary pointwise function add.Tensor with inputs of shapes (2, j2, 128) and (2, j3, 128)</span>
 </pre></div>
 </div>
-<p>In the above example, even though the conceptual shapes of the two NJTs are the same, they don’t
-share a reference to the same <code class="docutils literal notranslate"><span class="pre">offsets</span></code> tensor, so their shapes differ, and they are not
-compatible. We recognize that this behavior is unintuitive and are working hard to relax this
-restriction for the beta release of nested tensors. For a workaround, see the
-<a class="reference internal" href="#ragged-structure-incompatibility"><span class="std std-ref">问题排查</span></a> section of this document.</p>
+<p>在上面的示例中，两个 NJT 的形状在概念上相同，但它们引用的并非同一个 <code class="docutils literal notranslate"><span class="pre">offsets</span></code> 张量，因此实际形状不同，彼此不兼容。我们知道这种行为不符合直觉，正在努力争取在嵌套张量的测试版中放宽这一限制。变通方法见本文的“<a class="reference internal" href="#ragged-structure-incompatibility"><span class="std std-ref">问题排查</span></a>”一节。</p>
 <p>除了 <code class="docutils literal notranslate"><span class="pre">offsets</span></code> 元数据之外，NJT 还可以计算并缓存其组件的最小和最大序列长度，这对于调用特定的核函数（例如 SDPA）很有用。目前还没有用于访问这些信息的公共 API，但这一状况将在 Beta 版本中发生改变。</p>
 </section>
 <section id="supported-operations">
@@ -5963,8 +5954,7 @@ restriction for the beta release of nested tensors. For a workaround, see the
 <p>本节包含了一系列对您可能有所帮助的嵌套张量常见操作。这并不是一个详尽的列表，因为 PyTorch 中大约有几千个操作。虽然目前其中很大一部分已经支持嵌套张量，但实现完整支持是一项庞大的任务。嵌套张量的理想状态是完全支持非嵌套张量可用的所有 PyTorch 操作。为了帮助我们实现这一目标，请考虑：</p>
 <ul class="simple">
 <li><p>在<a class="reference external" href="https://github.com/pytorch/pytorch/issues/118107">此处</a>请求您用例所需的特定操作，以帮助我们排列优先级。</p></li>
-<li><p>Contributing! It’s not too hard to add nested tensor support for a given PyTorch op; see
-the <a class="reference internal" href="#contributions"><span class="std std-ref">贡献</span></a> section below for details.</p></li>
+<li><p>参与贡献！为某个 PyTorch 算子添加对嵌套张量的支持并不难，详见下文的“<a class="reference internal" href="#contributions"><span class="std std-ref">贡献</span></a>”一节。</p></li>
 </ul>
 <section id="viewing-nested-tensor-constituents">
 <h3>查看嵌套张量组件<a class="headerlink" href="#viewing-nested-tensor-constituents" title="Link to this heading">#</a></h3>
@@ -6051,15 +6041,7 @@ the <a class="reference internal" href="#contributions"><span class="std std-ref
 </section>
 <section id="attention-mechanisms">
 <h3>注意力机制<a class="headerlink" href="#attention-mechanisms" title="Link to this heading">#</a></h3>
-<p>As variable-length sequences are common inputs to attention mechanisms, nested tensors support
-important attention operators
-<a class="reference external" href="https://pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html">缩放点积注意力（SDPA）</a> and
-<a class="reference external" href="https://pytorch.org/docs/stable/nn.attention.flex_attention.html#module-torch.nn.attention.flex_attention">FlexAttention</a>.
-See
-<a class="reference external" href="https://pytorch.org/tutorials/intermediate/transformer_building_blocks.html#multiheadattention">此处</a>
-for usage examples of NJT with SDPA and
-<a class="reference external" href="https://pytorch.org/tutorials/intermediate/transformer_building_blocks.html#flexattention-njt">此处</a>
-for usage examples of NJT with FlexAttention.</p>
+<p>变长序列常用作注意力机制的输入，因此嵌套张量支持两个重要的注意力算子：<a class="reference external" href="https://pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html">缩放点积注意力（SDPA）</a> 和 <a class="reference external" href="https://pytorch.org/docs/stable/nn.attention.flex_attention.html#module-torch.nn.attention.flex_attention">FlexAttention</a>。NJT 与 SDPA 的用法示例见<a class="reference external" href="https://pytorch.org/tutorials/intermediate/transformer_building_blocks.html#multiheadattention">此处</a>，与 FlexAttention 的用法示例见<a class="reference external" href="https://pytorch.org/tutorials/intermediate/transformer_building_blocks.html#flexattention-njt">此处</a>。</p>
 </section>
 </section>
 <section id="usage-with-torch-compile">
@@ -6092,9 +6074,7 @@ performance gains are not outweighed by the overhead of python tensor subclasses
 <span class="go">torch.Size([2, j1, 3])</span>
 </pre></div>
 </div>
-<p>Note that NJTs support
-<a class="reference external" href="https://pytorch.org/docs/stable/torch.compiler_dynamic_shapes.html">动态形状</a>
-to avoid unnecessary recompiles with changing ragged structure.</p>
+<p>注意，NJT 支持<a class="reference external" href="https://pytorch.org/docs/stable/torch.compiler_dynamic_shapes.html">动态形状</a>，可以避免因不规则结构改变而导致的不必要的重新编译。</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">a</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">b</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">c</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
@@ -6119,10 +6099,7 @@ to avoid unnecessary recompiles with changing ragged structure.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>    <span class="ne">NotImplementedError</span><span class="p">:</span> <span class="n">aten</span><span class="o">.</span><span class="n">view_as_real</span><span class="o">.</span><span class="n">default</span>
 </pre></div>
 </div>
-<p>The error is straightforward; we haven’t gotten around to adding op support for this particular op
-yet. If you’d like, you can <a class="reference internal" href="#contributions"><span class="std std-ref">贡献</span></a> an implementation yourself OR simply
-<a class="reference external" href="https://github.com/pytorch/pytorch/issues/118107">请求</a> that we add support for this op
-in a future PyTorch release.</p>
+<p>错误的原因很简单：我们尚未为此算子添加支持。你可以亲自<a class="reference internal" href="#contributions"><span class="std std-ref">贡献</span></a>实现，也可以直接<a class="reference external" href="https://github.com/pytorch/pytorch/issues/118107">请求</a>我们在未来的 PyTorch 版本中添加对此算子的支持。</p>
 </section>
 <section id="ragged-structure-incompatibility">
 <span id="id5"></span><h3>不规则结构不兼容<a class="headerlink" href="#ragged-structure-incompatibility" title="Link to this heading">#</a></h3>
@@ -6161,9 +6138,7 @@ in a future PyTorch release.</p>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">torch</span><span class="o">.</span><span class="n">_dynamo</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">capture_scalar_outputs</span> <span class="o">=</span> <span class="kc">True</span>
 </pre></div>
 </div>
-<p>If, after setting these, you still see data-dependent operator errors, please file an issue with
-PyTorch. This area of <code class="docutils literal notranslate"><span class="pre">torch.compile()</span></code> is still in heavy development and certain aspects of
-NJT support may be incomplete.</p>
+<p>如果设置这些选项后仍遇到依赖数据的算子错误，请向 PyTorch 提交议题。<code class="docutils literal notranslate"><span class="pre">torch.compile()</span></code> 的这部分功能仍在积极开发中，对 NJT 的支持可能还不完整。</p>
 </section>
 </section>
 <section id="contributions">
@@ -6176,7 +6151,7 @@ NJT support may be incomplete.</p>
 <p>实现操作最常用的方法是将 NJT 解包为其底层组件，在底层的 <code class="docutils literal notranslate"><span class="pre">values</span></code> 缓冲区上重新分发该操作，并将相关的 NJT 元数据（包括 <code class="docutils literal notranslate"><span class="pre">offsets</span></code>）传播到新的输出 NJT。如果预期操作的输出形状与输入不同，则必须计算新的 <code class="docutils literal notranslate"><span class="pre">offsets</span></code> 等元数据。</p>
 <p>当在批次或不规则维度上应用操作时，这些技巧可以帮助快速获得可用的实现：</p>
 <ul class="simple">
-<li><p>For <em>非批次（non-batchwise）</em> operation, an <code class="docutils literal notranslate"><span class="pre">unbind()</span></code>-based fallback should work.</p></li>
+<li><p>对于<em>非批次（non-batchwise）</em>操作，基于 <code class="docutils literal notranslate"><span class="pre">unbind()</span></code> 的回退方案应当可行。</p></li>
 <li><p>对于在不规则维度上的操作，可以考虑将其转换为使用适当选择的填充值（该值不会对输出产生负面偏差影响）的填充稠密张量，运行该操作，然后转换回 NJT。在 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 内部，这些转换是可以融合的，以避免将填充的中间态实例化。</p></li>
 </ul>
 </section>
@@ -6185,13 +6160,12 @@ NJT support may be incomplete.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.nested.nested_tensor">
 <span class="sig-prename descclassname"><span class="pre">torch.nested.</span></span><span class="sig-name descname"><span class="pre">nested_tensor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tensor_list</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">layout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">requires_grad</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pin_memory</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nested/__init__.py#L209"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.nested.nested_tensor" title="Link to this definition">#</a></dt>
-<dd><p>Constructs a nested tensor with no autograd history (also known as a “leaf tensor”, see
-<a class="reference internal" href="notes/autograd.html#autograd-mechanics"><span class="std std-ref">Autograd 机制</span></a>) from <code class="xref py py-attr docutils literal notranslate"><span class="pre">tensor_list</span></code> a list of tensors.</p>
+<dd><p>构造一个没有自动求导历史的嵌套张量（也称为“叶子张量”，见<a class="reference internal" href="notes/autograd.html#autograd-mechanics"><span class="std std-ref">Autograd 机制</span></a>），其数据来自张量列表 <code class="xref py py-attr docutils literal notranslate"><span class="pre">tensor_list</span></code>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>tensor_list</strong> (<em>List</em><em>[</em><em>array_like</em><em>]</em>) – 张量列表，或任何可以传递给 torch.tensor 的对象，</p></li>
-<li><p><strong>dimensionality.</strong> (<em>where each element</em><em> of </em><em>the list has the same</em>) – </p></li>
+<li><p><strong>维数</strong>：<em>列表中每个元素</em><em>的维数</em><em>均须相同</em>。</p></li>
 </ul>
 </dd>
 <dt class="field-even">关键字参数<span class="colon">:</span></dt>
@@ -6236,15 +6210,9 @@ NJT support may be incomplete.</p>
 <li><p><strong>values</strong> (<a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a>) – 形状为 (sum_B(*), D_1, …, D_N) 的底层缓冲区。不规则维度被打包为单个维度，使用 offsets / lengths 元数据来区分不同的批次条目。</p></li>
 <li><p><strong>offsets</strong> (可选 <a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a>) – 进入不规则维度的偏移量，形状为 B + 1。</p></li>
 <li><p><strong>lengths</strong> (可选 <a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a>) – 批次条目的长度，形状为 B。</p></li>
-<li><p><strong>jagged_dim</strong> (<em>optional python:int</em>) – Indicates which dimension in values is the packed jagged
-dimension. Must be &gt;= 1 as the batch dimension (dim=0) cannot be ragged.
-If None, this is set to dim=1 (i.e. the dimension immediately following the batch dimension). Default: None</p></li>
-<li><p><strong>min_seqlen</strong> (<em>optional python:int</em>) – If set, uses the specified value as the cached minimum sequence
-length for the returned nested tensor. This can be a useful alternative to computing
-this value on-demand, possibly avoiding a GPU -&gt; CPU sync. Default: None</p></li>
-<li><p><strong>max_seqlen</strong> (<em>optional python:int</em>) – If set, uses the specified value as the cached maximum sequence
-length for the returned nested tensor. This can be a useful alternative to computing
-this value on-demand, possibly avoiding a GPU -&gt; CPU sync. Default: None</p></li>
+<li><p><strong>jagged_dim</strong>（<em>可选，python:int</em>）– 指定 values 中打包变长数据的维度。该值必须 &gt;= 1，因为批次维度（dim=0）不能是变长的。如果为 None，则设为 dim=1（即紧随批次维度的维度）。默认值：None。</p></li>
+<li><p><strong>min_seqlen</strong>（<em>可选，python:int</em>）– 若指定，则将此值缓存为返回的嵌套张量的最小序列长度。这样无需按需计算该值，可能避免一次 GPU -&gt; CPU 同步。默认值：None。</p></li>
+<li><p><strong>max_seqlen</strong>（<em>可选，python:int</em>）– 若指定，则将此值缓存为返回的嵌套张量的最大序列长度。这样无需按需计算该值，可能避免一次 GPU -&gt; CPU 同步。默认值：None。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
@@ -6290,8 +6258,7 @@ this value on-demand, possibly avoiding a GPU -&gt; CPU sync. Default: None</p><
 <p>如果提供了张量列表，则在构建嵌套张量的过程中总是会复制列表中的张量。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>ts</strong> (<a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em> 或 </em><em>List</em><em>[</em><a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em>] or </em><em>Tuple</em><em>[</em><a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em>]</em>) – a tensor to treat as a nested tensor OR a
-list / tuple of tensors with the same ndim</p>
+<dd class="field-odd"><p><strong>ts</strong>（<a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em> 或 </em><em>List</em><em>[</em><a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em>] 或</em><em>Tuple</em><em>[</em><a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em>]</em>）– 要视为嵌套张量的张量，或由 ndim 相同的张量组成的列表或元组。</p>
 </dd>
 <dt class="field-even">关键字参数<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
@@ -6376,9 +6343,7 @@ list / tuple of tensors with the same ndim</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.nested.masked_select">
 <span class="sig-prename descclassname"><span class="pre">torch.nested.</span></span><span class="sig-name descname"><span class="pre">masked_select</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mask</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nested/__init__.py#L469"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.nested.masked_select" title="Link to this definition">#</a></dt>
-<dd><p>Constructs a nested tensor given a strided tensor input and a strided mask, the resulting jagged layout nested tensor
-will have values retain values where the mask is equal to True. The dimensionality of the mask is preserved and is
-represented with the offsets, this is unlike <a class="reference internal" href="#torch.nested.masked_select" title="torch.nested.masked_select"><code class="xref py py-func docutils literal notranslate"><span class="pre">masked_select()</span></code></a> where the output is collapsed to a 1D tensor.</p>
+<dd><p>根据带步长的输入张量和掩码构造嵌套张量。所得张量采用变长布局，保留掩码为 True 的位置上的值。掩码的维度信息得以保留，并用偏移量表示。相比之下，<a class="reference internal" href="#torch.nested.masked_select" title="torch.nested.masked_select"><code class="xref py py-func docutils literal notranslate"><span class="pre">masked_select()</span></code></a> 会将输出压缩为 1D 张量。</p>
 <p>参数：tensor (<a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a>)：用于构建 jagged 布局嵌套张量的 strided 张量。mask (<a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a>)：应用到张量输入的 strided 掩码张量。</p>
 <p>示例：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">tensor</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>

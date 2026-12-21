@@ -5847,7 +5847,7 @@ document.write(`
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.backends.cpu.get_cpu_capability">
 <span class="sig-prename descclassname"><span class="pre">torch.backends.cpu.</span></span><span class="sig-name descname"><span class="pre">get_cpu_capability</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/backends/cpu/__init__.py#L9"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.backends.cpu.get_cpu_capability" title="Link to this definition">#</a></dt>
-<dd><p>以字符串形式返回 CPU 的架构能力限制。</p>
+<dd><p>以字符串形式返回 CPU 的能力。</p>
 <p>可能的值：- “DEFAULT” - “VSX” - “Z VECTOR” - “NO AVX” - “AVX2” - “AVX512” - “SVE256”</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
@@ -5998,7 +5998,7 @@ document.write(`
 <span class="sig-prename descclassname"><span class="pre">torch.backends.cuda.</span></span><span class="sig-name descname"><span class="pre">blas_workspace_size</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/backends/cuda/__init__.py#L380"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.backends.cuda.blas_workspace_size" title="Link to this definition">#</a></dt>
 <dd><p>查询或设置给定后端的 BLAS 工作区大小。</p>
 <p>便捷包装器，根据后端的不同分发给 <a class="reference internal" href="#torch.backends.cuda.cublas_workspace_size" title="torch.backends.cuda.cublas_workspace_size"><code class="xref py py-func docutils literal notranslate"><span class="pre">cublas_workspace_size()</span></code></a> 或 <a class="reference internal" href="#torch.backends.cuda.cublaslt_workspace_size" title="torch.backends.cuda.cublaslt_workspace_size"><code class="xref py py-func docutils literal notranslate"><span class="pre">cublaslt_workspace_size()</span></code></a>。</p>
-<p>当 <em>后端</em> 为 <code class="docutils literal notranslate"><span class="pre">None</span></code> 时，将使用当前的 <a class="reference internal" href="#torch.backends.cuda.preferred_blas_library" title="torch.backends.cuda.preferred_blas_library"><code class="xref py py-func docutils literal notranslate"><span class="pre">preferred_blas_library()</span></code></a>。<code class="docutils literal notranslate"><span class="pre">Default</span></code> 会被解析为平台的默认后端（NVIDIA 上的 cuBLAS，在受支持的 ROCm 架构上可能是 hipBLASLt）。</p>
+<p>当 <em>backend</em> 为 <code class="docutils literal notranslate"><span class="pre">None</span></code> 时，将使用当前的 <a class="reference internal" href="#torch.backends.cuda.preferred_blas_library" title="torch.backends.cuda.preferred_blas_library"><code class="xref py py-func docutils literal notranslate"><span class="pre">preferred_blas_library()</span></code></a>。<code class="docutils literal notranslate"><span class="pre">Default</span></code> 会被解析为平台的默认后端（NVIDIA 上的 cuBLAS，在受支持的 ROCm 架构上可能是 hipBLASLt）。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
 <p>在 CUDA 上通过 <code class="docutils literal notranslate"><span class="pre">TORCH_CUBLAS_WORKSPACE_CACHE=1</span></code> 启用工作区缓存后，<code class="docutils literal notranslate"><span class="pre">TORCH_CUBLASLT_UNIFIED_WORKSPACE</span></code> 控制是否以 cuBLAS 工作区大小为 cuBLASLt 工作区的上限，并实际复用同一块内存。在开源版 CUDA 构建中，启用缓存后默认使用统一工作区。</p>
@@ -6128,7 +6128,7 @@ document.write(`
 <p class="admonition-title">警告</p>
 <p>此标志处于 beta 阶段，可能会发生变化。</p>
 </div>
-<p>启用或禁用高效内存的缩放点积注意力。</p>
+<p>启用或禁用节省内存的缩放点积注意力。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -6140,7 +6140,7 @@ document.write(`
 <p class="admonition-title">警告</p>
 <p>此标志处于 beta 阶段，可能会发生变化。</p>
 </div>
-<p>返回是否启用了高效内存的缩放点积注意力。</p>
+<p>返回是否启用了节省内存的缩放点积注意力。</p>
 </dd></dl>
 
 <dl class="py function">
@@ -6246,7 +6246,7 @@ document.write(`
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>params</strong> (<a class="reference internal" href="#torch.backends.cuda.SDPAParams" title="torch.backends.cuda._SDPAParams"><em>_SDPAParams</em></a>) – SDPAParams 的实例，包含 query、key、value 张量，以及可选的 attention mask、dropout 率和一个表示该注意力是否为因果（causal）的标志。</p></li>
+<li><p><strong>params</strong> (<a class="reference internal" href="#torch.backends.cuda.SDPAParams" title="torch.backends.cuda._SDPAParams"><em>_SDPAParams</em></a>) – SDPAParams 的实例，包含 query、key、value 张量，以及可选的 注意力掩码、dropout 率和一个表示该注意力是否为因果（causal）的标志。</p></li>
 <li><p><strong>debug</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 是否使用 logging.warn 打印说明无法运行 FlashAttention 原因的调试信息。默认为 False。</p></li>
 </ul>
 </dd>
@@ -6270,7 +6270,7 @@ document.write(`
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>params</strong> (<a class="reference internal" href="#torch.backends.cuda.SDPAParams" title="torch.backends.cuda._SDPAParams"><em>_SDPAParams</em></a>) – SDPAParams 的实例，包含 query、key、value 张量，以及可选的 attention mask、dropout 率和一个表示该注意力是否为因果（causal）的标志。</p></li>
+<li><p><strong>params</strong> (<a class="reference internal" href="#torch.backends.cuda.SDPAParams" title="torch.backends.cuda._SDPAParams"><em>_SDPAParams</em></a>) – SDPAParams 的实例，包含 query、key、value 张量，以及可选的 注意力掩码、dropout 率和一个表示该注意力是否为因果（causal）的标志。</p></li>
 <li><p><strong>debug</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 是否使用 logging.warn 打印说明无法运行 efficient_attention 原因的信息。默认为 False。</p></li>
 </ul>
 </dd>
@@ -6294,7 +6294,7 @@ document.write(`
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>params</strong> (<a class="reference internal" href="#torch.backends.cuda.SDPAParams" title="torch.backends.cuda._SDPAParams"><em>_SDPAParams</em></a>) – SDPAParams 的实例，包含 query、key、value 张量，以及可选的 attention mask、dropout 率和一个表示该注意力是否为因果（causal）的标志。</p></li>
+<li><p><strong>params</strong> (<a class="reference internal" href="#torch.backends.cuda.SDPAParams" title="torch.backends.cuda._SDPAParams"><em>_SDPAParams</em></a>) – SDPAParams 的实例，包含 query、key、value 张量，以及可选的 注意力掩码、dropout 率和一个表示该注意力是否为因果（causal）的标志。</p></li>
 <li><p><strong>debug</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 是否使用 logging.warn 打印说明无法运行 cuDNN 注意力原因的信息。默认为 False。</p></li>
 </ul>
 </dd>
@@ -6318,7 +6318,7 @@ document.write(`
 <p class="admonition-title">警告</p>
 <p>此标志处于 beta 阶段，可能会发生变化。</p>
 </div>
-<p>此上下文管理器可用于临时启用或禁用缩放点积注意力的任意三种后端。退出上下文管理器后，这些标志的先前状态将被恢复。</p>
+<p>此上下文管理器可用于临时启用或禁用缩放点积注意力的三种后端中的任一种。退出上下文管理器后，这些标志的先前状态将被恢复。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -6365,7 +6365,7 @@ document.write(`
 <dl class="py attribute">
 <dt class="sig sig-object py" id="torch.backends.cudnn.benchmark_limit">
 <span class="sig-prename descclassname"><span class="pre">torch.backends.cudnn.</span></span><span class="sig-name descname"><span class="pre">benchmark_limit</span></span><a class="headerlink" href="#torch.backends.cudnn.benchmark_limit" title="Link to this definition">#</a></dt>
-<dd><p>一个 <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> 值，指定在 <cite>torch.backends.cudnn.benchmark</cite> 为 True 时要尝试的 cuDNN 卷积算法的最大数量。将 <cite>benchmark_limit</cite> 设置为零以尝试每种可用算法。请请注意，此设置仅影响通过 cuDNN v8 API 分发的卷积。</p>
+<dd><p>一个 <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a> 值，指定在 <cite>torch.backends.cudnn.benchmark</cite> 为 True 时要尝试的 cuDNN 卷积算法的最大数量。将 <cite>benchmark_limit</cite> 设置为零以尝试每种可用算法。请注意，此设置仅影响通过 cuDNN v8 API 分发的卷积。</p>
 </dd></dl>
 
 </section>
@@ -6618,7 +6618,7 @@ document.write(`
 <dt class="sig sig-object py" id="torch.backends.opt_einsum.is_available">
 <span class="sig-prename descclassname"><span class="pre">torch.backends.opt_einsum.</span></span><span class="sig-name descname"><span class="pre">is_available</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/backends/opt_einsum/__init__.py#L17"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.backends.opt_einsum.is_available" title="Link to this definition">#</a></dt>
 <dd><p>返回一个布尔值，指示 opt_einsum 当前是否可用。</p>
-<p>您必须安装 opt-einsum 才能让 torch 自动优化 einsum。要使 opt-einsum 可用，您可以将其与 torch 一起安装：<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">torch[opt-einsum]</span></code>，或者单独安装：<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">opt-einsum</span></code>。如果已安装该包，torch 将自动导入并相应地使用它。使用此函数可以检查 opt-einsum 是否已被 torch 正确安装和导入。</p>
+<p>您必须安装 opt-einsum 才能让 torch 自动优化 einsum。要使 opt-einsum 可用，您可以将其与 torch 一起安装：<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">torch[opt-einsum]</span></code>，或者单独安装：<code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">opt-einsum</span></code>。如果已安装该包，torch 将自动导入并相应地使用它。使用此函数可以检查是否已安装 opt-einsum，以及 torch 是否已正确导入它。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>

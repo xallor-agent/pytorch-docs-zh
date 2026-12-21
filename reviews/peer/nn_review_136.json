@@ -1,0 +1,454 @@
+{
+  "generated/torch.nn.modules.batchnorm.LazyBatchNorm2d.html": {
+    "decision": "pass",
+    "comment": "已明确 BatchNorm2d 从 input.size(1) 推断 num_features，延迟初始化的四项属性中也包括运行均值和方差；关闭跟踪后两种模式都用批统计量。",
+    "source_sha256": "3c4e9d13b03f60902fade527c0440d325fc966d86296debd39a616df463b4abe",
+    "target_sha256": "c7e500afda2c7af1181f90285c7d8ad87fc1e745a134c6df2459cef812bb3358"
+  },
+  "generated/torch.nn.modules.batchnorm.LazyBatchNorm3d.html": {
+    "decision": "pass",
+    "comment": "BatchNorm3d 所需特征数的推断位置正确。momentum 设为 None 时取累积平均、bias 仅在 affine 开启时生效，这两处限制都译出。",
+    "source_sha256": "814a9f398dd48c6a9bcf31c48a70b1574a0b7156d0aa244c1f75b2e2ef86fe21",
+    "target_sha256": "2a442ba9020f56e5c76a28a79b22c568daa2879af6bf6711b039c4e981a7b5a5"
+  },
+  "generated/torch.nn.modules.batchnorm.SyncBatchNorm.html": {
+    "decision": "pass",
+    "comment": "同步只发生在训练期间，默认覆盖全部进程，指定进程组后分别同步。转换方法对包含批归一化层的模型和本身就是该层的对象给出了不同的返回说明。",
+    "source_sha256": "7d073b3f37e38f000ac1752902e713821f8226fe00f7b36b4cd4ff6aab967772",
+    "target_sha256": "88b56079de1a4d825bd9e091794d53cd2e160fb1d6dd72e333ecd25ae6c73b11"
+  },
+  "generated/torch.nn.modules.channelshuffle.ChannelShuffle.html": {
+    "decision": "pass",
+    "comment": "通道先分成 g 组再重排，分组后的形状是中间形状，译文明确最终输出保持原张量形状。",
+    "source_sha256": "f853bac768fb315bc8dcacffcc4e194b4234b1e71df9c1608e7153fe4cd965c4",
+    "target_sha256": "b4a53cabdcd04e3f449cf61d83e94a5ae476eadbfffe423d7a5c16aaa84a40d5"
+  },
+  "generated/torch.nn.modules.container.ModuleDict.html": {
+    "decision": "pass",
+    "comment": "对照了 update 的两处顺序说明：保留新元素的插入顺序，合并无序映射则不保证其顺序；pop 删除键后返回对应模块。",
+    "source_sha256": "88e942f8e8995b0204233ba1155054ead9486099dd1217280e494c2edbfc3c89",
+    "target_sha256": "a0604ef2f17331c128b90107e6733d9ab821d168881593a20d5752fbfaf9bf81"
+  },
+  "generated/torch.nn.modules.container.ModuleList.html": {
+    "decision": "pass",
+    "comment": "列表索引和子模块注册均有说明。append 追加单个模块，extend 追加可迭代对象中的多个模块，insert 插在给定索引之前。",
+    "source_sha256": "c217318070e75daa6c8b745226c1de059a1b8f2e867279f559ec662f87ce00bb",
+    "target_sha256": "c63da4f846a9e29076315dc9511f53af3206182cd82cfd0f42c8a33483c714df"
+  },
+  "generated/torch.nn.modules.container.ParameterDict.html": {
+    "decision": "pass",
+    "comment": "构造、赋值及 update 中 Tensor 到 Parameter 的转换都已说明。缺键时 get 返回默认值，setdefault 还会插入该键，popitem 则取最后插入的一对。",
+    "source_sha256": "4cc8d3898ed4689d1042bb2902659463adb70ec535223a6f127954dc4d59a383",
+    "target_sha256": "0d3c32b4ab6c341b8dae39bf8e0c34b750f592697a6ec005c94aaa0ffdcb8c59"
+  },
+  "generated/torch.nn.modules.container.ParameterList.html": {
+    "decision": "pass",
+    "comment": "构造参数 parameters 说明的是由待加入元素组成的可迭代对象，extend 的 values 也明确追加的是其中各值，能与 append 追加单个值区分。",
+    "source_sha256": "9f6e91b85e0c50951eba0f4acd8b3a5d5cabf9795a4bc1eecf811b1481a4f1c7",
+    "target_sha256": "59c8c476a15bf88893f906028413d6a54bf250692a1cd4a1a682f772e1cc1686",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "parameters 的“要添加到列表中的可迭代对象”和 extend 的“要追加的可迭代值”都混淆了容器与元素。建议分别译为“由要加入列表的元素组成的可迭代对象”和“由要追加的值组成的可迭代对象”。",
+      "source_sha256": "9f6e91b85e0c50951eba0f4acd8b3a5d5cabf9795a4bc1eecf811b1481a4f1c7",
+      "target_sha256": "2adf0df89bd1976a6784805c704d88e5cb26007dec896863658adb1fce99f762",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.container.Sequential.html": {
+    "decision": "pass",
+    "comment": "forward 将前一模块的输出交给下一模块，最后返回末尾模块的结果。与 ModuleList 只存储模块的区别、整体变换作用于各子模块的含义均清楚。",
+    "source_sha256": "689514915fb59daa6c6af503c2d13881c5f6e5b6ecbc76963448d6eca5d360c2",
+    "target_sha256": "ae25443a25bcecf844c35b5083c62e2945b03f4f7e3f429d4612961441948db7"
+  },
+  "generated/torch.nn.modules.conv.Conv1d.html": {
+    "decision": "pass",
+    "comment": "groups 现在表示输入与输出通道的连接分组数，与两组结果拼接的示例相符。valid 不填充，same 保持形状且仅支持步长 1。",
+    "source_sha256": "171157bb0d55f227b5c76ab08d055d6efda25d5e822ab153a25f8b4d002f49fc",
+    "target_sha256": "a5d8529c0369d3c7d09c0f9942f6bbfa5735e449bfc75aacef30a998f850c757",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "groups=2 的示例说明是两组并行连接，参数栏“阻塞连接数”应改为“输入与输出通道之间的连接分组数”。same 模式的 other than 1 应译为“仅支持步幅为 1”，不能只排除大于 1 的值。",
+      "source_sha256": "171157bb0d55f227b5c76ab08d055d6efda25d5e822ab153a25f8b4d002f49fc",
+      "target_sha256": "b20cfd8f19fed0b38fd2bc13dd29b81d562c75f46b5aa8b37dea40908f381623",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.conv.Conv2d.html": {
+    "decision": "pass",
+    "comment": "二维卷积的连接分组数与通道分组示例一致；same 模式的步长限定已准确译为仅支持 1，和高、宽两维的参数说明不冲突。",
+    "source_sha256": "6e417da8a36b045ca1be6b8eec0e1b4838469b1fe5c77b837deaf49891b099ed",
+    "target_sha256": "6cbc890c2256b4bb9c4bfec0342a2f21a9c5a072108786e40dba882984d7c983",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "高、宽二元组的对应顺序正确，但 groups 统计连接分组而非“阻塞连接数”。另请将 same 填充的步幅限制从“不支持……大于 1”改为“仅支持步幅为 1”。",
+      "source_sha256": "6e417da8a36b045ca1be6b8eec0e1b4838469b1fe5c77b837deaf49891b099ed",
+      "target_sha256": "6fd9afc63f8405287f5ee61d804bca58ea0e14309b9bea2ff05a55d259d70ff1",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.conv.Conv3d.html": {
+    "decision": "pass",
+    "comment": "对照三维卷积六面填充的说明，same 模式已明确要求步长为 1。groups 的默认值 1 表示所有通道间的连接属于同一组。",
+    "source_sha256": "24e8e580c831d5030f06bd9ab09384d589b83328ff9a42452ae0d528c4ae4c33",
+    "target_sha256": "d9980ac481a0273a61a3f408014e935484310b7c614d656e05fe4c335e3808a6",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "深、高、宽和六面填充译对了。groups 应说明输入与输出通道间的连接分为几组；“阻塞连接数”会被理解为断开的连接数。same 模式仅支持步幅为 1，原文排除的是所有其他值。",
+      "source_sha256": "24e8e580c831d5030f06bd9ab09384d589b83328ff9a42452ae0d528c4ae4c33",
+      "target_sha256": "31a5e234c039ad385fd3675124b409abb676a4d195a7edcfeadf37f0787e176f",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.conv.ConvTranspose1d.html": {
+    "decision": "pass",
+    "comment": "一维转置卷积的 groups 已按通道间连接分组解释；两组时各处理一半输入通道，输出尺寸单侧增量则由 output_padding 指定。",
+    "source_sha256": "ad435d7722fcfc481fc27927a6de669401807b650e24ed8eba37d37a1a7228f0",
+    "target_sha256": "34b5cfcf94c648807798314641f08b65c20c619ee0876cb48a3ea2e5f1ae5ca4",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "output_padding 仅用于计算输出形状、不实际补零，已准确译出。groups=1 时所有通道相连，参数说明的“阻塞连接数”与此不符，应改为“输入通道与输出通道之间的连接分组数”。",
+      "source_sha256": "ad435d7722fcfc481fc27927a6de669401807b650e24ed8eba37d37a1a7228f0",
+      "target_sha256": "44943de03a1b2159a307e61b71ffc3923377abe522f718b62e969a8ee14928c7",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.conv.ConvTranspose2d.html": {
+    "decision": "pass",
+    "comment": "groups=2 所对应的两路并行卷积和“连接分组数”含义一致；output_padding 增加的是输出各维一侧的尺寸，与输入元素间插零有别。",
+    "source_sha256": "bf3d1a67921392e282c36527aa9ccb88384d6ade00633ba5beda42378db31598",
+    "target_sha256": "c7bac69d0594fb88ad5f21c0216913fab47c9cd653141285759324f540fc58c5",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "步幅大于 1 时先在输入元素间插零，与 output_padding 不在输出上补零的区别清楚。但 groups=2 表示并排的两组卷积，参数栏应将“阻塞连接数”改为“连接分组数”。",
+      "source_sha256": "bf3d1a67921392e282c36527aa9ccb88384d6ade00633ba5beda42378db31598",
+      "target_sha256": "26772c16d262bbc0a3e67b3b2e642c9083e230a4f0cdbee0b451ddbf6edaf8ed",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.conv.ConvTranspose3d.html": {
+    "decision": "pass",
+    "comment": "groups 现指输入通道与输出通道之间的连接分组数，与按组使用滤波器的说明吻合。三维输出各维的单侧增量仍归于 output_padding。",
+    "source_sha256": "e22f42485368c602b5a1a682840833b47401cca5713c0fe4731f243aa0a311c3",
+    "target_sha256": "20efa2b083b6275484db8cd8da29bb28cb8a24f71c5021a38d2f3d65abe2677c",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "逐元素相乘后累加各输入特征平面输出的说明无误。groups 等于输入通道数时每个通道各用一组滤波器，因此参数义是通道连接的分组数，而非“阻塞连接数”。",
+      "source_sha256": "e22f42485368c602b5a1a682840833b47401cca5713c0fe4731f243aa0a311c3",
+      "target_sha256": "79c69155d2c76444b33fd25a476f08b70331f611434d49d75cb690a859ea1b9d",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.conv.LazyConv1d.html": {
+    "decision": "pass",
+    "comment": "in_channels 依据 input.size(1) 推断；groups 是另外指定的输入与输出通道间的连接分组数，默认分为一组。",
+    "source_sha256": "618ac5a34e653ea144681dfe563eeb886297daf5ded1e44b8d7b799f9f4b39cd",
+    "target_sha256": "569bdb5b55bddefc0d6e788ea6bb453e2faf18489608009a827a276fe3303a61",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "一维卷积从 input.size(1) 推断输入通道数，weight、bias 延迟初始化，均译对。groups 的 blocked 指分组连接，“阻塞连接数”应改为“输入通道与输出通道之间的连接分组数”。",
+      "source_sha256": "618ac5a34e653ea144681dfe563eeb886297daf5ded1e44b8d7b799f9f4b39cd",
+      "target_sha256": "35fbf9cb1bfd2a8f0bdbc41a9b6e2adf69b7d8569d820f617d23ed9b00aa1d8c",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.conv.LazyConv2d.html": {
+    "decision": "pass",
+    "comment": "二维卷积的输入通道由首个输入推断，weight 和 bias 延迟初始化；groups 已准确说明连接分组数，与产生的输出通道数区分清楚。",
+    "source_sha256": "f90d0f12b7d04154f4d3ac60f0cea7be7df71377c0896bdd6fcdfd371055953f",
+    "target_sha256": "7c6f2398195992829b016cde31d5d5afa998b465a19f12384a88fe9c037d9a32",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "已区分根据输入推断的 in_channels 和用户指定的 out_channels。groups 参数将通道连接的分组数误作“阻塞连接数”，应译为“输入通道与输出通道之间的连接分组数”。",
+      "source_sha256": "f90d0f12b7d04154f4d3ac60f0cea7be7df71377c0896bdd6fcdfd371055953f",
+      "target_sha256": "2a865a6ed832d25b0893f1f7f61c7075bc36d751770273cf58cec9c0b0af1fbb",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.conv.LazyConv3d.html": {
+    "decision": "pass",
+    "comment": "三维卷积参数表将 groups 解释为通道间连接的分组数，默认值为 1；延迟初始化属性仍明确列为 weight 与 bias。",
+    "source_sha256": "438477257cbf02147e254b1d52645377ea7d85a150c9324ae0d08465cfca2645",
+    "target_sha256": "00d1b45abc8619dcefe850dfb839235580f8003a727e73d0d76e1247565ecf3a",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "Conv3d 的延迟初始化对象和 dilation 所指的核元素间距正确。groups 说明需改为“输入与输出通道之间的连接分组数”，当前“阻塞连接数”误解了 blocked。",
+      "source_sha256": "438477257cbf02147e254b1d52645377ea7d85a150c9324ae0d08465cfca2645",
+      "target_sha256": "ced09228c6fb20122f749ff4a741f8d84abaa1b952aa04b7d9bc0f01c17dfe1d",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.conv.LazyConvTranspose1d.html": {
+    "decision": "pass",
+    "comment": "从 input.size(1) 推断的是 ConvTranspose1d 的输入通道数。连接分组数和输出形状单侧增加的大小分别对应 groups 和 output_padding。",
+    "source_sha256": "23a2b400ba7494e7552dc7adbc014323a951b88713a5c2a2497dfa0159616ee5",
+    "target_sha256": "f9d0503e40f02e755dfff137f0c4eb3ab9298d8f9938c70123559374e4d8a35b",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "输入两侧的零填充与输出单侧的额外尺寸译得清楚；groups 并非被阻塞的连接条数，建议改译为“输入通道与输出通道之间的连接分组数”。",
+      "source_sha256": "23a2b400ba7494e7552dc7adbc014323a951b88713a5c2a2497dfa0159616ee5",
+      "target_sha256": "2eb4b713e825b834d6cffc1b25ce52823c76497e0505dcf5b92f3d1e422120c7",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.conv.LazyConvTranspose2d.html": {
+    "decision": "pass",
+    "comment": "二维转置卷积中 groups 指输入与输出通道连接分为几组，默认 1；各输出维度一侧额外增加的尺寸单列在 output_padding 下。",
+    "source_sha256": "f6a1107b1616f44d51c9215a2d4af59109522bb0399c246f9d67fbe1e14ac0dc",
+    "target_sha256": "29c8bd4efe27abb451943f20b888755f7ca960ebc369be02cf66e24f1c05b42b",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "output_padding 对输出各维的一侧生效，输入通道数由 input.size(1) 推断。参数栏的“阻塞连接数”易误解为禁止的连接数，groups 应表述为通道间连接的分组数。",
+      "source_sha256": "f6a1107b1616f44d51c9215a2d4af59109522bb0399c246f9d67fbe1e14ac0dc",
+      "target_sha256": "4d8be79b231f67ca323c5e491611d82f75ab9fa4536858560b02d82294911a18",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.conv.LazyConvTranspose3d.html": {
+    "decision": "pass",
+    "comment": "ConvTranspose3d 的 weight 和 bias 在延迟初始化时确定，groups 现在正确描述通道间连接分组，与三维空间中的填充量无关。",
+    "source_sha256": "9dff108c80e9d40d27302c070c8715a658ab59c3dbfaadb14e1fd734729f8f51",
+    "target_sha256": "58c1105ce673c9dd3bebcb8b5438b1ff871a8ecc48b7a4230e417a1291c55227",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "三维转置卷积中每个输入维度两侧的填充量和延迟初始化的两个属性均一致。需把 groups 所指的连接分组数从误译“阻塞连接数”改回。",
+      "source_sha256": "9dff108c80e9d40d27302c070c8715a658ab59c3dbfaadb14e1fd734729f8f51",
+      "target_sha256": "d9ab463626998791c6689edb13c4c30de1066bf701df548588e144403a9ab044",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.distance.CosineSimilarity.html": {
+    "decision": "pass",
+    "comment": "第二个输入须与 x1 同阶，dim 处大小相同，只有其余维度要求可广播。译文将这些条件与 eps 的防除零作用都表达清楚。",
+    "source_sha256": "084ab4c11d7e2903ddfc40f3f9318afd4dc8a295ed33c114b6ddc853ae2d4fa6",
+    "target_sha256": "3b623428fd04974cc2695e6f2cbedc6ff8a02f315cf226c4ec52e2569bacecc8"
+  },
+  "generated/torch.nn.modules.distance.PairwiseDistance.html": {
+    "decision": "pass",
+    "comment": "形状栏已用“输入1”“输入2”对应两组向量，N 和 D 的说明分别为批次维度和向量维度，第二个输入与第一个形状相同。",
+    "source_sha256": "6ecb8c8b1b85d7c246875e28752c627ac950d9026629be1dd7040f259e4ad560",
+    "target_sha256": "d6239e54492c24ccd2c292def2cdad15a50695820bf98b630789f225642600fa",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "形状栏首项仍为 Input1，与后面的“输入2”不一致；N = batch dimension 和 D = vector dimension 中的维度说明也未译。建议保留 N、D 和标记，译作“输入1”及“N = 批次维度”“D = 向量维度”。",
+      "source_sha256": "6ecb8c8b1b85d7c246875e28752c627ac950d9026629be1dd7040f259e4ad560",
+      "target_sha256": "3bc693da3ba59a04e5ce3e78c07432767493f2f8903ce58227655d1dba5a7f38",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.dropout.AlphaDropout.html": {
+    "decision": "pass",
+    "comment": "训练时每次前向调用重新随机选择要屏蔽的元素，缩放和平移保持零均值、单位标准差；评估时为恒等映射。与 SELU 配合使用的说明也保留了。",
+    "source_sha256": "782e018cc64d1efdb382e2418868542d0f56e950cbd9c3029b738ba2b219b572",
+    "target_sha256": "9444ae8f10396051e81324436440dbdcac80bf47827a039ce09c1a0edf071618"
+  },
+  "generated/torch.nn.modules.dropout.Dropout1d.html": {
+    "decision": "pass",
+    "comment": "一维通道在每次前向调用时按概率 p 独立清零；文献段说的是像素强相关时独立同分布 dropout 无法正则化激活值，只会降低有效学习率，条件关系已译清。",
+    "source_sha256": "9d6ec055cee10640189088ed48d1ce210ea34a57778777d56398450af14c0cdf",
+    "target_sha256": "1ac86d32cd180774291c0b4d545e8688e0d034e6c4e500dcfc7042c03c712dc4",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "一维特征图按通道独立清零的说明准确。相邻像素强相关时，普通独立同分布 dropout 不起正则化作用，只会降低有效学习率；“否则”误将后一结果置于相反条件下，应改为“而只会”。",
+      "source_sha256": "9d6ec055cee10640189088ed48d1ce210ea34a57778777d56398450af14c0cdf",
+      "target_sha256": "2cce20d85cdfcbe32923f00ad84f02968f839abaef1229142d1268df904fe5f0",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.dropout.Dropout2d.html": {
+    "decision": "pass",
+    "comment": "独立同分布 dropout 仅降低有效学习率的结论已置于像素强相关这一前提下。3D 输入当前按一维通道处理和未来按无批次输入处理的区别明确。",
+    "source_sha256": "222d8fc58cf35c366e19509486939f348fe948b340a64d3ed821950022da29cf",
+    "target_sha256": "4019ecbf7e0e0ac7050c6f1bf9a8ee321d33147661f40e3fdd8648d927b251ae",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "关于 3D 输入当前按一维通道处理、未来视为无批次输入的警告完整。但文献段“否则只会导致有效的学习率降低”误设了另一条件，宜译为“无法对激活值起到正则化作用，只会降低有效学习率”。",
+      "source_sha256": "222d8fc58cf35c366e19509486939f348fe948b340a64d3ed821950022da29cf",
+      "target_sha256": "0a0871fce9196de3afa3e4c9615d74dc306349889bf03e91809ae650fefd8e75",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.dropout.Dropout3d.html": {
+    "decision": "pass",
+    "comment": "三维特征图的通道独立清零；文献段已将常规 dropout 不起正则化作用、只会降低有效学习率这两项后果都归在相邻像素强相关的情形下。",
+    "source_sha256": "7a462b5a4269fa3a5ed90c882a31e5f1c691471ebd9ff55a273fae5db4fffa52",
+    "target_sha256": "b67558866c74261dfa899659ca063b9aa9df93929bbf88c6546cee5963f03787",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "第 i 个样本的第 j 个三维通道与公式对应。强相关条件下独立同分布 dropout 的两项后果属于同一情形，需将“否则只会导致有效的学习率降低”改为“只会降低有效学习率”。",
+      "source_sha256": "7a462b5a4269fa3a5ed90c882a31e5f1c691471ebd9ff55a273fae5db4fffa52",
+      "target_sha256": "e4b80940da8b07c3ac112880438ae90ce93ddef5421332a2828fa1798b9f7b69",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.dropout.FeatureAlphaDropout.html": {
+    "decision": "pass",
+    "comment": "每次前向传播对每个样本独立屏蔽各元素，随后缩放和平移以保持零均值、单位方差。强相关条件下独立同分布 dropout 的效果也已译准。",
+    "source_sha256": "886d0d5a8530f078a0dc686a5e26fa5f5ee9e3c733162e31190f861ba761411c",
+    "target_sha256": "63ea60b5af74ff7cd8a2f1fba65f823b8f423402122bb67bfac6977bbdb6a410",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "SELU 负饱和值与普通置零已区分。但“每个元素……对每个样本进行独立掩码”颠倒了施受关系，应为“对每个样本，均以概率 p 独立屏蔽各元素”。相邻像素强相关段的“否则”应改为“而”，两项后果同属这一条件。",
+      "source_sha256": "886d0d5a8530f078a0dc686a5e26fa5f5ee9e3c733162e31190f861ba761411c",
+      "target_sha256": "2facde00b8aa67224c3686e43d126b565f6265755df202c929a90ced8391c4e0",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.flatten.Flatten.html": {
+    "decision": "pass",
+    "comment": "展平范围包括 start_dim 与 end_dim，默认从维度 1 到最后一维。输出形状中的乘积对应连续区间，前后可以没有其他维度。",
+    "source_sha256": "19ba0b3ee836d4af5f72909a0c741e19772dcd3a28f91bd06a5202829311e482",
+    "target_sha256": "62f2231360e6368e53db0c2e5bf841ea70865d4564287effdc35b3e6bb5c0734"
+  },
+  "generated/torch.nn.modules.flatten.Unflatten.html": {
+    "decision": "pass",
+    "comment": "dim 标识待反展平的维度，unflattened_size 指展开后的形状。两处参数说明和输出公式一致，新各维大小的乘积等于原维度大小。",
+    "source_sha256": "947fcecd2e609b65f9d49de9da361cb95c4ef9221c86671d22fc4c4462c2ab64",
+    "target_sha256": "a5c832e3e169a849577b6442ecf775097c5849b53a76f7904c324862b354c75c",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "正文“恢复展平”和 dim 参数“要恢复展平的维度”容易理解成重新展平。原文是把一个维度拆为指定形状的多个维度，建议统一用“反展平”或“将指定维度展开为所需形状”。",
+      "source_sha256": "947fcecd2e609b65f9d49de9da361cb95c4ef9221c86671d22fc4c4462c2ab64",
+      "target_sha256": "2b40042758cac65630ac2546e62377884b8637427b1dad81ad1a76b120f0932c",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.fold.Fold.html": {
+    "decision": "pass",
+    "comment": "局部块合并为大张量时，只有覆盖同一位置的块在该位置的值相加。每维两侧各补 padding 个零；互逆关系已注明 divisor 无零元素且相差固定除数因子。",
+    "source_sha256": "5729e0ed4b862300aea68403d234124f56a3754477d843ad0b88e6804eb97cfb",
+    "target_sha256": "27439f8db9a564d4470ff4ea4222d5da1a62b9963160e5be31a17f0c0f9db54f",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "“大的包含 Tensor”应为“容纳这些块的大张量”。重叠处只累加各块在该位置的值，不能写成“所有包含块中的所有值求和”。padding 是每维两侧各补 padding 个零。互逆条件中的 up to constant divisor 漏译，可译“相差一个固定的除数因子”。",
+      "source_sha256": "5729e0ed4b862300aea68403d234124f56a3754477d843ad0b88e6804eb97cfb",
+      "target_sha256": "7e88ce8a5f4aaf9a04f7e51229eda73655021cb7b0aafed11c28e7892233f0af",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.fold.Unfold.html": {
+    "decision": "pass",
+    "comment": "每个滑动块复制后展平为一列，与 Fold 对重叠位置求和区分清楚。补零数量明确为每维每侧 padding 个；还原时所差的固定除数因子已译出。",
+    "source_sha256": "3d3d255f3e22b202f25251a20d2925a9e604536b3e9d84b10da4507cecefec0b",
+    "target_sha256": "9ed95e922b857e8017f5e478b09ed2a0f843022a5f5922d551991e375cee73cb",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "每块展平为输出的一列已译清楚。padding 一段把“每个维度两侧各补 padding 个零”错写成“padding 个点两侧”；Fold 说明应为“将所有覆盖该位置的块在该位置的值相加”。互逆关系的 up to constant divisor 应译为“相差一个固定的除数因子”。",
+      "source_sha256": "3d3d255f3e22b202f25251a20d2925a9e604536b3e9d84b10da4507cecefec0b",
+      "target_sha256": "d26ec790700206ef909f8897e636fcd5a59d05bafae47470d88f635fcbae7eb5",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.instancenorm.InstanceNorm1d.html": {
+    "decision": "pass",
+    "comment": "无批次的二维输入和有批次的三维输入区分正确。逐样本按维度计算统计量、采用有偏方差估计及与 LayerNorm 的仿射变换差异均符合原文。",
+    "source_sha256": "844ea08d59b4d04c08dddfe0774df987ac5d5c076a81236579581f26153b5577",
+    "target_sha256": "929af41d96b747793f452459fa8844d1b48257bb9f0a63f80a332c950553ade1"
+  },
+  "generated/torch.nn.modules.instancenorm.InstanceNorm2d.html": {
+    "decision": "pass",
+    "comment": "momentum 注释现明确更新的是运行统计量；公式中的已有估计和新观测值分别对应正确，也说明了它与优化器动量的区别。",
+    "source_sha256": "3c947174c4404a8ab5a3fd71dcaa01ebdf2a28539500c0b441185d6ec5ac49ab",
+    "target_sha256": "e8d7bac920e34b4eb4f67e7318392b8e51ccff60ae613f16f63cdcc4e2ab5a40",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "RGB 图像逐通道归一化与整样本的 LayerNorm 区别准确。momentum 注释中的 running statistics 被译成“运行状态”，此处更新的是均值和方差的运行统计量，宜改为“运行统计量”。",
+      "source_sha256": "3c947174c4404a8ab5a3fd71dcaa01ebdf2a28539500c0b441185d6ec5ac49ab",
+      "target_sha256": "8cafe0903ced88f63f5acadf894ae68887cad0d2c291f1770d1c46424f122240",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.instancenorm.InstanceNorm3d.html": {
+    "decision": "pass",
+    "comment": "五维输入由三维样本附加通道及批次维度组成。译文准确交代默认训练和评估都使用实例统计量，开启跟踪后才在评估时使用训练期间的运行估计。",
+    "source_sha256": "19c40d0f3f5d51d0061ff5f755c9029792f6359593b4026e1f90d06d975c1d93",
+    "target_sha256": "721950877717830cccf1d202ef767690d50052aacf2c0b8f2a219a50f46562e2"
+  },
+  "generated/torch.nn.modules.instancenorm.LazyInstanceNorm1d.html": {
+    "decision": "pass",
+    "comment": "从 input.size(1) 推断 InstanceNorm1d 的特征数，weight、bias 和两个统计量均列作延迟初始化项。带或不带批次维度的两种输入均保持原形状。",
+    "source_sha256": "695d0f89a19b1b1098d25c4d477bdc00ba6f8ba8235d9941274243ab234944f8",
+    "target_sha256": "9a7213e7ea4513c88035f577bfff972f7c820a835b0d02e89863d9ab59e30fb6"
+  },
+  "generated/torch.nn.modules.instancenorm.LazyInstanceNorm2d.html": {
+    "decision": "pass",
+    "comment": "InstanceNorm2d 的通道数 C 对应两种输入形状中的通道维。仿射参数默认关闭，开启后的初始化方式与批归一化相同，bias 的生效条件也已说明。",
+    "source_sha256": "ea620018c1b1418787a2a55b73522b532dfdbaac63e7eaa227a828c1547c215f",
+    "target_sha256": "a50bc1961116c39c0a02e7d582308ba9d3d34ecc7b01bb6bdf12f5c27c40672a"
+  },
+  "generated/torch.nn.modules.instancenorm.LazyInstanceNorm3d.html": {
+    "decision": "pass",
+    "comment": "延迟推断的是 InstanceNorm3d 的 num_features，运行均值和方差也列入延迟初始化属性；跟踪开关默认关闭，输出保留包括深度在内的各维度。",
+    "source_sha256": "d402b6e77fcfcacf005f10d578a9f1e7ad393c756519286c09f71994acd08a9f",
+    "target_sha256": "a90cfb270381a1358eab4e6848d0222b2b44514df6ba7f2935f84f24cf93b839"
+  },
+  "generated/torch.nn.modules.lazy.LazyModuleMixin.html": {
+    "decision": "pass",
+    "comment": "定义、警告和首次 forward 的说明统一使用“延迟模块”。首次前向传播前后参数类型的转换，以及先设置设备与 dtype 再试运行的顺序清楚。",
+    "source_sha256": "cc3975c81c24f8fe9e7d5df79b6cf5152864aa5f339a38247c337bb4eb99605e",
+    "target_sha256": "160bea8efad33c03bc919e0ed59da38443e6636c533059d79d6f5a12066ac403",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "先设置 dtype 与设备再试运行、已加载的初始化参数不会被替换，均符合原文。首次 forward 说明段两次把 lazy modules 译为“惰性模块”，与定义、警告及后文“延迟模块”混用，建议统一为“延迟模块”。",
+      "source_sha256": "cc3975c81c24f8fe9e7d5df79b6cf5152864aa5f339a38247c337bb4eb99605e",
+      "target_sha256": "4ed6c117125bb05a5563a7b6a285fede8ba168258c01f346fca9641dfd967d85",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.linear.Bilinear.html": {
+    "decision": "pass",
+    "comment": "两路输入的末维分别对应 in1_features、in2_features，其余维度须相同。权重含两个输入特征维，输出只替换末维，特征大小大于零的限制齐全。",
+    "source_sha256": "ca22a0c8926b22664205604b7ed9e4e15dee0ae90d34ee33b9cbec48c66c3fc1",
+    "target_sha256": "7b5da0b5c310056240f4557ba26dfc2294c092acee72ee83c719e6a2feb9092b"
+  },
+  "generated/torch.nn.modules.linear.LazyLinear.html": {
+    "decision": "pass",
+    "comment": "权重和偏置首次调用 forward 后完成初始化，模块随之成为常规 Linear。in_features 取输入的最后一维，和显式传入的 out_features 区分准确。",
+    "source_sha256": "943630a147b3e0ad6cd7510a5c058194b8d4c7c3f89205817fc7f3499f3f00f2",
+    "target_sha256": "3508902124659376d237fededcd4db5b3f69a7c99b4e86ca51e1e1d652129ab4"
+  },
+  "generated/torch.nn.modules.linear.Linear.html": {
+    "decision": "pass",
+    "comment": "仿射变换只改变最后一维的特征大小；关闭 bias 不学习加性偏置。关于不同反向精度的说明保留了特定 ROCm 设备及 float16 输入这两个前提。",
+    "source_sha256": "637e254aafa3cb0179650f6e8f8f0e7d645dc1bb85f267681535616b95fe892f",
+    "target_sha256": "bf24ba7976edc8e1dcb6cf900351eb4ea7a83d1094e8fad933090879d2e4632e"
+  },
+  "generated/torch.nn.modules.loss.BCELoss.html": {
+    "decision": "pass",
+    "comment": "size_average 设为 False 时改为对每个小批次内的损失求和，reduce 为 False 时则忽略该参数；两种开关的作用已经分开表述。",
+    "source_sha256": "996abb28611dbf8b975a131d88e2aeda6b12eb730ccacaf024a49b3b5a2511df",
+    "target_sha256": "cfe869282f0ef5f54c456a1b73a59ef6eeb3c7dae4610a26dd13146a1218e3b9",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "对数输出下限为 -100 以及保持有限损失的原因译得正确。size_average 段“损失值在每个小批次中而是求和”语句断裂，建议改为“若设为 False，则改为对每个小批次的损失值求和”。",
+      "source_sha256": "996abb28611dbf8b975a131d88e2aeda6b12eb730ccacaf024a49b3b5a2511df",
+      "target_sha256": "56920d4f4a9e34a9cb70b0ebd993aa3784ce1f8944bf73c8cb55742819af601a",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.loss.BCEWithLogitsLoss.html": {
+    "decision": "pass",
+    "comment": "多标签公式中的 c、n 分别对应类别编号和批次内样本编号，p_c 是类别 c 的正样本权重。size_average 关闭时按小批次求和的说明也已修正。",
+    "source_sha256": "5a032570cd7d0d8c3517c61d40361adf92c7166f06748e1a547a024e774e98ab",
+    "target_sha256": "0edf603e8946f3f937bbc4cfaf1695a9ab33150fef32d5f46c30344a4b6cc9fe",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "多标签损失公式下把 n 译成“样本数量”，但 n 指样本在批次中的序号，批大小才是 N；同段 c 应为类别编号，p_c 为类别 c 的正样本权重。size_average 说明中“在每个小批次中而是求和”应改为“改为对每个小批次的损失求和”。",
+      "source_sha256": "5a032570cd7d0d8c3517c61d40361adf92c7166f06748e1a547a024e774e98ab",
+      "target_sha256": "8053aa7be1b836b4b36e84657db6ad0c343c880a24edb541af27f15c5424c103",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.modules.loss.CTCLoss.html": {
+    "decision": "pass",
+    "comment": "形状栏已将 Output 译为“输出”。mean 和 sum 返回标量；none 下带批次输入返回形状 (N)，不带批次时为 ()，均与公式一致。",
+    "source_sha256": "1960072205353cd9a279085d9168722eef143ca2fa8db9c5cef2213455a681c8",
+    "target_sha256": "fe092a555cf7243351b9771af712e1c492c49c712587f10f93898c3ab8fe3569",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "目标序列填充堆叠与不填充拼接的区别、mean 先除以目标长度后取批次平均均准确。形状栏最后一项的普通标签“Output:”仍为英文，宜改为“输出：”，保留相邻的参数名和数学表达式。",
+      "source_sha256": "1960072205353cd9a279085d9168722eef143ca2fa8db9c5cef2213455a681c8",
+      "target_sha256": "0300028b7496fdd58322563e433a4eeda4cc057d37b4ee644e43f4721f93256b",
+      "superseded": true
+    }
+  }
+}

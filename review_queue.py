@@ -53,7 +53,7 @@ def main():
             signals = (signals+",check_prose").strip(",")
         out.append("\t".join([page,tech,signals,"official-2.16-"+coverage[page]["mode"],f"reviewer-{batch:02d}",state]))
     (REV / "manual_queue.tsv").write_text("\n".join(out)+"\n",encoding="utf8",newline="\n")
-    (REV / "language_summary.json").write_text(json.dumps(counts,indent=2)+"\n",encoding="utf8")
+    (REV / "language_summary.json").write_text(json.dumps(counts,indent=2)+"\n",encoding="utf8",newline="\n")
     print(counts)
 
 if __name__ == "__main__":

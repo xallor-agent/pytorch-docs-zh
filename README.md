@@ -1,6 +1,6 @@
 # PyTorch 2.16 中文文档
 
-仓库中的 `site/` 是可直接浏览的本地中文草稿。阅读无需安装 PyTorch，不需要下载原文。在项目目录执行：
+仓库中的 `site/` 是可直接浏览的 PyTorch 2.16 中文文档。阅读无需安装 PyTorch，不需要下载原文。在项目目录执行：
 
 ```powershell
 python -m http.server 8216 --bind 127.0.0.1 --directory site
@@ -13,10 +13,12 @@ python -m http.server 8216 --bind 127.0.0.1 --directory site
 [官方 2.16](https://docs.pytorch.org/docs/2.16/index.html) 决定页面清单、正文和结构。每次构建都从它的 HTML 开始，只翻译自然语言。页内签名、示例、数学公式和行内代码原样保留。翻译状态、审查意见不写入正文。
 
 1. 优先采用 `translations/*.json` 中直接根据当前官方版本编写的页面译文。数组对应原文段落或标题，`{0}`、`{1}` 等依次保留原有的行内元素，`null` 表示保留原文或采用通用标签。
-2. `translations/pages/` 保存本站已有的 2.16 中文草稿。每条译文按页面、英文原句和行内元素定位。修改或新增的英文句子不会按段落位置套用译文。
+2. `translations/pages/` 保存逐页维护的 2.16 中文译文。每条译文按页面、英文原句和行内元素定位。修改或新增的英文句子不会按段落位置套用译文。
 3. `translations/phrases/` 中的通用术语和整句译文只补充没有页面译文的内容。
 
-下载和构建只读取官方 2.16 英文与仓库内的译稿。无需任何其他版本的缓存。
+下载和构建只读取官方 2.16 英文与仓库内的译稿。
+
+构建清单中的 `draft` 仅表示使用了逐页译稿，`source` 表示原样保留，如仅含 API 签名的页面。每个正文页的独立 AI 评审记录保存在 [reviews/peer/](reviews/peer/)，结论与对应版本的中英文页面绑定。英文片段提示可能来自论文题名、维度表达式或原文示例。逐页评审结果见[语言评审汇总](reviews/language_summary.json)。
 
 本仓库固定维护 PyTorch 2.16 中文文档；翻译和评审流程见 [`docs/TRANSLATION_BOOTSTRAP.md`](docs/TRANSLATION_BOOTSTRAP.md)。
 

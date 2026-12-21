@@ -69,7 +69,7 @@ def main():
         manifest="PyTorch 2.16 Chinese documentation\n"
         manifest+="".join(f"{p}\tofficial-2.16-{coverage[p]['mode']}\n" for p in inventory)
         (SITE/'BUILD-MANIFEST.txt').write_text(manifest, encoding='utf8',newline='\n')
-        state.write_text(json.dumps(coverage,ensure_ascii=False,indent=2,sort_keys=True)+'\n',encoding='utf8')
+        state.write_text(json.dumps(coverage,ensure_ascii=False,indent=2,sort_keys=True)+'\n',encoding='utf8',newline='\n')
     name = 'partial' if args.paths else 'pending'
     (ROOT/'.cache'/f'{name}.json').write_text(json.dumps(pending,ensure_ascii=False),encoding='utf8')
     print(f"{len(todo)} pages built; {len(pending)} with possible untranslated text")

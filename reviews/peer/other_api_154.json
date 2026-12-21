@@ -1,0 +1,308 @@
+{
+  "generated/torch.kthvalue.html": {
+    "decision": "pass",
+    "comment": "“第 k 小”对应排序后的值，indices 指向原元素；未传 dim 时沿最后一维查找，CUDA 上并列值的索引可能不确定，两点都译清楚了。",
+    "source_sha256": "d67ab293b2b8a373f33881049f5b47514502cf1c96a837ca01ae089d3c3467b8",
+    "target_sha256": "512c6a96fa21df1bec8dfcad1ab19cb881bed8069e8fe632773d17648bac4e2b"
+  },
+  "generated/torch.ldexp.html": {
+    "decision": "pass",
+    "comment": "尾数取自 input，指数取自 other，乘数是 2 的相应次幂。“通常为整数”也保留了原文对指数类型的限定程度。",
+    "source_sha256": "9275f263e09539b33875683c6b41ec3c4e7025522db8684483a35d8198e48799",
+    "target_sha256": "08622b0810e9f7e9b4843c828bd29d18a5936e043e823f62c12974413f238b40"
+  },
+  "generated/torch.le.html": {
+    "decision": "pass",
+    "comment": "布尔结果在小于或等于时为真，涵盖示例中的相等项；第二个参数可为数值或形状可广播的张量。",
+    "source_sha256": "ced9084ae7b9576ba52056ff7e1c32461a163e452fdef6f2f83a2a629699f509",
+    "target_sha256": "f05a4da2073f0b3af2bf07d0f9e91c16a4c17a3dfb58bb951ce5286078ab1660"
+  },
+  "generated/torch.lerp.html": {
+    "decision": "pass",
+    "comment": "译文把 input 对应到插值起点 start，区分了标量权重和张量权重，后者须与两个端点共同满足广播条件。",
+    "source_sha256": "70431f786b6487e1e1c82b3d9b425d4c1ad7c050ffbf0e5b5f5afcd54b347f19",
+    "target_sha256": "dbde0578d49e0655e9c7b2a3e0bc6a5cbdf973dff5cfa819050526bd21d7366e"
+  },
+  "generated/torch.linspace.html": {
+    "decision": "pass",
+    "comment": "requires_grad 现已说明是否让 autograd 记录对返回张量执行的操作，默认 False。包含两端点、从 1.11 起须传 steps，以及任一端点为复数时的类型选择都与原文相符。",
+    "source_sha256": "8d1b7d7e08af4dc8a5873829fa9798ef5e034a386f78b0c68ad1cc026bd3f6e6",
+    "target_sha256": "113e4990928cc40125f97bcb47fad4a2f4d253100d69a5fdc5e7f22f9a1d4ae0"
+  },
+  "generated/torch.load.html": {
+    "decision": "pass",
+    "comment": "Python 反序列化与设备重映射的顺序清楚。mmap 段已区分通常先从磁盘移到 CPU 内存和映射文件后按需加载的过程；weights_only 对稀疏张量和存档格式的限制也完整。",
+    "source_sha256": "6c24f50f00d7f018278220631088eaa5988972aeca7a9e819aa4e23681c7a6b0",
+    "target_sha256": "e8f973c93bd6a26e9520d34977b477ab591e7102b45bb7e52fa87bd6fce0374e"
+  },
+  "generated/torch.lobpcg.html": {
+    "decision": "pass",
+    "comment": "返回值中 X 的重字已消除，特征向量形状为 (*, m, k)，与特征值的 (*, k) 区分明确。反向传播仅适用于未传 B 的情形，tracker 保存张量需拷贝的说明也已保留。",
+    "source_sha256": "671333cfde1dbf3cab984c9659aae84846a6e3265f3dd9cf4f3f3ade7877bfd8",
+    "target_sha256": "78715be04885600fe4334ec2ab82755c110a957f7b2cf885003f5df2e8d08227"
+  },
+  "generated/torch.logaddexp.html": {
+    "decision": "pass",
+    "comment": "译文解释了为何用对数存储极小概率。两个输入逐元素取指数、相加再取对数，这与 logsumexp 对单个张量做归约的区别已说明。",
+    "source_sha256": "87f5d2350733a6ef7051e9342351204acb3b84d3d665ac45864edcd9b6d7e7a5",
+    "target_sha256": "d8ffbd068d2385fe598890bd54da53f3921275962e4eeb1db89c93b010857ede"
+  },
+  "generated/torch.logcumsumexp.html": {
+    "decision": "pass",
+    "comment": "译文按取指数、沿 dim 累加、再取对数的顺序描述运算；求和上限为当前位置 j，其他索引 i 的角色与公式相符。",
+    "source_sha256": "01c33adac7d88af71ccaf04967ff6e09cfca883472921e7814c24f49a618af51",
+    "target_sha256": "74b9892a98a60c33f0c68011fc02049502db67fb9d668d56d0d366d10205911a"
+  },
+  "generated/torch.logdet.html": {
+    "decision": "pass",
+    "comment": "另请参阅现已分清实数方阵行列式的符号、复数方阵行列式的辐角，以及行列式绝对值的自然对数。行列式为零或负数时分别返回 -inf 或 NaN，顺序正确。",
+    "source_sha256": "07d7d29a6356acaae36aa5fec6271cf5de27f2925ccda85dcb86b8ee69bb740d",
+    "target_sha256": "890abdbeae9b18ebdc82ff048e18193a7d68cfbdc63926373b8af44d3220be78"
+  },
+  "generated/torch.logical_and.html": {
+    "decision": "pass",
+    "comment": "逐元素逻辑与的译法符合整数示例：10 和 1 均非零时结果为真，一方为零则为假。other 的角色也已说明。",
+    "source_sha256": "41cfc18c53e7df38654fec380c8afaa951c759ac1424346f26f116c05d17f4e5",
+    "target_sha256": "a9c49a7d8f0dce1f076e0902368165d67faa2ba2835d07b2ab49f1d278caa004"
+  },
+  "generated/torch.logical_not.html": {
+    "decision": "pass",
+    "comment": "对非布尔输入先按零和非零判真假再取反，默认输出为 bool；指定 int16 输出时示例中的 1 和 0 与说明相符。",
+    "source_sha256": "300c4134a57ad13649723002e1a8a2076205affb878a9dbcdb1060beedc74470",
+    "target_sha256": "1a57c36d37c0e4632093d36837604f4c24f96f8bdfa9ac35fdfd19e18b663de1"
+  },
+  "generated/torch.logical_or.html": {
+    "decision": "pass",
+    "comment": "“逻辑或”符合两边都非零时仍得 True 的示例，只有两边都是零时为 False，浮点和整数混用的示例也保留了。",
+    "source_sha256": "2502da860da6043fb73bc88dfcd8f97d0d17975a4311e46cd71473780fb89986",
+    "target_sha256": "34a516f973aedf5e769044ac43468c8f23d5e4ecc6cc61af9b74426aed5b964b"
+  },
+  "generated/torch.logical_xor.html": {
+    "decision": "pass",
+    "comment": "异或的对象是逐元素转换后的真值。示例中 10 与 1 虽然数值不同，但都视为真，因此结果为 False，译意相符。",
+    "source_sha256": "0adea43f492efa46cfe0037145bcdba1e2cc40e3fd1e67b380204807a38d1fba",
+    "target_sha256": "c6e69cc15c0eca129fd2545a16218f177dc15854ff694bd0c126413dfb86cee1"
+  },
+  "generated/torch.logspace.html": {
+    "decision": "pass",
+    "comment": "在以 base 为底的对数尺度上等距且包含两端，底数默认为 10.0。requires_grad 已改为是否记录操作的布尔选项，默认关闭。",
+    "source_sha256": "7b0806177f6390e312fb5f95bd715677d1f4a7b460a485732b706e7969e666dd",
+    "target_sha256": "0e62bde7c8e1ba3d6221ce05a21aa1492da36600681d02eb69d19b3624a513ba"
+  },
+  "generated/torch.logsumexp.html": {
+    "decision": "pass",
+    "comment": "按行取指数和的对数、数值稳定性及单维和多维归约均有交代，keepdim 关闭时减少的维度数与 len(dim) 对应。",
+    "source_sha256": "9178e2cf03e3092e0f9da0b8c1585d6aec8c3ea99e18b2a4014767ef10ee0f68",
+    "target_sha256": "d32b0511ebc19da10db483ab0ae8000f82981126e512c6d8ea41105308e1fe8f"
+  },
+  "generated/torch.lt.html": {
+    "decision": "pass",
+    "comment": "严格小于的方向正确，input 与 other 相等时结果为 False；数值和可广播张量这两种比较对象均有说明。",
+    "source_sha256": "bff391a8f41141108cde4ad5e796f534ee791e09d59e71f196b2e9d53e0105ef",
+    "target_sha256": "8ae4555ad9c74914faa23b18bc40b192305545153882701df577fa67f5821cdc"
+  },
+  "generated/torch.lu.html": {
+    "decision": "pass",
+    "comment": "弃用提示区分了是否请求 info 时的替代调用。主元从 1 起算、重建置换时减 1、CPU 不支持关闭选主元，以及接近秩亏时梯度不稳定的说明均保留。",
+    "source_sha256": "b46ed3577b5ac7e7ea934fdb367de12f53ad535c48c7e9f43cc0753b38f89a94",
+    "target_sha256": "1bbda5dc0914400ae5de784893293a1b325e53c44d0ce2f8ff69664fde0ca26e"
+  },
+  "generated/torch.lu_solve.html": {
+    "decision": "pass",
+    "comment": "LU_pivots 已译为 LU 分解的主元索引，与部分选主元的求解说明一致。索引与 LU_data 的批次维度须相同，替换旧接口时右端项 B 后移的示例也已保留。",
+    "source_sha256": "8d3aca51b261d1822ab18819801a0480c285411a63abe1bcd7155d5e29d9ac33",
+    "target_sha256": "1ddbae2fa7e82d65134965e65be6d5bc15197fbec3250947f0984febe14f42ef"
+  },
+  "generated/torch.lu_unpack.html": {
+    "decision": "pass",
+    "comment": "unpack_data 关闭时 L、U 为空，unpack_pivots 关闭时 P 为空，两项开关的影响没有混淆；返回顺序与重建矩阵的示例一致。",
+    "source_sha256": "aee455aef834fecc31061bcaf23de28f5ad175d8169565344ed2d090fca9d173",
+    "target_sha256": "85cba9d4055f37829fcc0ac474a1f40d1f19bc5feb942fb76ed0e4d862666289"
+  },
+  "generated/torch.manual_seed.html": {
+    "decision": "pass",
+    "comment": "作用范围为所有设备，种子闭区间、越界异常和负值重映射公式均保留；另请参阅也说明了无状态 API 不影响全局生成器。",
+    "source_sha256": "ce71e303d1e0e322ab690dbe69def63ef127fe1fb1a761ad30d3ddc936b29c35",
+    "target_sha256": "028eb5aa64ef83c900b3ca0cf1593a25cb2587c30f637109d0d0d9cbbc27e192"
+  },
+  "generated/torch.masked_select.html": {
+    "decision": "pass",
+    "comment": "按布尔掩码取出的结果是一维新张量，不与输入共享存储。掩码和输入只需可广播，译文没有要求两者形状完全相同。",
+    "source_sha256": "e4486201f26df7bb20518fa73715f88b73af5456a5fea49bd8daa75404f98f4c",
+    "target_sha256": "5b7e91c03d19a93333697fdcc687bc3c3cdbb6b941e63611d25770e988d540a5"
+  },
+  "generated/torch.max.html": {
+    "decision": "pass",
+    "comment": "省略 dim 表示对所有维度进行归约，显式传 None 则不受支持。参与归约的行中若有并列最大值，返回首个索引；指定单轴时梯度只传给索引指向的元素。",
+    "source_sha256": "0d32c07e2fabcf20b5944733702e0a0e0ad828f794dc6db5180d9515f1577f60",
+    "target_sha256": "bcdfbfafd828e0baf701422d0b7bce417978845cdc4f1945647b55edfcda0962"
+  },
+  "generated/torch.maximum.html": {
+    "decision": "pass",
+    "comment": "两个张量对应位置取较大值；比较对象之一为 NaN 时返回该 NaN，复数张量不受支持，两个限定均清楚。",
+    "source_sha256": "0e80b84efe76550582023ae6543e75ed9e65b6a583b9d282505574270c140fd0",
+    "target_sha256": "0782938bc08a201752267d5bed6f022a006fd02d0172e875aa5bf2353137be4d"
+  },
+  "generated/torch.mean.html": {
+    "decision": "pass",
+    "comment": "全局平均与按指定维度求平均均有对应说明。空输入产生 nan、输入限于浮点或复数、指定 dtype 时在计算前转换的先后关系准确。",
+    "source_sha256": "72ec46d4967304287e7b0ac8155c2f130ea7aaebe74158eba356f63a5c41903f",
+    "target_sha256": "36c32fe02eb39d15e099e4504e5b40562aaa25ff971829327946aa64fb17f668"
+  },
+  "generated/torch.median.html": {
+    "decision": "pass",
+    "comment": "偶数个元素时取较小的中位数，求两者均值需用 q=0.5。全局梯度均分和按维度只传给索引项的区别，以及 CUDA 对重复值的取址规则都已交代。",
+    "source_sha256": "872a5b4f0f26c93d089c0f7f93884abdcb2a33864a0a62e10eecfa3f1a89e6fd",
+    "target_sha256": "1aafcce821e1803254fd82bd7c6b8ebd1bd07350b56fb1d077004b2d68804f35"
+  },
+  "generated/torch.meshgrid.html": {
+    "decision": "pass",
+    "comment": "零维输入按单元素一维张量处理，xy 交换前两维对应的输入而 ij 保持顺序，当前默认值与未来变更也有区分。笛卡尔积和绘图示例中的英文位于代码块。",
+    "source_sha256": "df3bb723135af9397d9c6a7d64c6accecec845207b326ec0a880567779af0904",
+    "target_sha256": "0ff6275650df7d02fd01de016939632827bd104d7d395d3e677ef1f1d6cbb105"
+  },
+  "generated/torch.min.html": {
+    "decision": "pass",
+    "comment": "省略 dim 与显式传 None 的区别已保留。同一行有多个最小值时取首次出现的索引，按指定轴归约时梯度只传给该元素。",
+    "source_sha256": "b22e120e74f47a05b721094cbf7270ad5a882708abc677765c2d829eb7c3ecc2",
+    "target_sha256": "579691407c9144b11b819517197dbb2e6e410fff8bb8dfa8aac5568aea2ab71b"
+  },
+  "generated/torch.minimum.html": {
+    "decision": "pass",
+    "comment": "示例从两组对应元素取出 1、0 和 -1，与逐元素求最小值一致。遇到 NaN 返回该元素的例外规则及复数类型限制均已译出。",
+    "source_sha256": "52182bc2ba2115fda0d25abed40ad0a0e9124ea10044b799c7f2e9828b26cd5e",
+    "target_sha256": "c7e5e53d3aeb786d7a8255963bb2f06d47f5660b53d3596312de0db2eed63fc4"
+  },
+  "generated/torch.mode.html": {
+    "decision": "pass",
+    "comment": "众数被解释为行内出现次数最多的值，indices 表示其位置而非次数。默认沿末维查找，保留该维时其大小为 1。",
+    "source_sha256": "186a3dfb3ad4d59c28e793f47c02aee67f295651d94697c85ccfaaac79c3dc79",
+    "target_sha256": "3bae5ffbcb3ddfffbacbf69b706fd58cd461d2fa0da1cf0cb0e4cfe4bf22850d"
+  },
+  "generated/torch.movedim.html": {
+    "decision": "pass",
+    "comment": "source 和 destination 各自内部的位置必须互异；未移动的维度按原相对顺序填入其余位置，多维移动示例体现了这一点。",
+    "source_sha256": "48b22902ea7bba4efff067d3e1a0850f18d207dafbdea6dfda34a344b90aed48",
+    "target_sha256": "056861c2141a109c8f8c111a06e744aaa4c6b54be672b5547d6b50969e3d8ae8"
+  },
+  "generated/torch.mps.set_per_process_memory_fraction.html": {
+    "decision": "pass",
+    "comment": "限额以 Metal 推荐的最大设备内存为基数；比例 0 表示不设限而大于 1.0 可超过推荐值，超额分配的错误和系统风险均有说明。",
+    "source_sha256": "1b3e39d42c307eda20a62039cfdba9082ac82eb222bcdde19c8a82e8b1ac03be",
+    "target_sha256": "55582c68a499a6ffaafec96c1915050a1920a9bc857abf1f8bcccc96778987e4"
+  },
+  "generated/torch.mtia.manual_seed.html": {
+    "decision": "pass",
+    "comment": "手动种子仅适用于当前 MTIA，设备不可用时静默忽略；多 GPU 下需使用 manual_seed_all() 的警告没有扩大本函数的作用范围。",
+    "source_sha256": "f498fe040c851a6c254b576659e49379b208587749b3ddb1d4cf3a32f5d9bf64",
+    "target_sha256": "d7776115fbe13ec0c224b44d2333123100bc87f9e2dc21346f6301356788776e"
+  },
+  "generated/torch.mtia.seed.html": {
+    "decision": "pass",
+    "comment": "随机生成种子与用户指定种子区分明确。只在一个 GPU 上初始化的警告、面向所有 GPU 的 seed_all() 和返回类型 int 均保留。",
+    "source_sha256": "708652c562e051312d2eb0442d63a6d2ab4970a6ca16b3d4ca3816a7a02d5a0d",
+    "target_sha256": "a79771fd5340e12014883a96909dd5187894a839f520034d18a9912deb53be84"
+  },
+  "generated/torch.mtia.stream_function.html": {
+    "decision": "pass",
+    "comment": "选择给定流的上下文管理器在参数为 None 时无操作；即时执行模式下的 Stream 类型和 JIT 不支持 torch.mtia.stream 的限制均译出。",
+    "source_sha256": "564eae90d08815b44d61f8f1ff45422508fde560b308a4d8acd490320a97fa91",
+    "target_sha256": "755d90a50fe4b2529d02612f5eca2a19ea09103156a875811ebb55534ecff71d"
+  },
+  "generated/torch.mul.html": {
+    "decision": "pass",
+    "comment": "公式及示例表达的是逐元素相乘，other 既可为数也可为张量；广播到共同形状、类型提升及支持复数的说明完整。",
+    "source_sha256": "c33db4f527c1d9a4179a49c5259542b87bcff035e6b8e55ad3cc86184b5cc64d",
+    "target_sha256": "a76ec532d9dcd4fcb2104a1419ed3e5986edcb1300243340145ab33b808b1652"
+  },
+  "generated/torch.multinomial.html": {
+    "decision": "pass",
+    "comment": "generator 已标为可选的采样用伪随机数生成器。每行权重的有限性与非零总和、按抽样顺序排列索引，以及无放回抽样时同一行索引不能重复的含义均准确。",
+    "source_sha256": "5f850173f1c48ac0f3e01a85ff92a2404f0a15fbd26bda24a9aa1d70e30c1eb3",
+    "target_sha256": "d684031523e9c956c3db80dbc651aff05db5fb8d88257c9a9185e7fcbfeb7f68"
+  },
+  "generated/torch.nan_to_num.html": {
+    "decision": "pass",
+    "comment": "nan 默认用零替换，posinf 与 neginf 为 None 时分别取输入类型能表示的最大和最小有限值。指定替换值的示例保持了三者的对应关系。",
+    "source_sha256": "70d11391c693e2c3a78cec059ab4e6c9cbf21c4ab3d5545275ad3ccd26a2a5e4",
+    "target_sha256": "a40f81852e04b9c85521a099eb50df559fa825bd1a2976a9e163ff278cdb3518"
+  },
+  "generated/torch.nanmean.html": {
+    "decision": "pass",
+    "comment": "无 NaN 时与 mean 一致；有 NaN 时忽略这些元素而非让其传播到均值。正文中的筛选表达式和全为 NaN 的示例均保留。",
+    "source_sha256": "2ade0de437424469bfd82963c5376a8b4be0b8a6bd236198fee8084bdf42df20",
+    "target_sha256": "2235f5abf45c7bd221934ea3db97089f804f8dac77bb6c281c24a57142ae2b74"
+  },
+  "generated/torch.nanmedian.html": {
+    "decision": "pass",
+    "comment": "整体和逐行两种调用都明确了仅在有非 NaN 元素时才对它们取中位数，全为 NaN 时仍返回 NaN；逐行输出的索引应为 long。",
+    "source_sha256": "5ce735698069adf9ce327a489a858b93d3caa107f06f53df624e96a23656aeb1",
+    "target_sha256": "9f67d71be86d9f24a57357697649a2bb93e3683a0885f2704ad1b893f99429b6"
+  },
+  "generated/torch.nanquantile.html": {
+    "decision": "pass",
+    "comment": "分位点 q 可为 [0, 1] 内的标量或一维张量。译文保留了整行均为 NaN 时的例外及分位数落在两点之间时的五种插值选择。",
+    "source_sha256": "ea2f4c81976b66bf0b5d3bff67b3fb937b5ee183903a77fd1ad967094a19e285",
+    "target_sha256": "41c91744195f63c80ea242be2fd45361d7f252894034dd3f938cd01102847638"
+  },
+  "generated/torch.nansum.html": {
+    "decision": "pass",
+    "comment": "全局求和及按行求和均将 NaN 当成零，给出多个维度时对这些维度一起求和；dtype 转换发生在运算之前。",
+    "source_sha256": "d43267d11d1196c906355e14dc9f51191b14e2b2d8257204c2cd165920528aae",
+    "target_sha256": "e07d1ef4cfb67dfc67112a933a77c8124e6aad0f61ceb48ef32b515e73cd5c8d"
+  },
+  "generated/torch.narrow.html": {
+    "decision": "pass",
+    "comment": "返回张量共享底层存储，负 start 从末尾计数；张量形式的起点必须是非布尔的零维整数张量，length 允许为零。",
+    "source_sha256": "e8d8ebc143e99807296a1ddf9fd528e89351d31f792598e3db907c0c91ec8f9e",
+    "target_sha256": "37a49ed1b75758bcdf825fa512d0f28dc811403875b90ab7be0d70870d4a5b0a"
+  },
+  "generated/torch.narrow_copy.html": {
+    "decision": "pass",
+    "comment": "返回副本与 narrow 共享存储的行为区分明确，也说明了为何主要用于稀疏张量。起点可为负、长度应非负的条件均保留。",
+    "source_sha256": "828d3861d1c8140490f5b986c9372168aa52a7973e8ea9df07823bd78e1f0153",
+    "target_sha256": "94bdfc6d76936312c2898895df13b6889bd15e97b662b70cea813a9b72e391a9"
+  },
+  "generated/torch.native_channel_shuffle.html": {
+    "decision": "pass",
+    "comment": "译文将 g 解释为通道分组数，重排后保持原始形状，并保留了该原生内核接口未来可能转为私有的提示。",
+    "source_sha256": "b820aec01a6e2058079fa1de0ecc9b8eeca942a4878b75869e64a42edd41a1c5",
+    "target_sha256": "fc92e38cb318a65fbd2bf34c30e9f26aebd2670df63efb48878bf8e43b244653"
+  },
+  "generated/torch.ne.html": {
+    "decision": "pass",
+    "comment": "逐元素不等比较的布尔值方向正确，示例中两处相等均得 False；other 是数值或可与输入广播的张量。",
+    "source_sha256": "58467200af00d96a093b62a37f08196dedc430aa159efb101605a541d8ef11e0",
+    "target_sha256": "ca89763e5300ba170ceaeb0c6ea1dc43d082eb83a7e1b082e02b46f0aef3312e"
+  },
+  "generated/torch.nextafter.html": {
+    "decision": "pass",
+    "comment": "从 input 沿 other 所在方向取相邻浮点值，示例同时涵盖向上和向下移动，两个张量的广播前提也已说明。",
+    "source_sha256": "23b09f84d886fe08d9a30a5bc5e55349d57b596022b6c2f2debca4af5629168a",
+    "target_sha256": "c23d135b5b022f1a73abace26cfaa51d51a1339b2f4e89e42cd9fab0e74606dc"
+  },
+  "generated/torch.nonzero_static.html": {
+    "decision": "pass",
+    "comment": "非零位置的索引按行返回，size 过大填充、过小截断，默认以 -1 标识无效索引。零长度与零秩输入的示例保持了不同的输出形状。",
+    "source_sha256": "c1f4d46b8c800ac59e7a3e8474e8262e9b3709b3fe75ae1f1aa1aed438bea496",
+    "target_sha256": "b594f609010f54610be75e77ab9f1a469dab3910c5e8fd3d1e0fa78305489bba"
+  },
+  "generated/torch.norm.html": {
+    "decision": "pass",
+    "comment": "弃用提示分别指明向量和矩阵范数的替代接口。向量维度展平、Frobenius 范数在 dim 列表含三个或更多维度时报错和核范数恰需两维的限制都有对应译文。",
+    "source_sha256": "2da5bd79785270bc6a97ead9662736d1c49d9a51e793f9da9d79a097b0601edd",
+    "target_sha256": "473283ceddba2aa3c5932e1bce3e5572fe4eff79be76b9059e08ac504ab1f3b9"
+  },
+  "generated/torch.normal.html": {
+    "decision": "pass",
+    "comment": "首段已说明每个随机数取自相应的正态分布，各重载对共享均值、标准差或两者的区别清楚。两处 generator 和 dtype 已标为可选，size 定义输出张量形状，梯度记录及仅 CPU 可用的锁页内存说明完整。",
+    "source_sha256": "35de563dfa1e34389938d0f9ee0b52a4209b13199e116ea855988b1c3312e474",
+    "target_sha256": "133fe6731d97f42318e43ba73a8d6a891b8c8d3b660cd6aee85f6b5849d26d13"
+  },
+  "generated/torch.ones.html": {
+    "decision": "pass",
+    "comment": "size 可由多个整数或列表、元组指定，结果以标量 1 填充。dtype 已标为可选，取 None 时使用全局默认值；requires_grad 是否记录操作及默认值 False 均表述完整。",
+    "source_sha256": "066ea19aaee524631aec360f2bd1ac281329743e84e2d7237e258e001cd2d8f9",
+    "target_sha256": "e34a943e683422aa70b28306fef45fc9be52187ae1a3f33d25e9b119383b17e3"
+  }
+}

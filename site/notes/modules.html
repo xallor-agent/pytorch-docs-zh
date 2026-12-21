@@ -2339,14 +2339,9 @@ document.write(`
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： May 12, 2026 | 更新日期： May 12, 2026</p>
 <p>PyTorch 使用模块来表示神经网络。模块是</p>
 <ul class="simple">
-<li><p><strong>有状态计算的构建块。</strong>
-PyTorch provides a robust library of modules and makes it simple to define new custom modules, allowing for
-easy construction of elaborate, multi-layer neural networks.</p></li>
-<li><p><strong>与 PyTorch 的</strong>
-<a class="reference external" href="https://pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html">autograd</a>
-<strong>系统紧密集成。</strong> Modules make it simple to specify learnable parameters for PyTorch’s Optimizers to update.</p></li>
-<li><p><strong>易于使用和转换。</strong> Modules are straightforward to save and restore, transfer between
-CPU / GPU / TPU devices, prune, quantize, and more.</p></li>
+<li><p><strong>有状态计算的构建块。</strong>PyTorch 提供了强大的模块库，也让定义新的自定义模块变得简单，便于构建复杂的多层神经网络。</p></li>
+<li><p><strong>与 PyTorch 的</strong> <a class="reference external" href="https://pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html">autograd</a> <strong>系统紧密集成。</strong>使用模块可以轻松指定要由 PyTorch 优化器更新的可学习参数。</p></li>
+<li><p><strong>易于使用和转换。</strong>模块易于保存和恢复，也易于在 CPU / GPU / TPU 设备之间迁移、剪枝、量化等。</p></li>
 </ul>
 <p>本文介绍了模块，适用于所有 PyTorch 用户。由于模块是 PyTorch 的基石，本文中的许多主题在其他文章或教程中都有详细阐述，并且这里也提供了其中许多文档的链接。</p>
 <nav class="contents local" id="contents">
@@ -2387,19 +2382,9 @@ CPU / GPU / TPU devices, prune, quantize, and more.</p></li>
 </div>
 <p>这个简单的模块具有以下模块的基本特征：</p>
 <ul class="simple">
-<li><p><strong>继承自 Module 基类。</strong>
-All modules should subclass <a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></a> for composability with other modules.</p></li>
-<li><p><strong>它定义了在计算中使用的某些“状态”。</strong>
-Here, the state consists of randomly-initialized <code class="docutils literal notranslate"><span class="pre">weight</span></code> and <code class="docutils literal notranslate"><span class="pre">bias</span></code> tensors that define the affine
-transformation. Because each of these is defined as a <a class="reference internal" href="../generated/torch.nn.parameter.Parameter.html#torch.nn.parameter.Parameter" title="torch.nn.parameter.Parameter"><code class="xref py py-class docutils literal notranslate"><span class="pre">Parameter</span></code></a>, they are
-<em>registered</em> for the module and will automatically be tracked and returned from calls
-to <a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.parameters" title="torch.nn.Module.parameters"><code class="xref py py-func docutils literal notranslate"><span class="pre">parameters()</span></code></a>. Parameters can be
-considered the “learnable” aspects of the module’s computation (more on this later). Note that modules
-are not required to have state, and can also be stateless.</p></li>
-<li><p><strong>它定义了执行计算的 forward() 函数。</strong> For this affine transformation module, the input
-is matrix-multiplied with the <code class="docutils literal notranslate"><span class="pre">weight</span></code> parameter (using the <code class="docutils literal notranslate"><span class="pre">@</span></code> short-hand notation) and added to the <code class="docutils literal notranslate"><span class="pre">bias</span></code>
-parameter to produce the output. More generally, the <code class="docutils literal notranslate"><span class="pre">forward()</span></code> implementation for a module can perform arbitrary
-computation involving any number of inputs and outputs.</p></li>
+<li><p><strong>继承自 Module 基类。</strong>所有模块都应继承 <a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></a>，以便与其他模块组合。</p></li>
+<li><p><strong>它定义了在计算中使用的某些“状态”。</strong>在这里，状态由随机初始化的 <code class="docutils literal notranslate"><span class="pre">weight</span></code> 和 <code class="docutils literal notranslate"><span class="pre">bias</span></code> 张量组成，它们定义了仿射变换。由于这两个张量都定义为 <a class="reference internal" href="../generated/torch.nn.parameter.Parameter.html#torch.nn.parameter.Parameter" title="torch.nn.parameter.Parameter"><code class="xref py py-class docutils literal notranslate"><span class="pre">Parameter</span></code></a>，因此它们都已在模块中<em>注册</em>，会自动受到跟踪，并在调用 <a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.parameters" title="torch.nn.Module.parameters"><code class="xref py py-func docutils literal notranslate"><span class="pre">parameters()</span></code></a> 时返回。参数可以视为模块计算中“可学习”的部分（稍后会详细介绍）。注意，模块并非必须有状态，也可以是无状态的。</p></li>
+<li><p><strong>它定义了执行计算的 forward() 函数。</strong>对于这个仿射变换模块，先将输入与 <code class="docutils literal notranslate"><span class="pre">weight</span></code> 参数做矩阵乘法（使用 <code class="docutils literal notranslate"><span class="pre">@</span></code> 简写符号），再加上 <code class="docutils literal notranslate"><span class="pre">bias</span></code> 参数，得到输出。更一般地说，模块的 <code class="docutils literal notranslate"><span class="pre">forward()</span></code> 实现可以执行任意计算，涉及任意数量的输入和输出。</p></li>
 </ul>
 <p>这个简单的模块演示了模块如何将状态和计算封装在一起。可以构造和调用此模块的实例：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">m</span> <span class="o">=</span> <span class="n">MyLinear</span><span class="p">(</span><span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
@@ -2408,15 +2393,7 @@ computation involving any number of inputs and outputs.</p></li>
 <span class="p">:</span> <span class="n">tensor</span><span class="p">([</span><span class="o">-</span><span class="mf">0.3037</span><span class="p">,</span> <span class="o">-</span><span class="mf">1.0413</span><span class="p">,</span> <span class="o">-</span><span class="mf">4.2057</span><span class="p">],</span> <span class="n">grad_fn</span><span class="o">=&lt;</span><span class="n">AddBackward0</span><span class="o">&gt;</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Note that the module itself is callable, and that calling it invokes its <code class="docutils literal notranslate"><span class="pre">forward()</span></code> function.
-This name is in reference to the concepts of “forward pass” and “backward pass”, which apply to each module.
-The “forward pass” is responsible for applying the computation represented by the module
-to the given input(s) (as shown in the above snippet). The “backward pass” computes gradients of
-module outputs with respect to its inputs, which can be used for “training” parameters through gradient
-descent methods. PyTorch’s autograd system automatically takes care of this backward pass computation, so it
-is not required to manually implement a <code class="docutils literal notranslate"><span class="pre">backward()</span></code> function for each module. The process of training
-module parameters through successive forward / backward passes is covered in detail in
-<a class="reference internal" href="#neural-network-training-with-modules"><span class="std std-ref">使用模块进行神经网络训练</span></a>.</p>
+<p>请注意，模块本身是可调用的，调用模块时会调用它的 <code class="docutils literal notranslate"><span class="pre">forward()</span></code> 函数。这个名称源于“前向传播”和“反向传播”的概念，两者都适用于每个模块。“前向传播”负责对给定的一个或多个输入执行模块所表示的计算（如上面的代码片段所示）。“反向传播”计算模块输出相对于输入的梯度，可以利用这些梯度通过梯度下降法“训练”参数。PyTorch 的 autograd 系统会自动处理反向传播计算，因此无需为每个模块手动实现 <code class="docutils literal notranslate"><span class="pre">backward()</span></code> 函数。通过连续的前向传播和反向传播训练模块参数的过程在<a class="reference internal" href="#neural-network-training-with-modules"><span class="std std-ref">使用模块进行神经网络训练</span></a>中有详细介绍。</p>
 <p>模块注册的所有参数可以通过调用 <a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.parameters" title="torch.nn.Module.parameters"><code class="xref py py-func docutils literal notranslate"><span class="pre">parameters()</span></code></a> 或 <a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.named_parameters" title="torch.nn.Module.named_parameters"><code class="xref py py-func docutils literal notranslate"><span class="pre">named_parameters()</span></code></a> 进行遍历，其中后者包含每个参数的名称：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">parameter</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">named_parameters</span><span class="p">():</span>
   <span class="nb">print</span><span class="p">(</span><span class="n">parameter</span><span class="p">)</span>
@@ -2470,8 +2447,7 @@ module parameters through successive forward / backward passes is covered in det
 <span class="p">(</span><span class="s1">'l1'</span><span class="p">,</span> <span class="n">MyLinear</span><span class="p">())</span>
 </pre></div>
 </div>
-<p>To go deeper than just the immediate children, <a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.modules" title="torch.nn.Module.modules"><code class="xref py py-func docutils literal notranslate"><span class="pre">modules()</span></code></a> and
-<a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.named_modules" title="torch.nn.Module.named_modules"><code class="xref py py-func docutils literal notranslate"><span class="pre">named_modules()</span></code></a> <em>recursively</em> iterate through a module and its child modules:</p>
+<p>如果需要深入到直接子模块以下的层级，<a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.modules" title="torch.nn.Module.modules"><code class="xref py py-func docutils literal notranslate"><span class="pre">modules()</span></code></a> 和 <a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.named_modules" title="torch.nn.Module.named_modules"><code class="xref py py-func docutils literal notranslate"><span class="pre">named_modules()</span></code></a> 会<em>递归地</em>遍历模块及其子模块：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">BigNet</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
   <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
@@ -2581,7 +2557,7 @@ module parameters through successive forward / backward passes is covered in det
 <p>欲了解更多信息，请查阅：</p>
 <ul class="simple">
 <li><p>PyTorch 提供的模块库：<a class="reference external" href="https://pytorch.org/docs/stable/nn.html">torch.nn</a></p></li>
-<li><p>Defining neural net modules: <a class="reference external" href="https://pytorch.org/tutorials/beginner/examples_nn/polynomial_module.html">https://pytorch.org/tutorials/beginner/examples_nn/polynomial_module.html</a></p></li>
+<li><p>定义神经网络模块：<a class="reference external" href="https://pytorch.org/tutorials/beginner/examples_nn/polynomial_module.html">https://pytorch.org/tutorials/beginner/examples_nn/polynomial_module.html</a></p></li>
 </ul>
 </section>
 <section id="neural-network-training-with-modules">
@@ -2657,9 +2633,9 @@ module parameters through successive forward / backward passes is covered in det
 </div>
 <p>神经网络的训练往往非常微妙。欲了解更多信息，请查阅：</p>
 <ul class="simple">
-<li><p>Using Optimizers: <a class="reference external" href="https://docs.pytorch.org/tutorials/beginner/pytorch_with_examples.html">https://docs.pytorch.org/tutorials/beginner/pytorch_with_examples.html</a></p></li>
-<li><p>Neural network training: <a class="reference external" href="https://pytorch.org/tutorials/beginner/blitz/neural_networks_tutorial.html">https://pytorch.org/tutorials/beginner/blitz/neural_networks_tutorial.html</a></p></li>
-<li><p>Introduction to autograd: <a class="reference external" href="https://pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html">https://pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html</a></p></li>
+<li><p>使用优化器：<a class="reference external" href="https://docs.pytorch.org/tutorials/beginner/pytorch_with_examples.html">https://docs.pytorch.org/tutorials/beginner/pytorch_with_examples.html</a></p></li>
+<li><p>神经网络训练：<a class="reference external" href="https://pytorch.org/tutorials/beginner/blitz/neural_networks_tutorial.html">https://pytorch.org/tutorials/beginner/blitz/neural_networks_tutorial.html</a></p></li>
+<li><p>autograd 简介：<a class="reference external" href="https://pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html">https://pytorch.org/tutorials/beginner/blitz/autograd_tutorial.html</a></p></li>
 </ul>
 </section>
 <section id="module-state">
@@ -2678,11 +2654,11 @@ module parameters through successive forward / backward passes is covered in det
 </div>
 <p>模块的 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 包含影响其计算的状态。这包括但不限于模块的参数。对于某些模块，如果具有参数之外的其他且不可学习但会影响计算的状态，这将会非常有用。对于这种情况，PyTorch 提供了“缓冲区（buffer）”的概念，分为“持久性（persistent）”和“非持久性（non-persistent）”。以下是模块可能拥有的各种状态类型的概述：</p>
 <ul class="simple">
-<li><p><strong>参数</strong> : learnable aspects of computation; contained within the <code class="docutils literal notranslate"><span class="pre">state_dict</span></code></p></li>
-<li><p><strong>缓冲区（Buffers）</strong> : non-learnable aspects of computation</p>
+<li><p><strong>参数</strong>：计算中可学习的部分；包含在 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 中</p></li>
+<li><p><strong>缓冲区（Buffers）</strong>：计算中不可学习的部分</p>
 <ul>
-<li><p><strong>持久性</strong> buffers: contained within the <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> (i.e. serialized when saving &amp; loading)</p></li>
-<li><p><strong>非持久性</strong> buffers: not contained within the <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> (i.e. left out of serialization)</p></li>
+<li><p><strong>持久性</strong>缓冲区：包含在 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 中（即在保存和加载时参与序列化）</p></li>
+<li><p><strong>非持久性</strong>缓冲区：不包含在 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 中（即不参与序列化）</p></li>
 </ul>
 </li>
 </ul>
@@ -2791,9 +2767,9 @@ module parameters through successive forward / backward passes is covered in det
 </div>
 <p>欲了解更多信息，请查阅：</p>
 <ul class="simple">
-<li><p>Saving and loading: <a class="reference external" href="https://pytorch.org/tutorials/beginner/saving_loading_models.html">https://pytorch.org/tutorials/beginner/saving_loading_models.html</a></p></li>
-<li><p>Serialization semantics: <a class="reference external" href="https://pytorch.org/docs/main/notes/serialization.html">https://pytorch.org/docs/main/notes/serialization.html</a></p></li>
-<li><p>What is a state dict? <a class="reference external" href="https://pytorch.org/tutorials/recipes/recipes/what_is_state_dict.html">https://pytorch.org/tutorials/recipes/recipes/what_is_state_dict.html</a></p></li>
+<li><p>保存和加载：<a class="reference external" href="https://pytorch.org/tutorials/beginner/saving_loading_models.html">https://pytorch.org/tutorials/beginner/saving_loading_models.html</a></p></li>
+<li><p>序列化语义：<a class="reference external" href="https://pytorch.org/docs/main/notes/serialization.html">https://pytorch.org/docs/main/notes/serialization.html</a></p></li>
+<li><p>什么是状态字典？<a class="reference external" href="https://pytorch.org/tutorials/recipes/recipes/what_is_state_dict.html">https://pytorch.org/tutorials/recipes/recipes/what_is_state_dict.html</a></p></li>
 </ul>
 </section>
 <section id="module-initialization">
@@ -2821,35 +2797,16 @@ module parameters through successive forward / backward passes is covered in det
 <ul class="simple">
 <li><p>提供一个适用于该模块注册的所有参数/缓冲区的 <code class="docutils literal notranslate"><span class="pre">device</span></code> 构造函数关键字参数（kwarg）。</p></li>
 <li><p>提供一个适用于该模块注册的所有参数/浮点缓冲区的 <code class="docutils literal notranslate"><span class="pre">dtype</span></code> 构造函数关键字参数（kwarg）。</p></li>
-<li><p>Only use initialization functions (i.e. functions from <a class="reference internal" href="../nn.html#module-torch.nn.init" title="torch.nn.init"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch.nn.init</span></code></a>) on parameters and buffers within the
-module’s constructor. Note that this is only required to use <a class="reference internal" href="../generated/torch.nn.utils.skip_init.html#torch.nn.utils.skip_init" title="torch.nn.utils.skip_init"><code class="xref py py-func docutils literal notranslate"><span class="pre">skip_init()</span></code></a>; see
-<a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.utils.skip_init.html">此页面</a> for an explanation.</p></li>
+<li><p>在模块的构造函数中，对参数和缓冲区只使用初始化函数（即 <a class="reference internal" href="../nn.html#module-torch.nn.init" title="torch.nn.init"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch.nn.init</span></code></a> 中的函数）。注意，只有使用 <a class="reference internal" href="../generated/torch.nn.utils.skip_init.html#torch.nn.utils.skip_init" title="torch.nn.utils.skip_init"><code class="xref py py-func docutils literal notranslate"><span class="pre">skip_init()</span></code></a> 时才有这一要求；有关说明请参阅<a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.utils.skip_init.html">此页面</a>。</p></li>
 </ul>
 </section>
 <section id="module-hooks">
 <h2><a class="toc-backref" href="#id8" role="doc-backlink">模块钩子</a><a class="headerlink" href="#module-hooks" title="Link to this heading">#</a></h2>
-<p>In <a class="reference internal" href="#neural-network-training-with-modules"><span class="std std-ref">使用模块进行神经网络训练</span></a>, we demonstrated the training process for a module, which iteratively
-performs forward and backward passes, updating module parameters each iteration. For more control
-over this process, PyTorch provides “hooks” that can perform arbitrary computation during a forward or backward
-pass, even modifying how the pass is done if desired. Some useful examples for this functionality include
-debugging, visualizing activations, examining gradients in-depth, etc. Hooks can be added to modules
-you haven’t written yourself, meaning this functionality can be applied to third-party or PyTorch-provided modules.</p>
+<p>在<a class="reference internal" href="#neural-network-training-with-modules"><span class="std std-ref">使用模块进行神经网络训练</span></a>中，我们演示了模块的训练过程：迭代执行前向传播和反向传播，并在每次迭代中更新模块参数。为了更好地控制这一过程，PyTorch 提供了“钩子”，可以在前向传播或反向传播期间执行任意计算，甚至在需要时改变传播的执行方式。此功能的一些实用场景包括调试、可视化激活值、深入检查梯度等。钩子也可以添加到并非由你自己编写的模块中，因此这一功能同样适用于第三方或 PyTorch 提供的模块。</p>
 <p>PyTorch 为模块提供了两种类型的钩子：</p>
 <ul class="simple">
-<li><p><strong>前向钩子（Forward hooks）</strong> are called during the forward pass. They can be installed for a given module with
-<a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.register_forward_pre_hook" title="torch.nn.Module.register_forward_pre_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_forward_pre_hook()</span></code></a> and <a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.register_forward_hook" title="torch.nn.Module.register_forward_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_forward_hook()</span></code></a>.
-These hooks will be called respectively just before the forward function is called and just after it is called.
-Alternatively, these hooks can be installed globally for all modules with the analogous
-<a class="reference internal" href="../generated/torch.nn.modules.module.register_module_forward_pre_hook.html#torch.nn.modules.module.register_module_forward_pre_hook" title="torch.nn.modules.module.register_module_forward_pre_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_module_forward_pre_hook()</span></code></a> and
-<a class="reference internal" href="../generated/torch.nn.modules.module.register_module_forward_hook.html#torch.nn.modules.module.register_module_forward_hook" title="torch.nn.modules.module.register_module_forward_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_module_forward_hook()</span></code></a> functions.</p></li>
-<li><p><strong>反向钩子（Backward hooks）</strong> are called during the backward pass. They can be installed with
-<a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.register_full_backward_pre_hook" title="torch.nn.Module.register_full_backward_pre_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_full_backward_pre_hook()</span></code></a> and <a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.register_full_backward_hook" title="torch.nn.Module.register_full_backward_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_full_backward_hook()</span></code></a>.
-These hooks will be called when the backward for this Module has been computed.
-<a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.register_full_backward_pre_hook" title="torch.nn.Module.register_full_backward_pre_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_full_backward_pre_hook()</span></code></a> will allow the user to access the gradients for outputs
-while <a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.register_full_backward_hook" title="torch.nn.Module.register_full_backward_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_full_backward_hook()</span></code></a> will allow the user to access the gradients
-both the inputs and outputs. Alternatively, they can be installed globally for all modules with
-<a class="reference internal" href="../generated/torch.nn.modules.module.register_module_full_backward_hook.html#torch.nn.modules.module.register_module_full_backward_hook" title="torch.nn.modules.module.register_module_full_backward_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_module_full_backward_hook()</span></code></a> and
-<a class="reference internal" href="../generated/torch.nn.modules.module.register_module_full_backward_pre_hook.html#torch.nn.modules.module.register_module_full_backward_pre_hook" title="torch.nn.modules.module.register_module_full_backward_pre_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_module_full_backward_pre_hook()</span></code></a>.</p></li>
+<li><p><strong>前向钩子（Forward hooks）</strong>在前向传播期间调用。可以使用 <a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.register_forward_pre_hook" title="torch.nn.Module.register_forward_pre_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_forward_pre_hook()</span></code></a> 和 <a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.register_forward_hook" title="torch.nn.Module.register_forward_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_forward_hook()</span></code></a> 为指定模块安装这些钩子。前者在即将调用前向函数时执行，后者在前向函数调用结束后立即执行。也可以使用对应的 <a class="reference internal" href="../generated/torch.nn.modules.module.register_module_forward_pre_hook.html#torch.nn.modules.module.register_module_forward_pre_hook" title="torch.nn.modules.module.register_module_forward_pre_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_module_forward_pre_hook()</span></code></a> 和 <a class="reference internal" href="../generated/torch.nn.modules.module.register_module_forward_hook.html#torch.nn.modules.module.register_module_forward_hook" title="torch.nn.modules.module.register_module_forward_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_module_forward_hook()</span></code></a> 函数，为所有模块全局安装这些钩子。</p></li>
+<li><p><strong>反向钩子（Backward hooks）</strong>在反向传播期间调用。可以使用 <a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.register_full_backward_pre_hook" title="torch.nn.Module.register_full_backward_pre_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_full_backward_pre_hook()</span></code></a> 和 <a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.register_full_backward_hook" title="torch.nn.Module.register_full_backward_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_full_backward_hook()</span></code></a> 安装这些钩子。当此 Module 的反向传播计算完成时，就会调用这些钩子。<a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.register_full_backward_pre_hook" title="torch.nn.Module.register_full_backward_pre_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_full_backward_pre_hook()</span></code></a> 允许用户访问输出的梯度，而 <a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module.register_full_backward_hook" title="torch.nn.Module.register_full_backward_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_full_backward_hook()</span></code></a> 允许用户同时访问输入和输出的梯度。也可以使用 <a class="reference internal" href="../generated/torch.nn.modules.module.register_module_full_backward_hook.html#torch.nn.modules.module.register_module_full_backward_hook" title="torch.nn.modules.module.register_module_full_backward_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_module_full_backward_hook()</span></code></a> 和 <a class="reference internal" href="../generated/torch.nn.modules.module.register_module_full_backward_pre_hook.html#torch.nn.modules.module.register_module_full_backward_pre_hook" title="torch.nn.modules.module.register_module_full_backward_pre_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_module_full_backward_pre_hook()</span></code></a> 为所有模块全局安装这些钩子。</p></li>
 </ul>
 <p>所有钩子都允许用户返回一个更新后的值，该值将在后续的整个计算中使用。因此，这些钩子可用于在常规模块的前向/反向传播中执行任意代码，或者在无需修改模块的 <code class="docutils literal notranslate"><span class="pre">forward()</span></code> 函数的情况下修改某些输入/输出。</p>
 <p>以下是演示前向和反向钩子使用的示例：</p>
@@ -2928,10 +2885,7 @@ both the inputs and outputs. Alternatively, they can be installed globally for a
 <p>PyTorch 还提供了几种更高级的特性，旨在与模块配合使用。所有这些功能都适用于自定义模块，不过有一点需要注意，即某些特性可能需要模块符合特定的约束才能获得支持。关于这些特性以及相应要求的深入讨论，可以在以下链接中找到。</p>
 <section id="distributed-training">
 <h3><a class="toc-backref" href="#id10" role="doc-backlink">分布式训练</a><a class="headerlink" href="#distributed-training" title="Link to this heading">#</a></h3>
-<p>Various methods for distributed training exist within PyTorch, both for scaling up training using multiple GPUs
-as well as training across multiple machines. Check out the
-<a class="reference external" href="https://pytorch.org/tutorials/beginner/dist_overview.html">分布式训练概述页面</a> for
-detailed information on how to utilize these.</p>
+<p>PyTorch 提供了多种分布式训练方法，既可用多个 GPU 扩大训练规模，也可跨多台机器训练。有关如何使用这些方法的详细信息，请查看<a class="reference external" href="https://pytorch.org/tutorials/beginner/dist_overview.html">分布式训练概述页面</a>。</p>
 </section>
 <section id="profiling-performance">
 <h3><a class="toc-backref" href="#id11" role="doc-backlink">性能分析</a><a class="headerlink" href="#profiling-performance" title="Link to this heading">#</a></h3>
@@ -2943,25 +2897,15 @@ detailed information on how to utilize these.</p>
 </section>
 <section id="improving-memory-usage-with-pruning">
 <h3><a class="toc-backref" href="#id13" role="doc-backlink">通过剪枝优化内存使用</a><a class="headerlink" href="#improving-memory-usage-with-pruning" title="Link to this heading">#</a></h3>
-<p>Large deep learning models are often over-parametrized, resulting in high memory usage. To combat this, PyTorch
-provides mechanisms for model pruning, which can help reduce memory usage while maintaining task accuracy. The
-<a class="reference external" href="https://pytorch.org/tutorials/intermediate/pruning_tutorial.html">剪枝教程</a> describes how to utilize
-the pruning techniques PyTorch provides or define custom pruning techniques as necessary.</p>
+<p>大型深度学习模型通常存在参数过多的问题，导致内存占用很高。为此，PyTorch 提供了模型剪枝机制，有助于在保持任务准确率的同时降低内存占用。<a class="reference external" href="https://pytorch.org/tutorials/intermediate/pruning_tutorial.html">剪枝教程</a>介绍了如何使用 PyTorch 提供的剪枝技术，或根据需要定义自定义剪枝技术。</p>
 </section>
 <section id="parametrizations">
 <h3><a class="toc-backref" href="#id14" role="doc-backlink">参数化 (Parametrizations)</a><a class="headerlink" href="#parametrizations" title="Link to this heading">#</a></h3>
-<p>For certain applications, it can be beneficial to constrain the parameter space during model training. For example,
-enforcing orthogonality of the learned parameters can improve convergence for RNNs. PyTorch provides a mechanism for
-applying <a class="reference external" href="https://pytorch.org/tutorials/intermediate/parametrizations.html">参数化</a> such as this, and
-further allows for custom constraints to be defined.</p>
+<p>对于某些应用，在模型训练期间约束参数空间可能有所帮助。例如，强制学习到的参数满足正交性可以改善 RNN 的收敛性。PyTorch 提供了应用此类<a class="reference external" href="https://pytorch.org/tutorials/intermediate/parametrizations.html">参数化</a>的机制，还允许定义自定义约束。</p>
 </section>
 <section id="transforming-modules-with-fx">
 <h3><a class="toc-backref" href="#id15" role="doc-backlink">使用 FX 转换模块</a><a class="headerlink" href="#transforming-modules-with-fx" title="Link to this heading">#</a></h3>
-<p>The <a class="reference external" href="https://pytorch.org/docs/stable/fx.html">FX</a> component of PyTorch provides a flexible way to transform
-modules by operating directly on module computation graphs. This can be used to programmatically generate or
-manipulate modules for a broad array of use cases. To explore FX, check out these examples of using FX for
-<a class="reference external" href="https://docs.pytorch.org/tutorials/intermediate/torch_compile_conv_bn_fuser.html">卷积和批归一化融合 (convolution + batch norm fusion)</a> and
-<a class="reference external" href="https://pytorch.org/tutorials/intermediate/fx_profiling_tutorial.html">CPU 性能分析</a>.</p>
+<p>PyTorch 的 <a class="reference external" href="https://pytorch.org/docs/stable/fx.html">FX</a> 组件提供了一种灵活的模块变换方式，即直接操作模块的计算图。这可用于以编程方式生成或操作模块，适合多种用例。要探索 FX，请查看这些使用 FX 进行<a class="reference external" href="https://docs.pytorch.org/tutorials/intermediate/torch_compile_conv_bn_fuser.html">卷积与批归一化融合</a>和 <a class="reference external" href="https://pytorch.org/tutorials/intermediate/fx_profiling_tutorial.html">CPU 性能分析</a> 的示例。</p>
 </section>
 </section>
 </section>

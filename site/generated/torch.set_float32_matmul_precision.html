@@ -2905,7 +2905,7 @@ document.write(`
 <li><p>“medium”，如果存在内部使用该数据类型的快速矩阵乘法算法，则 float32 矩阵乘法在内部计算中使用 bfloat16 数据类型（8 位尾数，其中 7 位显式存储）。否则，float32 矩阵乘法将按照 “high” 精度进行计算。</p></li>
 </ul>
 </div></blockquote>
-<p>使用 “high” 精度时，float32 乘法可能采用一种基于 bfloat16 的算法，比直接将尾数截断到较少位数（例如，截断至 10 位以用于 TensorFloat32，或截断至 7 位以用于 bfloat16 的显式尾数）更复杂。完整算法见 <a class="reference internal" href="#henry2019" id="id1"><span>[Henry2019]</span></a>。简而言之，首先要注意，单个 float32 数可以精确表示为三个 bfloat16 数之和（因为 float32 有 23 位尾数，bfloat16 显式存储 7 位尾数，且二者的指数位数相同）。这意味着两个 float32 数的乘积可以精确表示为九个 bfloat16 乘积之和。舍弃其中一些乘积即可牺牲部分精度来提高速度。具体来说，“high” 精度算法仅保留最高有效位对应的三个乘积，恰好排除了所有涉及任一输入尾数最后 8 位的乘积。因此，每个输入只需用两个 bfloat16 数之和表示，无需三个。由于 bfloat16 融合乘加（FMA）指令的通常能达到 10 倍以上的加速比（相对于对应的 float32 指令），因此执行三次乘法和 2 次加法（使用 bfloat16 精度）比执行一次 float32 乘法更快。</p>
+<p>使用 “high” 精度时，float32 乘法可能采用一种基于 bfloat16 的算法，比直接将尾数截断到较少位数（例如，截断至 10 位以用于 TensorFloat32，或截断至 7 位以用于 bfloat16 的显式尾数）更复杂。完整算法见 <a class="reference internal" href="#henry2019" id="id1"><span>[Henry2019]</span></a>。简而言之，首先要注意，单个 float32 数可以精确表示为三个 bfloat16 数之和（因为 float32 有 23 位尾数，bfloat16 显式存储 7 位尾数，且二者的指数位数相同）。这意味着两个 float32 数的乘积可以精确表示为九个 bfloat16 乘积之和。舍弃其中一些乘积即可牺牲部分精度来提高速度。具体来说，“high” 精度算法仅保留最高有效位对应的三个乘积，恰好排除了所有涉及任一输入尾数最后 8 位的乘积。因此，每个输入只需用两个 bfloat16 数之和表示，无需三个。由于 bfloat16 融合乘加（FMA）指令的速度通常超过相应 float32 指令的 10 倍，因此执行三次乘法和 2 次加法（使用 bfloat16 精度）比执行一次 float32 乘法更快。</p>
 <div role="list" class="citation-list">
 <div class="citation" id="henry2019" role="doc-biblioentry">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id1">Henry2019</a><span class="fn-bracket">]</span></span>

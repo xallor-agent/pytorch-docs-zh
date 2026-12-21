@@ -2311,13 +2311,13 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>params</strong> (<em>iterable</em>) – 可用于优化的参数或 named_parameters 的可迭代对象，或是定义参数组的字典的可迭代对象。当使用 named_parameters 时，所有组中的所有参数都应该命名</p></li>
 <li><p><strong>lr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em>, </em><em>可选</em>) – 在应用于参数之前缩放 delta 的系数（默认值：1.0）</p></li>
-<li><p><strong>rho</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>可选</em>) – 用于计算梯度平方的流动平均（running average）的系数（默认值：0.9）。较大的 <cite>rho</cite> 值会导致较慢的平均，这有助于防止训练过程中的振荡。</p></li>
+<li><p><strong>rho</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>可选</em>）– 用于计算梯度平方的移动平均值的系数（默认值：0.9）。<cite>rho</cite> 越大，移动平均值变化得越慢，有助于防止学习过程中的振荡。</p></li>
 <li><p><strong>eps</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>可选</em>) – 加到分母上的项，用于提高数值稳定性（默认值：1e-6）。</p></li>
 <li><p><strong>weight_decay</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>可选</em>) – 权重衰减 (L2 惩罚) (默认: 0)</p></li>
 <li><p><strong>foreach</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 是否使用优化器的 foreach 实现。如果用户未指定（因此 foreach 为 None），我们会在 CUDA 上尝试使用 foreach 而非 for-loop 实现，因为它通常性能显著更高。请注意，foreach 实现由于中间变量是 tensorlist 而非单个 tensor，因此峰值内存使用量比 for-loop 版本多大约 params 的大小。如果内存限制严格，请一次处理更少的参数，或将此标志设置为 False (默认: None)</p></li>
 <li><p><strong>capturable</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>） – 是否可以安全地将此实例捕获到图中，以用于 CUDA 图或支持 torch.compile。只有位于受支持的 <a class="reference internal" href="../torch.html#accelerators"><span class="std std-ref">加速器</span></a> 上的张量才能被捕获。传入 True 可能降低不使用图时的性能，因此如果不打算对该实例进行图捕获，请保留 False（默认值为 False）。</p></li>
 <li><p><strong>maximize</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 最大化目标函数相对于 params，而不是最小化 (默认: False)</p></li>
-<li><p><strong>differentiable</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 在训练中，autograd 是否应该经过优化器步长。否则，step() 函数将在 torch.no_grad() 上下文中运行。设置为 True 可能会影响性能，因此如果您不打算通过此实例运行 autograd，请将其保留为 False (默认: False)</p></li>
+<li><p><strong>differentiable</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>）– 训练时是否对优化器的更新步骤进行自动微分。否则，step() 函数在 torch.no_grad() 上下文中运行。设为 True 可能降低性能，因此若不打算对该实例的更新步骤进行自动微分，请保留 False（默认为 False）。</p></li>
 </ul>
 </dd>
 </dl>
@@ -2420,12 +2420,12 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 </pre></div>
 </div>
 <p>参数 <code class="docutils literal notranslate"><span class="pre">optimizer</span></code> 是正在使用的优化器实例，参数 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 是 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 的浅拷贝，原字典由用户传给 <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code>。钩子可以原地修改 state_dict，也可以返回一个新的 state_dict。若返回了 state_dict，优化器会加载返回的字典。</p>
-<p>钩子将使用参数 <code class="docutils literal notranslate"><span class="pre">self</span></code> 和 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 调用，在调用 <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code> 到 <code class="docutils literal notranslate"><span class="pre">self</span></code> 上之前。注册的钩子可用于在调用 <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code> 之前执行预处理。</p>
+<p>此钩子接收参数 <code class="docutils literal notranslate"><span class="pre">self</span></code> 和 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code>，在方法 <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code> 于 <code class="docutils literal notranslate"><span class="pre">self</span></code> 上调用之前执行。注册此钩子可在调用 <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code> 前进行预处理。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>hook</strong> (<em>Callable</em>) – 要注册的用户自定义钩子。</p></li>
-<li><p><strong>prepend</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 如果为 True，则提供的预置 <code class="docutils literal notranslate"><span class="pre">hook</span></code> 将在 <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code> 上所有已注册的预置钩子之前执行。否则，提供的 <code class="docutils literal notranslate"><span class="pre">hook</span></code> 将在所有已注册的预置钩子之后执行。(默认: False)</p></li>
+<li><p><strong>prepend</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>）– 若为 True，则提供的前置钩子 <code class="docutils literal notranslate"><span class="pre">hook</span></code> 会在 <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code> 上所有已注册的前置钩子之前触发。否则，提供的 <code class="docutils literal notranslate"><span class="pre">hook</span></code> 会在所有已注册的前置钩子之后触发（默认为 False）。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
@@ -2470,12 +2470,12 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">hook</span><span class="p">(</span><span class="n">optimizer</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span>
 </pre></div>
 </div>
-<p>参数 <code class="docutils literal notranslate"><span class="pre">optimizer</span></code> 是正在使用的优化器实例。钩子将使用参数 <code class="docutils literal notranslate"><span class="pre">self</span></code> 调用，在调用 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 到 <code class="docutils literal notranslate"><span class="pre">self</span></code> 上之前。注册的钩子可用于在调用 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 之前执行预处理。</p>
+<p>参数 <code class="docutils literal notranslate"><span class="pre">optimizer</span></code> 是正在使用的优化器实例。此钩子接收参数 <code class="docutils literal notranslate"><span class="pre">self</span></code>，在方法 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 于 <code class="docutils literal notranslate"><span class="pre">self</span></code> 上调用之前执行。注册此钩子可在调用 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 前进行预处理。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>hook</strong> (<em>Callable</em>) – 要注册的用户自定义钩子。</p></li>
-<li><p><strong>prepend</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 如果为 True，则提供的预置 <code class="docutils literal notranslate"><span class="pre">hook</span></code> 将在 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 上所有已注册的预置钩子之前执行。否则，提供的 <code class="docutils literal notranslate"><span class="pre">hook</span></code> 将在所有已注册的预置钩子之后执行。(默认: False)</p></li>
+<li><p><strong>prepend</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>）– 若为 True，则提供的前置钩子 <code class="docutils literal notranslate"><span class="pre">hook</span></code> 会在 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 上所有已注册的前置钩子之前触发。否则，提供的 <code class="docutils literal notranslate"><span class="pre">hook</span></code> 会在所有已注册的前置钩子之后触发（默认为 False）。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
@@ -2548,7 +2548,7 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 </dl>
 </li>
 </ul>
-<p>注意：参数 ID 可能看起来像索引，但它们只是将状态与 param_group 关联的 ID。从 state_dict 加载时，优化器会按顺序匹配 param_group 的 <code class="docutils literal notranslate"><span class="pre">params</span></code>（int ID）和优化器的 <code class="docutils literal notranslate"><span class="pre">param_groups</span></code>（实际的 <code class="docutils literal notranslate"><span class="pre">nn.Parameter</span></code>），以匹配状态，而无需额外验证。</p>
+<p>注意：参数 ID 看似索引，实际只是将状态与 param_group 关联起来的标识符。从 state_dict 加载时，优化器会按顺序将 param_group 中的 <code class="docutils literal notranslate"><span class="pre">params</span></code>（整数 ID）与优化器的 <code class="docutils literal notranslate"><span class="pre">param_groups</span></code>（实际的 <code class="docutils literal notranslate"><span class="pre">nn.Parameter</span></code> 对象）逐一配对，以匹配状态，不会进行额外验证。</p>
 <p>返回的状态字典可能看起来像下面这样</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{
     'state': {
@@ -2605,7 +2605,7 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 <ol class="arabic simple">
 <li><p>用户访问梯度并手动对其执行操作时，属性值为 None 与属性值为全 0 的 Tensor 这两种情况的行为不同。</p></li>
 <li><p>如果用户请求 <code class="docutils literal notranslate"><span class="pre">zero_grad(set_to_none=True)</span></code> 然后执行 backward，对于未收到梯度的参数，其 <code class="docutils literal notranslate"><span class="pre">.grad</span></code> 保证为 None。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">torch.optim</span></code> 优化器在梯度为 0 或 None 时行为不同（一种情况是以 0 梯度执行步长，另一种情况是跳过该步长）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">torch.optim</span></code> 中的优化器对梯度为 0 和为 None 的情况处理不同：前者使用值为 0 的梯度执行更新，后者则完全跳过该次更新。</p></li>
 </ol>
 
 </dd>

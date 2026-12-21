@@ -2341,7 +2341,7 @@ document.write(`
 <dt class="sig sig-object py" id="torch.export.export">
 <span class="sig-prename descclassname"><span class="pre">torch.export.</span></span><span class="sig-name descname"><span class="pre">export</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mod</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dynamic_shapes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">preserve_module_call_signature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefer_deferred_runtime_asserts_over_guards</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/export/__init__.py#L59"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.export.export" title="Link to this definition">#</a></dt>
 <dd><p><a class="reference internal" href="#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">export()</span></code></a> 接收任何 nn.Module 以及示例输入，并以提前（AOT）的方式生成一个仅表示该函数 Tensor 计算的跟踪图（traced graph），该图随后可以使用不同的输入执行或进行序列化。该跟踪图 (1) 在函数式 ATen 算子集（以及任何用户自定义算子）中生成标准化的算子，(2) 移除了所有 Python 控制流和数据结构（某些特殊情况除外），以及 (3) 记录了证明此标准化和控制流移除对未来输入健全（sound）所需的一组形状约束。</p>
-<p><strong>Soundness Guarantee</strong></p>
+<p><strong>可靠性保证</strong></p>
 <p>在跟踪过程中，<a class="reference internal" href="#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">export()</span></code></a> 会记录用户程序和底层 PyTorch 算子内核所做出的与形状相关的假设。仅当这些假设成立时，输出的 <a class="reference internal" href="#torch.export.ExportedProgram" title="torch.export.ExportedProgram"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExportedProgram</span></code></a> 才被视为有效。</p>
 <p>跟踪会对输入张量的形状（而非值）做出假设。这些假设必须在图捕获时通过验证，<a class="reference internal" href="#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">export()</span></code></a> 才能成功。具体而言：</p>
 <ul class="simple">
@@ -2352,32 +2352,13 @@ document.write(`
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">dim</span> <span class="o">=</span> <span class="n">Dim</span><span class="p">(</span><span class="s2">"dim0_x"</span><span class="p">,</span> <span class="nb">max</span><span class="o">=</span><span class="mi">5</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>This example means the generated code requires dimension 0 of input <code class="docutils literal notranslate"><span class="pre">x</span></code> to be less
-than or equal to 5 to be valid. You can inspect the suggested fixes to dynamic dimension
-definitions and then copy them verbatim into your code without needing to change the
-<code class="docutils literal notranslate"><span class="pre">dynamic_shapes</span></code> argument to your <a class="reference internal" href="#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">export()</span></code></a> call.</p>
-<p><strong>Autocast</strong></p>
-<p>An autocast that is already active when <a class="reference internal" href="#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">export()</span></code></a> is called is not
-recorded in the graph. Export still traces under it, so the dtypes in the
-graph follow it, but the graph has none of the casts that autocast inserts.
-To keep the autocast, do one of these:</p>
+<p>此示例表示，只有输入 <code class="docutils literal notranslate"><span class="pre">x</span></code> 的第 0 维大小小于或等于 5，生成的代码才有效。您可以查看针对动态维度定义的修改建议，然后将其原样复制到代码中，无需更改 <code class="docutils literal notranslate"><span class="pre">dynamic_shapes</span></code> 参数在 <a class="reference internal" href="#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">export()</span></code></a> 调用中的取值。</p>
+<p><strong>自动类型转换</strong></p>
+<p>调用 <a class="reference internal" href="#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">export()</span></code></a> 时已启用的自动类型转换不会被记录到图中。导出时仍会在启用自动类型转换的情况下进行追踪，因此图中的数据类型遵循自动类型转换规则，但图中不包含自动类型转换插入的任何转换操作。要保留自动类型转换，请采用以下任一方法：</p>
 <ul class="simple">
-<li><p>Enter <a class="reference internal" href="../../../amp.html#torch.autocast" title="torch.autocast"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.autocast</span></code></a> inside <code class="docutils literal notranslate"><span class="pre">forward</span></code>. Export records it as a
-region of the graph. A submodule called inside the region cannot be
-swapped or preserved by <a class="reference internal" href="#torch.export.unflatten.unflatten" title="torch.export.unflatten.unflatten"><code class="xref py py-func docutils literal notranslate"><span class="pre">unflatten()</span></code></a>, so for
-a submodule you plan to swap or preserve, enter the autocast inside that
-submodule instead, and export with the default <code class="docutils literal notranslate"><span class="pre">strict=False</span></code>. With
-<code class="docutils literal notranslate"><span class="pre">strict=True</span></code>, export currently puts an autocast region inside a
-submodule into the top-level module, so unflatten moves the region out
-of that submodule, and fails for a submodule listed in
-<code class="docutils literal notranslate"><span class="pre">preserve_module_call_signature</span></code>.</p></li>
-<li><p>Call the module returned by <a class="reference internal" href="#torch.export.ExportedProgram.module" title="torch.export.ExportedProgram.module"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ExportedProgram.module()</span></code></a> inside the
-same autocast. This adds nothing to the program, so every caller has to
-enter the autocast.</p></li>
-<li><p>Lower the program inside the same autocast with
-<a class="reference internal" href="#torch.export.ExportedProgram.run_decompositions" title="torch.export.ExportedProgram.run_decompositions"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ExportedProgram.run_decompositions()</span></code></a> or
-<a class="reference internal" href="../torch.compiler_aot_inductor.html#torch._inductor.aoti_compile_and_package" title="torch._inductor.aoti_compile_and_package"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch._inductor.aoti_compile_and_package()</span></code></a>. This adds the casts to
-the lowered program, so run the lowered program outside the autocast.</p></li>
+<li><p>在调用 <a class="reference internal" href="../../../amp.html#torch.autocast" title="torch.autocast"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.autocast</span></code></a> 时，请将调用放在 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 内部。导出时会将其记录为图中的一个区域。在该区域内调用的子模块无法通过 <a class="reference internal" href="#torch.export.unflatten.unflatten" title="torch.export.unflatten.unflatten"><code class="xref py py-func docutils literal notranslate"><span class="pre">unflatten()</span></code></a> 替换或保留。因此，对于打算替换或保留的子模块，请改为在该子模块内部启用自动类型转换，并使用默认设置 <code class="docutils literal notranslate"><span class="pre">strict=False</span></code> 导出。若设置 <code class="docutils literal notranslate"><span class="pre">strict=True</span></code>，导出时目前会将子模块内的自动类型转换区域放入顶层模块，导致还原扁平化结构时该区域被移出子模块，并且在处理 <code class="docutils literal notranslate"><span class="pre">preserve_module_call_signature</span></code> 中列出的子模块时失败。</p></li>
+<li><p>在同一自动类型转换上下文中调用 <a class="reference internal" href="#torch.export.ExportedProgram.module" title="torch.export.ExportedProgram.module"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ExportedProgram.module()</span></code></a> 返回的模块。这不会向程序中添加任何内容，因此每个调用方都必须进入该上下文。</p></li>
+<li><p>在同一自动类型转换上下文中使用 <a class="reference internal" href="#torch.export.ExportedProgram.run_decompositions" title="torch.export.ExportedProgram.run_decompositions"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ExportedProgram.run_decompositions()</span></code></a> 或 <a class="reference internal" href="../torch.compiler_aot_inductor.html#torch._inductor.aoti_compile_and_package" title="torch._inductor.aoti_compile_and_package"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch._inductor.aoti_compile_and_package()</span></code></a> 将程序转换为更底层的表示。这样会将类型转换操作添加到转换后的程序中，因此请在该上下文之外运行转换后的程序。</p></li>
 </ul>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
@@ -2387,30 +2368,14 @@ the lowered program, so run the lowered program outside the autocast.</p></li>
 <li><p><strong>kwargs</strong> (<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping" title="(in Python v3.15)"><em>Mapping</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a><em>] </em><em>| </em><em>None</em>) – 可选的示例关键字输入。</p></li>
 <li><p><strong>dynamic_shapes</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a>) – </p><p>一个可选参数，其类型应为以下之一：1) 从 <code class="docutils literal notranslate"><span class="pre">f</span></code> 的参数名称到其动态形状规格的字典。对于可变参数 <code class="docutils literal notranslate"><span class="pre">**kwargs</span></code>，该字典可以使用传递给 <code class="docutils literal notranslate"><span class="pre">f</span></code> 的实际关键字名称，除非该关键字名称与另一个输入名称冲突。2) 一个元组，按原始顺序为每个输入指定动态形状规格。如果要为关键字参数指定动态行为，则需要按照在原始函数签名中定义的顺序传递它们。</p>
 <p>张量参数的动态形状可以指定为：(1) 从动态维度索引到 <code class="xref py py-func docutils literal notranslate"><span class="pre">Dim()</span></code> 类型的字典，该字典中不要求包含静态维度索引，如果包含，则应将其映射为 None；或者 (2) <code class="xref py py-func docutils literal notranslate"><span class="pre">Dim()</span></code> 类型或 None 的元组/列表，其中 <code class="xref py py-func docutils literal notranslate"><span class="pre">Dim()</span></code> 类型对应于动态维度，静态维度由 None 表示。如果参数是张量的字典或元组/列表，则可通过使用所含规格的映射或序列来递归指定。</p>
-<p><strong>ShapesSpec API.</strong> <code class="docutils literal notranslate"><span class="pre">dynamic_shapes</span></code> may also be a
-<code class="xref py py-class docutils literal notranslate"><span class="pre">torch.fx.experimental.dynamic_spec.ShapesSpec</span></code> (or its
-shorthand <code class="xref py py-class docutils literal notranslate"><span class="pre">torch.fx.experimental.dynamic_spec.ParamsSpec</span></code>).
-This is a newer unbacked unified API across compile, pre-compile,
-export, etc., and is the recommended way to specify dynamic
-shapes for export going forward. It is the same spec API exposed
-via <code class="docutils literal notranslate"><span class="pre">dynamic_shapes=</span></code> in <a class="reference internal" href="../../../generated/torch.compile.html#torch.compile" title="torch.compile"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compile()</span></code></a>.</p>
-<p>The keys of <code class="docutils literal notranslate"><span class="pre">ParamsSpec</span></code> are <strong>parameter names of the callable
-being traced</strong> (for an <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>, the parameters of
-<code class="docutils literal notranslate"><span class="pre">forward</span></code>); keyword and <code class="docutils literal notranslate"><span class="pre">**kwargs</span></code> arguments are addressed by
-name too.</p>
+<p><strong>ShapesSpec API。</strong> <code class="docutils literal notranslate"><span class="pre">dynamic_shapes</span></code> 也可以是 <code class="xref py py-class docutils literal notranslate"><span class="pre">torch.fx.experimental.dynamic_spec.ShapesSpec</span></code>（或其简写形式 <code class="xref py py-class docutils literal notranslate"><span class="pre">torch.fx.experimental.dynamic_spec.ParamsSpec</span></code>）。这是一个较新的统一 API，在编译、预编译、导出等过程中使用无绑定符号，今后推荐用它来为导出指定动态形状。该规范 API 与通过 <code class="docutils literal notranslate"><span class="pre">dynamic_shapes=</span></code> 在 <a class="reference internal" href="../../../generated/torch.compile.html#torch.compile" title="torch.compile"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compile()</span></code></a> 中提供的 API 相同。</p>
+<p><code class="docutils literal notranslate"><span class="pre">ParamsSpec</span></code> 的键是<strong>所追踪的可调用对象的参数名</strong>（对于 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>，即 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 的参数名）；关键字参数和 <code class="docutils literal notranslate"><span class="pre">**kwargs</span></code> 参数也按名称指定。</p>
 <p>关键属性（详见 <code class="xref py py-mod docutils literal notranslate"><span class="pre">torch.fx.experimental.dynamic_spec</span></code>）：</p>
 <ul>
-<li><p><strong>Unbacked-only.</strong> Dims / scalars marked dynamic become unbacked
-SymInts (<code class="docutils literal notranslate"><span class="pre">u</span></code> symbols) and are never specialized (including no
-0/1 specialization).</p></li>
-<li><p><strong>Assumptions and derived expressions.</strong> A dim can be an
-expression over the spec’s symbols (e.g. <code class="docutils literal notranslate"><span class="pre">TensorSpec([B</span> <span class="pre">*</span> <span class="pre">2,</span>
-<span class="pre">...])</span></code>), and you can pass relational <code class="docutils literal notranslate"><span class="pre">assumptions</span></code> between
-symbols (e.g. <code class="docutils literal notranslate"><span class="pre">[B</span> <span class="pre">%</span> <span class="pre">2</span> <span class="pre">==</span> <span class="pre">0]</span></code>) that export validates.</p></li>
-<li><p><strong>No silent specialization.</strong> The exported graph is guaranteed valid
-for every assumption provided, otherwise export fails. (By
-contrast, <code class="docutils literal notranslate"><span class="pre">Dim.DYNAMIC</span></code> / <code class="docutils literal notranslate"><span class="pre">Dim.AUTO</span></code> may silently specialize a
-dynamic dim, yielding a graph that is not valid for all the inputs).</p></li>
+<li><p><strong>仅使用无绑定符号。</strong> 标记为动态的维度或标量会变成无绑定的 SymInt（<code class="docutils literal notranslate"><span class="pre">u</span></code> 符号），永远不会被特化（也不会进行 0/1 特化）。</p></li>
+<li><p><strong>假设和派生表达式。</strong> 维度可以是由规范中的符号构成的表达式（例如 <code class="docutils literal notranslate"><span class="pre">TensorSpec([B</span> <span class="pre">*</span> <span class="pre">2,</span>
+<span class="pre">...])</span></code>），还可以传入描述符号间关系的 <code class="docutils literal notranslate"><span class="pre">assumptions</span></code>（例如 <code class="docutils literal notranslate"><span class="pre">[B</span> <span class="pre">%</span> <span class="pre">2</span> <span class="pre">==</span> <span class="pre">0]</span></code>），导出时会对其进行验证。</p></li>
+<li><p><strong>不进行静默特化。</strong> 导出的图保证在所有给定假设下都有效，否则导出失败。（相比之下，<code class="docutils literal notranslate"><span class="pre">Dim.DYNAMIC</span></code> / <code class="docutils literal notranslate"><span class="pre">Dim.AUTO</span></code> 可能会在不提示的情况下对动态维度进行特化，导致生成的图无法适用于所有输入。）</p></li>
 </ul>
 <p>示例：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">batch</span> <span class="o">=</span> <span class="n">ShapeVar</span><span class="p">(</span><span class="s2">"batch"</span><span class="p">,</span> <span class="nb">min</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="nb">max</span><span class="o">=</span><span class="mi">128</span><span class="p">)</span>
@@ -2442,7 +2407,7 @@ dynamic dim, yielding a graph that is not valid for all the inputs).</p></li>
 <dd class="field-odd"><p><a class="reference internal" href="#torch.export.ExportedProgram" title="torch.export.exported_program.ExportedProgram"><em>ExportedProgram</em></a></p>
 </dd>
 </dl>
-<p><strong>Acceptable input/output types</strong></p>
+<p><strong>可接受的输入和输出类型</strong></p>
 <p>输入（针对 <code class="docutils literal notranslate"><span class="pre">args</span></code> 和 <code class="docutils literal notranslate"><span class="pre">kwargs</span></code>）和输出的可接受类型包括：</p>
 <ul class="simple">
 <li><p>原始类型，即 <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code>、<code class="docutils literal notranslate"><span class="pre">int</span></code>、<code class="docutils literal notranslate"><span class="pre">float</span></code>、<code class="docutils literal notranslate"><span class="pre">bool</span></code> 和 <code class="docutils literal notranslate"><span class="pre">str</span></code>。</p></li>
@@ -2456,11 +2421,7 @@ dynamic dim, yielding a graph that is not valid for all the inputs).</p></li>
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.export.</span></span><span class="sig-name descname"><span class="pre">ExportedProgram</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">graph_signature</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">state_dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">range_constraints</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">module_call_graph</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">example_inputs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">constants</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verifiers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/export/exported_program.py#L1104"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.export.ExportedProgram" title="Link to this definition">#</a></dt>
 <dd><p>来自 <a class="reference internal" href="#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">export()</span></code></a> 的程序包。它包含一个表示张量计算的 <a class="reference internal" href="../../../fx.html#torch.fx.Graph" title="torch.fx.Graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.fx.Graph</span></code></a>、一个包含所有提升的参数和缓冲区的张量值的 state_dict，以及各种元数据。</p>
 <p>您可以像调用由 <a class="reference internal" href="#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">export()</span></code></a> 跟踪的原始可调用对象一样调用 ExportedProgram，并使用相同的调用约定。</p>
-<p>To perform transformations on the graph, use <code class="docutils literal notranslate"><span class="pre">.module</span></code> property to access
-an <a class="reference internal" href="../../../fx.html#torch.fx.GraphModule" title="torch.fx.GraphModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.fx.GraphModule</span></code></a>. You can then use
-<a class="reference external" href="https://pytorch.org/docs/stable/fx.html#writing-transformations">FX 变换</a>
-to rewrite the graph. Afterwards, you can simply use <a class="reference internal" href="#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">export()</span></code></a>
-again to construct a correct ExportedProgram.</p>
+<p>要对图进行变换，请使用 <code class="docutils literal notranslate"><span class="pre">.module</span></code> 属性访问 <a class="reference internal" href="../../../fx.html#torch.fx.GraphModule" title="torch.fx.GraphModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.fx.GraphModule</span></code></a>。然后可以使用 <a class="reference external" href="https://pytorch.org/docs/stable/fx.html#writing-transformations">FX 变换</a> 来重写图。之后，只需再次使用 <a class="reference internal" href="#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">export()</span></code></a> 即可构造正确的 ExportedProgram。</p>
 <dl class="field-list simple">
 </dl>
 <dl class="py method">
@@ -2622,10 +2583,7 @@ again to construct a correct ExportedProgram.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.export.ExportedProgram.run_decompositions">
 <span class="sig-name descname"><span class="pre">run_decompositions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">decomp_table</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">decompose_custom_triton_ops</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/export/exported_program.py#L1548"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.export.ExportedProgram.run_decompositions" title="Link to this definition">#</a></dt>
-<dd><p>Run a set of decompositions on the exported program and returns a new
-exported program. By default we will run the Core ATen decompositions to
-get operators in the
-<a class="reference external" href="https://pytorch.org/docs/stable/torch.compiler_ir.html">核心 ATen 算子集</a>.</p>
+<dd><p>对导出的程序执行一组分解操作，并返回新的导出程序。默认情况下，我们会执行核心 ATen 分解，以得到<a class="reference external" href="https://pytorch.org/docs/stable/torch.compiler_ir.html">核心 ATen 算子集</a>中的算子。</p>
 <p>目前，我们不分解联合图（joint graphs）。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
@@ -2725,9 +2683,7 @@ get operators in the
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.export.dynamic_shapes.AdditionalInputs.dynamic_shapes">
 <span class="sig-name descname"><span class="pre">dynamic_shapes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/export/dynamic_shapes.py#L1099"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.export.dynamic_shapes.AdditionalInputs.dynamic_shapes" title="Link to this definition">#</a></dt>
-<dd><p>Infers a <a class="reference internal" href="#torch.export.dynamic_shapes.AdditionalInputs.dynamic_shapes" title="torch.export.dynamic_shapes.AdditionalInputs.dynamic_shapes"><code class="xref py py-func docutils literal notranslate"><span class="pre">dynamic_shapes()</span></code></a> pytree structure by merging shapes of the
-original input <code class="xref py py-func docutils literal notranslate"><span class="pre">args()</span></code> and <code class="xref py py-func docutils literal notranslate"><span class="pre">kwargs()</span></code> and of each additional input
-args and kwargs.</p>
+<dd><p>推断 <a class="reference internal" href="#torch.export.dynamic_shapes.AdditionalInputs.dynamic_shapes" title="torch.export.dynamic_shapes.AdditionalInputs.dynamic_shapes"><code class="xref py py-func docutils literal notranslate"><span class="pre">dynamic_shapes()</span></code></a> 的 pytree 结构，方法是合并原始输入 <code class="xref py py-func docutils literal notranslate"><span class="pre">args()</span></code> 和 <code class="xref py py-func docutils literal notranslate"><span class="pre">kwargs()</span></code> 以及各个附加输入的 args 和 kwargs 的形状。</p>
 </dd></dl>
 
 <dl class="py method">
@@ -2742,9 +2698,7 @@ args and kwargs.</p>
 <dt class="sig sig-object py" id="torch.export.dynamic_shapes.Dim">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.export.dynamic_shapes.</span></span><span class="sig-name descname"><span class="pre">Dim</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/export/dynamic_shapes.py#L109"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.export.dynamic_shapes.Dim" title="Link to this definition">#</a></dt>
 <dd><p><code class="docutils literal notranslate"><span class="pre">Dim</span></code> 类允许用户在其导出程序中指定动态性。通过使用 <code class="docutils literal notranslate"><span class="pre">Dim</span></code> 标记一个维度，编译器会将该维度与包含动态范围的符号整数相关联。</p>
-<p>The API can be used in 2 ways: Dim hints (i.e. automatic dynamic shapes:
-<code class="docutils literal notranslate"><span class="pre">Dim.AUTO</span></code>, <code class="docutils literal notranslate"><span class="pre">Dim.DYNAMIC</span></code>, <code class="docutils literal notranslate"><span class="pre">Dim.STATIC</span></code>), or named Dims (i.e.
-<code class="docutils literal notranslate"><span class="pre">Dim("name",</span> <span class="pre">min=1,</span> <span class="pre">max=2)</span></code>).</p>
+<p>此 API 有 2 种用法：Dim 提示（即自动动态形状：<code class="docutils literal notranslate"><span class="pre">Dim.AUTO</span></code>、<code class="docutils literal notranslate"><span class="pre">Dim.DYNAMIC</span></code>、<code class="docutils literal notranslate"><span class="pre">Dim.STATIC</span></code>），或命名的 Dim（即 <code class="docutils literal notranslate"><span class="pre">Dim("name",</span> <span class="pre">min=1,</span> <span class="pre">max=2)</span></code>）。</p>
 <p>Dim 提示提供了最低的导出门槛，用户只需指定维度是动态的、静态的，还是留给编译器决定（<code class="docutils literal notranslate"><span class="pre">Dim.AUTO</span></code>）。导出过程将自动推断有关最小/最大范围以及维度之间关系的其余约束。</p>
 <p>示例：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Foo</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
@@ -2763,8 +2717,7 @@ args and kwargs.</p>
 <span class="n">ep</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">export</span><span class="p">(</span><span class="n">Foo</span><span class="p">(),</span> <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">),</span> <span class="n">dynamic_shapes</span><span class="o">=</span><span class="n">dynamic_shapes</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Here, export would raise an exception if we replaced all uses of <code class="docutils literal notranslate"><span class="pre">Dim.AUTO</span></code> with <code class="docutils literal notranslate"><span class="pre">Dim.DYNAMIC</span></code>,
-as <code class="docutils literal notranslate"><span class="pre">x.shape[0]</span></code> is constrained to be static by the model.</p>
+<p>在这里，如果将所有 <code class="docutils literal notranslate"><span class="pre">Dim.AUTO</span></code> 都换成 <code class="docutils literal notranslate"><span class="pre">Dim.DYNAMIC</span></code>，导出时就会引发异常，因为模型将 <code class="docutils literal notranslate"><span class="pre">x.shape[0]</span></code> 限制为静态。</p>
 <p>编译器还可能将维度之间更复杂的逻辑关系生成为运行时断言节点，例如 <code class="docutils literal notranslate"><span class="pre">(x.shape[0]</span> <span class="pre">+</span> <span class="pre">y.shape[1])</span> <span class="pre">%</span> <span class="pre">4</span> <span class="pre">==</span> <span class="pre">0</span></code>，如果运行时输入不满足这些约束，将会抛出异常。</p>
 <p>您还可以为 Dim 提示指定最小-最大边界，例如 <code class="docutils literal notranslate"><span class="pre">Dim.AUTO(min=16,</span> <span class="pre">max=32)</span></code>、<code class="docutils literal notranslate"><span class="pre">Dim.DYNAMIC(max=64)</span></code>，而编译器会推断该范围内的其余约束。如果有效范围完全超出用户指定的范围，将会抛出异常。</p>
 <p>命名 Dim 提供了一种更严格的动态指定方式，如果编译器推断出的约束与用户指定的规格不匹配，就会引发异常。例如，导出前面的模型时，用户需要提供以下 <code class="docutils literal notranslate"><span class="pre">dynamic_shapes</span></code> 参数：</p>
@@ -2791,9 +2744,7 @@ as <code class="docutils literal notranslate"><span class="pre">x.shape[0]</span
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.export.dynamic_shapes.</span></span><span class="sig-name descname"><span class="pre">ShapesCollection</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/export/dynamic_shapes.py#L953"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.export.dynamic_shapes.ShapesCollection" title="Link to this definition">#</a></dt>
 <dd><p>dynamic_shapes 构建器。用于为输入中出现的张量分配动态形状规格。</p>
 <p>注意：这仅生成基于 <code class="docutils literal notranslate"><span class="pre">Dim</span></code> 的 <code class="docutils literal notranslate"><span class="pre">dynamic_shapes</span></code> 格式；它（目前）还不支持结构化的 <code class="docutils literal notranslate"><span class="pre">ShapesSpec</span></code> / <code class="docutils literal notranslate"><span class="pre">ParamsSpec</span></code> API。</p>
-<p>This is useful particularly when <code class="xref py py-func docutils literal notranslate"><span class="pre">args()</span></code> is a nested input structure, and it’s
-easier to index the input tensors, than to replicate the structure of <code class="xref py py-func docutils literal notranslate"><span class="pre">args()</span></code> in
-the <a class="reference internal" href="#torch.export.dynamic_shapes.ShapesCollection.dynamic_shapes" title="torch.export.dynamic_shapes.ShapesCollection.dynamic_shapes"><code class="xref py py-func docutils literal notranslate"><span class="pre">dynamic_shapes()</span></code></a> specification.</p>
+<p>当 <code class="xref py py-func docutils literal notranslate"><span class="pre">args()</span></code> 为嵌套输入结构，而且按索引访问输入张量比在指定动态形状时复现 <code class="xref py py-func docutils literal notranslate"><span class="pre">args()</span></code> 的结构更容易时，这尤其有用。此处的动态形状规范为 <a class="reference internal" href="#torch.export.dynamic_shapes.ShapesCollection.dynamic_shapes" title="torch.export.dynamic_shapes.ShapesCollection.dynamic_shapes"><code class="xref py py-func docutils literal notranslate"><span class="pre">dynamic_shapes()</span></code></a>。</p>
 <p>示例：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">args</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"x"</span><span class="p">:</span> <span class="n">tensor_x</span><span class="p">,</span> <span class="s2">"others"</span><span class="p">:</span> <span class="p">[</span><span class="n">tensor_y</span><span class="p">,</span> <span class="n">tensor_z</span><span class="p">]}</span>
 
@@ -2826,7 +2777,7 @@ the <a class="reference internal" href="#torch.export.dynamic_shapes.ShapesColle
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.export.dynamic_shapes.ShapesCollection.dynamic_shapes">
 <span class="sig-name descname"><span class="pre">dynamic_shapes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">m</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/export/dynamic_shapes.py#L1027"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.export.dynamic_shapes.ShapesCollection.dynamic_shapes" title="Link to this definition">#</a></dt>
-<dd><p>Generates the <a class="reference internal" href="#torch.export.dynamic_shapes.ShapesCollection.dynamic_shapes" title="torch.export.dynamic_shapes.ShapesCollection.dynamic_shapes"><code class="xref py py-func docutils literal notranslate"><span class="pre">dynamic_shapes()</span></code></a> pytree structure according to <code class="xref py py-func docutils literal notranslate"><span class="pre">args()</span></code> and <code class="xref py py-func docutils literal notranslate"><span class="pre">kwargs()</span></code>.</p>
+<dd><p>生成 <a class="reference internal" href="#torch.export.dynamic_shapes.ShapesCollection.dynamic_shapes" title="torch.export.dynamic_shapes.ShapesCollection.dynamic_shapes"><code class="xref py py-func docutils literal notranslate"><span class="pre">dynamic_shapes()</span></code></a> 的 pytree 结构，依据是 <code class="xref py py-func docutils literal notranslate"><span class="pre">args()</span></code> 和 <code class="xref py py-func docutils literal notranslate"><span class="pre">kwargs()</span></code>。</p>
 </dd></dl>
 
 </dd></dl>
@@ -2929,10 +2880,9 @@ the <a class="reference internal" href="#torch.export.dynamic_shapes.ShapesColle
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p><a class="reference internal" href="#torch.export.load" title="torch.export.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.load()</span></code></a> uses pickle under the hood to load models. <strong>Never load data from an untrusted source.</strong></p>
+<p><a class="reference internal" href="#torch.export.load" title="torch.export.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.load()</span></code></a> 在底层使用 pickle 加载模型。<strong>切勿加载来自不可信来源的数据。</strong></p>
 </div>
-<p>Loads an <a class="reference internal" href="#torch.export.ExportedProgram" title="torch.export.ExportedProgram"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExportedProgram</span></code></a> previously saved with
-<a class="reference internal" href="#torch.export.save" title="torch.export.save"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.save</span></code></a>.</p>
+<p>加载之前保存的 <a class="reference internal" href="#torch.export.ExportedProgram" title="torch.export.ExportedProgram"><code class="xref py py-class docutils literal notranslate"><span class="pre">ExportedProgram</span></code></a>，保存时使用的是 <a class="reference internal" href="#torch.export.save" title="torch.export.save"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.save</span></code></a>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -3004,9 +2954,7 @@ the <a class="reference internal" href="#torch.export.dynamic_shapes.ShapesColle
 <li><p><strong>num_runners</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – 用于加载 AOTInductor 工件的执行器数量</p></li>
 <li><p><strong>run_single_threaded</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 模型是否应该在没有线程同步逻辑的情况下运行。这对于避免与 CUDAGraphs 发生冲突非常有用。</p></li>
 <li><p><strong>device_index</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – 要加载 PT2 包的设备索引。默认情况下，使用 <cite>device_index=-1</cite>，在使用 CUDA 时对应于设备 <cite>cuda</cite>。例如，传入 <cite>device_index=1</cite> 会将包加载到 <cite>cuda:1</cite>。</p></li>
-<li><p><strong>use_stream_affinity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether each non-null device stream should
-retain a stable model instance. This is intended for controlled
-multi-stream benchmarking and can reduce host-side pipelining.</p></li>
+<li><p><strong>use_stream_affinity</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>）– 是否为每个非空设备流保留固定的模型实例。此选项用于受控的多流基准测试，可能会降低主机端的流水线并行程度。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
@@ -3079,11 +3027,8 @@ multi-stream benchmarking and can reduce host-side pipelining.</p></li>
 <dd><p>展开（Unflatten）一个 ExportedProgram，生成一个具有与原始 eager 模块相同模块层级的模块。如果您尝试将 <a class="reference internal" href="#module-torch.export" title="torch.export"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch.export</span></code></a> 与另一个期望模块层级而非 <a class="reference internal" href="#module-torch.export" title="torch.export"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch.export</span></code></a> 通常产生的扁平图（flat graph）的系统一起使用，这将非常有用。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>The args/kwargs of unflattened modules will not necessarily match
-the eager module, so doing a module swap (e.g. <code class="code docutils literal notranslate"><span class="pre">self.submod</span> <span class="pre">=</span>
-<span class="pre">new_mod</span></code>) will not necessarily work. If you need to swap a module out, you
-need to set the <code class="code docutils literal notranslate"><span class="pre">preserve_module_call_signature</span></code> parameter of
-<a class="reference internal" href="#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.export()</span></code></a>.</p>
+<p>还原扁平化结构后的模块的 args/kwargs 不一定与即时执行模式下的模块一致，因此替换模块（例如 <code class="code docutils literal notranslate"><span class="pre">self.submod</span> <span class="pre">=</span>
+<span class="pre">new_mod</span></code>）不一定能正常工作。如果需要替换模块，就必须设置 <code class="code docutils literal notranslate"><span class="pre">preserve_module_call_signature</span></code> 参数，该参数属于 <a class="reference internal" href="#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.export()</span></code></a>。</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
@@ -3110,8 +3055,8 @@ need to set the <code class="code docutils literal notranslate"><span class="pre
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>cls</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#type" title="(in Python v3.15)"><em>type</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a><em>]</em>) – 要注册的数据类类型</p></li>
 <li><p><strong>serialized_type_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>) – 数据类的序列化名称。</p></li>
-<li><p><strong>this</strong> (<em>如果您想要序列化包含以下内容的 pytree TreeSpec 时是必需的：</em>) – </p></li>
-<li><p><strong>dataclass.</strong> – </p></li>
+<li><p><strong>如果要序列化</strong><em>包含以下内容的 pytree TreeSpec，则此项为必填项：</em></p></li>
+<li><p><strong>该数据类。</strong></p></li>
 </ul>
 </dd>
 </dl>
@@ -3150,11 +3095,7 @@ need to set the <code class="code docutils literal notranslate"><span class="pre
 <dl class="py class" id="module-torch.export.decomp_utils">
 <dt class="sig sig-object py" id="torch.export.decomp_utils.CustomDecompTable">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.export.decomp_utils.</span></span><span class="sig-name descname"><span class="pre">CustomDecompTable</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/export/decomp_utils.py#L31"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.export.decomp_utils.CustomDecompTable" title="Link to this definition">#</a></dt>
-<dd><p>This is a custom dictionary that is specifically used for handling decomp_table in export.
-The reason we need this is because in the new world, you can only <em>delete</em> an op from decomp
-table to preserve it. This is problematic for custom ops because we don’t know when the custom
-op will actually be loaded to the dispatcher. As a result, we need to record the custom ops operations
-until we really need to materialize it (which is when we run decomposition pass.)</p>
+<dd><p>这是专门用于在导出时处理 decomp_table 的自定义字典。之所以需要它，是因为在新机制下，要保留某个算子，只能从分解表中<em>删除</em>该算子。对于自定义算子，这会带来问题，因为我们不知道它实际上何时会加载到分发器中。因此，我们需要记录对自定义算子所做的操作，直到确实需要将分解表具体化时（即运行分解过程时）为止。</p>
 <dl class="simple">
 <dt>我们保持的守恒条件（Invariants）为：</dt><dd><ol class="arabic simple">
 <li><p>所有 aten 分解都在初始化时加载</p></li>

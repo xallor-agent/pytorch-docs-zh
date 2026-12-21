@@ -91,7 +91,7 @@ def main():
                  warnings=Counter(k for r in rows.values() for k,v in r['program_review']['checks'].items() if v['status']!='pass'),
                  english_prose_signals=sum(bool(r['language_review']['signals']) for r in rows.values()),
                  language_review="See separately recorded decisions. Machine checks never approve a translation.")
-    (REV/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
+    (REV/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n',encoding='utf8',newline='\n')
     print(summary)
 
 if __name__=="__main__":main()

@@ -2388,31 +2388,13 @@ document.write(`
 <span class="n">torch</span><span class="o">.</span><span class="n">backends</span><span class="o">.</span><span class="n">cudnn</span><span class="o">.</span><span class="n">rnn</span><span class="o">.</span><span class="n">fp32_precision</span> <span class="o">=</span> <span class="s2">"tf32"</span>
 </pre></div>
 </div>
-<p>The <code class="docutils literal notranslate"><span class="pre">fp32_precision</span></code> setting can be set to <code class="docutils literal notranslate"><span class="pre">ieee</span></code> or <code class="docutils literal notranslate"><span class="pre">tf32</span></code> for CUDA matmuls
-and cuDNN. <code class="docutils literal notranslate"><span class="pre">ieee</span></code> uses FP32 for internal computation, while <code class="docutils literal notranslate"><span class="pre">tf32</span></code> allows TF32
-for internal computation.</p>
-<p>With a CUDA 12.9 or newer build, CUDA matmuls also accept <code class="docutils literal notranslate"><span class="pre">bfx9</span></code>, which allows
-cuBLAS to use its BF16x9 algorithm:</p>
+<p>对于 CUDA 矩阵乘法和 cuDNN，<code class="docutils literal notranslate"><span class="pre">fp32_precision</span></code> 可以设为 <code class="docutils literal notranslate"><span class="pre">ieee</span></code> 或 <code class="docutils literal notranslate"><span class="pre">tf32</span></code>。<code class="docutils literal notranslate"><span class="pre">ieee</span></code> 使用 FP32 进行内部计算，而 <code class="docutils literal notranslate"><span class="pre">tf32</span></code> 允许使用 TF32 进行内部计算。</p>
+<p>如果使用 CUDA 12.9 或更新版本构建，CUDA 矩阵乘法还接受 <code class="docutils literal notranslate"><span class="pre">bfx9</span></code>，允许 cuBLAS 使用其 BF16x9 算法：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">torch</span><span class="o">.</span><span class="n">backends</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">matmul</span><span class="o">.</span><span class="n">fp32_precision</span> <span class="o">=</span> <span class="s2">"bfx9"</span>
 </pre></div>
 </div>
-<p>This mode keeps the inputs and output in FP32 while allowing cuBLAS to decompose
-each input into three BF16 values and evaluate the resulting nine BF16 products
-with FP32 accumulation. The decomposition retains all FP32 input bits, but the
-resulting arithmetic is not IEEE-754 compliant and its relative accuracy is
-workload-dependent. The BF16x9 algorithm is available on GPUs with compute
-capability 10.0 or 10.3. On other NVIDIA GPU architectures, cuBLAS accepts the
-mode but uses native FP32 because no BF16x9 implementation is available. <code class="docutils literal notranslate"><span class="pre">bfx9</span></code>
-requires a PyTorch build with CUDA 12.9 or newer and is valid only for
-<code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.matmul.fp32_precision</span></code>; using it for a generic, cuDNN, or
-MKLDNN precision setting raises an error. Setting <code class="docutils literal notranslate"><span class="pre">bfx9</span></code> on an older CUDA build
-or ROCm raises an error.</p>
-<p>As with <code class="docutils literal notranslate"><span class="pre">tf32</span></code>, operations implemented using CUDA GEMM can inherit the matmul
-precision setting, including slow or naive convolution fallbacks. Under
-<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>, FP32 matmuls using <code class="docutils literal notranslate"><span class="pre">bfx9</span></code> remain ATen/cuBLAS calls because
-Triton’s <code class="docutils literal notranslate"><span class="pre">bf16x3</span></code> and <code class="docutils literal notranslate"><span class="pre">bf16x6</span></code> modes do not implement the full nine-product
-algorithm. Fused Triton kernels that cannot preserve <code class="docutils literal notranslate"><span class="pre">bfx9</span></code>, such as FP32
-FlexAttention, warn once and use IEEE precision instead.</p>
+<p>此模式将输入和输出保持为 FP32，同时允许 cuBLAS 将每个输入分解为三个 BF16 值，并使用 FP32 累加由此产生的九个 BF16 乘积。分解会保留 FP32 输入的所有位，但所得算术运算不符合 IEEE-754 标准，其相对精度取决于工作负载。BF16x9 算法可用于计算能力为 10.0 或 10.3 的 GPU。在其他 NVIDIA GPU 架构上，cuBLAS 接受该模式，但由于没有可用的 BF16x9 实现，因此使用原生 FP32。<code class="docutils literal notranslate"><span class="pre">bfx9</span></code> 要求使用 CUDA 12.9 或更新版本构建 PyTorch，且仅适用于 <code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.matmul.fp32_precision</span></code>；将其用于通用、cuDNN 或 MKLDNN 精度设置时会报错。在使用较早版本 CUDA 构建的版本或 ROCm 上设置 <code class="docutils literal notranslate"><span class="pre">bfx9</span></code> 会报错。</p>
+<p>与 <code class="docutils literal notranslate"><span class="pre">tf32</span></code> 一样，使用 CUDA GEMM 实现的操作可以继承矩阵乘法的精度设置，包括回退到慢速或朴素实现的卷积。在 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 下，使用 <code class="docutils literal notranslate"><span class="pre">bfx9</span></code> 的 FP32 矩阵乘法仍调用 ATen/cuBLAS，因为 Triton 的 <code class="docutils literal notranslate"><span class="pre">bf16x3</span></code> 和 <code class="docutils literal notranslate"><span class="pre">bf16x6</span></code> 模式没有实现完整的九乘积算法。无法保留 <code class="docutils literal notranslate"><span class="pre">bfx9</span></code> 的融合 Triton 内核（如 FP32 FlexAttention）会发出一次警告，改用 IEEE 精度。</p>
 <p>如果 fp32_precision 设置为 <code class="docutils literal notranslate"><span class="pre">ieee</span></code>，我们可以为特定运算符覆盖通用设置。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">torch</span><span class="o">.</span><span class="n">backends</span><span class="o">.</span><span class="n">cudnn</span><span class="o">.</span><span class="n">fp32_precision</span> <span class="o">=</span> <span class="s2">"tf32"</span>
 <span class="n">torch</span><span class="o">.</span><span class="n">backends</span><span class="o">.</span><span class="n">cudnn</span><span class="o">.</span><span class="n">conv</span><span class="o">.</span><span class="n">fp32_precision</span> <span class="o">=</span> <span class="s2">"ieee"</span>
@@ -2426,14 +2408,9 @@ FlexAttention, warn once and use IEEE precision instead.</p>
 <span class="n">torch</span><span class="o">.</span><span class="n">backends</span><span class="o">.</span><span class="n">cudnn</span><span class="o">.</span><span class="n">rnn</span><span class="o">.</span><span class="n">fp32_precision</span> <span class="o">=</span> <span class="s2">"ieee"</span>
 </pre></div>
 </div>
-<p>For above 2 cases, both <code class="docutils literal notranslate"><span class="pre">torch.backends.cudnn.conv.fp32_precision</span></code> and <code class="docutils literal notranslate"><span class="pre">torch.backends.cudnn.rnn.fp32_precision</span></code>
-is overridden to <code class="docutils literal notranslate"><span class="pre">ieee</span></code>.</p>
+<p>在上述 2 种情况下，<code class="docutils literal notranslate"><span class="pre">torch.backends.cudnn.conv.fp32_precision</span></code> 和 <code class="docutils literal notranslate"><span class="pre">torch.backends.cudnn.rnn.fp32_precision</span></code> 均被覆盖为 <code class="docutils literal notranslate"><span class="pre">ieee</span></code>。</p>
 <p>我们建议使用新的设置来获得更好的控制。并且我们不支持混合使用旧的和新的设置。</p>
-<p>On NVIDIA GPUs, the convolution kernels that <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> generates itself (for example with
-<code class="docutils literal notranslate"><span class="pre">mode="max-autotune"</span></code>) use TF32 only if <code class="docutils literal notranslate"><span class="pre">torch.backends.cudnn.conv.fp32_precision</span></code> is <code class="docutils literal notranslate"><span class="pre">tf32</span></code>, like eager cuDNN
-convolutions. When cuDNN is turned off (<code class="docutils literal notranslate"><span class="pre">torch.backends.cudnn.enabled</span> <span class="pre">=</span> <span class="pre">False</span></code>), they use full FP32. 1x1
-convolutions that <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> turns into matrix multiplications follow <code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.matmul.fp32_precision</span></code>
-instead. For example, this turns off TF32 for eager convolutions and for the generated convolution kernels:</p>
+<p>在 NVIDIA GPU 上，<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 自行生成的卷积内核（例如使用 <code class="docutils literal notranslate"><span class="pre">mode="max-autotune"</span></code> 时）与即时执行的 cuDNN 卷积一样，只有在 <code class="docutils literal notranslate"><span class="pre">torch.backends.cudnn.conv.fp32_precision</span></code> 为 <code class="docutils literal notranslate"><span class="pre">tf32</span></code> 时才使用 TF32。关闭 cuDNN（<code class="docutils literal notranslate"><span class="pre">torch.backends.cudnn.enabled</span> <span class="pre">=</span> <span class="pre">False</span></code>）时，它们使用完整的 FP32 精度。对于 1x1 卷积，如果 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 将其转换为矩阵乘法，则改为遵循 <code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.matmul.fp32_precision</span></code> 的设置。例如，以下代码为即时执行的卷积和生成的卷积内核关闭 TF32：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">torch</span><span class="o">.</span><span class="n">backends</span><span class="o">.</span><span class="n">cudnn</span><span class="o">.</span><span class="n">conv</span><span class="o">.</span><span class="n">fp32_precision</span> <span class="o">=</span> <span class="s2">"ieee"</span>
 <span class="n">model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"max-autotune"</span><span class="p">)</span>
 </pre></div>
@@ -2495,8 +2472,7 @@ instead. For example, this turns off TF32 for eager convolutions and for the gen
 </section>
 <section id="reduced-precision-reduction-in-fp16-gemms">
 <span id="fp16reducedprecision"></span><h2>FP16 GEMM 中的降精度归约<a class="headerlink" href="#reduced-precision-reduction-in-fp16-gemms" title="Link to this heading">#</a></h2>
-<p>(Distinct from full FP16 accumulation that is intended for hardware that has higher throughput
-with FP16 accumulation than FP32 accumulation, see <a class="reference internal" href="#fp16accumulation"><span class="std std-ref">完整 FP16 累加</span></a>)</p>
+<p>（这不同于完整 FP16 累加，后者适用于 FP16 累加吞吐量高于 FP32 累加吞吐量的硬件，参见<a class="reference internal" href="#fp16accumulation"><span class="std std-ref">完整 FP16 累加</span></a>。）</p>
 <p>fp16 GEMM 可能会采用一些中间降精度归约来完成（例如，使用 fp16 而不是 fp32）。这些选择性降精度可以在某些工作负载（特别是具有较大 <code class="docutils literal notranslate"><span class="pre">k</span></code> 维的工作负载）和 GPU 架构上实现更高的性能，代价是数值精度下降并可能出现溢出。</p>
 <p>V100 上的一些示例基准测试数据</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="o">---------------------------</span> <span class="n">bench_gemm_transformer</span> <span class="o">--------------------------</span><span class="p">]</span>
@@ -2522,7 +2498,7 @@ with FP16 accumulation than FP32 accumulation, see <a class="reference internal"
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">torch</span><span class="o">.</span><span class="n">backends</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">matmul</span><span class="o">.</span><span class="n">allow_fp16_reduced_precision_reduction</span> <span class="o">=</span> <span class="kc">False</span>
 </pre></div>
 </div>
-<p>分配一个布尔值等同于分配 <code class="docutils literal notranslate"><span class="pre">(allow_reduced_precision,</span> <span class="pre">True)</span></code> 并将 <code class="docutils literal notranslate"><span class="pre">allow_splitk</span></code> 设置为 <code class="docutils literal notranslate"><span class="pre">True</span></code>。要同时禁用降精度归约和 split-k 归约，请显式分配 <code class="docutils literal notranslate"><span class="pre">(allow_reduced_precision,</span> <span class="pre">allow_splitk)</span></code></p>
+<p>赋予布尔值等同于赋值为 <code class="docutils literal notranslate"><span class="pre">(allow_reduced_precision,</span> <span class="pre">True)</span></code> 并将 <code class="docutils literal notranslate"><span class="pre">allow_splitk</span></code> 设置为 <code class="docutils literal notranslate"><span class="pre">True</span></code>。要同时禁用降精度归约和 split-k 归约，请显式赋值为 <code class="docutils literal notranslate"><span class="pre">(allow_reduced_precision,</span> <span class="pre">allow_splitk)</span></code>。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">torch</span><span class="o">.</span><span class="n">backends</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">matmul</span><span class="o">.</span><span class="n">allow_fp16_reduced_precision_reduction</span> <span class="o">=</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -2540,7 +2516,7 @@ with FP16 accumulation than FP32 accumulation, see <a class="reference internal"
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">torch</span><span class="o">.</span><span class="n">backends</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">matmul</span><span class="o">.</span><span class="n">allow_bf16_reduced_precision_reduction</span> <span class="o">=</span> <span class="kc">False</span>
 </pre></div>
 </div>
-<p>分配一个布尔值等同于分配 <code class="docutils literal notranslate"><span class="pre">(allow_reduced_precision,</span> <span class="pre">True)</span></code> 并将 <code class="docutils literal notranslate"><span class="pre">allow_splitk</span></code> 设置为 <code class="docutils literal notranslate"><span class="pre">True</span></code>。要同时禁用降精度归约和 split-k 归约，请显式分配 <code class="docutils literal notranslate"><span class="pre">(allow_reduced_precision,</span> <span class="pre">allow_splitk)</span></code></p>
+<p>赋予布尔值等同于赋值为 <code class="docutils literal notranslate"><span class="pre">(allow_reduced_precision,</span> <span class="pre">True)</span></code> 并将 <code class="docutils literal notranslate"><span class="pre">allow_splitk</span></code> 设置为 <code class="docutils literal notranslate"><span class="pre">True</span></code>。要同时禁用降精度归约和 split-k 归约，请显式赋值为 <code class="docutils literal notranslate"><span class="pre">(allow_reduced_precision,</span> <span class="pre">allow_splitk)</span></code>。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">torch</span><span class="o">.</span><span class="n">backends</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">matmul</span><span class="o">.</span><span class="n">allow_bf16_reduced_precision_reduction</span> <span class="o">=</span> <span class="p">(</span><span class="kc">False</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -2553,10 +2529,7 @@ with FP16 accumulation than FP32 accumulation, see <a class="reference internal"
 </section>
 <section id="full-fp16-accumulation-in-fp16-gemms">
 <span id="fp16accumulation"></span><h2>FP16 GEMM 中的完整 FP16 累加<a class="headerlink" href="#full-fp16-accumulation-in-fp16-gemms" title="Link to this heading">#</a></h2>
-<p>Certain GPUs have increased performance when doing <em>所有</em> FP16 GEMM accumulation
-in FP16, at the cost of numerical precision and greater likelihood of overflow.
-Note that this setting only has an effect on GPUs of compute capability 7.0 (Volta)
-or newer.</p>
+<p>在某些 GPU 上，以 FP16 执行<em>所有</em> FP16 GEMM 累加可以提高性能，代价是数值精度降低且更容易溢出。注意，此设置只对计算能力为 7.0（Volta）或更高的 GPU 生效。</p>
 <p>此行为可以通过以下方式启用</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">torch</span><span class="o">.</span><span class="n">backends</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">matmul</span><span class="o">.</span><span class="n">allow_fp16_accumulation</span> <span class="o">=</span> <span class="kc">True</span>
 </pre></div>
@@ -2568,10 +2541,7 @@ or newer.</p>
 </section>
 <section id="asynchronous-execution">
 <h2>异步执行<a class="headerlink" href="#asynchronous-execution" title="Link to this heading">#</a></h2>
-<p>By default, GPU operations are asynchronous.  When you call a function that
-uses the GPU, the operations are <em>排入</em> to the particular device, but not
-necessarily executed until later.  This allows us to execute more computations
-in parallel, including operations on CPU or other GPUs.</p>
+<p>默认情况下，GPU 操作是异步的。当你调用使用 GPU 的函数时，操作会被<em>排入</em>相应设备的队列，但可能要到稍后才执行。这样就能并行执行更多计算，包括 CPU 或其他 GPU 上的操作。</p>
 <p>一般来说，异步计算的效果对调用者是不可见的，因为 (1) 每个设备都按照排入队列的顺序执行操作，并且 (2) PyTorch 在 CPU 与 GPU 之间或两个 GPU 之间复制数据时会自动执行必要的同步。因此，计算将照常进行，就好像每个操作都是同步执行的一样。</p>
 <p>你可以通过设置环境变量 <code class="docutils literal notranslate"><span class="pre">CUDA_LAUNCH_BLOCKING=1</span></code> 来强制进行同步计算。当 GPU 上发生错误时，这会非常方便。（在异步执行时，此类错误直到操作实际执行后才会被报告，因此堆栈跟踪不会显示它是在哪里被请求的。）</p>
 <p>异步计算的一个后果是，不进行同步的时间测量是不准确的。为了获得精确的测量结果，应当在测量前调用 <a class="reference internal" href="../generated/torch.cuda.synchronize.html#torch.cuda.synchronize" title="torch.cuda.synchronize"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cuda.synchronize()</span></code></a>，或者使用 <a class="reference internal" href="../generated/torch.cuda.Event.html#torch.cuda.Event" title="torch.cuda.Event"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.cuda.Event</span></code></a> 记录时间，如下所示</p>
@@ -2589,9 +2559,7 @@ in parallel, including operations on CPU or other GPUs.</p>
 <p>作为例外，有几个函数（例如 <a class="reference internal" href="../generated/torch.Tensor.to.html#torch.Tensor.to" title="torch.Tensor.to"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to()</span></code></a> 和 <a class="reference internal" href="../generated/torch.Tensor.copy_.html#torch.Tensor.copy_" title="torch.Tensor.copy_"><code class="xref py py-meth docutils literal notranslate"><span class="pre">copy_()</span></code></a>）接受一个显式的 <code class="xref py py-attr docutils literal notranslate"><span class="pre">non_blocking</span></code> 参数，该参数允许调用者在不必要时绕过同步。另一个例外是 CUDA 流（CUDA streams），将在下文进行说明。</p>
 <section id="cuda-streams">
 <span id="cuda-stream-semantics"></span><h3>CUDA 流<a class="headerlink" href="#cuda-streams" title="Link to this heading">#</a></h3>
-<p>A <a class="reference external" href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#streams">CUDA 流（CUDA stream）</a> is a linear sequence of execution that belongs to a specific
-device.  You normally do not need to create one explicitly: by default, each
-device uses its own “default” stream.</p>
+<p><a class="reference external" href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#streams">CUDA 流（CUDA stream）</a>是属于特定设备的线性执行序列。通常不需要显式创建流：默认情况下，每个设备都使用自己的“默认”流。</p>
 <p>每个流内部的操作按创建顺序进行序列化，但是来自不同流的操作可以以任何相对顺序并发执行，除非使用了显式的同步函数（例如 <a class="reference internal" href="../generated/torch.cuda.synchronize.html#torch.cuda.synchronize" title="torch.cuda.synchronize"><code class="xref py py-meth docutils literal notranslate"><span class="pre">synchronize()</span></code></a> 或 <a class="reference internal" href="../generated/torch.cuda.Stream_class.html#torch.cuda.Stream.wait_stream" title="torch.cuda.Stream.wait_stream"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wait_stream()</span></code></a>）。例如，以下代码是不正确的</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cuda</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s1">'cuda'</span><span class="p">)</span>
 <span class="n">s</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">Stream</span><span class="p">()</span>  <span class="c1"># Create a new stream.</span>
@@ -2601,7 +2569,7 @@ device uses its own “default” stream.</p>
     <span class="n">B</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">A</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>当“当前流”为默认流时，正如上面所解释的，PyTorch 会在移动数据时自动执行必要的同步。但是，在便用非默认流时，确保正确同步是用户的责任。此示例的修正版本是</p>
+<p>当“当前流”为默认流时，正如上面所解释的，PyTorch 会在移动数据时自动执行必要的同步。但是，在使用非默认流时，确保正确同步是用户的责任。此示例的修正版本是</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cuda</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s1">'cuda'</span><span class="p">)</span>
 <span class="n">s</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">Stream</span><span class="p">()</span>  <span class="c1"># Create a new stream.</span>
 <span class="n">A</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">empty</span><span class="p">((</span><span class="mi">100</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="n">device</span><span class="o">=</span><span class="n">cuda</span><span class="p">)</span><span class="o">.</span><span class="n">normal_</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)</span>
@@ -2611,16 +2579,7 @@ device uses its own “default” stream.</p>
 <span class="n">A</span><span class="o">.</span><span class="n">record_stream</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>  <span class="c1"># NEW!</span>
 </pre></div>
 </div>
-<p>There are two new additions.  The <a class="reference internal" href="../generated/torch.cuda.Stream_class.html#torch.cuda.Stream.wait_stream" title="torch.cuda.Stream.wait_stream"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.cuda.Stream.wait_stream()</span></code></a> call
-ensures that the <code class="docutils literal notranslate"><span class="pre">normal_()</span></code> execution has finished before we start running
-<code class="docutils literal notranslate"><span class="pre">sum(A)</span></code> on a side stream.  The <a class="reference internal" href="../generated/torch.Tensor.record_stream.html#torch.Tensor.record_stream" title="torch.Tensor.record_stream"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.record_stream()</span></code></a> (see for
-more details) ensures that we do not deallocate A before <code class="docutils literal notranslate"><span class="pre">sum(A)</span></code> has
-completed.  You can also manually wait on the stream at some later point in
-time with <code class="docutils literal notranslate"><span class="pre">torch.cuda.default_stream(cuda).wait_stream(s)</span></code> (note that it
-is pointless to wait immediately, since that will prevent the stream execution
-from running in parallel with other work on the default stream.)  See the
-documentation for <a class="reference internal" href="../generated/torch.Tensor.record_stream.html#torch.Tensor.record_stream" title="torch.Tensor.record_stream"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.record_stream()</span></code></a> on more details on when
-to use one or another.</p>
+<p>这里新增了两处。调用 <a class="reference internal" href="../generated/torch.cuda.Stream_class.html#torch.cuda.Stream.wait_stream" title="torch.cuda.Stream.wait_stream"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.cuda.Stream.wait_stream()</span></code></a> 可确保 <code class="docutils literal notranslate"><span class="pre">normal_()</span></code> 已执行完毕，之后才在辅助流上开始运行 <code class="docutils literal notranslate"><span class="pre">sum(A)</span></code>。<a class="reference internal" href="../generated/torch.Tensor.record_stream.html#torch.Tensor.record_stream" title="torch.Tensor.record_stream"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.record_stream()</span></code></a>（详见相关说明）可确保在 <code class="docutils literal notranslate"><span class="pre">sum(A)</span></code> 完成前不会释放 A。你也可以在稍后某个时刻使用 <code class="docutils literal notranslate"><span class="pre">torch.cuda.default_stream(cuda).wait_stream(s)</span></code> 手动等待该流（注意，立即等待毫无意义，因为这会妨碍该流与默认流上的其他工作并行执行）。有关何时使用哪种方式的更多详细信息，请参阅 <a class="reference internal" href="../generated/torch.Tensor.record_stream.html#torch.Tensor.record_stream" title="torch.Tensor.record_stream"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.record_stream()</span></code></a> 的文档。</p>
 <p>请注意，即使没有读取依赖项，这种同步也是必需的，例如在此示例中所示</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cuda</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s1">'cuda'</span><span class="p">)</span>
 <span class="n">s</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">Stream</span><span class="p">()</span>  <span class="c1"># Create a new stream.</span>
@@ -2631,7 +2590,7 @@ to use one or another.</p>
     <span class="n">A</span><span class="o">.</span><span class="n">record_stream</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>尽管在 <code class="docutils literal notranslate"><span class="pre">s</span></code> 上的计算没有读取 <code class="docutils literal notranslate"><span class="pre">A</span></code> 的内容，并且没有其他使用 <code class="docutils literal notranslate"><span class="pre">A</span></code> 的地方，但同步仍然是必需的，因为 <code class="docutils literal notranslate"><span class="pre">A</span></code> may 可能对应于被 CUDA 缓存分配器重新分配的内存，其中包含来自旧（已释放）内存的待处理操作。</p>
+<p>尽管在 <code class="docutils literal notranslate"><span class="pre">s</span></code> 上的计算没有读取 <code class="docutils literal notranslate"><span class="pre">A</span></code> 的内容，并且没有其他使用 <code class="docutils literal notranslate"><span class="pre">A</span></code> 的地方，但同步仍然是必需的，因为 <code class="docutils literal notranslate"><span class="pre">A</span></code> 可能对应于被 CUDA 缓存分配器重新分配的内存，其中包含来自旧（已释放）内存的待处理操作。</p>
 </section>
 <section id="stream-semantics-of-backward-passes">
 <span id="bwd-cuda-stream-semantics"></span><h3>反向传播的流语义<a class="headerlink" href="#stream-semantics-of-backward-passes" title="Link to this heading">#</a></h3>
@@ -2687,114 +2646,47 @@ to use one or another.</p>
 <span class="n">use</span> <span class="n">grads</span>
 </pre></div>
 </div>
-<p>was safe as long as <code class="docutils literal notranslate"><span class="pre">use</span> <span class="pre">grads</span></code> happened on the default stream.
-In present PyTorch, that pattern is no longer safe. If <code class="docutils literal notranslate"><span class="pre">backward()</span></code>
-and <code class="docutils literal notranslate"><span class="pre">use</span> <span class="pre">grads</span></code> are in different stream contexts, you must sync the streams:</p>
+<p>只要 <code class="docutils literal notranslate"><span class="pre">use</span> <span class="pre">grads</span></code> 在默认流上执行就是安全的。在现在的 PyTorch 中，这种模式已不再安全。如果 <code class="docutils literal notranslate"><span class="pre">backward()</span></code> 和 <code class="docutils literal notranslate"><span class="pre">use</span> <span class="pre">grads</span></code> 位于不同的流上下文中，则必须同步这些流：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">stream</span><span class="p">(</span><span class="n">s</span><span class="p">):</span>
     <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
 <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">current_stream</span><span class="p">()</span><span class="o">.</span><span class="n">wait_stream</span><span class="p">(</span><span class="n">s</span><span class="p">)</span>
 <span class="n">use</span> <span class="n">grads</span>
 </pre></div>
 </div>
-<p>even if <code class="docutils literal notranslate"><span class="pre">use</span> <span class="pre">grads</span></code> is on the default stream.</p>
+<p>即使 <code class="docutils literal notranslate"><span class="pre">use</span> <span class="pre">grads</span></code> 在默认流上也是如此。</p>
 </section>
 </section>
 </section>
 <section id="memory-management">
 <span id="cuda-memory-management"></span><h2>内存管理<a class="headerlink" href="#memory-management" title="Link to this heading">#</a></h2>
-<p>PyTorch uses a caching memory allocator to speed up memory allocations. This
-allows fast memory deallocation without device synchronizations. However, the
-unused memory managed by the allocator will still show as if used in
-<code class="docutils literal notranslate"><span class="pre">nvidia-smi</span></code>. You can use <code class="xref py py-meth docutils literal notranslate"><span class="pre">memory_allocated()</span></code> and
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">max_memory_allocated()</span></code> to monitor memory occupied by
-tensors, and use <code class="xref py py-meth docutils literal notranslate"><span class="pre">memory_reserved()</span></code> and
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">max_memory_reserved()</span></code> to monitor the total amount of memory
-managed by the caching allocator. Calling <code class="xref py py-meth docutils literal notranslate"><span class="pre">empty_cache()</span></code>
-releases all <strong>未使用</strong> cached memory from PyTorch so that those can be used
-by other GPU applications. However, the occupied GPU memory by tensors will not
-be freed so it can not increase the amount of GPU memory available for PyTorch.</p>
-<p>To better understand how CUDA memory is being used over time,
-<a class="reference internal" href="../torch_cuda_memory.html#torch-cuda-memory"><span class="std std-ref">了解 CUDA 内存使用</span></a> describes tools for capturing and visualizing traces of memory use.</p>
+<p>PyTorch 使用缓存内存分配器来加快内存分配。这样无需同步设备即可快速释放内存。不过，分配器管理的未使用内存在 <code class="docutils literal notranslate"><span class="pre">nvidia-smi</span></code> 中仍会显示为已使用。你可以用 <code class="xref py py-meth docutils literal notranslate"><span class="pre">memory_allocated()</span></code> 和 <code class="xref py py-meth docutils literal notranslate"><span class="pre">max_memory_allocated()</span></code> 监控张量占用的内存，用 <code class="xref py py-meth docutils literal notranslate"><span class="pre">memory_reserved()</span></code> 和 <code class="xref py py-meth docutils literal notranslate"><span class="pre">max_memory_reserved()</span></code> 监控缓存分配器管理的内存总量。调用 <code class="xref py py-meth docutils literal notranslate"><span class="pre">empty_cache()</span></code> 会释放 PyTorch 中所有<strong>未使用</strong>的缓存内存，供其他 GPU 应用程序使用。但张量占用的 GPU 内存不会被释放，因此这无法增加 PyTorch 可用的 GPU 内存量。</p>
+<p>要更好地了解 CUDA 内存使用情况如何随时间变化，请参阅<a class="reference internal" href="../torch_cuda_memory.html#torch-cuda-memory"><span class="std std-ref">了解 CUDA 内存使用</span></a>，其中介绍了用于捕获内存使用轨迹并将其可视化的工具。</p>
 <p>对于更高级的用户，我们通过 <code class="xref py py-meth docutils literal notranslate"><span class="pre">memory_stats()</span></code> 提供更全面的内存基准测试。我们还提供了通过 <code class="xref py py-meth docutils literal notranslate"><span class="pre">memory_snapshot()</span></code> 捕获内存分配器状态完整快照的功能，这可以帮助你了解代码产生的底层分配模式。</p>
 <section id="optimizing-memory-usage-with-pytorch-alloc-conf">
 <span id="cuda-memory-envvars"></span><h3>使用 <code class="docutils literal notranslate"><span class="pre">PYTORCH_ALLOC_CONF</span></code> 优化内存使用<a class="headerlink" href="#optimizing-memory-usage-with-pytorch-alloc-conf" title="Link to this heading">#</a></h3>
 <p>使用缓存分配器可能会干扰内存检查工具（例如 <code class="docutils literal notranslate"><span class="pre">cuda-memcheck</span></code>）。若要使用 <code class="docutils literal notranslate"><span class="pre">cuda-memcheck</span></code> 调试内存错误，请在你的环境中设置 <code class="docutils literal notranslate"><span class="pre">PYTORCH_NO_CUDA_MEMORY_CACHING=1</span></code> 以禁用缓存。</p>
 <p>缓存分配器的行为可以通过环境变量 <code class="docutils literal notranslate"><span class="pre">PYTORCH_ALLOC_CONF</span></code> 控制。<code class="docutils literal notranslate"><span class="pre">PYTORCH_CUDA_ALLOC_CONF</span></code> 是它的别名，仅为了向后兼容而提供。其格式为 <code class="docutils literal notranslate"><span class="pre">PYTORCH_ALLOC_CONF=&lt;option&gt;:&lt;value&gt;,&lt;option2&gt;:&lt;value2&gt;...</span></code> 可用选项如下</p>
 <ul>
-<li><p><code class="docutils literal notranslate"><span class="pre">backend</span></code> allows selecting the underlying allocator implementation.
-Currently, valid options are <code class="docutils literal notranslate"><span class="pre">native</span></code>, which uses PyTorch’s native
-implementation, and <code class="docutils literal notranslate"><span class="pre">cudaMallocAsync</span></code>, which uses
-<a class="reference external" href="https://developer.nvidia.com/blog/using-cuda-stream-ordered-memory-allocator-part-1/">CUDA 内置异步分配器</a>.
-<code class="docutils literal notranslate"><span class="pre">cudaMallocAsync</span></code> requires CUDA 11.4 or newer. The default is <code class="docutils literal notranslate"><span class="pre">native</span></code>.
-<code class="docutils literal notranslate"><span class="pre">backend</span></code> applies to all devices used by the process, and can’t be
-specified on a per-device basis.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">backend</span></code> 允许选择底层分配器实现。目前有效的选项包括 <code class="docutils literal notranslate"><span class="pre">native</span></code>（使用 PyTorch 的原生实现）和 <code class="docutils literal notranslate"><span class="pre">cudaMallocAsync</span></code>（使用 <a class="reference external" href="https://developer.nvidia.com/blog/using-cuda-stream-ordered-memory-allocator-part-1/">CUDA 内置异步分配器</a>）。<code class="docutils literal notranslate"><span class="pre">cudaMallocAsync</span></code> 需要 CUDA 11.4 或更新版本。默认值为 <code class="docutils literal notranslate"><span class="pre">native</span></code>。<code class="docutils literal notranslate"><span class="pre">backend</span></code> 适用于进程使用的所有设备，无法按设备分别指定。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">large_segment_size_mb</span></code>：原生分配器使用小块和大块来管理分配的内存。此设置用于配置大块的大小。默认值为 20 MB。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">max_split_size_mb</span></code> 防止原生分配器对大于此大小（单位为 MB）的内存块进行拆分。这可以减少内存碎片，并可能允许一些处于边缘状态的工作负载完成而不会耗尽内存。取决于分配模式，性能开销范围可能从“零”到“重大”。默认值是无限制，即所有块都可以被拆分。<code class="xref py py-meth docutils literal notranslate"><span class="pre">memory_stats()</span></code> 和 <code class="xref py py-meth docutils literal notranslate"><span class="pre">memory_summary()</span></code> 方法对调优很有用。此选项应作为由于“内存不足”（out of memory）并显示大量未激活拆分块而导致终止的工作负载的最后手段。<code class="docutils literal notranslate"><span class="pre">max_split_size_mb</span></code> 仅在 <code class="docutils literal notranslate"><span class="pre">backend:native</span></code> 时有意义。若设置为 <code class="docutils literal notranslate"><span class="pre">backend:cudaMallocAsync</span></code>，<code class="docutils literal notranslate"><span class="pre">max_split_size_mb</span></code> 将被忽略。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">roundup_power2_divisions</span></code> helps with rounding the requested allocation
-size to nearest power-2 division and making better use of the blocks. In
-the native CUDACachingAllocator, the sizes are rounded up in multiple
-of blocks size of 512, so this works fine for smaller sizes. However, this
-can be inefficient for large near-by allocations as each will go to different
-size of blocks and reuse of those blocks are minimized. This might create
-lots of unused blocks and will waste GPU memory capacity. This option enables
-the rounding of allocation size to nearest power-2 division. For example, if
-we need to round-up size of 1200 and if number of divisions is 4,
-the size 1200 lies between 1024 and 2048 and if we do 4 divisions between
-them, the values are 1024, 1280, 1536, and 1792. So, allocation size of 1200
-will be rounded to 1280 as the nearest ceiling of power-2 division.
-Specify a single value to apply for all allocation sizes or specify an
-array of key value pairs to set power-2 division individually for each
-power of two interval. For example to set 1 division for all allocations
-under 256MB, 2 division for allocations between 256MB and 512MB, 4 divisions
-for allocations between 512MB and 1GB and 8 divisions for any larger allocations,
-set the knob value to: [256:1,512:2,1024:4,&gt;:8].
-<code class="docutils literal notranslate"><span class="pre">roundup_power2_divisions</span></code> is only meaningful with <code class="docutils literal notranslate"><span class="pre">backend:native</span></code>.
-With <code class="docutils literal notranslate"><span class="pre">backend:cudaMallocAsync</span></code>, <code class="docutils literal notranslate"><span class="pre">roundup_power2_divisions</span></code> is ignored.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">roundup_power2_divisions</span></code> 有助于将请求分配的大小向上舍入到最近的 2 的幂区间等分点，从而更好地利用内存块。在原生 CUDACachingAllocator 中，分配大小会向上舍入为块大小 512 的倍数，这对较小的分配很有效。但对于大小相近的大额分配，这样做可能效率低下，因为每次分配都可能落到不同大小的块上，使这些块很少得到复用。这可能产生大量未使用的块，浪费 GPU 内存。此选项可将分配大小舍入到最近的 2 的幂区间等分点。例如，要对大小 1200 向上舍入，若等分数为 4，则由于 1200 介于 1024 和 2048 之间，将该区间分成 4 等份，各等分点为 1024、1280、1536 和 1792。因此，分配大小 1200 将向上舍入到最近的 2 的幂区间等分点 1280。可指定一个值应用于所有分配大小，或指定一个键值对数组，分别设置各个 2 的幂区间的等分数。例如，要对小于 256MB 的所有分配设为 1 等份，对 256MB 到 512MB 之间的分配设为 2 等份，对 512MB 到 1GB 之间的分配设为 4 等份，对更大的分配设为 8 等份，请将此选项设为：[256:1,512:2,1024:4,&gt;:8]。<code class="docutils literal notranslate"><span class="pre">roundup_power2_divisions</span></code> 仅在使用 <code class="docutils literal notranslate"><span class="pre">backend:native</span></code> 时有意义。使用 <code class="docutils literal notranslate"><span class="pre">backend:cudaMallocAsync</span></code> 时，<code class="docutils literal notranslate"><span class="pre">roundup_power2_divisions</span></code> 会被忽略。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">max_non_split_rounding_mb</span></code> 将允许不进行拆分的块，从而实现更好的重用，例如，一个 1024MB 的缓存块可以被重用于一个 512MB 的分配请求。在默认情况下，我们只允许对未拆分块进行最多 20MB 的舍入，因此 512MB 的块只能用介于 512-532 MB 的块来响应。如果我们将此选项的值设置为 1024，它将允许将 512-1536 MB 大小的块用于 512MB 的块，这增加了大块的重用率。这也将有助于通过避免昂贵的 cudaMalloc 调用来减少停顿。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">garbage_collection_threshold</span></code> 有助于主动回收未使用的 GPU 内存，以避免触发昂贵的同步并全部回收操作（release_cached_blocks），这可能对延迟敏感的 GPU 应用程序（例如服务器）不利。一旦设置了此阈值（例如 0.8），如果 GPU 内存容量使用率超过该阈值（即分配给该 GPU 应用程序的总内存的 80%），分配器将开始回收 GPU 内存块。该算法首选先释放陈旧且未使用的块，以避免释放正在被积极重用的块。阈值应大于 0.0 且小于 1.0。默认值设置为 1.0。</p>
 <p><code class="docutils literal notranslate"><span class="pre">garbage_collection_threshold</span></code> 仅在 <code class="docutils literal notranslate"><span class="pre">backend:native</span></code> 时有意义。若设置为 <code class="docutils literal notranslate"><span class="pre">backend:cudaMallocAsync</span></code>，则 <code class="docutils literal notranslate"><span class="pre">garbage_collection_threshold</span></code> 会被忽略。</p>
 </li>
-<li><p><code class="docutils literal notranslate"><span class="pre">expandable_segments</span></code> (experimental, default: <code class="docutils literal notranslate"><span class="pre">False</span></code>) If set to <code class="docutils literal notranslate"><span class="pre">True</span></code>, this setting instructs
-the allocator to create CUDA allocations that can later be expanded to better handle cases
-where a job changing allocation sizes frequently, such as having a changing batch size.
-Normally for large (&gt;2MB) allocations, the allocator calls cudaMalloc to get allocations
-that are the same size as what the user requests. In the future, parts of these
-allocations can be reused for other requests if they are free. This works well
-when the program makes many requests of exactly the same size or of sizes that
-even multiples of that size. Many deep learning models follow this behavior.
-However, one common exception is when the batch size changes slightly from one
-iteration to the next, e.g. in batched inference. When the program runs
-initially with batch size <code class="docutils literal notranslate"><span class="pre">N</span></code>, it will make allocations appropriate for that size.
-If in the future, it runs at size <code class="docutils literal notranslate"><span class="pre">N</span> <span class="pre">-</span> <span class="pre">1</span></code>, the existing allocations will still be
-big enough. However, if it runs at size <code class="docutils literal notranslate"><span class="pre">N</span> <span class="pre">+</span> <span class="pre">1</span></code>, then it will have to make new
-allocations that are slightly larger. Not all the tensors are the same size.
-Some might be <code class="docutils literal notranslate"><span class="pre">(N</span> <span class="pre">+</span> <span class="pre">1)*A</span></code> and others <code class="docutils literal notranslate"><span class="pre">(N</span> <span class="pre">+</span> <span class="pre">1)*A*B</span></code> where <code class="docutils literal notranslate"><span class="pre">A</span></code> and <code class="docutils literal notranslate"><span class="pre">B</span></code> are some non-batch
-dimensions in the model. Because the allocator reuses existing allocations when
-they are big enough, some number of <code class="docutils literal notranslate"><span class="pre">(N</span> <span class="pre">+</span> <span class="pre">1)*A</span></code> allocations will actually fit in
-the already existing <code class="docutils literal notranslate"><span class="pre">N*B*A</span></code> segments, though not perfectly. As the model runs it
-will partially fill up all of these segments leaving unusable free slices of
-memory at the end of these segments. The allocator at some point will need to
-<code class="docutils literal notranslate"><span class="pre">cudaMalloc</span></code> a new <code class="docutils literal notranslate"><span class="pre">(N</span> <span class="pre">+</span> <span class="pre">1)*A*B</span></code> segment. If there is not enough memory, there is
-now no way to recover the slices of memory that are free at the end of existing
-segments. With models 50+ layers deep, this pattern might repeat 50+ times
-creating many slivers.</p>
+<li><p><code class="docutils literal notranslate"><span class="pre">expandable_segments</span></code>（实验性，默认值：<code class="docutils literal notranslate"><span class="pre">False</span></code>）如果设为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，此设置会指示分配器分配日后可扩展的 CUDA 内存，以更好地处理作业频繁改变分配大小的情况，例如批大小发生变化。通常，对于大额分配（&gt;2MB），分配器会调用 cudaMalloc 来分配与用户请求大小相同的内存。日后这些内存的部分区域若处于空闲状态，就可以复用于其他请求。当程序发出许多大小完全相同或为该大小整数倍的请求时，这种做法效果很好。许多深度学习模型都符合这一模式。不过，一个常见的例外是相邻迭代之间批大小略有变化，例如批量推理。程序最初以批大小 <code class="docutils literal notranslate"><span class="pre">N</span></code> 运行时，会根据该大小分配内存。如果以后以大小 <code class="docutils literal notranslate"><span class="pre">N</span> <span class="pre">-</span> <span class="pre">1</span></code> 运行，现有分配仍然足够大。但如果以大小 <code class="docutils literal notranslate"><span class="pre">N</span> <span class="pre">+</span> <span class="pre">1</span></code> 运行，就必须分配稍大一些的新内存。并非所有张量的大小都相同，有些可能为 <code class="docutils literal notranslate"><span class="pre">(N</span> <span class="pre">+</span> <span class="pre">1)*A</span></code>，另一些则为 <code class="docutils literal notranslate"><span class="pre">(N</span> <span class="pre">+</span> <span class="pre">1)*A*B</span></code>，其中 <code class="docutils literal notranslate"><span class="pre">A</span></code> 和 <code class="docutils literal notranslate"><span class="pre">B</span></code> 是模型中批维度之外的某些维度。由于分配器在现有分配足够大时会复用它们，因此一部分大小为 <code class="docutils literal notranslate"><span class="pre">(N</span> <span class="pre">+</span> <span class="pre">1)*A</span></code> 的分配实际上可以放入已有的 <code class="docutils literal notranslate"><span class="pre">N*B*A</span></code> 段中，尽管并不完全吻合。随着模型运行，这些段都会被部分填满，末尾留下无法使用的空闲内存片段。在某个时刻，分配器需要调用 <code class="docutils literal notranslate"><span class="pre">cudaMalloc</span></code> 来分配新的 <code class="docutils literal notranslate"><span class="pre">(N</span> <span class="pre">+</span> <span class="pre">1)*A*B</span></code> 段。如果内存不足，此时就无法回收现有段末尾的空闲内存片段。对于深度达 50+ 层的模型，这种模式可能重复 50+ 次，产生许多细小的碎片。</p>
 <p><code class="docutils literal notranslate"><span class="pre">expandable_segments</span></code> 允许分配器最初创建一个分段，然后在需要更多内存时扩展其大小。它尝试创建（每个流）一个根据需要增长的分段，而不是为每次分配创建一个分段。现在，当 <code class="docutils literal notranslate"><span class="pre">N</span> <span class="pre">+</span> <span class="pre">1</span></code> 的情况运行时，分配将很好地平铺到那一个大分段中，直到分段填满。然后再请求更多内存并将其附加到分段的末尾。此过程不会产生那么多不可用的内存碎屑，因此更有可能成功找到这些内存。</p>
 </li>
 <li><p><code class="docutils literal notranslate"><span class="pre">pinned_use_cuda_host_register</span></code> 选项是一个布尔型标志，决定是否使用 CUDA API 的 cudaHostRegister 函数来分配固定（pinned）内存，以替代默认的 cudaHostAlloc。当设置为 True 时，将使用常规 malloc 分配内存，然后在调用 cudaHostRegister 之前将页面映射到该内存。页面的预映射有助于减少执行 cudaHostRegister 期间的锁定时间。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">pinned_num_register_threads</span></code> 选项仅在 pinned_use_cuda_host_register 设置为 True 时有效。默认情况下，使用一个线程来映射页面。此选项允许使用更多线程来并行化页面映射操作，以减少固定内存的总体分配时间。根据基准测试结果，此选项的一个好选择是 8。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">pinned_use_background_threads</span></code> 选项是一个布尔型标志，用于启用后台线程来处理事件。这可以避免在快速分配路径中与查询/处理事件关联的任何慢速路径。该功能默认被禁用。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">pinned_reserve_segment_size_mb</span></code> 选项是要为固定内存段保留的大小（单位为 MB）。这会预先分配一个大段的固定内存，然后用来响应该小尺寸请求的分配。这有助于减少昂贵的设备库调用的次数。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">pinned_max_round_threshold_mb</span></code> 选项设置将被向上舍入为最接近的 2 的幂次方的最大分配大小（单位为 MB）。大于此阈值的分配将使用它们请求的精确大小，这可以减少大块固定内存分配的内存浪费。例如，当流设为 128 MB 时，129 MB 的分配将使用 129 MB，而不会被舍入到 256 MB。默认情况下，该选项被禁用。超过 <code class="docutils literal notranslate"><span class="pre">pinned_max_cached_size_mb</span></code> 的分配永远不会被向上舍入，无论该设置如何，因为舍入仅对缓存块有用。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pinned_max_round_threshold_mb</span></code> 选项设置将被向上舍入为最接近的 2 的幂次方的最大分配大小（单位为 MB）。大于此阈值的分配将使用它们请求的精确大小，这可以减少大块固定内存分配的内存浪费。例如，当阈值设为 128 MB 时，129 MB 的分配将使用 129 MB，而不会被舍入到 256 MB。默认情况下，该选项被禁用。超过 <code class="docutils literal notranslate"><span class="pre">pinned_max_cached_size_mb</span></code> 的分配永远不会被向上舍入，无论该设置如何，因为舍入仅对缓存块有用。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">pinned_max_cached_size_mb</span></code> 选项设置将在空闲列表中缓存以供重用的最大块大小（单位为 MB）。大于此阈值的块不会被向上舍入到 2 的幂次方，并且在不再使用时会立即释放，而不是进行缓存。这可以帮助降低那些包含不频繁使用的大块固定内存分配的工作负载的峰值内存使用率。默认情况下，此选项被禁用（所有块都会被缓存）。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">graph_capture_record_stream_reuse</span></code>（实验性功能，默认值为 <code class="docutils literal notranslate"><span class="pre">False</span></code>）：如果设置为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，CUDA 缓存分配器将在 CUDA 图捕获过程中，尝试通过使用图的拓扑结构（而不是 CUDA 事件）来确定何时重用已释放的块是安全的，以回收设备内存。这可以减少在跨多个流释放和重新分配缓冲区的长捕获期间的峰值内存，尤其是当捕获的 DAG 频繁到达联合边界（joined frontiers）时。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">per_process_memory_fraction</span></code> 选项将所有 CUDA 设备上可以分配的内存量限制为可用内存的指定比例。该值介于 0 到 1 之间。试图分配更多内存将引发内存不足错误。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">throw_on_cudamalloc_oom</span></code> (default: <code class="docutils literal notranslate"><span class="pre">False</span></code>)
-When set to <code class="docutils literal notranslate"><span class="pre">True</span></code>, the allocator will preemptively reject allocations that would
-exceed the <code class="docutils literal notranslate"><span class="pre">per_process_memory_fraction</span></code> limit by throwing an <code class="docutils literal notranslate"><span class="pre">OutOfMemoryError</span></code>
-instead of attempting the allocation through the driver, which could trigger a fatal
-GPU runtime abort (e.g., <code class="docutils literal notranslate"><span class="pre">HSA_STATUS_ERROR_OUT_OF_RESOURCES</span></code> on ROCm). The rejected
-allocation skips the retry chain and throws immediately, allowing the caller to catch
-the exception and handle it gracefully.</p>
+<li><p><code class="docutils literal notranslate"><span class="pre">throw_on_cudamalloc_oom</span></code>（默认值：<code class="docutils literal notranslate"><span class="pre">False</span></code>）设为 <code class="docutils literal notranslate"><span class="pre">True</span></code> 时，若分配将超出 <code class="docutils literal notranslate"><span class="pre">per_process_memory_fraction</span></code> 限制，分配器会抛出 <code class="docutils literal notranslate"><span class="pre">OutOfMemoryError</span></code> 来预先拒绝该分配，而不会尝试通过驱动程序分配内存，后者可能触发致命的 GPU 运行时中止（例如 ROCm 上的 <code class="docutils literal notranslate"><span class="pre">HSA_STATUS_ERROR_OUT_OF_RESOURCES</span></code>）。被拒绝的分配会跳过重试链，立即抛出异常，让调用方可以捕获异常并妥善处理。</p>
 <p>示例配置</p>
 </li>
 </ul>
@@ -2878,7 +2770,7 @@ saturated, UVM has to perform costly double transfers, evicting pages to CPU bef
 </pre></div>
 </div>
 </div>
-<p>The code below shows <code class="docutils literal notranslate"><span class="pre">ncclMemAlloc</span></code> wrapped in a <a class="reference internal" href="../generated/torch.cuda.memory.CUDAPluggableAllocator.html#torch.cuda.memory.CUDAPluggableAllocator" title="torch.cuda.memory.CUDAPluggableAllocator"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.cuda.memory.CUDAPluggableAllocator</span></code></a>.</p>
+<p>以下代码展示了将 <code class="docutils literal notranslate"><span class="pre">ncclMemAlloc</span></code> 包装在 <a class="reference internal" href="../generated/torch.cuda.memory.CUDAPluggableAllocator.html#torch.cuda.memory.CUDAPluggableAllocator" title="torch.cuda.memory.CUDAPluggableAllocator"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.cuda.memory.CUDAPluggableAllocator</span></code></a> 中的方式。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
@@ -3015,62 +2907,34 @@ saturated, UVM has to perform costly double transfers, evicting pages to CPU bef
 <p class="admonition-title">注意</p>
 <ul class="simple">
 <li><p><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.cuda.MemPool</span></code> 持有对池的引用。当你使用 <a class="reference internal" href="../cuda.html#torch.cuda.use_mem_pool" title="torch.cuda.use_mem_pool"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.cuda.use_mem_pool</span></code></a> 上下文管理器时，它也将获得该池的另一个引用。在退出上下文管理器时，它会释放该引用。此后，在理想情况下，应该只有张量持有对池的引用。一旦张量释放其引用，池的使用计数将为 1，反映出只有 <code class="xref py py-class docutils literal notranslate"><span class="pre">torch.cuda.MemPool</span></code> 对象本身持有一个引用。只有在那个时候，当使用 <code class="docutils literal notranslate"><span class="pre">del</span></code> 调用该池的析构函数时，池持有的内存才能返回给系统。</p></li>
-<li><p><a class="reference external" href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/bufferreg.html#memory-allocator">NCCL 对兼容 NVLS 归约的缓冲区有特定要求</a> for a buffer to be compatible with NVLS reductions.
-These requirements can be broken in a dynamic workload, for instance, the buffer being
-sent to NCCL by the CUDACachingAllocator might be split and hence, not correctly aligned.
-In those cases, NCCL can use a fallback algorithm instead of NVLS.</p></li>
-<li><p>Allocators like <code class="docutils literal notranslate"><span class="pre">ncclMemAlloc</span></code> can use more memory than requested, due to alignment
-requirements (<code class="docutils literal notranslate"><span class="pre">CU_MULTICAST_GRANULARITY_RECOMMENDED</span></code>, <code class="docutils literal notranslate"><span class="pre">CU_MULTICAST_GRANULARITY_MINIMUM</span></code>),
-and can cause your workload to run out of memory.</p></li>
+<li><p><a class="reference external" href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/bufferreg.html#memory-allocator">NCCL 对兼容 NVLS 归约的缓冲区有特定要求</a>。动态工作负载可能无法满足这些要求，例如 CUDACachingAllocator 发送给 NCCL 的缓冲区可能被拆分，因而未正确对齐。在这些情况下，NCCL 可以使用备用算法代替 NVLS。</p></li>
+<li><p>像 <code class="docutils literal notranslate"><span class="pre">ncclMemAlloc</span></code> 这样的分配器可能因为对齐要求（<code class="docutils literal notranslate"><span class="pre">CU_MULTICAST_GRANULARITY_RECOMMENDED</span></code>、<code class="docutils literal notranslate"><span class="pre">CU_MULTICAST_GRANULARITY_MINIMUM</span></code>）而使用超出请求量的内存，导致工作负载耗尽内存。</p></li>
 </ul>
 </div>
 </section>
 <section id="pinned-host-memory-pools">
 <span id="cuda-pinned-host-memory-pools"></span><h2>主机锁页内存池<a class="headerlink" href="#pinned-host-memory-pools" title="Link to this heading">#</a></h2>
-<p>Given a <code class="xref py py-class docutils literal notranslate"><span class="pre">torch.cuda.HostMemPool</span></code>, a pool of pinned host memory,
-<a class="reference internal" href="../cuda.html#torch.cuda.use_mem_pool" title="torch.cuda.use_mem_pool"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.cuda.use_mem_pool</span></code></a> routes the current thread’s pinned host allocations, such as
-<code class="docutils literal notranslate"><span class="pre">torch.empty(n,</span> <span class="pre">pin_memory=True)</span></code>, <code class="docutils literal notranslate"><span class="pre">tensor.pin_memory()</span></code> and the outputs of
-<code class="docutils literal notranslate"><span class="pre">tensor.to("cpu",</span> <span class="pre">non_blocking=True)</span></code>, to the pool:</p>
+<p>给定主机固定内存池 <code class="xref py py-class docutils literal notranslate"><span class="pre">torch.cuda.HostMemPool</span></code>，<a class="reference internal" href="../cuda.html#torch.cuda.use_mem_pool" title="torch.cuda.use_mem_pool"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.cuda.use_mem_pool</span></code></a> 会将当前线程的主机固定内存分配（例如 <code class="docutils literal notranslate"><span class="pre">torch.empty(n,</span> <span class="pre">pin_memory=True)</span></code>、<code class="docutils literal notranslate"><span class="pre">tensor.pin_memory()</span></code> 以及 <code class="docutils literal notranslate"><span class="pre">tensor.to("cpu",</span> <span class="pre">non_blocking=True)</span></code> 的输出）定向到该池：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">host_pool</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">HostMemPool</span><span class="p">()</span>
 <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">use_mem_pool</span><span class="p">(</span><span class="n">host_pool</span><span class="p">):</span>
     <span class="n">buf</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">1024</span><span class="p">,</span> <span class="n">pin_memory</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># pinned memory from host_pool</span>
 </pre></div>
 </div>
-<p>What a pool guarantees is cache isolation: a pinned block freed by any thread returns to the
-pool it came from, and is handed out again only to threads inside that pool.</p>
-<p>Routing follows the thread:</p>
+<p>内存池保证缓存隔离：任何线程释放的固定内存块都会回到原来的池中，并且只会再次分配给该池内的线程。</p>
+<p>分配去向取决于线程：</p>
 <ul class="simple">
-<li><p>Only the thread that entered the context routes to the pool; threads it starts do not.</p></li>
-<li><p>Contexts nest: the innermost one wins. Several threads can route pinned memory to one
-HostMemPool at the same time.</p></li>
-<li><p>Contexts that route pinned memory must be exited in reverse order, on the thread that
-entered them; anything else raises an error and changes nothing. When a thread exits inside
-a context, its pinned routes are ended.</p></li>
-<li><p>CUDA graph capture follows the same rules as for a MemPool: the newest of the capture and
-the context takes the capturing stream. Entered inside a capture, the context wins and the
-graph keeps the pool until it is reset. A HostMemPool cannot be the <code class="docutils literal notranslate"><span class="pre">pool</span></code> of a graph. Pinned
-blocks allocated on the capturing stream and then used by a stream are reused only once
-every graph that uses the capture’s pool is reset.</p></li>
-<li><p>Use contexts from synchronous code, on threads you control. A context that stays open across
-an <code class="docutils literal notranslate"><span class="pre">await</span></code> or a generator’s <code class="docutils literal notranslate"><span class="pre">yield</span></code> also routes whatever runs on the thread in between. The
-pin-memory thread of <a class="reference internal" href="../utils/data.html#torch.utils.data.DataLoader" title="torch.utils.data.DataLoader"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.utils.data.DataLoader</span></code></a> is not covered yet.</p></li>
-<li><p>Pools are local to the process. Using them across <code class="docutils literal notranslate"><span class="pre">fork</span></code> is not supported.</p></li>
+<li><p>只有进入上下文的线程才会将分配定向到该池；它启动的线程不会。</p></li>
+<li><p>上下文可以嵌套，以最内层为准。多个线程可以同时将固定内存分配定向到同一个 HostMemPool。</p></li>
+<li><p>将固定内存分配定向到指定池的上下文必须在进入它们的线程上按相反顺序退出；否则会报错，并且不会做任何更改。线程在上下文内退出时，其固定内存的定向分配也随之结束。</p></li>
+<li><p>CUDA 图捕获遵循与 MemPool 相同的规则：捕获和上下文中较晚开始的一方控制捕获流。如果在捕获期间进入上下文，则以上下文为准，图会保留该池直至图被重置。HostMemPool 不能充当图的 <code class="docutils literal notranslate"><span class="pre">pool</span></code>。在捕获流上分配、随后由某个流使用的固定内存块，只有在使用此次捕获的内存池的所有图都重置后才会被复用。</p></li>
+<li><p>请在你能控制的线程上，在同步代码中使用上下文。若上下文在执行 <code class="docutils literal notranslate"><span class="pre">await</span></code> 或生成器的 <code class="docutils literal notranslate"><span class="pre">yield</span></code> 时保持打开，则在此期间于该线程上运行的其他代码的分配也会定向到该池。目前尚不涵盖 <a class="reference internal" href="../utils/data.html#torch.utils.data.DataLoader" title="torch.utils.data.DataLoader"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.utils.data.DataLoader</span></code></a> 的内存固定线程。</p></li>
+<li><p>内存池是进程局部的。不支持跨 <code class="docutils literal notranslate"><span class="pre">fork</span></code> 使用内存池。</p></li>
 </ul>
-<p><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.cuda.HostMemPool.use_count()</span></code> is 1 for the pool object, plus 1 for each open context
-on any thread and each graph that keeps the pool.</p>
-<p>Creating a pool allocates nothing. While the pool is alive, emptying the host cache, which
-<a class="reference internal" href="../generated/torch.cuda.graph.html#torch.cuda.graph" title="torch.cuda.graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.cuda.graph</span></code></a> does on entry, leaves its cache alone. Once the pool is deleted and
-no graph keeps it, its cached pinned blocks are freed at once, by the deletion or by the reset
-of the last graph that keeps it. Deleting a HostMemPool frees them with the GIL released, since
-<code class="docutils literal notranslate"><span class="pre">cudaFreeHost</span></code> waits for the work already issued on the current device. Blocks that tensors,
-pending copies or other graphs still use are freed by a later
-<code class="xref py py-func docutils literal notranslate"><span class="pre">torch.accelerator.empty_host_cache()</span></code>.</p>
+<p><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.cuda.HostMemPool.use_count()</span></code> 为池对象本身计 1，任意线程上每个打开的上下文以及每个保留该池的图各加 1。</p>
+<p>创建池不会分配任何内存。只要池仍然存活，清空主机缓存（<a class="reference internal" href="../generated/torch.cuda.graph.html#torch.cuda.graph" title="torch.cuda.graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.cuda.graph</span></code></a> 在进入时会执行此操作）就不会影响该池的缓存。一旦池被删除且没有图再保留它，其缓存的固定内存块就会立即释放，释放操作由删除池或重置最后一个保留该池的图触发。删除 HostMemPool 时会在释放 GIL 的情况下释放这些块，因为 <code class="docutils literal notranslate"><span class="pre">cudaFreeHost</span></code> 会等待当前设备上已提交的工作完成。张量、待完成的复制或其他图仍在使用的块将由后续的 <code class="xref py py-func docutils literal notranslate"><span class="pre">torch.accelerator.empty_host_cache()</span></code> 调用释放。</p>
 <section id="one-pool-per-numa-node">
-<h3>One pool per NUMA node<a class="headerlink" href="#one-pool-per-numa-node" title="Link to this heading">#</a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">cudaHostAlloc</span></code> places and pins all pages of a new block on the NUMA node of the calling
-thread, or on the node its memory policy names, and pinned pages never move. A thread inside a
-pool allocates the pool’s new blocks itself. So to keep the buffers of each node on that node,
-create one pool per node and enter <code class="docutils literal notranslate"><span class="pre">pools[k]</span></code> only from threads bound to node <code class="docutils literal notranslate"><span class="pre">k</span></code>:</p>
+<h3>每个 NUMA 节点一个池<a class="headerlink" href="#one-pool-per-numa-node" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">cudaHostAlloc</span></code> 将新内存块的所有页放置并固定在调用线程所在的 NUMA 节点或其内存策略指定的节点上，固定的页永不移动。池内的线程自行分配池的新内存块。因此，要让每个节点的缓冲区留在本节点上，请为每个节点创建一个池，并且只允许从绑定到对应节点的线程进入各池，即进入 <code class="docutils literal notranslate"><span class="pre">pools[k]</span></code> 的线程须绑定到节点 <code class="docutils literal notranslate"><span class="pre">k</span></code>：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">threading</span>
 
@@ -3092,27 +2956,18 @@ create one pool per node and enter <code class="docutils literal notranslate"><s
     <span class="n">t</span><span class="o">.</span><span class="n">join</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>The allocator knows nothing about NUMA, so placement depends on the setup:</p>
+<p>分配器不了解 NUMA，因此内存放置取决于具体设置：</p>
 <ul class="simple">
-<li><p>Bind the thread, or set its memory policy, before it enters the pool. A block allocated by an
-unbound thread stays in the pool on whatever node it landed. With CPU affinity alone, the
-kernel can fall back to another node when the local one is full; <code class="docutils literal notranslate"><span class="pre">MPOL_BIND</span></code> does not.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">pinned_use_cuda_host_register</span></code> with <code class="docutils literal notranslate"><span class="pre">pinned_num_register_threads</span></code> greater than 1 touches
-the pages from a shared thread pool, which then decides where they go.</p></li>
-<li><p>A pool’s new blocks never come from the <code class="docutils literal notranslate"><span class="pre">pinned_reserve_segment_size_mb</span></code> segment, which the
-first allocating thread placed for the whole process.</p></li>
-<li><p>On ROCm 7.2 and later, a pool’s new blocks come from <code class="docutils literal notranslate"><span class="pre">hipHostMalloc</span></code> with
-<code class="docutils literal notranslate"><span class="pre">hipHostMallocNumaUser</span></code>, so HIP follows the thread’s memory policy, but only <code class="docutils literal notranslate"><span class="pre">MPOL_BIND</span></code> and
-<code class="docutils literal notranslate"><span class="pre">MPOL_PREFERRED</span></code>: with CPU affinity alone, or on earlier ROCm, HIP takes the pages from the
-node nearest a GPU. With <code class="docutils literal notranslate"><span class="pre">pinned_use_cuda_host_register</span></code>, the thread that touches the pages
-places them, as on CUDA.</p></li>
+<li><p>在线程进入池之前，将它绑定到节点或设置其内存策略。未绑定的线程分配的内存块会留在池中，始终位于最初分配到的节点上。如果只设置 CPU 亲和性，本地节点已满时内核可以回退到其他节点；使用 <code class="docutils literal notranslate"><span class="pre">MPOL_BIND</span></code> 时则不会。</p></li>
+<li><p>使用 <code class="docutils literal notranslate"><span class="pre">pinned_use_cuda_host_register</span></code> 且 <code class="docutils literal notranslate"><span class="pre">pinned_num_register_threads</span></code> 大于 1 时，会从共享线程池中访问这些页，因而由该线程池决定页的放置位置。</p></li>
+<li><p>池的新内存块绝不会取自 <code class="docutils literal notranslate"><span class="pre">pinned_reserve_segment_size_mb</span></code> 段，该段由首个执行分配的线程为整个进程选定放置位置。</p></li>
+<li><p>在 ROCm 7.2 及更高版本上，池的新内存块由 <code class="docutils literal notranslate"><span class="pre">hipHostMalloc</span></code> 分配并使用 <code class="docutils literal notranslate"><span class="pre">hipHostMallocNumaUser</span></code> 标志，因此 HIP 遵循线程的内存策略，但仅限 <code class="docutils literal notranslate"><span class="pre">MPOL_BIND</span></code> 和 <code class="docutils literal notranslate"><span class="pre">MPOL_PREFERRED</span></code>：如果只设置 CPU 亲和性，或使用较早版本的 ROCm，HIP 会从离某个 GPU 最近的节点获取页。使用 <code class="docutils literal notranslate"><span class="pre">pinned_use_cuda_host_register</span></code> 时，与 CUDA 一样，由访问这些页的线程决定其放置位置。</p></li>
 </ul>
 </section>
 </section>
 <section id="python-defined-cuda-allocators">
-<span id="cuda-memory-python-allocators"></span><h2>Python-defined CUDA allocators<a class="headerlink" href="#python-defined-cuda-allocators" title="Link to this heading">#</a></h2>
-<p>Use <code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.cuda.MemPool.from_py_allocator()</span></code> to implement a pool’s segment
-allocator with Python callables:</p>
+<span id="cuda-memory-python-allocators"></span><h2>用 Python 定义的 CUDA 分配器<a class="headerlink" href="#python-defined-cuda-allocators" title="Link to this heading">#</a></h2>
+<p>使用 <code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.cuda.MemPool.from_py_allocator()</span></code> 可通过 Python 可调用对象实现池的段分配器：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cuda.bindings</span><span class="w"> </span><span class="kn">import</span> <span class="n">runtime</span>
 
 
@@ -3130,24 +2985,11 @@ allocator with Python callables:</p>
 <span class="n">pool</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">MemPool</span><span class="o">.</span><span class="n">from_py_allocator</span><span class="p">(</span><span class="n">alloc</span><span class="p">,</span> <span class="n">free</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The size passed to the free callback is the size of the backing segment.
-An allocator may use it when releasing the segment, as needed, or ignore it
-when the pointer alone is sufficient.</p>
-<p>Return <code class="docutils literal notranslate"><span class="pre">None</span></code> or zero when an allocation cannot be satisfied. This lets the
-caching allocator release cached blocks, retry the allocation, notify OOM
-observers, and report a normal <a class="reference internal" href="../generated/torch.cuda.OutOfMemoryError.html#torch.cuda.OutOfMemoryError" title="torch.OutOfMemoryError"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.OutOfMemoryError</span></code></a> if recovery
-fails. Other exceptions raised by the allocation callback propagate normally.
-Exceptions raised by the free callback produce a warning and are swallowed.</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">device</span></code> argument is the segment’s CUDA device ordinal and <code class="docutils literal notranslate"><span class="pre">stream</span></code> is
-the raw address of its allocation stream. PyTorch does not make them current
-before entering the callback. Allocators using APIs that rely on current CUDA
-state are responsible for establishing the appropriate device and stream.</p>
-<p>Callbacks can be invoked concurrently from multiple threads, so their Python
-and native state must be thread-safe, including in a no-GIL Python build.</p>
-<p>During CUDA graph capture, the allocation callback runs in relaxed capture
-mode. It may call allocation APIs such as <code class="docutils literal notranslate"><span class="pre">cudaMalloc</span></code> or CUDA virtual-memory
-APIs, but it must not launch work on or synchronize the capturing stream,
-synchronize the device, or begin or end capture.</p>
+<p>传给释放回调的大小是底层段的大小。释放段时，分配器可以根据需要使用这个值，或者在仅凭指针就足够时忽略它。</p>
+<p>无法满足分配请求时，返回 <code class="docutils literal notranslate"><span class="pre">None</span></code> 或零。这样，缓存分配器就能释放缓存的块、重试分配、通知 OOM 观察者，并在恢复失败时照常报告 <a class="reference internal" href="../generated/torch.cuda.OutOfMemoryError.html#torch.cuda.OutOfMemoryError" title="torch.OutOfMemoryError"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.OutOfMemoryError</span></code></a>。分配回调抛出的其他异常会正常传播。释放回调抛出的异常会产生警告，随后被忽略。</p>
+<p><code class="docutils literal notranslate"><span class="pre">device</span></code> 参数是段所在的 CUDA 设备序号，<code class="docutils literal notranslate"><span class="pre">stream</span></code> 是其分配流的原始地址。PyTorch 不会在进入回调前将它们设为当前设备和当前流。使用依赖当前 CUDA 状态的 API 的分配器需要自行设置适当的设备和流。</p>
+<p>多个线程可能并发调用回调，因此回调的 Python 状态和原生状态都必须是线程安全的，即使使用无 GIL 的 Python 构建版本也是如此。</p>
+<p>CUDA 图捕获期间，分配回调在宽松捕获模式下运行。它可以调用 <code class="docutils literal notranslate"><span class="pre">cudaMalloc</span></code> 等分配 API 或 CUDA 虚拟内存 API，但不得在捕获流上启动工作或同步该流，不得同步设备，也不得开始或结束捕获。</p>
 </section>
 <section id="tuning-nvlink-performance-with-custom-memory-allocator-on-h100-h200-gpus">
 <h2>在 H100/H200 GPU 上使用自定义内存分配器优化 NVLink 性能<a class="headerlink" href="#tuning-nvlink-performance-with-custom-memory-allocator-on-h100-h200-gpus" title="Link to this heading">#</a></h2>
@@ -3259,17 +3101,8 @@ synchronize the device, or begin or end capture.</p>
 </section>
 <section id="cublas-workspaces">
 <h2>cuBLAS 工作空间<a class="headerlink" href="#cublas-workspaces" title="Link to this heading">#</a></h2>
-<p>By default, ATen allocates a cuBLAS workspace for each operation from the CUDA caching allocator
-and releases it when the operation returns. Set <code class="docutils literal notranslate"><span class="pre">TORCH_CUBLAS_WORKSPACE_CACHE=1</span></code> to instead retain
-one workspace for each cuBLAS handle and CUDA stream until
-<code class="docutils literal notranslate"><span class="pre">torch._C._cuda_clearCublasWorkspaces()</span></code> is called. Persistent workspaces must not be used when
-capturing multiple CUDA graphs on the same stream. Handles returned by
-<code class="docutils literal notranslate"><span class="pre">torch.cuda.current_blas_handle()</span></code> use cuBLAS’s default workspace when ATen workspace caching is
-disabled.</p>
-<p>The workspace size per allocation can be specified via <code class="docutils literal notranslate"><span class="pre">CUBLAS_WORKSPACE_CONFIG</span></code> with the format
-<code class="docutils literal notranslate"><span class="pre">:[SIZE]:[COUNT]</span></code>. For example, <code class="docutils literal notranslate"><span class="pre">CUBLAS_WORKSPACE_CONFIG=:4096:2:16:8</span></code> specifies a total size of
-<code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">4096</span> <span class="pre">+</span> <span class="pre">8</span> <span class="pre">*</span> <span class="pre">16</span> <span class="pre">KiB</span></code>. To force cuBLAS to avoid using workspaces, set
-<code class="docutils literal notranslate"><span class="pre">CUBLAS_WORKSPACE_CONFIG=:0:0</span></code>.</p>
+<p>默认情况下，ATen 会为每个操作从 CUDA 缓存分配器分配一个 cuBLAS 工作区，并在操作返回时释放它。设置 <code class="docutils literal notranslate"><span class="pre">TORCH_CUBLAS_WORKSPACE_CACHE=1</span></code> 则会为每个 cuBLAS 句柄与 CUDA 流的组合保留一个工作区，直到调用 <code class="docutils literal notranslate"><span class="pre">torch._C._cuda_clearCublasWorkspaces()</span></code>。在同一流上捕获多个 CUDA 图时，不得使用持久工作区。禁用 ATen 工作区缓存时，<code class="docutils literal notranslate"><span class="pre">torch.cuda.current_blas_handle()</span></code> 返回的句柄使用 cuBLAS 的默认工作区。</p>
+<p>每次分配的工作区大小可以通过 <code class="docutils literal notranslate"><span class="pre">CUBLAS_WORKSPACE_CONFIG</span></code> 按 <code class="docutils literal notranslate"><span class="pre">:[SIZE]:[COUNT]</span></code> 格式指定。例如，<code class="docutils literal notranslate"><span class="pre">CUBLAS_WORKSPACE_CONFIG=:4096:2:16:8</span></code> 指定的总大小为 <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">*</span> <span class="pre">4096</span> <span class="pre">+</span> <span class="pre">8</span> <span class="pre">*</span> <span class="pre">16</span> <span class="pre">KiB</span></code>。要强制 cuBLAS 不使用工作区，请设置 <code class="docutils literal notranslate"><span class="pre">CUBLAS_WORKSPACE_CONFIG=:0:0</span></code>。</p>
 </section>
 <section id="cufft-plan-cache">
 <span id="id2"></span><h2>cuFFT 规划缓存<a class="headerlink" href="#cufft-plan-cache" title="Link to this heading">#</a></h2>
@@ -3280,11 +3113,7 @@ disabled.</p>
 <li><p><code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.cufft_plan_cache.size</span></code> 给出当前常驻在缓存中的规划数量。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.cufft_plan_cache.clear()</span></code> 清除缓存。</p></li>
 </ul>
-<p>To control and query plan caches of a non-default device, you can index the
-<code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.cufft_plan_cache</span></code> object with either a <a class="reference internal" href="../tensor_attributes.html#torch.device" title="torch.device"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.device</span></code></a>
-object or a device index, and access one of the above attributes. E.g., to set
-the capacity of the cache for device <code class="docutils literal notranslate"><span class="pre">1</span></code>, one can write
-<code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.cufft_plan_cache[1].max_size</span> <span class="pre">=</span> <span class="pre">10</span></code>.</p>
+<p>要控制和查询非默认设备的计划缓存，可以对 <code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.cufft_plan_cache</span></code> 对象使用 <a class="reference internal" href="../tensor_attributes.html#torch.device" title="torch.device"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.device</span></code></a> 对象或设备索引进行索引，并访问上述属性之一。例如，要设置设备 <code class="docutils literal notranslate"><span class="pre">1</span></code> 的缓存容量，可以写成 <code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.cufft_plan_cache[1].max_size</span> <span class="pre">=</span> <span class="pre">10</span></code>。</p>
 </section>
 <section id="just-in-time-compilation">
 <span id="cuda-just-in-time-compilation"></span><h2>即时编译<a class="headerlink" href="#just-in-time-compilation" title="Link to this heading">#</a></h2>
@@ -3351,13 +3180,7 @@ may succeed while later CUDA initialization fails.
 <span class="nb">print</span><span class="p">(</span><span class="s2">"Outside device is still 0"</span><span class="p">)</span>  <span class="c1"># On device 0</span>
 </pre></div>
 </div>
-<p>If you have a tensor and would like to create a new tensor of the same type on
-the same device, then you can use a <code class="docutils literal notranslate"><span class="pre">torch.Tensor.new_*</span></code> method
-(see <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a>).
-Whilst the previously mentioned <code class="docutils literal notranslate"><span class="pre">torch.*</span></code> factory functions
-(<a class="reference internal" href="../torch.html#tensor-creation-ops"><span class="std std-ref">创建操作</span></a>) depend on the current GPU context and
-the attributes arguments you pass in, <code class="docutils literal notranslate"><span class="pre">torch.Tensor.new_*</span></code> methods preserve
-the device and other attributes of the tensor.</p>
+<p>如果已有一个张量，想在同一设备上创建同类型的新张量，可使用 <code class="docutils literal notranslate"><span class="pre">torch.Tensor.new_*</span></code> 方法（参见 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a>）。前面提到的 <code class="docutils literal notranslate"><span class="pre">torch.*</span></code> 工厂函数（<a class="reference internal" href="../torch.html#tensor-creation-ops"><span class="std std-ref">创建操作</span></a>）取决于当前 GPU 上下文和你传入的属性参数，而 <code class="docutils literal notranslate"><span class="pre">torch.Tensor.new_*</span></code> 方法会保留张量的设备及其他属性。</p>
 <p>这是当在创建一些在前向传播过程中需要在内部创建新张量的模块时的推荐做法。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">cuda</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s1">'cuda'</span><span class="p">)</span>
 <span class="n">x_cpu</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
@@ -3384,10 +3207,7 @@ the device and other attributes of the tensor.</p>
     <span class="n">tensor</span><span class="p">([[</span> <span class="mi">1</span><span class="p">,</span>  <span class="mi">2</span><span class="p">,</span>  <span class="mi">3</span><span class="p">]])</span>
 </pre></div>
 </div>
-<p>If you want to create a tensor of the same type and size of another tensor, and
-fill it with either ones or zeros, <a class="reference internal" href="../generated/torch.ones_like.html#torch.ones_like" title="torch.ones_like"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ones_like()</span></code></a> or
-<a class="reference internal" href="../generated/torch.zeros_like.html#torch.zeros_like" title="torch.zeros_like"><code class="xref py py-meth docutils literal notranslate"><span class="pre">zeros_like()</span></code></a> are provided as convenient helper functions (which
-also preserve <a class="reference internal" href="../tensor_attributes.html#torch.device" title="torch.device"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.device</span></code></a> and <a class="reference internal" href="../tensor_attributes.html#torch.dtype" title="torch.dtype"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.dtype</span></code></a> of a Tensor).</p>
+<p>如果想创建与另一个张量类型、大小均相同的张量，并用全一或全零填充，可以使用便捷的辅助函数 <a class="reference internal" href="../generated/torch.ones_like.html#torch.ones_like" title="torch.ones_like"><code class="xref py py-meth docutils literal notranslate"><span class="pre">ones_like()</span></code></a> 或 <a class="reference internal" href="../generated/torch.zeros_like.html#torch.zeros_like" title="torch.zeros_like"><code class="xref py py-meth docutils literal notranslate"><span class="pre">zeros_like()</span></code></a>（它们也会保留张量的 <a class="reference internal" href="../tensor_attributes.html#torch.device" title="torch.device"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.device</span></code></a> 和 <a class="reference internal" href="../tensor_attributes.html#torch.dtype" title="torch.dtype"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.dtype</span></code></a>）。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">x_cpu</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 <span class="n">x_gpu</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
 
@@ -3408,83 +3228,28 @@ often an expensive operation.
 </div>
 <p>当从固定（页面锁定）内存中拷贝时，从主机（Host）到 GPU 的拷贝速度会快得多。CPU 张量和存储公开了一个 <a class="reference internal" href="../generated/torch.Tensor.pin_memory.html#torch.Tensor.pin_memory" title="torch.Tensor.pin_memory"><code class="xref py py-meth docutils literal notranslate"><span class="pre">pin_memory()</span></code></a> 方法，该方法返回对象的副本，且数据被放置于固定区域中。</p>
 <p>同样，一旦你固定了张量或存储，你就可以使用异步 GPU 拷贝。只需将额外的 <code class="docutils literal notranslate"><span class="pre">non_blocking=True</span></code> 参数传递给 <a class="reference internal" href="../generated/torch.Tensor.to.html#torch.Tensor.to" title="torch.Tensor.to"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to()</span></code></a> 或 <a class="reference internal" href="../generated/torch.Tensor.cuda.html#torch.Tensor.cuda" title="torch.Tensor.cuda"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cuda()</span></code></a> 调用。这可以用于使数据传输与计算重叠。</p>
-<p>You can make the <a class="reference internal" href="../utils/data.html#torch.utils.data.DataLoader" title="torch.utils.data.DataLoader"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataLoader</span></code></a> return batches placed in
-pinned memory by passing <code class="docutils literal notranslate"><span class="pre">pin_memory=True</span></code> to its constructor.</p>
+<p>要让 <a class="reference internal" href="../utils/data.html#torch.utils.data.DataLoader" title="torch.utils.data.DataLoader"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataLoader</span></code></a> 返回位于固定内存中的批次，可以向其构造函数传入 <code class="docutils literal notranslate"><span class="pre">pin_memory=True</span></code>。</p>
 </section>
 <section id="device-to-host-copies-on-nvlink-c2c-systems">
-<span id="cuda-device-to-host-copies"></span><h3>Device-to-host copies on NVLink-C2C systems<a class="headerlink" href="#device-to-host-copies-on-nvlink-c2c-systems" title="Link to this heading">#</a></h3>
-<p>On systems such as NVIDIA Grace Hopper and Grace Blackwell, NVLink-C2C
-connects the GPU to its local CPU. Transfers between the GPU and local CPU
-memory use this connection without a PyTorch configuration option. PyTorch
-delegates transfers made with <a class="reference internal" href="../generated/torch.Tensor.cpu.html#torch.Tensor.cpu" title="torch.Tensor.cpu"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cpu()</span></code></a>,
-<a class="reference internal" href="../generated/torch.Tensor.to.html#torch.Tensor.to" title="torch.Tensor.to"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to()</span></code></a>, and <a class="reference internal" href="../generated/torch.Tensor.copy_.html#torch.Tensor.copy_" title="torch.Tensor.copy_"><code class="xref py py-meth docutils literal notranslate"><span class="pre">copy_()</span></code></a> to CUDA.</p>
-<p>A fast interconnect does not eliminate the cost of preparing CPU memory.
-For a CUDA tensor, <code class="docutils literal notranslate"><span class="pre">tensor.cpu()</span></code> allocates a CPU result in pageable memory
-and waits for the copy to finish. Fresh allocations can require physical
-pages to be allocated and mapped on first access, so the first copy can be
-limited by memory allocation and page faults rather than link bandwidth.
-CUDA may stage a copy into fresh pageable memory through an intermediate
-pinned buffer, adding a CPU copy into the destination.
-Pinned memory also has allocation and registration costs, but
-they are paid upfront during allocation. For benchmarking,
-this must be taken into account, see further below. However,
-pinned memory always avoids the CPU-based staging buffer
-and copy that may be used for pageable memory.</p>
-<p>Reusing a pageable buffer can also amortize
-these costs as long as its pages remain mapped and physically allocated.
-On hardware-coherent NVLink-C2C systems, populated pageable and pinned
-buffers on the CPU NUMA node local to the source tensor’s GPU can have
-similar transfer performance: either NVLink-C2C bandwidth or GPU copy-engine
-throughput limits both. This does not extend to buffers on remote CPU NUMA
-nodes, where differences in memory mapping can lead to different data paths.
-Reuse does not pin pageable memory: it remains eligible for
-swapping or migration to another CPU NUMA node. Pinned buffers remain useful
-for large, repeated transfers because they prevent these movements and help
-maintain transfer performance across hardware-coherent and non-coherent
-systems. However, excessive pinning can put pressure on available RAM
-(see <a class="reference internal" href="#cuda-memory-pinning"><span class="std std-ref">Use pinned memory buffers</span></a>).</p>
+<span id="cuda-device-to-host-copies"></span><h3>NVLink-C2C 系统上从设备到主机的复制<a class="headerlink" href="#device-to-host-copies-on-nvlink-c2c-systems" title="Link to this heading">#</a></h3>
+<p>在 NVIDIA Grace Hopper 和 Grace Blackwell 等系统上，NVLink-C2C 将 GPU 与其本地 CPU 连接起来。GPU 与本地 CPU 内存之间的传输使用此连接，无需设置 PyTorch 配置选项。PyTorch 将通过 <a class="reference internal" href="../generated/torch.Tensor.cpu.html#torch.Tensor.cpu" title="torch.Tensor.cpu"><code class="xref py py-meth docutils literal notranslate"><span class="pre">cpu()</span></code></a>、<a class="reference internal" href="../generated/torch.Tensor.to.html#torch.Tensor.to" title="torch.Tensor.to"><code class="xref py py-meth docutils literal notranslate"><span class="pre">to()</span></code></a> 和 <a class="reference internal" href="../generated/torch.Tensor.copy_.html#torch.Tensor.copy_" title="torch.Tensor.copy_"><code class="xref py py-meth docutils literal notranslate"><span class="pre">copy_()</span></code></a> 进行的传输交给 CUDA 处理。</p>
+<p>高速互连并不能消除准备 CPU 内存的开销。对于 CUDA 张量，<code class="docutils literal notranslate"><span class="pre">tensor.cpu()</span></code> 会在可分页内存中为 CPU 端结果分配空间，并等待复制完成。新分配的内存在首次访问时可能需要分配并映射物理页，因此首次复制可能受限于内存分配和缺页，而非链路带宽。向新分配的可分页内存复制时，CUDA 可能通过中间固定缓冲区暂存数据，从而增加一次由 CPU 执行的、到目标位置的复制。固定内存也有分配和注册开销，但这些开销在分配时就已支付。进行基准测试时必须将这一点考虑在内，详见下文。不过，使用固定内存始终可以避免可分页内存可能需要的 CPU 暂存缓冲区和复制操作。</p>
+<p>只要缓冲区的页仍保持映射且占有已分配的物理内存，复用可分页缓冲区也能分摊这些开销。在具备硬件一致性的 NVLink-C2C 系统上，如果缓冲区位于源张量所在 GPU 的本地 CPU NUMA 节点上，则已分配好物理页的可分页缓冲区和固定缓冲区的传输性能可能相近：两者都受限于 NVLink-C2C 带宽或 GPU 复制引擎的吞吐量。这不适用于远程 CPU NUMA 节点上的缓冲区，因为内存映射的差异可能导致数据路径不同。复用不会固定可分页内存：它仍可能被换出或迁移到其他 CPU NUMA 节点。对于大规模重复传输，固定缓冲区依然很有用，因为它们能防止这些移动，有助于在具备硬件一致性和不具备硬件一致性的系统上维持传输性能。不过，固定过多内存可能会使可用 RAM 吃紧（参见<a class="reference internal" href="#cuda-memory-pinning"><span class="std std-ref">使用固定内存缓冲区</span></a>）。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>The term “pinning” has two meanings. In CUDA, pinned memory cannot migrate
-from the CPU to the GPU or to another CPU NUMA node. In the Linux kernel,
-pinning refers to page-locking, which makes the physical pages immovable.</p>
-<p>On non-coherent systems, both meanings apply: CUDA must page-lock host
-memory to make it accessible to the GPU, as <code class="docutils literal notranslate"><span class="pre">cudaMallocHost</span></code> does on these
-systems. On hardware-coherent systems, only the CUDA meaning applies.
-Pinned memory is automatically populated and mapped for GPU access.</p>
-<p>On hardware-coherent systems, pinned memory does not guarantee immovable
-physical pages. Operating system memory compaction can still cause page
-faults, including for memory allocated with <code class="docutils literal notranslate"><span class="pre">cudaMallocHost</span></code> or registered
-with <code class="docutils literal notranslate"><span class="pre">cudaHostRegister</span></code>. Buffer reuse reduces allocation overhead but does
-not guarantee fault-free transfers.</p>
+<p>“固定”一词有两种含义。在 CUDA 中，固定内存不能从 CPU 迁移到 GPU 或其他 CPU NUMA 节点。在 Linux 内核中，固定是指页锁定，即使物理页无法移动。</p>
+<p>在不具备一致性的系统上，两种含义都适用：CUDA 必须锁定主机内存的页，才能让 GPU 访问它，正如 <code class="docutils literal notranslate"><span class="pre">cudaMallocHost</span></code> 在这些系统上的做法。在具备硬件一致性的系统上，只有 CUDA 中的含义适用。系统会自动为固定内存分配物理页并建立映射，以供 GPU 访问。</p>
+<p>在具备硬件一致性的系统上，固定内存并不保证物理页无法移动。操作系统进行内存规整时仍可能引起缺页，即使内存是用 <code class="docutils literal notranslate"><span class="pre">cudaMallocHost</span></code> 分配或用 <code class="docutils literal notranslate"><span class="pre">cudaHostRegister</span></code> 注册的也不例外。复用缓冲区可以降低分配开销，但不能保证传输过程中不会缺页。</p>
 </div>
-<p>For direct <a class="reference internal" href="../generated/torch.Tensor.copy_.html#torch.Tensor.copy_" title="torch.Tensor.copy_"><code class="xref py py-meth docutils literal notranslate"><span class="pre">copy_()</span></code></a> transfers between contiguous CPU and
-CUDA tensors of the same dtype, host blocking depends on <code class="docutils literal notranslate"><span class="pre">non_blocking</span></code>
-and the CPU memory:</p>
+<p>对于通过 <a class="reference internal" href="../generated/torch.Tensor.copy_.html#torch.Tensor.copy_" title="torch.Tensor.copy_"><code class="xref py py-meth docutils literal notranslate"><span class="pre">copy_()</span></code></a> 在数据类型相同且连续的 CPU 张量和 CUDA 张量之间直接进行的传输，主机是否阻塞取决于 <code class="docutils literal notranslate"><span class="pre">non_blocking</span></code> 和 CPU 内存：</p>
 <ul class="simple">
-<li><p>With <code class="docutils literal notranslate"><span class="pre">non_blocking=False</span></code>, PyTorch synchronizes the CUDA stream before
-returning, so the call blocks the host regardless of whether the CPU
-memory is pinned or whether the copy reads from or writes to it.</p></li>
-<li><p>With <code class="docutils literal notranslate"><span class="pre">non_blocking=True</span></code> and pinned or registered CPU memory, ordinary
-copies do not block the host in either direction. For device-to-host
-copies, explicitly synchronize before accessing the result on the CPU.</p></li>
-<li><p>With <code class="docutils literal notranslate"><span class="pre">non_blocking=True</span></code> and pageable CPU memory, the call may block the
-host. The behavior depends on staging and other system conditions,
-including hardware coherence, and cannot be inferred from the flag alone.
-Blocking can occur in either direction, with additional conditions when
-writing to CPU memory.</p></li>
+<li><p>设置 <code class="docutils literal notranslate"><span class="pre">non_blocking=False</span></code> 时，PyTorch 在返回之前会同步 CUDA 流，因此无论 CPU 内存是否固定、复制是读取还是写入 CPU 内存，调用都会阻塞主机。</p></li>
+<li><p>设置 <code class="docutils literal notranslate"><span class="pre">non_blocking=True</span></code> 且 CPU 内存已固定或注册时，两个方向的普通复制都不会阻塞主机。从设备复制到主机时，请在 CPU 上访问结果之前显式同步。</p></li>
+<li><p>设置 <code class="docutils literal notranslate"><span class="pre">non_blocking=True</span></code> 且使用可分页 CPU 内存时，调用可能会阻塞主机。具体行为取决于暂存方式和包括硬件一致性在内的其他系统条件，不能仅从该标志推断。两个方向上都可能发生阻塞，写入 CPU 内存时还有额外条件。</p></li>
 </ul>
-<p>Even with pinned memory and <code class="docutils literal notranslate"><span class="pre">non_blocking=True</span></code>, CUDA calls can block the
-host when stream queues are full or when another thread holds a driver
-lock during a memory management operation. Other exceptions include
-<code class="docutils literal notranslate"><span class="pre">CUDA_LAUNCH_BLOCKING=1</span></code> when CUDA implements the copy with a kernel, and
-special confidential computing operations such as key rotation.</p>
-<p>Copies that require temporary buffers, such as non-contiguous copies or
-dtype conversions, can involve additional allocations and copy operations.
-The behavior above describes the underlying transfer, rather than all work
-performed by such a <a class="reference internal" href="../generated/torch.Tensor.copy_.html#torch.Tensor.copy_" title="torch.Tensor.copy_"><code class="xref py py-meth docutils literal notranslate"><span class="pre">copy_()</span></code></a> call.</p>
-<p>For repeated transfers, such as activation offloading, allocate pinned CPU
-buffers once and reuse them with <a class="reference internal" href="../generated/torch.Tensor.copy_.html#torch.Tensor.copy_" title="torch.Tensor.copy_"><code class="xref py py-meth docutils literal notranslate"><span class="pre">copy_()</span></code></a>:</p>
+<p>即使使用固定内存并设置了 <code class="docutils literal notranslate"><span class="pre">non_blocking=True</span></code>，当流队列已满或其他线程在内存管理操作期间持有驱动程序锁时，CUDA 调用也可能阻塞主机。其他例外情况包括在 CUDA 使用内核实现复制时设置了 <code class="docutils literal notranslate"><span class="pre">CUDA_LAUNCH_BLOCKING=1</span></code>，以及密钥轮换等特殊机密计算操作。</p>
+<p>需要临时缓冲区的复制（例如非连续复制或数据类型转换）可能涉及额外的分配和复制操作。上述行为描述的是底层传输，而非此类 <a class="reference internal" href="../generated/torch.Tensor.copy_.html#torch.Tensor.copy_" title="torch.Tensor.copy_"><code class="xref py py-meth docutils literal notranslate"><span class="pre">copy_()</span></code></a> 调用所执行的全部工作。</p>
+<p>对于激活值卸载等重复传输，只需分配一次固定 CPU 缓冲区，然后通过 <a class="reference internal" href="../generated/torch.Tensor.copy_.html#torch.Tensor.copy_" title="torch.Tensor.copy_"><code class="xref py py-meth docutils literal notranslate"><span class="pre">copy_()</span></code></a> 复用它们：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Allocate once for a CUDA tensor t with a fixed shape and dtype.</span>
 <span class="n">cpu_buf</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">empty</span><span class="p">(</span><span class="n">t</span><span class="o">.</span><span class="n">shape</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">t</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cpu"</span><span class="p">,</span> <span class="n">pin_memory</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="n">copy_done</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">Event</span><span class="p">()</span>
@@ -3499,26 +3264,10 @@ buffers once and reuse them with <a class="reference internal" href="../generate
 <span class="c1"># cpu_buf is now safe to read on the CPU.</span>
 </pre></div>
 </div>
-<p>Wait for the copy to complete before reading or modifying <code class="docutils literal notranslate"><span class="pre">cpu_buf</span></code> on the
-CPU, and finish consuming its contents before reusing it. Do not modify the
-source tensor while the copy is in flight. <code class="docutils literal notranslate"><span class="pre">non_blocking=True</span></code> avoids waiting
-on the host, but operations on the same CUDA stream still execute in order.
-To overlap the transfer with independent GPU computation, use a separate
-stream and establish the required dependencies and tensor lifetimes as
-described in <a class="reference internal" href="#cuda-stream-semantics"><span class="std std-ref">CUDA 流</span></a>.</p>
-<p>For a dense CUDA tensor, <code class="docutils literal notranslate"><span class="pre">tensor.to("cpu",</span> <span class="pre">non_blocking=True)</span></code> allocates its
-CPU output in pinned memory. Apply the same synchronization described above
-for <a class="reference internal" href="../generated/torch.Tensor.copy_.html#torch.Tensor.copy_" title="torch.Tensor.copy_"><code class="xref py py-meth docutils literal notranslate"><span class="pre">copy_()</span></code></a>: wait for the transfer to complete before
-accessing the result on the CPU.</p>
-<p>PyTorch’s caching host allocator can reuse freed pinned allocations, which
-amortizes allocation costs. See the <code class="docutils literal notranslate"><span class="pre">pinned_*</span></code> options in
-<a class="reference internal" href="#cuda-memory-envvars"><span class="std std-ref">Optimizing memory usage  with PYTORCH_ALLOC_CONF</span></a> for allocator configuration.</p>
-<p>When measuring bandwidth, distinguish allocation and the first transfer from
-transfers into a reused buffer, and synchronize to measure completion rather
-than enqueue time. Hardware-coherent systems can access pageable memory
-directly, so do not assume every pageable transfer requires a staging buffer.
-See NVIDIA’s <a class="reference external" href="https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/unified-memory.html#performance-tuning">Unified Memory performance tuning guidance</a>
-for details on populated buffers and memory placement.</p>
+<p>在 CPU 上读取或修改 <code class="docutils literal notranslate"><span class="pre">cpu_buf</span></code> 之前，请等待复制完成，并在复用它之前用完其中的内容。复制进行期间，请勿修改源张量。<code class="docutils literal notranslate"><span class="pre">non_blocking=True</span></code> 可避免主机端的等待，但同一 CUDA 流上的操作仍会按顺序执行。要让传输与独立的 GPU 计算重叠执行，请使用单独的流，并按照 <a class="reference internal" href="#cuda-stream-semantics"><span class="std std-ref">CUDA 流</span></a> 中的说明建立所需的依赖关系并安排好张量的生命周期。</p>
+<p>对于稠密 CUDA 张量，<code class="docutils literal notranslate"><span class="pre">tensor.to("cpu",</span> <span class="pre">non_blocking=True)</span></code> 会在固定内存中为其 CPU 输出分配空间。请采用与上文中 <a class="reference internal" href="../generated/torch.Tensor.copy_.html#torch.Tensor.copy_" title="torch.Tensor.copy_"><code class="xref py py-meth docutils literal notranslate"><span class="pre">copy_()</span></code></a> 相同的同步方式：在 CPU 上访问结果之前，等待传输完成。</p>
+<p>PyTorch 的缓存主机内存分配器可以复用已释放的固定内存，从而分摊分配成本。有关分配器配置，请参阅 <code class="docutils literal notranslate"><span class="pre">pinned_*</span></code> 选项，详见<a class="reference internal" href="#cuda-memory-envvars"><span class="std std-ref">使用 PYTORCH_ALLOC_CONF 优化内存使用</span></a>。</p>
+<p>测量带宽时，请将内存分配和首次传输与向复用缓冲区进行的传输区分开来，并执行同步以测量完成时间而非入队时间。具备硬件一致性的系统可以直接访问可分页内存，因此不要假设每次可分页内存传输都需要暂存缓冲区。有关已分配物理页的缓冲区及内存放置的详细信息，请参阅 NVIDIA 的<a class="reference external" href="https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/unified-memory.html#performance-tuning">统一内存性能调优指南</a>。</p>
 </section>
 <section id="use-nn-parallel-distributeddataparallel-instead-of-multiprocessing-or-nn-dataparallel">
 <span id="cuda-nn-ddp-instead"></span><h3>使用 nn.parallel.DistributedDataParallel 替代多进程或 nn.DataParallel<a class="headerlink" href="#use-nn-parallel-distributeddataparallel-instead-of-multiprocessing-or-nn-dataparallel" title="Link to this heading">#</a></h3>
@@ -3526,36 +3275,18 @@ for details on populated buffers and memory placement.</p>
 <p>在将 CUDA 模型与 <a class="reference internal" href="../multiprocessing.html#module-torch.multiprocessing" title="torch.multiprocessing"><code class="xref py py-mod docutils literal notranslate"><span class="pre">multiprocessing</span></code></a> 结合使用时，存在重大注意事项；除非谨慎地完全满足数据处理要求，否则你的程序很可能会出现不正确或未定义的行为。</p>
 <p>推荐使用 <a class="reference internal" href="../generated/torch.nn.parallel.DistributedDataParallel.html#torch.nn.parallel.DistributedDataParallel" title="torch.nn.parallel.DistributedDataParallel"><code class="xref py py-class docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code></a> 替代 <a class="reference internal" href="../generated/torch.nn.DataParallel.html#torch.nn.DataParallel" title="torch.nn.DataParallel"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataParallel</span></code></a> 来进行多 GPU 训练，即使只有一个节点。</p>
 <p><a class="reference internal" href="../generated/torch.nn.parallel.DistributedDataParallel.html#torch.nn.parallel.DistributedDataParallel" title="torch.nn.parallel.DistributedDataParallel"><code class="xref py py-class docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code></a> 与 <a class="reference internal" href="../generated/torch.nn.DataParallel.html#torch.nn.DataParallel" title="torch.nn.DataParallel"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataParallel</span></code></a> 的区别在于：<a class="reference internal" href="../generated/torch.nn.parallel.DistributedDataParallel.html#torch.nn.parallel.DistributedDataParallel" title="torch.nn.parallel.DistributedDataParallel"><code class="xref py py-class docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code></a> 使用多进程，每个 GPU 都会创建一个进程，而 <a class="reference internal" href="../generated/torch.nn.DataParallel.html#torch.nn.DataParallel" title="torch.nn.DataParallel"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataParallel</span></code></a> 使用多线程。通过使用多进程，每个 GPU 都有其专属的进程，从而避免了 Python 解释器的全局解释器锁（GIL）所带来的性能开销。</p>
-<p>If you use <a class="reference internal" href="../generated/torch.nn.parallel.DistributedDataParallel.html#torch.nn.parallel.DistributedDataParallel" title="torch.nn.parallel.DistributedDataParallel"><code class="xref py py-class docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code></a>, you could use
-<code class="docutils literal notranslate"><span class="pre">torch.distributed.launch</span></code> utility to launch your program, see <a class="reference internal" href="../distributed.html#distributed-launch"><span class="std std-ref">Launch 实用工具</span></a>.</p>
+<p>如果使用 <a class="reference internal" href="../generated/torch.nn.parallel.DistributedDataParallel.html#torch.nn.parallel.DistributedDataParallel" title="torch.nn.parallel.DistributedDataParallel"><code class="xref py py-class docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code></a>，可以通过 <code class="docutils literal notranslate"><span class="pre">torch.distributed.launch</span></code> 实用工具启动程序，参见 <a class="reference internal" href="../distributed.html#distributed-launch"><span class="std std-ref">Launch 实用工具</span></a>。</p>
 </section>
 </section>
 <section id="cuda-graphs">
 <span id="cuda-graph-semantics"></span><h2>CUDA 图 (CUDA Graphs)<a class="headerlink" href="#cuda-graphs" title="Link to this heading">#</a></h2>
-<p>A CUDA graph is a record of the work (mostly kernels and their arguments) that a
-CUDA stream and its dependent streams perform.
-For general principles and details on the underlying CUDA API, see
-<a class="reference external" href="https://developer.nvidia.com/blog/cuda-graphs/">CUDA 图入门</a> and the
-<a class="reference external" href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#cuda-graphs">图（Graphs）部分</a> of the CUDA C Programming Guide.</p>
-<p>PyTorch supports the construction of CUDA graphs using <a class="reference external" href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#creating-a-graph-using-stream-capture">流捕获（stream capture）</a>, which puts a
-CUDA stream in <em>捕获模式</em>. CUDA work issued to a capturing stream doesn’t actually
-run on the GPU. Instead, the work is recorded in a graph.</p>
-<p>After capture, the graph can be <em>启动（launch）</em> to run the GPU work as many times as needed.
-Each replay runs the same kernels with the same arguments. For pointer arguments this
-means the same memory addresses are used.
-By filling input memory with new data (e.g., from a new batch) before each replay,
-you can rerun the same work on new data.</p>
+<p>CUDA 图记录了一个 CUDA 流及其依赖流执行的工作（主要是内核及其参数）。有关一般原理和底层 CUDA API 的详细信息，请参阅 <a class="reference external" href="https://developer.nvidia.com/blog/cuda-graphs/">CUDA 图入门</a> 和《CUDA C 编程指南》的<a class="reference external" href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#cuda-graphs">图（Graphs）部分</a>。</p>
+<p>PyTorch 支持使用<a class="reference external" href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#creating-a-graph-using-stream-capture">流捕获（stream capture）</a>构建 CUDA 图，这会使 CUDA 流进入<em>捕获模式</em>。提交给处于捕获状态的流的 CUDA 工作并不会在 GPU 上实际运行，而是记录在图中。</p>
+<p>捕获完成后，可以按需多次<em>启动（launch）</em>该图来运行 GPU 工作。每次重放都会用相同的参数运行相同的内核。对于指针参数，这意味着使用相同的内存地址。在每次重放之前用新数据（例如来自新批次的数据）填充输入内存，就能用新数据再次执行相同的工作。</p>
 <section id="why-cuda-graphs">
 <h3>为什么使用 CUDA 图？<a class="headerlink" href="#why-cuda-graphs" title="Link to this heading">#</a></h3>
-<p>Replaying a graph sacrifices the dynamic flexibility of typical eager execution in exchange for
-<strong>大幅降低的 CPU 开销</strong>. A graph’s arguments and kernels are fixed, so a graph replay
-skips all layers of argument setup and kernel dispatch, including Python, C++, and CUDA driver
-overheads. Under the hood, a replay submits the entire graph’s work to the GPU with
-a single call to <a class="reference external" href="https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__GRAPH.html#group__CUDART__GRAPH_1g1accfe1da0c605a577c22d9751a09597">cudaGraphLaunch</a>.  Kernels in a replay also execute slightly faster
-on the GPU, but eliding CPU overhead is the main benefit.</p>
-<p>You should try CUDA graphs if all or part of your network is graph-safe (usually this means
-static shapes and static control flow, but see the other <a class="reference internal" href="#capture-constraints"><span class="std std-ref">约束</span></a>)
-and you suspect its runtime is at least somewhat CPU-limited.</p>
+<p>重放图牺牲了典型即时执行所具有的动态灵活性，换来了<strong>大幅降低的 CPU 开销</strong>。图的参数和内核是固定的，因此图重放会跳过各层的参数设置和内核调度，省去 Python、C++ 和 CUDA 驱动程序等开销。在底层，重放只需调用一次 <a class="reference external" href="https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__GRAPH.html#group__CUDART__GRAPH_1g1accfe1da0c605a577c22d9751a09597">cudaGraphLaunch</a> 就能将整张图的工作提交给 GPU。重放时内核在 GPU 上的执行速度也略有提高，但主要收益在于省去了 CPU 开销。</p>
+<p>如果你的网络全部或部分可安全使用图（通常意味着形状和控制流静态不变，但也请参阅其他<a class="reference internal" href="#capture-constraints"><span class="std std-ref">约束</span></a>），并且你怀疑运行时间至少在一定程度上受限于 CPU，就应该试试 CUDA 图。</p>
 </section>
 <section id="pytorch-api">
 <h3>PyTorch API<a class="headerlink" href="#pytorch-api" title="Link to this heading">#</a></h3>
@@ -3597,27 +3328,18 @@ and you suspect its runtime is at least somewhat CPU-limited.</p>
 <span class="nb">print</span><span class="p">(</span><span class="n">static_output</span><span class="p">)</span>  <span class="c1"># full of 4 * 2 = 8</span>
 </pre></div>
 </div>
-<p>See
-<a class="reference internal" href="#whole-network-capture"><span class="std std-ref">全网络捕获</span></a>,
-<a class="reference internal" href="#graphs-with-amp"><span class="std std-ref">与 torch.cuda.amp 结合使用</span></a>, and
-<a class="reference internal" href="#multistream-capture"><span class="std std-ref">与多流结合使用</span></a>
-for realistic and advanced patterns.</p>
-<p><a class="reference internal" href="../generated/torch.cuda.make_graphed_callables.html#torch.cuda.make_graphed_callables" title="torch.cuda.make_graphed_callables"><code class="xref py py-class docutils literal notranslate"><span class="pre">make_graphed_callables</span></code></a> is more sophisticated.
-<a class="reference internal" href="../generated/torch.cuda.make_graphed_callables.html#torch.cuda.make_graphed_callables" title="torch.cuda.make_graphed_callables"><code class="xref py py-class docutils literal notranslate"><span class="pre">make_graphed_callables</span></code></a> accepts Python functions and
-<a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a>\s. For each passed function or Module,
-it creates separate graphs of the forward-pass and backward-pass work. See
-<a class="reference internal" href="#partial-network-capture"><span class="std std-ref">部分网络捕获</span></a>.</p>
+<p>有关实际用法和高级用法，请参阅<a class="reference internal" href="#whole-network-capture"><span class="std std-ref">全网络捕获</span></a>、<a class="reference internal" href="#graphs-with-amp"><span class="std std-ref">与 torch.cuda.amp 结合使用</span></a>和<a class="reference internal" href="#multistream-capture"><span class="std std-ref">与多流结合使用</span></a>。</p>
+<p><a class="reference internal" href="../generated/torch.cuda.make_graphed_callables.html#torch.cuda.make_graphed_callables" title="torch.cuda.make_graphed_callables"><code class="xref py py-class docutils literal notranslate"><span class="pre">make_graphed_callables</span></code></a> 更为复杂。<a class="reference internal" href="../generated/torch.cuda.make_graphed_callables.html#torch.cuda.make_graphed_callables" title="torch.cuda.make_graphed_callables"><code class="xref py py-class docutils literal notranslate"><span class="pre">make_graphed_callables</span></code></a> 接受 Python 函数和 <a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a>。对于传入的每个函数或 Module，它都会分别为前向传播和反向传播的工作创建独立的图。参见<a class="reference internal" href="#partial-network-capture"><span class="std std-ref">部分网络捕获</span></a>。</p>
 <section id="constraints">
 <span id="capture-constraints"></span><h4>约束条件<a class="headerlink" href="#constraints" title="Link to this heading">#</a></h4>
-<p>A set of ops is <em>可捕获</em> if it doesn’t violate any of the following constraints.</p>
+<p>如果一组操作不违反以下任何约束，则这组操作是<em>可捕获</em>的。</p>
 <p>约束适用于 <a class="reference internal" href="../generated/torch.cuda.graph.html#torch.cuda.graph" title="torch.cuda.graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.cuda.graph</span></code></a> 上下文中的所有工作，以及传递给 <a class="reference internal" href="../generated/torch.cuda.make_graphed_callables.html#torch.cuda.make_graphed_callables" title="torch.cuda.make_graphed_callables"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cuda.make_graphed_callables()</span></code></a> 的任何可调用对象在前向和反向传播中的所有工作。</p>
 <p>违反其中任何一条都可能导致运行时错误</p>
 <ul class="simple">
 <li><p>捕获必须在非默认流上进行。（这仅在你使用原始的 <a class="reference internal" href="../generated/torch.cuda.CUDAGraph.html#torch.cuda.CUDAGraph.capture_begin" title="torch.cuda.CUDAGraph.capture_begin"><code class="xref py py-meth docutils literal notranslate"><span class="pre">CUDAGraph.capture_begin</span></code></a> 和 <a class="reference internal" href="../generated/torch.cuda.CUDAGraph.html#torch.cuda.CUDAGraph.capture_end" title="torch.cuda.CUDAGraph.capture_end"><code class="xref py py-meth docutils literal notranslate"><span class="pre">CUDAGraph.capture_end</span></code></a> 调用时才需要注意。<a class="reference internal" href="../generated/torch.cuda.graph.html#torch.cuda.graph" title="torch.cuda.graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">graph</span></code></a> 和 <a class="reference internal" href="../generated/torch.cuda.make_graphed_callables.html#torch.cuda.make_graphed_callables" title="torch.cuda.make_graphed_callables"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_graphed_callables()</span></code></a> 会为你设置好侧流。）</p></li>
 <li><p>禁止进行会同步 CPU 与 GPU 的操作（例如调用 <code class="docutils literal notranslate"><span class="pre">.item()</span></code>）。</p></li>
 <li><p>允许 CUDA 随机数生成器（RNG）操作，在图中涉及多个 <a class="reference internal" href="../generated/torch.Generator.html#torch.Generator" title="torch.Generator"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Generator</span></code></a> 实例时，应避免在捕获期间使用 <code class="xref py py-meth docutils literal notranslate"><span class="pre">Generator.get_state</span></code> 和 <code class="xref py py-meth docutils literal notranslate"><span class="pre">Generator.set_state</span></code>；相反，请利用 <a class="reference internal" href="../generated/torch.Generator.html#torch.Generator.graphsafe_set_state" title="torch.Generator.graphsafe_set_state"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Generator.graphsafe_set_state</span></code></a> 和 <a class="reference internal" href="../generated/torch.Generator.html#torch.Generator.graphsafe_get_state" title="torch.Generator.graphsafe_get_state"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Generator.graphsafe_get_state</span></code></a> 在图上下文中安全地管理生成器状态。这可确保 CUDA 图中 RNG 操作和生成器管理的正常进行。</p></li>
-<li><p>Dynamic control flow (based on CPU or GPU data) is prohibited, unless it is based on GPU data and implemented via higher order operator
-torch.cond(). See <a class="reference internal" href="#graph-data-dependent-control-flow"><span class="std std-ref">数据依赖的控制流</span></a>.</p></li>
+<li><p>禁止使用动态控制流（基于 CPU 或 GPU 数据），除非它基于 GPU 数据且通过高阶算子 torch.cond() 实现。参见<a class="reference internal" href="#graph-data-dependent-control-flow"><span class="std std-ref">数据依赖的控制流</span></a>。</p></li>
 </ul>
 <p>违反其中任何一条都可能导致隐式数值错误或未定义行为</p>
 <ul class="simple">
@@ -3626,7 +3348,7 @@ torch.cond(). See <a class="reference internal" href="#graph-data-dependent-cont
 <li><p>CPU 工作未被捕获。如果捕获的操作包括 CPU 工作，该工作将在回放时被略过。</p></li>
 <li><p>每次回放都会读取并写入相同的（虚拟）内存地址。</p></li>
 <li><p>禁止动态形状。该图假设在每次回放中，捕获的操作序列中的每个张量具有相同的大小和布局。</p></li>
-<li><p>Using multiple streams in a capture is allowed, but there are <a class="reference internal" href="#multistream-capture"><span class="std std-ref">restrictions</span></a>.</p></li>
+<li><p>捕获时允许使用多个流，但有一些<a class="reference internal" href="#multistream-capture"><span class="std std-ref">限制</span></a>。</p></li>
 </ul>
 </section>
 <section id="non-constraints">
@@ -3744,11 +3466,7 @@ torch.cond(). See <a class="reference internal" href="#graph-data-dependent-cont
 </section>
 <section id="usage-with-torch-cuda-amp">
 <span id="graphs-with-amp"></span><h3>与 torch.cuda.amp 配合使用<a class="headerlink" href="#usage-with-torch-cuda-amp" title="Link to this heading">#</a></h3>
-<p>For typical optimizers, <code class="xref py py-meth docutils literal notranslate"><span class="pre">GradScaler.step</span></code> syncs
-the CPU with the GPU, which is prohibited during capture. To avoid errors, either use
-<a class="reference internal" href="#partial-network-capture"><span class="std std-ref">部分网络捕获</span></a>, or (if forward, loss,
-and backward are capture-safe) capture forward, loss, and backward but not the
-optimizer step:</p>
+<p>对于典型的优化器，<code class="xref py py-meth docutils literal notranslate"><span class="pre">GradScaler.step</span></code> 会同步 CPU 和 GPU，而捕获期间禁止此操作。要避免报错，可以使用<a class="reference internal" href="#partial-network-capture"><span class="std std-ref">部分网络捕获</span></a>，也可以（如果前向传播、损失计算和反向传播都可安全捕获）捕获前向传播、损失计算和反向传播，而不捕获优化器更新步骤：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># warmup</span>
 <span class="c1"># In a real setting, use a few batches of real data.</span>
 <span class="n">s</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">Stream</span><span class="p">()</span>
@@ -3822,17 +3540,12 @@ original DAG's overall dependencies).
 <h3>与 DistributedDataParallel 配合使用<a class="headerlink" href="#usage-with-distributeddataparallel" title="Link to this heading">#</a></h3>
 <section id="nccl-2-9-6">
 <h4>NCCL &lt; 2.9.6<a class="headerlink" href="#nccl-2-9-6" title="Link to this heading">#</a></h4>
-<p>NCCL versions earlier than 2.9.6 don’t allow collectives to be captured.
-You must use <a class="reference internal" href="#partial-network-capture"><span class="std std-ref">部分网络捕获</span></a>,
-which defers allreduces to happen outside graphed sections of backward.</p>
-<p>Call <a class="reference internal" href="../generated/torch.cuda.make_graphed_callables.html#torch.cuda.make_graphed_callables" title="torch.cuda.make_graphed_callables"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_graphed_callables()</span></code></a> on graphable network sections
-<em>之前</em> wrapping the network with DDP.</p>
+<p>早于 2.9.6 的 NCCL 版本不允许捕获集合通信操作。必须使用<a class="reference internal" href="#partial-network-capture"><span class="std std-ref">部分网络捕获</span></a>，将所有全归约操作推迟到反向传播中已构图的部分之外执行。</p>
+<p>对可构图的网络部分调用 <a class="reference internal" href="../generated/torch.cuda.make_graphed_callables.html#torch.cuda.make_graphed_callables" title="torch.cuda.make_graphed_callables"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_graphed_callables()</span></code></a>，这一步应在用 DDP 包装网络<em>之前</em>完成。</p>
 </section>
 <section id="id5">
 <h4>NCCL &gt;= 2.9.6<a class="headerlink" href="#id5" title="Link to this heading">#</a></h4>
-<p>NCCL versions 2.9.6 or later allow collectives in the graph.
-Approaches that capture an <a class="reference internal" href="#whole-network-capture"><span class="std std-ref">整个反向传播过程</span></a>
-are a viable option, but need three setup steps.</p>
+<p>NCCL 2.9.6 及更高版本允许图中包含集合通信操作。捕获<a class="reference internal" href="#whole-network-capture"><span class="std std-ref">整个反向传播过程</span></a>的方案可行，但需要执行三个设置步骤。</p>
 <ol class="arabic simple">
 <li><p>禁用 DDP 的内部异步错误处理</p></li>
 </ol>
@@ -3901,10 +3614,7 @@ are a viable option, but need three setup steps.</p>
 </section>
 <section id="data-dependent-control-flow">
 <span id="graph-data-dependent-control-flow"></span><h3>依赖数据的控制流<a class="headerlink" href="#data-dependent-control-flow" title="Link to this heading">#</a></h3>
-<p>Data-dependent control flow can with cuda graphs if the control flow
-is implemented using torch.cond(). If your function uses this
-function, compiling it with the “cudagraphs” backend will enable
-control flow in the resulting cuda graph via <a class="reference external" href="https://developer.nvidia.com/blog/dynamic-control-flow-in-cuda-graphs-with-conditional-nodes/">条件节点</a>.</p>
+<p>如果使用 torch.cond() 实现控制流，依赖数据的控制流就能与 CUDA 图配合使用。如果你的函数使用了此函数，以“cudagraphs”后端编译它会通过<a class="reference external" href="https://developer.nvidia.com/blog/dynamic-control-flow-in-cuda-graphs-with-conditional-nodes/">条件节点</a>在生成的 CUDA 图中启用控制流。</p>
 <p>在即时模式代码中使用 torch.cond() 进行 CUDA 图捕获也同样有效。</p>
 <p>对 torch.compile 的 inductor 后端支持尚未提供，但没有根本性的障碍。</p>
 <p>下面展示了一个在使用了 torch.cond 的代码上将 cudagraphs 后端用于 torch.compile 的示例</p>

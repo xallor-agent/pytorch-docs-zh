@@ -5851,7 +5851,7 @@ document.write(`
 <td><p>前向 AD 的上下文管理器，所有前向 AD 计算必须在 <code class="docutils literal notranslate"><span class="pre">dual_level</span></code> 上下文中进行。</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/torch.autograd.forward_ad.make_dual.html#torch.autograd.forward_ad.make_dual" title="torch.autograd.forward_ad.make_dual"><code class="xref py py-obj docutils literal notranslate"><span class="pre">forward_ad.make_dual</span></code></a></p></td>
-<td><p>将张量值与其切线（tangent）关联，以创建一个用于前向 AD 梯度计算的“对偶张量（dual tensor）”。</p></td>
+<td><p>将张量值与其切向量（tangent）关联，以创建一个用于前向 AD 梯度计算的“对偶张量（dual tensor）”。</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/torch.autograd.forward_ad.unpack_dual.html#torch.autograd.forward_ad.unpack_dual" title="torch.autograd.forward_ad.unpack_dual"><code class="xref py py-obj docutils literal notranslate"><span class="pre">forward_ad.unpack_dual</span></code></a></p></td>
 <td><p>解包“对偶张量”，以获取其张量值和前向 AD 梯度。</p></td>
@@ -5863,19 +5863,19 @@ document.write(`
 <td><p>退出前向梯度级别。</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/torch.autograd.forward_ad.UnpackedDualTensor.html#torch.autograd.forward_ad.UnpackedDualTensor" title="torch.autograd.forward_ad.UnpackedDualTensor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">forward_ad.UnpackedDualTensor</span></code></a></p></td>
-<td><p>由 <code class="xref py py-func docutils literal notranslate"><span class="pre">unpack_dual()</span></code> 返回的 namedtuple，包含对偶张量的原值（primal）和切线（tangent）分量。</p></td>
+<td><p>由 <code class="xref py py-func docutils literal notranslate"><span class="pre">unpack_dual()</span></code> 返回的 namedtuple，包含对偶张量的原值（primal）和切向量（tangent）分量。</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </section>
 <section id="functional-higher-level-api">
-<span id="functional-api"></span><h2>高阶函数式 API<a class="headerlink" href="#functional-higher-level-api" title="Link to this heading">#</a></h2>
+<span id="functional-api"></span><h2>高层函数式 API<a class="headerlink" href="#functional-higher-level-api" title="Link to this heading">#</a></h2>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
 <p>此 API 处于 Beta 测试阶段。尽管函数签名极不可能发生变化，但在我们认为其稳定之前，计划对其性能进行重大改进。</p>
 </div>
-<p>本节包含自动求导的高阶 API，它构建在上述基础 API 之上，允许你计算雅可比矩阵（jacobian）、海森矩阵（hessian）等。</p>
+<p>本节包含自动求导的高层 API，它构建在上述基础 API 之上，允许你计算雅可比矩阵（jacobian）、海森矩阵（hessian）等。</p>
 <p>此 API 接受用户提供的函数，要求输入和返回值都仅为张量。如果函数还接收非张量参数或未设置 requires_grad 的张量，可用 lambda 捕获它们。例如，函数 <code class="docutils literal notranslate"><span class="pre">f</span></code> 有三个输入：要求雅可比矩阵的张量、应视为常量的另一个张量和一个布尔标志。若调用形式为 <code class="docutils literal notranslate"><span class="pre">f(input,</span> <span class="pre">constant,</span> <span class="pre">flag=flag)</span></code>，则可以写成 <code class="docutils literal notranslate"><span class="pre">functional.jacobian(lambda</span> <span class="pre">x:</span> <span class="pre">f(x,</span> <span class="pre">constant,</span> <span class="pre">flag=flag),</span> <span class="pre">input)</span></code>。</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
@@ -5903,7 +5903,7 @@ document.write(`
 </section>
 <section id="locally-disabling-gradient-computation">
 <span id="locally-disable-grad"></span><h2>局部禁用梯度计算<a class="headerlink" href="#locally-disabling-gradient-computation" title="Link to this heading">#</a></h2>
-<p>有关无梯度模式与推理模式之间的区别，以及容易与二者混淆的其他机制，请参阅<a class="reference internal" href="notes/autograd.html#locally-disable-grad-doc"><span class="std std-ref">在本地禁用梯度计算</span></a>。可用于局部禁用梯度的函数列表见<a class="reference internal" href="torch.html#torch-rst-local-disable-grad"><span class="std std-ref">在本地禁用梯度计算</span></a>。</p>
+<p>有关无梯度模式与推理模式之间的区别，以及容易与二者混淆的其他机制，请参阅<a class="reference internal" href="notes/autograd.html#locally-disable-grad-doc"><span class="std std-ref">局部禁用梯度计算</span></a>。可用于局部禁用梯度的函数列表见<a class="reference internal" href="torch.html#torch-rst-local-disable-grad"><span class="std std-ref">局部禁用梯度计算</span></a>。</p>
 </section>
 <section id="default-gradient-layouts">
 <span id="default-grad-layouts"></span><h2>默认梯度布局<a class="headerlink" href="#default-gradient-layouts" title="Link to this heading">#</a></h2>
@@ -5930,7 +5930,7 @@ document.write(`
 <p>使得它们每次都根据第 1 条或第 2 条规则重新创建，是 <code class="docutils literal notranslate"><span class="pre">model.zero_grad()</span></code> 或 <code class="docutils literal notranslate"><span class="pre">optimizer.zero_grad()</span></code> 的有效替代方案，对于某些网络来说，这可能会提高性能。</p>
 <section id="manual-gradient-layouts">
 <h3>手动梯度布局<a class="headerlink" href="#manual-gradient-layouts" title="Link to this heading">#</a></h3>
-<p>若需手动控制 <code class="docutils literal notranslate"><span class="pre">.grad</span></code> 的步幅，请使用 <code class="docutils literal notranslate"><span class="pre">param.grad</span> <span class="pre">=</span></code> 为梯度赋一个具有所需步幅的全零张量，在首次调用 <code class="docutils literal notranslate"><span class="pre">backward()</span></code> 前完成赋值，之后不要再重置为 <code class="docutils literal notranslate"><span class="pre">None</span></code>。按规则 3，只要 <code class="docutils literal notranslate"><span class="pre">create_graph=False</span></code>，布局就一定会保留。按规则 4，布局也<em>likely</em>会保留，即使 <code class="docutils literal notranslate"><span class="pre">create_graph=True</span></code>。</p>
+<p>若需手动控制 <code class="docutils literal notranslate"><span class="pre">.grad</span></code> 的步幅，请使用 <code class="docutils literal notranslate"><span class="pre">param.grad</span> <span class="pre">=</span></code> 为梯度赋一个具有所需步幅的全零张量，在首次调用 <code class="docutils literal notranslate"><span class="pre">backward()</span></code> 前完成赋值，之后不要再重置为 <code class="docutils literal notranslate"><span class="pre">None</span></code>。按规则 3，只要 <code class="docutils literal notranslate"><span class="pre">create_graph=False</span></code>，布局就一定会保留。按规则 4，布局也<em>很可能</em>会保留，即使 <code class="docutils literal notranslate"><span class="pre">create_graph=True</span></code>。</p>
 </section>
 </section>
 <section id="in-place-operations-on-tensors">
@@ -6148,7 +6148,7 @@ document.write(`
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>enabled</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 将此参数设置为 False 会使此上下文管理器成为一个无操作（no-op）。</p></li>
 <li><p><strong>use_device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>可选</em>) – 启用设备事件计时。使用 cuda 时，会为每个张量操作增加大约 4 微秒（us）的开销。有效的设备选项有 'cuda'、'xpu'、'mtia' 和 'privateuseone'。</p></li>
-<li><p><strong>record_shapes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 如果设置了形状记录，将收集有关输入维度的信息。这允许人们查看底层使用了哪些维度，并使用 prof.key_averages(group_by_input_shape=True) 进一步按它们进行分组。请请注意，形状记录可能会使你的分析数据产生偏差。建议分别运行进行和不进行形状记录的程序来验证计时。对于最底层的事件（在嵌套函数调用的情况下），这种偏差很可能是可以忽略不计的。但是对于更高层级的函数，由于形状的收集，总的 self cpu 时间可能会被人为地增加。</p></li>
+<li><p><strong>record_shapes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 如果设置了形状记录，将收集有关输入维度的信息。这允许人们查看底层使用了哪些维度，并使用 prof.key_averages(group_by_input_shape=True) 进一步按它们进行分组。请注意，形状记录可能会使你的分析数据产生偏差。建议分别运行进行和不进行形状记录的程序来验证计时。对于最底层的事件（在嵌套函数调用的情况下），这种偏差很可能是可以忽略不计的。但是对于更高层级的函数，由于形状的收集，总的 self cpu 时间可能会被人为地增加。</p></li>
 <li><p><strong>with_flops</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>）– 如果设置了 with_flops，性能分析器将根据算子输入形状估算 FLOPs（浮点运算次数），从而可以估算硬件性能。目前此选项仅适用于矩阵乘法和 2 维卷积算子。</p></li>
 <li><p><strong>profile_memory</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 跟踪张量内存分配/释放。</p></li>
 <li><p><strong>with_stack</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 记录操作的源信息（文件和行号）。</p></li>
@@ -6458,7 +6458,7 @@ document.write(`
 <dd><p>为保存的张量设置一对打包/解包钩子的上下文管理器。</p>
 <p>使用此上下文管理器可以定义操作的中间结果在保存前应当如何打包，以及在检索时应当如何解包。</p>
 <p>在此上下文中，每当操作保存用于反向传播的张量时，都会调用 <code class="docutils literal notranslate"><span class="pre">pack_hook</span></code> 函数（这包括使用 <code class="xref py py-func docutils literal notranslate"><span class="pre">save_for_backward()</span></code> 保存的中间结果，但也包括 PyTorch 定义的操作所记录的结果）。然后将 <code class="docutils literal notranslate"><span class="pre">pack_hook</span></code> 的输出存储在计算图中，而不是原始张量。</p>
-<p>需要访问已保存的张量时会调用 <code class="docutils literal notranslate"><span class="pre">unpack_hook</span></code>，也就是执行 <a class="reference internal" href="generated/torch.Tensor.backward.html#torch.Tensor.backward" title="torch.Tensor.backward"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.Tensor.backward()</span></code></a> 或 <a class="reference internal" href="generated/torch.autograd.grad.html#torch.autograd.grad" title="torch.autograd.grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.autograd.grad()</span></code></a> 时。此钩子接收的参数是 <em>packed</em> 对象，由 <code class="docutils literal notranslate"><span class="pre">pack_hook</span></code> 返回。它应返回一个与原始张量（即传给相应 <code class="docutils literal notranslate"><span class="pre">pack_hook</span></code> 的输入）内容相同的张量。</p>
+<p>需要访问已保存的张量时会调用 <code class="docutils literal notranslate"><span class="pre">unpack_hook</span></code>，也就是执行 <a class="reference internal" href="generated/torch.Tensor.backward.html#torch.Tensor.backward" title="torch.Tensor.backward"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.Tensor.backward()</span></code></a> 或 <a class="reference internal" href="generated/torch.autograd.grad.html#torch.autograd.grad" title="torch.autograd.grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.autograd.grad()</span></code></a> 时。此钩子接收的参数是 <em>打包后的</em> 对象，由 <code class="docutils literal notranslate"><span class="pre">pack_hook</span></code> 返回。它应返回一个与原始张量（即传给相应 <code class="docutils literal notranslate"><span class="pre">pack_hook</span></code> 的输入）内容相同的张量。</p>
 <p>这些钩子应当具有以下签名：</p>
 <blockquote>
 <div><p>pack_hook(tensor: Tensor) -&gt; Any</p>
@@ -6572,7 +6572,7 @@ document.write(`
 <dd><p>注册多梯度反向传播钩子（multi-grad backward hook）。</p>
 <p>支持两种模式：<code class="docutils literal notranslate"><span class="pre">"all"</span></code> 和 <code class="docutils literal notranslate"><span class="pre">"any"</span></code>。</p>
 <p>在 <code class="docutils literal notranslate"><span class="pre">"all"</span></code> 模式下，相对于 <code class="xref py py-attr docutils literal notranslate"><span class="pre">tensors</span></code> 中每个张量的梯度都计算完毕后，才会调用钩子。若某个张量在 <code class="xref py py-attr docutils literal notranslate"><span class="pre">tensors</span></code> 中但不在计算图中，或当前为 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> 中指定的任意输入计算梯度时均无需此张量（即本次 <code class="docutils literal notranslate"><span class="pre">.backward()</span></code> 或 <code class="docutils literal notranslate"><span class="pre">.grad()</span></code> 调用），则忽略它，钩子不会等待其梯度算完。</p>
-<p>在计算完每个未被忽略张量的梯度之后，将使用这些梯度作为参数调用 <code class="xref py py-attr docutils literal notranslate"><span class="pre">fn</span></code>。<code class="docutils literal notranslate"><span class="pre">None</span></code> 将传递给没有计算梯度的张量。</p>
+<p>在计算完每个未被忽略张量的梯度之后，将使用这些梯度作为参数调用 <code class="xref py py-attr docutils literal notranslate"><span class="pre">fn</span></code>。对于未计算梯度的张量，将在相应的参数位置传入 <code class="docutils literal notranslate"><span class="pre">None</span></code>。</p>
 <p>在 <code class="docutils literal notranslate"><span class="pre">"any"</span></code> 模式下，当计算出相对于 <code class="xref py py-attr docutils literal notranslate"><span class="pre">tensors</span></code> 中某个张量的第一个梯度后，就会调用该钩子。该钩子被调用时，以该梯度作为参数。</p>
 <p>钩子不应修改其参数。</p>
 <p>此函数返回一个带有 <code class="docutils literal notranslate"><span class="pre">handle.remove()</span></code> 方法的句柄（handle），该方法可移除此钩子。</p>
@@ -6729,7 +6729,7 @@ document.write(`
 <p>这是一项原型功能，可能会发生变化。</p>
 <p>不建议将此 API 用于仍封装为不透明高阶算子的区域，例如 <code class="docutils literal notranslate"><span class="pre">torch.compiler.nested_compile_region</span></code>。不透明高阶算子及其所在计算图可能分别进行分区，产生意外的相互影响，如重复执行重计算。此行为今后可能改变。</p>
 </div>
-<p>在 <a class="reference internal" href="generated/torch.compile.html#torch.compile" title="torch.compile"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compile()</span></code></a> 下，最小剪切划分器会选择在反向传播中保存或重新计算哪些激活值，以保持在内存预算内。<code class="docutils literal notranslate"><span class="pre">budget</span></code> 是 <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code> 中的一个比例：<code class="docutils literal notranslate"><span class="pre">0.0</span></code> 对应于对整个区域应用激活检查点所得到的激活内存，而 <code class="docutils literal notranslate"><span class="pre">1.0</span></code> 对应于默认的运行时优化策略所得到的激活内存。因此，<code class="docutils literal notranslate"><span class="pre">0.4</span></code> 将产生一个与默认策略相比节省 40% 激活值的策略。它通过求解 0-1 背包问题来找出满足预算限制所需的最小重计算量。这会覆盖带批注区域的全局 <code class="docutils literal notranslate"><span class="pre">torch._functorch.config.activation_memory_budget</span></code>。</p>
+<p>在 <a class="reference internal" href="generated/torch.compile.html#torch.compile" title="torch.compile"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compile()</span></code></a> 下，最小割划分器会选择在反向传播中保存或重新计算哪些激活值，以保持在内存预算内。<code class="docutils literal notranslate"><span class="pre">budget</span></code> 是 <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">1]</span></code> 中的一个比例：<code class="docutils literal notranslate"><span class="pre">0.0</span></code> 对应于对整个区域应用激活检查点所得到的激活内存，而 <code class="docutils literal notranslate"><span class="pre">1.0</span></code> 对应于默认的运行时优化策略所得到的激活内存。因此，使用 <code class="docutils literal notranslate"><span class="pre">0.4</span></code> 时，策略保存的激活值数量为默认策略的 40%。它通过求解 0-1 背包问题来找出满足预算限制所需的最小重计算量。这会覆盖带批注区域的全局 <code class="docutils literal notranslate"><span class="pre">torch._functorch.config.activation_memory_budget</span></code>。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
 <p>目前分区器只支持为每个编译图设置一个预算，因此图内所有预算上下文的设置必须一致。默认情况下，上下文必须覆盖该图中的全部前向操作。编译时将 <code class="docutils literal notranslate"><span class="pre">torch._functorch.config.activation_memory_budget_require_full_coverage</span></code> 设为 <code class="docutils literal notranslate"><span class="pre">False</span></code> 可允许存在未标注的操作，此时预算应用于上下文所在的整张图。若希望对模型的不同部分使用不同预算，请用图中断（如 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.graph_break()</span></code>）将它们隔开。上下文在图中断后仍然有效，但没有任何已标注操作的图使用全局设置 <code class="docutils literal notranslate"><span class="pre">torch._functorch.config.activation_memory_budget</span></code>。</p>
@@ -6763,11 +6763,11 @@ document.write(`
 <span class="sig-prename descclassname"><span class="pre">torch.autograd.graph.</span></span><span class="sig-name descname"><span class="pre">set_override_stale_capture_stream</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">enabled</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/autograd/graph.py#L654"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.autograd.graph.set_override_stale_capture_stream" title="Link to this definition">#</a></dt>
 <dd><p>控制在 CUDA 图捕获过程中，自动求导检测到过期的非捕获流时的行为。</p>
 <p>在 CUDA 图捕获期间，自动求导节点可能会引用不属于该捕获的过期流。在禁用该标志时（进程初始状态），如果过期流是默认流（流 0），自动求导将引发 <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>，因为这种情况总会使捕获失效：在默认流上的 <code class="docutils literal notranslate"><span class="pre">cudaStreamWaitEvent</span></code> 会将一个非捕获流拉入图中。对于非默认的过期流，流引用将保持不变；如果用户已将该流加入捕获中（例如通过 <code class="docutils literal notranslate"><span class="pre">capture_stream.wait_stream(stale_stream)</span></code>），则捕获成功，否则将失败并抛出 CUDA 运行时错误。</p>
-<p>当 <code class="docutils literal notranslate"><span class="pre">enabled=True</span></code> 时，任何过期的非捕获流（默认或非默认）都将自动被生成器的捕获流覆盖，从而允许捕获继续进行。这是一个进程全局设置，不是线程局部的。</p>
+<p>当 <code class="docutils literal notranslate"><span class="pre">enabled=True</span></code> 时，任何过期的非捕获流（默认或非默认）都将自动被产生梯度的节点的捕获流覆盖，从而允许捕获继续进行。这是一个进程全局设置，不是线程局部的。</p>
 <p>该标志还控制每个叶子节点的流与调用者的当前流之间的反向结束同步。那些输入梯度全都未定义的叶子（例如在带外计算某些梯度并从自动求导返回 <code class="docutils literal notranslate"><span class="pre">None</span></code> 的模式）无法通过覆盖来调解，因此当两个流中恰好有一个正在捕获时，该同步将跨越捕获边界：启用该标志后，该同步会被跳过（在非捕获流上的工作不属于捕获的一部分，因此顺序对其没有影响）；禁用该标志时，将引发 <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>enabled</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，则在 CUDA 图捕获期间使用生成器的捕获流覆盖过期的非捕获流，并跳过会跨越捕获边界的反向结束叶同步。如果为 <code class="docutils literal notranslate"><span class="pre">False</span></code>（进程初始状态），当过期流为默认流（流 0）或叶同步跨越捕获边界时引发错误；其他过期流保持不变。</p>
+<dd class="field-odd"><p><strong>enabled</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，则在 CUDA 图捕获期间使用产生梯度的节点的捕获流覆盖过期的非捕获流，并跳过会跨越捕获边界的反向结束叶同步。如果为 <code class="docutils literal notranslate"><span class="pre">False</span></code>（进程初始状态），当过期流为默认流（流 0）或叶同步跨越捕获边界时引发错误；其他过期流保持不变。</p>
 </dd>
 </dl>
 </dd></dl>

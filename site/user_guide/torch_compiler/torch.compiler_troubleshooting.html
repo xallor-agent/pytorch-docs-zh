@@ -2362,7 +2362,7 @@ document.write(`
 <li><p><a class="reference internal" href="#graph-break" id="id6">图中断</a></p></li>
 <li><p><a class="reference internal" href="#guards" id="id7">守卫</a></p></li>
 <li><p><a class="reference internal" href="#recompilation" id="id8">重新编译</a></p></li>
-<li><p><a class="reference internal" href="#dynamic-shapes" id="id9">Dynamic Shapes</a></p></li>
+<li><p><a class="reference internal" href="#dynamic-shapes" id="id9">动态形状</a></p></li>
 </ul>
 </li>
 <li><p><a class="reference internal" href="#logging-tools" id="id10">日志工具</a></p>
@@ -2374,13 +2374,13 @@ document.write(`
 </li>
 <li><p><a class="reference internal" href="#simple-workarounds" id="id14">简单的权宜之计</a></p>
 <ul>
-<li><p><a class="reference internal" href="#where-to-apply-torch-compile" id="id15">Where to apply torch.compile?</a></p></li>
-<li><p><a class="reference internal" href="#disabling-and-suppressing-errors" id="id16">Disabling and Suppressing Errors</a></p></li>
+<li><p><a class="reference internal" href="#where-to-apply-torch-compile" id="id15">应在何处应用 torch.compile？</a></p></li>
+<li><p><a class="reference internal" href="#disabling-and-suppressing-errors" id="id16">禁用编译和抑制错误</a></p></li>
 <li><p><a class="reference internal" href="#resolving-graph-breaks" id="id17">解决图中断</a></p>
 <ul>
-<li><p><a class="reference internal" href="#data-dependent-operations" id="id18">Data-dependent operations</a></p></li>
+<li><p><a class="reference internal" href="#data-dependent-operations" id="id18">依赖数据的操作</a></p></li>
 <li><p><a class="reference internal" href="#custom-ops" id="id19">自定义算子</a></p></li>
-<li><p><a class="reference internal" href="#printing" id="id20">Printing</a></p></li>
+<li><p><a class="reference internal" href="#printing" id="id20">打印</a></p></li>
 <li><p><a class="reference internal" href="#incorrect-code" id="id21">错误的代码</a></p></li>
 </ul>
 </li>
@@ -2395,10 +2395,10 @@ document.write(`
 </li>
 <li><p><a class="reference internal" href="#reporting-issues" id="id26">报告问题</a></p>
 <ul>
-<li><p><a class="reference internal" href="#ablation" id="id27">Ablation</a></p></li>
-<li><p><a class="reference internal" href="#bisecting" id="id28">Bisecting</a></p></li>
-<li><p><a class="reference internal" href="#creating-a-reproducer" id="id29">Creating a reproducer</a></p></li>
-<li><p><a class="reference internal" href="#minifier" id="id30">Minifier</a></p></li>
+<li><p><a class="reference internal" href="#ablation" id="id27">消融测试</a></p></li>
+<li><p><a class="reference internal" href="#bisecting" id="id28">二分查找</a></p></li>
+<li><p><a class="reference internal" href="#creating-a-reproducer" id="id29">创建复现示例</a></p></li>
+<li><p><a class="reference internal" href="#minifier" id="id30">最小化工具（Minifier）</a></p></li>
 </ul>
 </li>
 <li><p><a class="reference internal" href="#debugging-deeper" id="id31">深入调试</a></p>
@@ -2533,7 +2533,7 @@ Recompiling function fn in /data/users/williamwen/pytorch/playground.py:3
 </div>
 </section>
 <section id="dynamic-shapes">
-<h3><a class="toc-backref" href="#id9" role="doc-backlink">Dynamic Shapes</a><a class="headerlink" href="#dynamic-shapes" title="Link to this heading">#</a></h3>
+<h3><a class="toc-backref" href="#id9" role="doc-backlink">动态形状</a><a class="headerlink" href="#dynamic-shapes" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 最初假设张量形状是静态/恒定的，并基于这些假设设置守卫。通过使用“动态形状”，我们可以让 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 生成可以接受具有不同形状的张量输入的已编译代码——从而避免每次形状不同时都进行重新编译。默认情况下，自动动态形状是启用的（即 <code class="docutils literal notranslate"><span class="pre">torch.compile(dynamic=None)</span></code>）——如果编译由于形状不匹配而失败，则会尝试使用动态形状重新编译。也可以完全启用（<code class="docutils literal notranslate"><span class="pre">dynamic=True</span></code>）或禁用（<code class="docutils literal notranslate"><span class="pre">dynamic=False</span></code>）动态形状。</p>
 <p>在下面，我们启用了动态形状，并注意到我们不再需要重新编译。</p>
 <div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
@@ -2552,7 +2552,7 @@ produce_guards
 produce_guards
 </pre></div>
 </div>
-<p>For more information on dynamic shapes, see <a class="reference external" href="https://docs.google.com/document/d/1GgvOe7C8_NVOMLOCwDaYV1mXXyHMXY7ExoewHqooxrs/edit#heading=h.fh8zzonyw8ng">The dynamic shapes manual</a>.</p>
+<p>有关动态形状的更多信息，请参阅<a class="reference external" href="https://docs.google.com/document/d/1GgvOe7C8_NVOMLOCwDaYV1mXXyHMXY7ExoewHqooxrs/edit#heading=h.fh8zzonyw8ng">动态形状手册</a>。</p>
 </section>
 </section>
 <section id="logging-tools">
@@ -2604,27 +2604,19 @@ produce_guards
 <span class="o">...</span>
 </pre></div>
 </div>
-<p>More <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS</span></code> options are <a class="reference internal" href="#troubleshooting-torch-logs-options"><span class="std std-ref">TORCH_LOGS 选项总结</span></a>.
-For the full list of options, see <a class="reference external" href="https://pytorch.org/docs/stable/logging.html">torch._logging</a>
-and <a class="reference external" href="https://pytorch.org/docs/stable/generated/torch._logging.set_logs.html#torch._logging.set_logs">torch._logging.set_logs</a>.</p>
+<p>更多 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS</span></code> 选项见“<a class="reference internal" href="#troubleshooting-torch-logs-options"><span class="std std-ref">TORCH_LOGS 选项总结</span></a>”。完整的选项列表见 <a class="reference external" href="https://pytorch.org/docs/stable/logging.html">torch._logging</a> 和 <a class="reference external" href="https://pytorch.org/docs/stable/generated/torch._logging.set_logs.html#torch._logging.set_logs">torch._logging.set_logs</a>。</p>
 </section>
 <section id="tlparse-vs-torch-logs">
 <h3><a class="toc-backref" href="#id13" role="doc-backlink">tlparse 与 TORCH_LOGS 对比</a><a class="headerlink" href="#tlparse-vs-torch-logs" title="Link to this heading">#</a></h3>
-<p>Generally, we suggest first using <code class="docutils literal notranslate"><span class="pre">tlparse</span></code> when encountering issues.
-<code class="docutils literal notranslate"><span class="pre">tlparse</span></code> is ideal for debugging large models and gaining a high-level overview of how your model was compiled.
-On the other hand, <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS</span></code> is preferred for small examples and fine-grained debugging detail,
-when we already have an idea of which <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> component is causing the problem.</p>
+<p>通常，遇到问题时我们建议先使用 <code class="docutils literal notranslate"><span class="pre">tlparse</span></code>。<code class="docutils literal notranslate"><span class="pre">tlparse</span></code> 非常适合调试大型模型，帮助您从整体上了解模型的编译过程。另一方面，<code class="docutils literal notranslate"><span class="pre">TORCH_LOGS</span></code> 更适用于小型示例，以及在已经大致知道是 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的哪个组件导致了问题时进行细致的调试。</p>
 </section>
 </section>
 <section id="simple-workarounds">
 <h2><a class="toc-backref" href="#id14" role="doc-backlink">简单的权宜之计</a><a class="headerlink" href="#simple-workarounds" title="Link to this heading">#</a></h2>
 <p>在这里，我们介绍了一些针对 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 问题的权宜之计，涉及少量的代码修改或更改一些 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 设置。</p>
 <section id="where-to-apply-torch-compile">
-<h3><a class="toc-backref" href="#id15" role="doc-backlink">Where to apply torch.compile?</a><a class="headerlink" href="#where-to-apply-torch-compile" title="Link to this heading">#</a></h3>
-<p>We recommend applying <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> to the highest-level function that doesn’t cause excessive problems.
-Typically, it is your train or eval step with the optimizer but without the loop, your top-level <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>,
-or some sub-<code class="docutils literal notranslate"><span class="pre">nn.Module``s.</span> <span class="pre">``torch.compile</span></code> specifically doesn’t handle distributed wrapper modules like
-DDP or FSDP very well, so consider applying <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> to the inner module passed to the wrapper.</p>
+<h3><a class="toc-backref" href="#id15" role="doc-backlink">应在何处应用 torch.compile？</a><a class="headerlink" href="#where-to-apply-torch-compile" title="Link to this heading">#</a></h3>
+<p>我们建议将 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 应用到不会引发太多问题的最高层函数。通常可以选择包含优化器但不包含循环的训练或评估步骤、顶层 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 或某些子模块。<code class="docutils literal notranslate"><span class="pre">nn.Module``s.</span> <span class="pre">``torch.compile</span></code> 尤其不擅长处理 DDP 或 FSDP 等分布式包装模块，因此可考虑将 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 应用于传给包装器的内部模块。</p>
 <div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="c1"># inference</span>
 <span class="n">model</span> <span class="o">=</span> <span class="o">...</span>
 <span class="n">opt_model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
@@ -2663,7 +2655,7 @@ DDP or FSDP very well, so consider applying <code class="docutils literal notran
 </div>
 </section>
 <section id="disabling-and-suppressing-errors">
-<h3><a class="toc-backref" href="#id16" role="doc-backlink">Disabling and Suppressing Errors</a><a class="headerlink" href="#disabling-and-suppressing-errors" title="Link to this heading">#</a></h3>
+<h3><a class="toc-backref" href="#id16" role="doc-backlink">禁用编译和抑制错误</a><a class="headerlink" href="#disabling-and-suppressing-errors" title="Link to this heading">#</a></h3>
 <p>对于某些模型架构，模型的某些部分特别难以编译——要么有许多图中断，要么会崩溃。您可能希望显式禁用模型中这些有问题的部分，以便您可以将 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 应用于正常工作的部分。您可以使用 <code class="docutils literal notranslate"><span class="pre">@torch.compiler.disable</span></code> 装饰器来做到这一点。当 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 尝试调用被禁用的函数时，它会中断计算图并跳过跟踪该被禁用的函数，在调用后恢复跟踪。默认情况下，从被禁用函数进行的所有递归调用也将被禁用。使用 <code class="docutils literal notranslate"><span class="pre">recursive=False</span></code> 选项以允许递归调用的编译。</p>
 <div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">bad1_inner</span><span class="p">(</span><span class="o">...</span><span class="p">):</span>
     <span class="c1"># skipped</span>
@@ -2702,14 +2694,11 @@ DDP or FSDP very well, so consider applying <code class="docutils literal notran
 <li><p>您的代码中存在错误。例如，您可能尝试在调用函数时使用了错误的参数数量。</p></li>
 </ol>
 <p>图中断日志将告诉您用户代码的位置以及图中断的原因。不幸的是，在没有对 Dynamo 有更深了解的情况下，很多图中断是无法可操作解决的。甚至确定上述三个原因中哪个是导致图中断的真正原因也可能具有挑战性。我们正在致力于让图中断消息更具可操作性。</p>
-<p>Additionally, the impact of lost optimization opportunities differs between graph breaks.
-For example, graph breaks that happen in the middle of your model’s <code class="docutils literal notranslate"><span class="pre">forward</span></code> are likely to have a more negatie impact than
-graph breaks in a preprocessing part at the beginning of the <code class="docutils literal notranslate"><span class="pre">forward</span></code>. So it is not crucial to prevent <em>every single</em>
-break, but rather to prevent the ones that cause significant performance hits.</p>
+<p>此外，不同图中断所造成的优化机会损失，其影响也各不相同。例如，模型的 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 中途发生的图中断，很可能比 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 开头预处理部分发生的图中断带来更大的负面影响。因此，关键并非避免<em>每一次</em>图中断，而是避免那些会显著影响性能的图中断。</p>
 <p>如果图中断消息没有建议任何操作，而您怀疑图中断的原因是 (2)，并且您认为该图中断导致了性能下降，那么请将此图中断作为 Issue 提交。如果一个函数有很多图中断，请考虑对该函数禁用编译，因为图中断的开销成本可能高得令人望而生畏。</p>
 <p>下面是一些常见的图中断以及一些权宜之计。</p>
 <section id="data-dependent-operations">
-<h4><a class="toc-backref" href="#id18" role="doc-backlink">Data-dependent operations</a><a class="headerlink" href="#data-dependent-operations" title="Link to this heading">#</a></h4>
+<h4><a class="toc-backref" href="#id18" role="doc-backlink">依赖数据的操作</a><a class="headerlink" href="#data-dependent-operations" title="Link to this heading">#</a></h4>
 <p><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 会在依赖数据的操作（例如依赖数据的控制流（if 语句、带有张量的循环）和直接的张量数据访问（如 <code class="docutils literal notranslate"><span class="pre">.item</span></code>、<code class="docutils literal notranslate"><span class="pre">.data_ptr</span></code>））上发生图中断。</p>
 <div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
@@ -2784,7 +2773,7 @@ torch._dynamo.exc.Unsupported: Tensor.item
 </pre></div>
 </div>
 <ul class="simple">
-<li><p>Use higher-order ops like <code class="docutils literal notranslate"><span class="pre">torch.cond</span></code> (<a class="reference external" href="https://pytorch.org/docs/main/cond.html">https://pytorch.org/docs/main/cond.html</a>) in place of data-dependent control flow</p></li>
+<li><p>使用 <code class="docutils literal notranslate"><span class="pre">torch.cond</span></code>（<a class="reference external" href="https://pytorch.org/docs/main/cond.html">https://pytorch.org/docs/main/cond.html</a>）等高阶算子代替依赖数据的控制流。</p></li>
 </ul>
 <div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="c1"># old</span>
 <span class="nd">@torch</span><span class="o">.</span><span class="n">compile</span>
@@ -2812,11 +2801,10 @@ torch._dynamo.exc.Unsupported: Tensor.item
 <section id="custom-ops">
 <h4><a class="toc-backref" href="#id19" role="doc-backlink">自定义算子</a><a class="headerlink" href="#custom-ops" title="Link to this heading">#</a></h4>
 <p>如果您有由于缺少支持或存在根本不兼容而导致 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 难以跟踪的代码，您可以考虑将这些有问题的代码封装在自定义算子中。</p>
-<p>Custom ops require a little bit of additional work to get them to be compatible with <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>.
-See <a class="reference external" href="https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html">https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html</a> for more details.</p>
+<p>要让自定义算子与 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 兼容，需要做少量额外工作。详情请参阅 <a class="reference external" href="https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html">https://pytorch.org/tutorials/advanced/custom_ops_landing_page.html</a>。</p>
 </section>
 <section id="printing">
-<h4><a class="toc-backref" href="#id20" role="doc-backlink">Printing</a><a class="headerlink" href="#printing" title="Link to this heading">#</a></h4>
+<h4><a class="toc-backref" href="#id20" role="doc-backlink">打印</a><a class="headerlink" href="#printing" title="Link to this heading">#</a></h4>
 <p>打印/日志记录/发出警告都会导致图中断。如果您有一个进行大量日志记录调用的函数（例如记录关于训练迭代数据的函数），请考虑在其上应用 <code class="docutils literal notranslate"><span class="pre">torch.compiler.disable</span></code>。</p>
 <p>或者，您可以尝试使用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.reorderable_logging_functions</span></code>。此配置用于重新排序日志函数，以便在被跟踪函数的末尾调用它们，从而避免图中断。然而，如果例如发生突变，则记录的内容可能会有所不同。</p>
 <div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
@@ -2871,10 +2859,8 @@ File "/data/users/williamwen/pytorch/playground.py", line 5, in fn
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">tensor</span> <span class="s1">'L['</span><span class="n">x</span><span class="s1">']'</span> <span class="n">size</span> <span class="n">mismatch</span> <span class="n">at</span> <span class="n">index</span> <span class="mf">0.</span> <span class="n">expected</span> <span class="mi">3</span><span class="p">,</span> <span class="n">actual</span> <span class="mi">4</span>
 </pre></div>
 </div>
-<p>Make sure that the <code class="docutils literal notranslate"><span class="pre">dynamic</span></code> option of <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> is not set to <code class="docutils literal notranslate"><span class="pre">False</span></code>.
-The default option, <code class="docutils literal notranslate"><span class="pre">dynamic=None</span></code>, will only attempt dynamic shapes after the first compilation.
-You can set <code class="docutils literal notranslate"><span class="pre">dynamic=True</span></code> to upfront compile as dynamic as possible.</p>
-<p>For more information on dynamic shapes, see <a class="reference external" href="https://docs.google.com/document/d/1GgvOe7C8_NVOMLOCwDaYV1mXXyHMXY7ExoewHqooxrs/edit#heading=h.fh8zzonyw8ng">The dynamic shapes manual</a>.</p>
+<p>请确保 <code class="docutils literal notranslate"><span class="pre">dynamic</span></code> 选项在 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 中没有设为 <code class="docutils literal notranslate"><span class="pre">False</span></code>。默认设置 <code class="docutils literal notranslate"><span class="pre">dynamic=None</span></code> 只会在首次编译后尝试使用动态形状。可以设置 <code class="docutils literal notranslate"><span class="pre">dynamic=True</span></code>，从一开始就尽可能按动态形状编译。</p>
+<p>有关动态形状的更多信息，请参阅<a class="reference external" href="https://docs.google.com/document/d/1GgvOe7C8_NVOMLOCwDaYV1mXXyHMXY7ExoewHqooxrs/edit#heading=h.fh8zzonyw8ng">动态形状手册</a>。</p>
 </section>
 <section id="changing-the-cache-size-limit">
 <h4><a class="toc-backref" href="#id24" role="doc-backlink">修改缓存大小限制</a><a class="headerlink" href="#changing-the-cache-size-limit" title="Link to this heading">#</a></h4>
@@ -2978,7 +2964,7 @@ torch._dynamo hit config.recompile_limit (8)
 <h2><a class="toc-backref" href="#id26" role="doc-backlink">报告问题</a><a class="headerlink" href="#reporting-issues" title="Link to this heading">#</a></h2>
 <p>如果上面提供的解决办法还不足以让 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 正常运行，那么您应该考虑将此问题报告给 PyTorch。但是您可以通过做一些事情来大大减轻我们的工作量。</p>
 <section id="ablation">
-<h3><a class="toc-backref" href="#id27" role="doc-backlink">Ablation</a><a class="headerlink" href="#ablation" title="Link to this heading">#</a></h3>
+<h3><a class="toc-backref" href="#id27" role="doc-backlink">消融测试</a><a class="headerlink" href="#ablation" title="Link to this heading">#</a></h3>
 <p>通过使用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的 <code class="docutils literal notranslate"><span class="pre">backend=</span></code> 选项来检查是 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 堆栈中的哪个组件引起了此问题。特别推荐尝试运行：</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">torch.compile(fn,</span> <span class="pre">backend="eager")</span></code>，这只会运行 TorchDynamo，即 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的图捕获组件。</p></li>
@@ -3000,22 +2986,18 @@ torch._dynamo hit config.recompile_limit (8)
 </ul>
 </section>
 <section id="bisecting">
-<h3><a class="toc-backref" href="#id28" role="doc-backlink">Bisecting</a><a class="headerlink" href="#bisecting" title="Link to this heading">#</a></h3>
+<h3><a class="toc-backref" href="#id28" role="doc-backlink">二分查找</a><a class="headerlink" href="#bisecting" title="Link to this heading">#</a></h3>
 <p>您尝试过最新的 Nightly 版本吗？曾经可以工作而现在不再可行了吗？您可以进行二分查找（bisect），以确定首次出现此问题的第一个 Nightly 版本吗？二分查找在排查性能、精度或编译时间回归问题时特别有用，因为这些问题的发生源头并不明显。</p>
 </section>
 <section id="creating-a-reproducer">
-<h3><a class="toc-backref" href="#id29" role="doc-backlink">Creating a reproducer</a><a class="headerlink" href="#creating-a-reproducer" title="Link to this heading">#</a></h3>
+<h3><a class="toc-backref" href="#id29" role="doc-backlink">创建复现示例</a><a class="headerlink" href="#creating-a-reproducer" title="Link to this heading">#</a></h3>
 <p>创建复现用例是一项繁重的工作，如果您没有时间创建，这完全没有问题。但是，如果您是一位充满动力但不太熟悉 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 内部机制的用户，创建一个独立的复现用例会极大地帮助我们修复该 Bug。如果没有复现用例，您的错误报告必须包含足够的信息，以便我们识别出问题的根本原因并从头开始编写复现代码。</p>
 <p>以下是有用的复现用例列表，按最推荐到最不推荐的顺序排列：</p>
 <ol class="arabic">
-<li><p><strong>自包含、小巧的复现脚本：</strong> A script with no external dependencies, under 100 lines of code, that reproduces the problem when run.</p></li>
-<li><p><strong>自包含、大型的复现脚本：</strong> Even if it’s large, being self-contained is a huge advantage!</p></li>
-<li><p><strong>非自包含但带有可管理依赖项的复现脚本：</strong>
-For example, if you can reproduce the problem by running a script after <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">transformers</span></code>,
-that’s manageable. We can likely run it and investigate.</p></li>
-<li><p><strong>非自包含且需要大量安装配置的复现方式：</strong> This might involve downloading datasets,
-multiple environment setup steps, or specific system library versions requiring a Docker image.
-The more complex the setup, the harder it is for us to recreate the environment.</p>
+<li><p><strong>自包含、小巧的复现脚本：</strong>不依赖外部资源，代码不到 100 行，运行即可复现问题。</p></li>
+<li><p><strong>自包含、大型的复现脚本：</strong>即使脚本很大，能独立运行也是一大优势！</p></li>
+<li><p><strong>非自包含但带有可管理依赖项的复现脚本：</strong>例如，如果执行 <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">transformers</span></code> 后运行脚本就能复现问题，这样的依赖就是可控的。我们很可能可以运行该脚本并调查问题。</p></li>
+<li><p><strong>非自包含且需要大量安装配置的复现方式：</strong>可能涉及下载数据集、执行多个环境配置步骤，或者需要使用 Docker 镜像来提供特定版本的系统库。配置越复杂，我们就越难重建环境。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>Docker simplifies setup but complicates changes to the environment, so it's not a perfect solution, though we'll use it if necessary.
@@ -3028,20 +3010,15 @@ The more complex the setup, the harder it is for us to recreate the environment.
 <p>此外，以下是在撰写 Issue 时需要检查的内容的不完全清单，您也可以在编写复现脚本时尝试重现这些特征：</p>
 <ul class="simple">
 <li><p><strong>Autograd</strong>。您的张量输入是否包含 <code class="docutils literal notranslate"><span class="pre">requires_grad=True</span></code>？您是否在输出上调用了 <code class="docutils literal notranslate"><span class="pre">backward()</span></code>？</p></li>
-<li><p><strong>动态形状</strong>. Did you set <code class="docutils literal notranslate"><span class="pre">dynamic=True</span></code>? Or did you run the test code multiple times with varying shapes?</p></li>
-<li><p><strong>自定义算子</strong>. Is there a custom operator involved in the real workflow?
-Can you replicate some of its important characteristics using the Python custom operator API?</p></li>
-<li><p><strong>配置</strong>. Did you set all the same configuration?
-This includes <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config</span></code> and <code class="docutils literal notranslate"><span class="pre">torch._inductor.config</span></code> settings,
-as well as arguments to <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> like <code class="docutils literal notranslate"><span class="pre">backend</span></code> / <code class="docutils literal notranslate"><span class="pre">mode</span></code>.</p></li>
-<li><p><strong>上下文管理器</strong>. Did you replicate any active context managers?
-This could be <code class="docutils literal notranslate"><span class="pre">torch.no_grad</span></code>, automatic mixed precision, <code class="docutils literal notranslate"><span class="pre">TorchFunctionMode</span></code> / <code class="docutils literal notranslate"><span class="pre">TorchDispatchMode</span></code>,
-activation checkpointing, compiled autograd etc.</p></li>
-<li><p><strong>张量子类</strong>. Is there a tensor subclass involved?</p></li>
+<li><p><strong>动态形状</strong>。您是否设置了 <code class="docutils literal notranslate"><span class="pre">dynamic=True</span></code>？或者，您是否使用不同的形状多次运行了测试代码？</p></li>
+<li><p><strong>自定义算子</strong>。实际工作流中是否涉及自定义算子？能否使用 Python 自定义算子 API 复现其某些重要特征？</p></li>
+<li><p><strong>配置</strong>。您是否设置了完全相同的配置？这包括 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config</span></code> 和 <code class="docutils literal notranslate"><span class="pre">torch._inductor.config</span></code> 的设置，以及传给 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的参数，如 <code class="docutils literal notranslate"><span class="pre">backend</span></code> / <code class="docutils literal notranslate"><span class="pre">mode</span></code>。</p></li>
+<li><p><strong>上下文管理器</strong>。您是否复现了所有启用的上下文管理器？这可能包括 <code class="docutils literal notranslate"><span class="pre">torch.no_grad</span></code>、自动混合精度、<code class="docutils literal notranslate"><span class="pre">TorchFunctionMode</span></code> / <code class="docutils literal notranslate"><span class="pre">TorchDispatchMode</span></code>、激活检查点、编译式自动求导等。</p></li>
+<li><p><strong>张量子类</strong>。是否涉及张量子类？</p></li>
 </ul>
 </section>
 <section id="minifier">
-<h3><a class="toc-backref" href="#id30" role="doc-backlink">Minifier</a><a class="headerlink" href="#minifier" title="Link to this heading">#</a></h3>
+<h3><a class="toc-backref" href="#id30" role="doc-backlink">最小化工具（Minifier）</a><a class="headerlink" href="#minifier" title="Link to this heading">#</a></h3>
 <p>极简复现器是早期的一种 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 工具，当在尝试运行或编译 FX 图时遇到崩溃，它将找到另一个同样会导致崩溃的子图，并输出执行该子图操作的代码。本质上，极简复现器为某一类与 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 相关的崩溃找到最小复现用例。这建立在假设我们能成功跟踪完代码的基础之上。</p>
 <p>不幸的是，现在大多数时候，极简复现器的工作表现不尽人意，并且可能需要其他变通方法。这很可能是因为能够以此方式自动复现的 Bug 通常更容易修复且已经被解决了，剩下的是那些不容易重现的更复杂的问题。不过，尝试使用极简复现器的操作非常简单，因此即使可能不会成功，也依然值得一试。</p>
 <p>操作极简复现器的说明可以参阅<a class="reference external" href="https://pytorch.org/docs/stable/torch.compiler_troubleshooting_old.html">此处</a>。如果编译器发生崩溃，您可以设置 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="dynamo"</span></code> 或 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="aot"</span></code>。使用 <code class="docutils literal notranslate"><span class="pre">aot</span></code> 选项更容易成功，不过可能无法识别 <code class="docutils literal notranslate"><span class="pre">AOTAutograd</span></code> 问题。这将会生成 <code class="docutils literal notranslate"><span class="pre">repro.py</span></code> 文件，可能有助于诊断该问题。对于与精度相关的问题，请考虑设置 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_LEVEL=4</span></code>。请注意，这不一定每次都能成功定位有问题的子图。</p>
@@ -3052,10 +3029,7 @@ activation checkpointing, compiled autograd etc.</p></li>
 <p>本节提供了一些工具和技巧，用于独立调试 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 问题，或更深入地了解 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 堆栈。相比上述的方法，这些方案涉及的层面更深，PyTorch 开发人员也会经常采用这些方法来调试真实的 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 问题。</p>
 <p>下面是堆栈的高级概述：</p>
 <p><img alt="Torch Dynamo Stack" src="../../_images/td_stack.png"></p>
-<p>The stack comprises three main components: TorchDynamo, AOTAutograd, and Inductor.
-Our debugging strategy involves first identifying the component in which the error occurs
-and then individually debugging the component. To determine the component responsible for the issue,
-see the <code class="docutils literal notranslate"><span class="pre">Ablation</span></code> section under <code class="docutils literal notranslate"><span class="pre">Reporting</span> <span class="pre">Issues</span></code> above. For guidance on debugging a specific component, consult the sections below.</p>
+<p>这个技术栈包含三个主要组件：TorchDynamo、AOTAutograd 和 Inductor。我们的调试策略是先确定错误发生在哪个组件中，再单独调试该组件。要确定是哪个组件导致了问题，请参阅上文的 <code class="docutils literal notranslate"><span class="pre">Ablation</span></code> 一节（位于 <code class="docutils literal notranslate"><span class="pre">Reporting</span> <span class="pre">Issues</span></code> 下）。有关调试特定组件的指导，请参阅下文各节。</p>
 <section id="torchdynamo">
 <h3><a class="toc-backref" href="#id32" role="doc-backlink">TorchDynamo</a><a class="headerlink" href="#torchdynamo" title="Link to this heading">#</a></h3>
 <section id="logging-what-dynamo-is-tracing">
@@ -3130,8 +3104,7 @@ TRACED GRAPH
 <ul class="simple">
 <li><p>在 <code class="docutils literal notranslate"><span class="pre">torch/_dynamo/symbolic_convert.py</span></code> 中，在以有问题的字节码指令命名的函数（例如 <code class="docutils literal notranslate"><span class="pre">def</span> <span class="pre">CALL_FUNCTION</span></code> 和 <code class="docutils literal notranslate"><span class="pre">def</span> <span class="pre">STORE_ATTR</span></code>）处设置断点。您可以根据输入（例如指令的 <code class="docutils literal notranslate"><span class="pre">argval</span></code>，或因为某些字节码操作码经常被使用而跟踪的堆栈顶部对象的名称）来添加条件断点。</p></li>
 <li><p>在引发图中断或发生错误的位置设置断点。通常，图中断是通过调用 <code class="docutils literal notranslate"><span class="pre">unimplemented(...)</span></code> 产生的。</p></li>
-<li><p>Breakpoint in <code class="docutils literal notranslate"><span class="pre">torch/_dynamo/variables/builder.py,</span> <span class="pre">function:_wrap</span></code>. You will likely have to conditionally breakpoint on the input.
-This function determines how to symbolically represent a given value. Consider breakpointing here if you suspect that a value is represented incorrectly.</p></li>
+<li><p>在 <code class="docutils literal notranslate"><span class="pre">torch/_dynamo/variables/builder.py,</span> <span class="pre">function:_wrap</span></code> 处设置断点。您很可能需要根据输入设置条件断点。此函数决定如何以符号形式表示给定值。如果怀疑某个值的表示不正确，可以考虑在此处设置断点。</p></li>
 </ul>
 <p>第二种插入断点的方法是使用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.comptime.comptime.breakpoint</span></code></p>
 <div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch._dynamo.comptime</span><span class="w"> </span><span class="kn">import</span> <span class="n">comptime</span>
@@ -3302,7 +3275,7 @@ def forward(self, L_x_: "f32[3, 3]"):
 <li><p><a class="reference external" href="https://pytorch.org/docs/stable/torch.compiler_api.html">torch.compiler API 参考</a></p></li>
 <li><p><a class="reference external" href="https://pytorch.org/docs/stable/torch.compiler_profiling_torch_compile.html">分析 torch.compile</a></p></li>
 <li><p><a class="reference external" href="https://docs.google.com/document/d/1y5CRfMLdwEoF1nTk9q8qEu1mgMUuUtvhklPKJ2emLU8/edit?usp=sharing">torch.compile 缺失的使用手册</a></p></li>
-<li><p><a class="reference external" href="https://docs.google.com/document/d/1GgvOe7C8_NVOMLOCwDaYV1mXXyHMXY7ExoewHqooxrs/edit#heading=h.fh8zzonyw8ng">The dynamic shapes manual</a></p></li>
+<li><p><a class="reference external" href="https://docs.google.com/document/d/1GgvOe7C8_NVOMLOCwDaYV1mXXyHMXY7ExoewHqooxrs/edit#heading=h.fh8zzonyw8ng">动态形状手册</a></p></li>
 <li><p><a class="reference external" href="https://pytorch.org/tutorials/recipes/torch_compile_caching_tutorial.html">TorchInductor 缓存教程</a></p></li>
 </ul>
 </section>

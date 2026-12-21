@@ -2342,9 +2342,7 @@ document.write(`
 <section id="model-compilation">
 <h2>模型编译<a class="headerlink" href="#model-compilation" title="Link to this heading">#</a></h2>
 <p>要使用 AOTInductor 编译模型，我们首先需要使用 <a class="reference internal" href="export/api_reference.html#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.export()</span></code></a> 将给定的 PyTorch 模型捕获为计算图。<a class="reference internal" href="export.html#torch-export"><span class="std std-ref">torch.export</span></a> 提供了正确性保证以及对所捕获 IR 的严格规范，AOTInductor 依赖于这些特性。</p>
-<p>We will then use <a class="reference internal" href="#torch._inductor.aoti_compile_and_package" title="torch._inductor.aoti_compile_and_package"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch._inductor.aoti_compile_and_package()</span></code></a> to compile the
-exported program using TorchInductor, and save the compiled artifacts into one
-package. The package is in the format of a <a class="reference internal" href="export/pt2_archive.html#export-pt2-archive"><span class="std std-ref">PT2 Archive Spec</span></a>.</p>
+<p>接下来，我们将调用 <a class="reference internal" href="#torch._inductor.aoti_compile_and_package" title="torch._inductor.aoti_compile_and_package"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch._inductor.aoti_compile_and_package()</span></code></a>，使用 TorchInductor 编译导出的程序，并将编译产物保存到一个包中。该包的格式遵循 <a class="reference internal" href="export/pt2_archive.html#export-pt2-archive"><span class="std std-ref">PT2 归档规范</span></a>。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
 <p>如果您的机器上拥有支持 CUDA 的设备，并且您安装了支持 CUDA 的 PyTorch，以下代码会将模型编译为用于 CUDA 执行的共享库。否则，编译后的产物将在 CPU 上运行。为了在 CPU 推理过程中获得更好的性能，建议在运行下面的 Python 脚本之前，通过设置 <code class="docutils literal notranslate"><span class="pre">export</span> <span class="pre">TORCHINDUCTOR_FREEZING=1</span></code> 来启用冻结（freezing）。在包含 Intel® GPU 的环境中，该行为也同样适用。</p>
@@ -2464,8 +2462,7 @@ $<span class="w"> </span><span class="nv">CMAKE_PREFIX_PATH</span><span class="o
 $<span class="w"> </span>cmake<span class="w"> </span>--build<span class="w"> </span>.<span class="w"> </span>--config<span class="w"> </span>Release
 </pre></div>
 </div>
-<p>After the <code class="docutils literal notranslate"><span class="pre">aoti_example</span></code> binary has been generated in the <code class="docutils literal notranslate"><span class="pre">build</span></code> directory, executing it will
-display results akin to the following:</p>
+<p>将 <code class="docutils literal notranslate"><span class="pre">aoti_example</span></code> 二进制文件生成到 <code class="docutils literal notranslate"><span class="pre">build</span></code> 目录后，执行该文件将显示类似下面的结果：</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>./aoti_example
 Result<span class="w"> </span>from<span class="w"> </span>the<span class="w"> </span>first<span class="w"> </span>inference:
 <span class="m">0</span>.4866
@@ -2485,16 +2482,8 @@ Result<span class="w"> </span>from<span class="w"> </span>the<span class="w"> </
 </div>
 </section>
 <section id="running-as-cuda-graphs">
-<h2>Running as CUDA graphs<a class="headerlink" href="#running-as-cuda-graphs" title="Link to this heading">#</a></h2>
-<p>A CUDA model compiled with <code class="docutils literal notranslate"><span class="pre">aot_inductor.cudagraphs=True</span></code> can run as CUDA graphs
-that the runtime captures lazily, while serving calls, and replays, which cuts
-the host overhead of launching kernels. The compile fails if the model can’t be
-captured, e.g. because it runs ops on the CPU, syncs with the host, uses side
-streams or control flow (<code class="docutils literal notranslate"><span class="pre">torch.cond</span></code>, <code class="docutils literal notranslate"><span class="pre">while_loop</span></code>), mutates its inputs, or
-has data-dependent shapes. Models that use random numbers are
-rejected too, for now (attention without dropout is fine), and so is ROCm,
-where a capture can’t yet run safely next to other GPU work in the process
-(<a class="reference external" href="https://github.com/ROCm/rocm-systems/issues/12677">ROCm/rocm-systems#12677</a>).</p>
+<h2>以 CUDA 图的形式运行<a class="headerlink" href="#running-as-cuda-graphs" title="Link to this heading">#</a></h2>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">aot_inductor.cudagraphs=True</span></code> 编译的 CUDA 模型可以按 CUDA 图的形式运行。运行时会在处理调用的过程中按需捕获并重放这些图，从而降低主机端启动内核的开销。如果无法捕获模型，编译就会失败，例如模型在 CPU 上运行算子、与主机同步、使用辅助流或控制流（<code class="docutils literal notranslate"><span class="pre">torch.cond</span></code>、<code class="docutils literal notranslate"><span class="pre">while_loop</span></code>）、修改输入，或形状依赖于数据。目前也不接受使用随机数的模型（不使用 dropout 的注意力机制则可以），也不支持 ROCm，因为在 ROCm 上还无法安全地让捕获操作与进程中的其他 GPU 工作同时进行（<a class="reference external" href="https://github.com/ROCm/rocm-systems/issues/12677">ROCm/rocm-systems#12677</a>）。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">package_path</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">_inductor</span><span class="o">.</span><span class="n">aoti_compile_and_package</span><span class="p">(</span>
     <span class="n">torch</span><span class="o">.</span><span class="n">export</span><span class="o">.</span><span class="n">export</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">example_inputs</span><span class="p">),</span>
     <span class="n">inductor_configs</span><span class="o">=</span><span class="p">{</span><span class="s2">"aot_inductor.cudagraphs"</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span>
@@ -2503,35 +2492,15 @@ where a capture can’t yet run safely next to other GPU work in the process
 <span class="n">out</span> <span class="o">=</span> <span class="n">compiled</span><span class="o">.</span><span class="n">run_with_lazy_cuda_graphs</span><span class="p">(</span><span class="o">*</span><span class="n">example_inputs</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>In C++, <code class="docutils literal notranslate"><span class="pre">AOTIModelPackageLoader::run_with_lazy_cuda_graphs</span></code> takes the same
-arguments as <code class="docutils literal notranslate"><span class="pre">run</span></code>. Calling the model as usual still runs it eagerly, and
-doesn’t count as a warm-up.</p>
+<p>在 C++ 中，<code class="docutils literal notranslate"><span class="pre">AOTIModelPackageLoader::run_with_lazy_cuda_graphs</span></code> 接受的参数与 <code class="docutils literal notranslate"><span class="pre">run</span></code> 相同。按常规方式调用模型仍会以即时执行模式运行，且不算作预热。</p>
 <ul class="simple">
-<li><p>On each model instance (see <code class="docutils literal notranslate"><span class="pre">num_runners</span></code>), a new input layout (shapes and
-strides) runs eagerly on its first call, is captured on its next call and
-replayed after that. Only a thread that has already finished an eager call of
-that layout on that instance captures it, since some libraries set up per
-thread; any thread replays.</p></li>
-<li><p>Each model instance keeps up to <code class="docutils literal notranslate"><span class="pre">AOTI_RUNTIME_CUDA_GRAPH_MAX_GRAPHS</span></code> graphs
-(an environment variable read when the model is loaded, default 8; a bad
-value makes every <code class="docutils literal notranslate"><span class="pre">run_with_lazy_cuda_graphs</span></code> call fail) in its own memory
-pool; past that, new layouts run eagerly.</p></li>
-<li><p>Replayed outputs are copies: they don’t alias the inputs, and views among
-outputs come back as separate tensors. Eager calls return the model’s own
-outputs.</p></li>
-<li><p>As with <code class="docutils literal notranslate"><span class="pre">torch.cuda.graph</span></code>, a failed capture raises the error; existing
-graphs keep replaying, and the layout is captured again on its next call.
-Compiling with <code class="docutils literal notranslate"><span class="pre">aot_inductor.cudagraphs=True</span></code> rejects models that can’t be
-captured.</p></li>
-<li><p>Capturing needs PyTorch’s native CUDA caching allocator: under
-<code class="docutils literal notranslate"><span class="pre">PYTORCH_ALLOC_CONF=backend:cudaMallocAsync</span></code>, every capture fails, so
-<code class="docutils literal notranslate"><span class="pre">run_with_lazy_cuda_graphs</span></code> raises after each layout’s first call; call the
-model as usual instead.</p></li>
-<li><p>Once a graph is captured, the model’s active constants can’t change, so
-<code class="docutils literal notranslate"><span class="pre">load_constants</span></code> fails; in C++, the inactive buffer can still be updated, but
-not swapped in. Load the model again to use new weights.</p></li>
-<li><p>Calls can’t run inside an outer CUDA graph capture, or on a model loaded with
-<code class="docutils literal notranslate"><span class="pre">run_single_threaded=True</span></code>.</p></li>
+<li><p>对于每个模型实例（见 <code class="docutils literal notranslate"><span class="pre">num_runners</span></code>），新的输入布局（形状和步幅）在首次调用时以即时执行模式运行，下次调用时进行捕获，之后执行重放。由于某些库会按线程执行初始化，只有已在该实例上使用该布局完成过一次即时执行调用的线程才能进行捕获；任何线程都可以重放。</p></li>
+<li><p>每个模型实例在自己的内存池中最多保留 <code class="docutils literal notranslate"><span class="pre">AOTI_RUNTIME_CUDA_GRAPH_MAX_GRAPHS</span></code> 张图（该环境变量在加载模型时读取，默认值为 8；值无效会导致每次调用 <code class="docutils literal notranslate"><span class="pre">run_with_lazy_cuda_graphs</span></code> 都失败）。超出此限制后，新布局将以即时执行模式运行。</p></li>
+<li><p>重放得到的输出是副本：它们与输入没有别名关系，输出之间互为视图的张量也会作为独立张量返回。即时执行调用返回模型本身的输出。</p></li>
+<li><p>与 <code class="docutils literal notranslate"><span class="pre">torch.cuda.graph</span></code> 一样，捕获失败会引发相应错误；现有图仍可继续重放，下次使用该布局调用时会再次尝试捕获。使用 <code class="docutils literal notranslate"><span class="pre">aot_inductor.cudagraphs=True</span></code> 编译时会拒绝无法捕获的模型。</p></li>
+<li><p>捕获需要 PyTorch 原生的 CUDA 缓存分配器：设置 <code class="docutils literal notranslate"><span class="pre">PYTORCH_ALLOC_CONF=backend:cudaMallocAsync</span></code> 时，每次捕获都会失败，因此对于每种布局，<code class="docutils literal notranslate"><span class="pre">run_with_lazy_cuda_graphs</span></code> 在首次调用后的每次调用中都会引发异常；请改用常规方式调用模型。</p></li>
+<li><p>一旦捕获了图，模型当前使用的常量就不能更改，因此 <code class="docutils literal notranslate"><span class="pre">load_constants</span></code> 会失败；在 C++ 中，仍可更新未启用的缓冲区，但不能将其换入。要使用新权重，请重新加载模型。</p></li>
+<li><p>不能在外层 CUDA 图捕获过程中执行调用，也不能对使用 <code class="docutils literal notranslate"><span class="pre">run_single_threaded=True</span></code> 加载的模型执行调用。</p></li>
 </ul>
 </section>
 <section id="troubleshooting">
@@ -2546,7 +2515,7 @@ not swapped in. Load the model again to use new weights.</p></li>
 </ul>
 </div>
 <p>要启用对输入的运行时检查，请将环境变量 <code class="docutils literal notranslate"><span class="pre">AOTI_RUNTIME_CHECK_INPUTS</span></code> 设置为 1。如果编译后模型的输入在尺寸、数据类型或步长上与导出期间使用的输入不同，这将引发 <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>。</p>
-<p>On ROCm, a compiled model copies its constants to the GPU through two pinned staging buffers (64 MiB each by default, set with <code class="docutils literal notranslate"><span class="pre">AOTI_COPY_STAGE_BUFFER_BYTES</span></code>) taken from PyTorch’s pinned host memory cache. Without them, ROCm tries to pin the model library’s read-only pages, which can make creating a model take tens of seconds on MI300X. Set the environment variable <code class="docutils literal notranslate"><span class="pre">AOTI_COPY_USE_PINNED_ASYNC</span></code> to 0 to turn this off, or to 1 to turn it on for CUDA. The default comes from the PyTorch version that compiled the package, because this code is built into the model’s shared library.</p>
+<p>在 ROCm 上，编译后的模型通过从 PyTorch 主机锁页内存缓存中取得的两个锁页暂存缓冲区（每个默认为 64 MiB，可通过 <code class="docutils literal notranslate"><span class="pre">AOTI_COPY_STAGE_BUFFER_BYTES</span></code> 设置）将常量复制到 GPU。如果没有这两个缓冲区，ROCm 会尝试锁定模型库的只读内存页，这可能使在 MI300X 上创建模型耗时数十秒。将环境变量 <code class="docutils literal notranslate"><span class="pre">AOTI_COPY_USE_PINNED_ASYNC</span></code> 设为 0 可关闭此功能，设为 1 则可在 CUDA 上启用此功能。默认值由编译该包所用的 PyTorch 版本决定，因为这段代码已编译到模型的共享库中。</p>
 </section>
 <section id="api-reference">
 <h2>API参考<a class="headerlink" href="#api-reference" title="Link to this heading">#</a></h2>
@@ -2600,7 +2569,7 @@ not swapped in. Load the model again to use new weights.</p></li>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch._inductor.aoti_load_package">
 <span class="sig-prename descclassname"><span class="pre">torch._inductor.</span></span><span class="sig-name descname"><span class="pre">aoti_load_package</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">run_single_threaded</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device_index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_runners</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_stream_affinity</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/_inductor/__init__.py#L257"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch._inductor.aoti_load_package" title="Link to this definition">#</a></dt>
-<dd><p>Loads a model from a PT2 package or an extracted PT2 package directory.</p>
+<dd><p>从 PT2 包或解压后的 PT2 包目录中加载模型。</p>
 <p>如果 PT2 中打包了多个模型，这将加载默认模型。要加载特定模型，您可以直接调用加载 API</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch._inductor.package</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_package</span>
 
@@ -2611,17 +2580,11 @@ not swapped in. Load the model again to use new weights.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>path</strong> (<em>FileLike</em>) – Path to the .pt2 package or extracted package directory.</p></li>
-<li><p><strong>run_single_threaded</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether the model should be run without
-thread synchronization logic. This is useful to avoid conflicts
-when capturing calls with torch.cuda.graph, and incompatible with
-run_with_lazy_cuda_graphs.</p></li>
+<li><p><strong>path</strong>（<em>FileLike</em>）– .pt2 包或解压后的包目录的路径。</p></li>
+<li><p><strong>run_single_threaded</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>）– 是否在不使用线程同步逻辑的情况下运行模型。这有助于避免用 torch.cuda.graph 捕获调用时发生冲突，与 run_with_lazy_cuda_graphs 不兼容。</p></li>
 <li><p><strong>device_index</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – 要加载 PT2 包的设备索引。默认情况下使用 <cite>device_index=-1</cite>，在使用 CUDA 时对应于设备 <cite>cuda</cite>。例如，传入 <cite>device_index=1</cite> 将把包加载到 <cite>cuda:1</cite>。</p></li>
-<li><p><strong>num_runners</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Number of model instances available for concurrent
-execution.</p></li>
-<li><p><strong>use_stream_affinity</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether each non-null device stream should
-retain a stable model instance. Intended for controlled
-multi-stream benchmarking; this may reduce host-side pipelining.</p></li>
+<li><p><strong>num_runners</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 可用于并发执行的模型实例数。</p></li>
+<li><p><strong>use_stream_affinity</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>）– 是否为每个非空设备流保留固定的模型实例。此选项用于受控的多流基准测试，可能会降低主机端的流水线并行程度。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>

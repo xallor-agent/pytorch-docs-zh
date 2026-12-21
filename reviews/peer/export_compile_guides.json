@@ -1,0 +1,86 @@
+{
+  "user_guide/torch_compiler/export.html": {
+    "decision": "pass",
+    "comment": "已区分 torch.compile 在图中断后回退到即时执行与 torch.export 需要完整图的行为。空分解表只执行函数化、默认分解表生成核心 ATen IR 的差异，以及在 forward 内外启用自动类型转换的不同后果均已准确传达。",
+    "source_sha256": "e65c900e04699637f30a86e00383d28193dd991db8d57a84faea7af43dec35a4",
+    "target_sha256": "b94e9bbeeccb2c26d4ded3bc675f23bcc9ad715d969132380aa40dd602d865ec"
+  },
+  "user_guide/torch_compiler/export/api_reference.html": {
+    "decision": "pass",
+    "comment": "ShapesSpec 的参数按名称指定，动态标量和维度不进行 0/1 特化，若不能保证图在给定假设下有效则导出失败，译文完整。数据类注册处连读分散的条目，已说明序列化含该数据类的 TreeSpec 时必须提供序列化名称。",
+    "source_sha256": "54ee32b57b82fdf7cdbffa2b69dda28d1520d659567e3176bca34a9c777f45e5",
+    "target_sha256": "f916178aa6c52538a22e5067ddd9722e94bc11464a4c64a20b01f6bfb4db3889"
+  },
+  "user_guide/torch_compiler/export/ir_spec.html": {
+    "decision": "pass",
+    "comment": "Export IR 可按标准 FX 语义解释的方向无误，最小图有一个节点、placeholder 与 output 分别代表输入和输出的定义准确。nn_module_stack 的模块调用层级与 source_fn_stack 的分解前来源没有混淆。",
+    "source_sha256": "c6e398765be94fc416136d755b2926de20e6ef0291399cfc05196b5187b2be84",
+    "target_sha256": "6ecb8e37904914330e04894b970837edc29e4725a22b1479b900afc03fb4ff5e"
+  },
+  "user_guide/torch_compiler/export/joint_with_descriptors.html": {
+    "decision": "pass",
+    "comment": "正确说明联合图参数不按原模块的位置一一对应，需查看占位符和返回节点上的描述符。张量子类相关异常分别交代了输入与梯度、输出与切向量的对应关系；不可微输入的梯度为 None 也已保留。",
+    "source_sha256": "5cceaca73b819bc650ffba607e9bb13b188670e69c3dfba81bf1a85bfcad0fe0",
+    "target_sha256": "8a00e9929ebfc285d8637c92606c70f65ffd7f6b8f5c99b9317bb150744135e2"
+  },
+  "user_guide/torch_compiler/export/programming_model.html": {
+    "decision": "pass",
+    "comment": "非严格追踪以无数据的虚假张量替代真实张量，严格追踪由 TorchDynamo 符号分析，二者区分明确。动态形状规范必须蕴含守卫的逻辑方向正确，也准确说明了未知具体值时生成内联断言及更新缓冲区的规则。",
+    "source_sha256": "37345441627631191a6a97f395a4aadfa8f99d31cdf2ffab2f972023e4ddc99d",
+    "target_sha256": "3721481e20a54c848347d7b4df56b3dafee159df8e83aaa95129125db56e4524"
+  },
+  "user_guide/torch_compiler/torch.compiler_aot_inductor.html": {
+    "decision": "pass",
+    "comment": "核对了每个实例按输入布局进行即时执行、捕获和重放的次序。只有已对该布局预热的线程能捕获，但任何线程均可重放；重放输出为副本、捕获后不能换入新常量以及 ROCm 暂存缓冲区的说明均与原文一致。",
+    "source_sha256": "f73af05f008c579b6e78d044cb79470420f4ae8f81b7a5eac9c34acdf45d808c",
+    "target_sha256": "8449bf605ada2b769fab9e70777fd203760a2499749ac13cc98f3d814be39f9f"
+  },
+  "user_guide/torch_compiler/torch.compiler_cudagraph_trees.html": {
+    "decision": "pass",
+    "comment": "译文清楚区分了需要复制到固定地址的即时执行输入、地址稳定的参数和缓冲区，以及前一张图的输出。跳过原地修改即时执行输入的函数、按形状重新记录和启用分区时拆出不安全算子的条件均准确。",
+    "source_sha256": "9eaaf8dab7509e5e4f441903e28f1f540a98fb45cd7884732cb3646e7cd0efaf",
+    "target_sha256": "6ba70f437d341b00276e25fc161b7269f5f3b48860bba3dd7d242f5d509b37e6"
+  },
+  "user_guide/torch_compiler/torch.compiler_custom_backends.html": {
+    "decision": "pass",
+    "comment": "后端返回的可调用对象应遵循原 GraphModule 的 forward 约定，注册查找顺序为先 register_backend 后 entry_points。初始化钩子每次解析均会触发，AotAutograd 仅查看 fw_compiler，强制指定后端时的报错时机也译出。",
+    "source_sha256": "a5001622b2563aa739c6e9ac5d1821608597be62f6ea62d26dc2466331ac0c72",
+    "target_sha256": "e4e972675cf6fdf0f052a11223f3bc51bdff23c4467cc5bb346e7ef94ec402fa"
+  },
+  "user_guide/torch_compiler/torch.compiler_dynamic_shapes.html": {
+    "decision": "pass",
+    "comment": "初次按静态形状编译、重编译时把发生变化的维度标为动态的过程准确。mark_dynamic 的调用边界、mark_unbacked 不使用具体值进行特化，以及静态来源列表不会覆盖显式标注的优先级均与原文相符。",
+    "source_sha256": "99d08cec780fa9c9b2d8bafa747ce7703d50cc8e7ec4f1220e881c9cbd6c9415",
+    "target_sha256": "16bd8f248b7e486aac1c080388a1af6fbeb10561b280345d52a66348aea242da"
+  },
+  "user_guide/torch_compiler/torch.compiler_dynamo_deepdive.html": {
+    "decision": "pass",
+    "comment": "从实际调用时生成跟踪轨迹到通过 VariableTracker 包装变量，叙述顺序和含义准确。新输入满足守卫是复用图的必要条件；发生图分裂时由 CPython 依次执行首图、问题代码和后续图，延续函数的作用交代清楚。",
+    "source_sha256": "5c5c728c798d3953ba2a255c518613aef66a621ee2c30f6ed6ec8326ebb833b4",
+    "target_sha256": "9e5d3dd243df43cfb3c3b27b9f31cf6268c028019a53c487cd6150ee325dc586"
+  },
+  "user_guide/torch_compiler/torch.compiler_faq.html": {
+    "decision": "pass",
+    "comment": "复核后，fine grain tracing 标题已改为“细粒度追踪”，与下文说明如何跳过部分代码的语义一致。反向图作为单个算子执行、动态形状仍可能触发重编译，以及禁用自动动态形状只是 OOM 诊断手段的表述均准确。",
+    "source_sha256": "dfa4c6e53739496b8dbef1ea3fe09db971c70919a3808d8647eac5ec81d5b198",
+    "target_sha256": "32ce2102092b7908d68f71fc9cab68721498e3ddedaa16844b8d52b94887c0b3"
+  },
+  "user_guide/torch_compiler/torch.compiler_fine_grain_apis.html": {
+    "decision": "pass",
+    "comment": "区分了用 disable 修饰函数和用 disallow_in_graph 排除算子。allow_in_graph 仅让 Dynamo 视其为黑盒，下游仍会追踪内部操作；assume_constant_result 需要相同参数下结果恒定且无副作用的条件表达准确。",
+    "source_sha256": "3584ac6fee979e478465bea9038adc8f4ae12271b5d27a5a5300ca592cbbcb39",
+    "target_sha256": "b1e81de8f62d0bcb67b456967340cc321af8157ce7c7ee2d167ae8d63cbccd96"
+  },
+  "user_guide/torch_compiler/torch.compiler_profiling_torch_compile.html": {
+    "decision": "pass",
+    "comment": "已译出要在性能分析期间执行首次调用才能捕获编译过程。核对了绕过 Inductor 时 CPU 事件可能缺失、GPU 事件命名及 cuLaunchKernel 与 cudaLaunchKernel 的差别。两项性能分析事件名和原文代码形式的引用均予保留。",
+    "source_sha256": "7fe341fcc76a2669722ed17c37e6a9d9171fe5b92612f0bbd3377b6077906df5",
+    "target_sha256": "9fcb31650cca3257db5748de14bc80539000ae45576e62c95c41f2eecc3b5210"
+  },
+  "user_guide/torch_compiler/torch.compiler_troubleshooting.html": {
+    "decision": "pass",
+    "comment": "tlparse 适合了解大型模型编译概况，TORCH_LOGS 适合细查已定位的组件，译文分工明确。对分布式包装器内部模块应用编译、优先处理性能损失较大的图中断，以及按依赖和环境要求区分复现示例的说明均准确。",
+    "source_sha256": "8c6bf744ec9e906a9e3ddb0717b0d3a99e4f106fcd92acd94c28f3f56dc01f08",
+    "target_sha256": "9d219e5d8a391050fc49259d25b0a4820e609157240ac7b77e8a8eb8883838ca"
+  }
+}

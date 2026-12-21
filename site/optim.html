@@ -5874,9 +5874,7 @@ document.write(`
 <span class="p">],</span> <span class="n">weight_decay</span><span class="o">=</span><span class="mf">1e-2</span><span class="p">,</span> <span class="n">lr</span><span class="o">=</span><span class="mf">1e-2</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>In this manner, bias terms are isolated from non-bias terms, and a <code class="docutils literal notranslate"><span class="pre">weight_decay</span></code>
-of <code class="docutils literal notranslate"><span class="pre">0</span></code> is set specifically for the bias terms, as to avoid any penalization for
-this group.</p>
+<p>这样就能将偏置项和非偏置项分开，并专门将偏置项的 <code class="docutils literal notranslate"><span class="pre">weight_decay</span></code> 设为 <code class="docutils literal notranslate"><span class="pre">0</span></code>，以免对该组施加任何惩罚。</p>
 </section>
 <section id="taking-an-optimization-step">
 <h3>执行优化步骤<a class="headerlink" href="#taking-an-optimization-step" title="Link to this heading">#</a></h3>
@@ -6023,21 +6021,8 @@ this group.</p>
 </table>
 </div>
 <p>我们的许多算法都有针对性能、可读性和/或通用性进行优化的各种实现，因此如果用户没有指定特定的实现方式，我们通常会尝试默认为当前设备上最快的实现。</p>
-<p>We have 3 major categories of implementations: for-loop, foreach (multi-tensor), and
-fused. The most straightforward implementations are for-loops over the parameters with
-big chunks of computation. For-looping is usually slower than our foreach
-implementations, which combine parameters into a multi-tensor and run the big chunks
-of computation all at once, thereby saving many sequential kernel calls. A few of our
-optimizers have even faster fused implementations, which fuse the big chunks of
-computation into one kernel. We can think of foreach implementations as fusing
-horizontally and fused implementations as fusing vertically on top of that.</p>
-<p>In general, the performance ordering of the 3 implementations is fused &gt; foreach &gt; for-loop.
-So when applicable, we default to foreach over for-loop. Applicable means the foreach
-implementation is available, the user has not specified any implementation-specific kwargs
-(e.g., fused, foreach, differentiable), and all tensors are native. Note that while fused
-should be even faster than foreach, the implementations are newer and we would like to give
-them more bake-in time before flipping the switch everywhere. We summarize the stability status
-for each implementation on the second table below, you are welcome to try them out though!</p>
+<p>主要有 3 类实现：for 循环、foreach（多张量）和融合（fused）实现。最直观的方式是用 for 循环遍历参数，逐个执行大块计算。for 循环通常慢于 foreach 实现。后者将参数组织成多张量，一次性执行这些计算，从而省去许多顺序执行的内核调用。一些优化器还有速度更快的融合实现，将大块计算合并到一个内核中。可以把 foreach 看作横向融合，而 fused 则在此基础上进一步做纵向融合。</p>
+<p>通常，3 种实现的性能排序为 fused &gt; foreach &gt; for-loop。因此，在适用时，我们默认优先采用 foreach 而非 for 循环。适用条件是：有可用的 foreach 实现；用户未指定任何与实现相关的关键字参数（例如 fused、foreach 或 differentiable）；所有张量均为原生张量。虽然 fused 的速度有望超过 foreach，但这些实现推出不久，我们希望给它们更多时间接受检验，再全面切换。下方第二张表汇总了各个实现的稳定性，欢迎试用。</p>
 <p>下表显示了每个算法的可用和默认实现</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
@@ -6060,7 +6045,7 @@ for each implementation on the second table below, you are welcome to try them o
 <td><p>否</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.optim.Adafactor"></p><p id="torch.optim.Adafactor"></p><a class="reference internal" href="generated/torch.optim.Adafactor.html#torch.optim.Adafactor" title="torch.optim.Adafactor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Adafactor</span></code></a></td>
-<td><p>for-loop</p></td>
+<td><p>for 循环</p></td>
 <td><p>否</p></td>
 <td><p>否</p></td>
 </tr>
@@ -6080,7 +6065,7 @@ for each implementation on the second table below, you are welcome to try them o
 <td><p>是</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.optim.SparseAdam"></p><p id="torch.optim.SparseAdam"></p><a class="reference internal" href="generated/torch.optim.SparseAdam.html#torch.optim.SparseAdam" title="torch.optim.SparseAdam"><code class="xref py py-class docutils literal notranslate"><span class="pre">SparseAdam</span></code></a></td>
-<td><p>for-loop</p></td>
+<td><p>for 循环</p></td>
 <td><p>否</p></td>
 <td><p>否</p></td>
 </tr>
@@ -6095,12 +6080,12 @@ for each implementation on the second table below, you are welcome to try them o
 <td><p>否</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.optim.LBFGS"></p><p id="torch.optim.LBFGS"></p><a class="reference internal" href="generated/torch.optim.LBFGS.html#torch.optim.LBFGS" title="torch.optim.LBFGS"><code class="xref py py-class docutils literal notranslate"><span class="pre">LBFGS</span></code></a></td>
-<td><p>for-loop</p></td>
+<td><p>for 循环</p></td>
 <td><p>否</p></td>
 <td><p>否</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.optim.Muon"></p><p id="torch.optim.Muon"></p><a class="reference internal" href="generated/torch.optim.Muon.html#torch.optim.Muon" title="torch.optim.Muon"><code class="xref py py-class docutils literal notranslate"><span class="pre">Muon</span></code></a></td>
-<td><p>for-loop</p></td>
+<td><p>for 循环</p></td>
 <td><p>否</p></td>
 <td><p>否</p></td>
 </tr>
@@ -6229,30 +6214,14 @@ for each implementation on the second table below, you are welcome to try them o
 </section>
 <section id="functional-optimizer-api">
 <span id="id1"></span><h2>函数式优化器 API<a class="headerlink" href="#functional-optimizer-api" title="Link to this heading">#</a></h2>
-<p>Optimizer classes are the recommended interface for most use cases: they own
-optimizer state, read gradients from parameter <code class="docutils literal notranslate"><span class="pre">.grad</span></code> attributes, organize
-parameter groups, and provide state-dict integration. The module-level
-functional optimizer APIs are lower-level building blocks for cases where one
-may want to control those details explicitly. For example, a distributed
-training system may apply an update as soon as a gradient becomes available, or
-a caller may choose a different storage dtype for optimizer state to save memory.</p>
-<p>Functional optimizer calls update parameters and state tensors according to the
-respective algorithm in place; they are not pure functions and do not initialize
-optimizer state. Call them under <a class="reference internal" href="generated/torch.no_grad.html#torch.no_grad" title="torch.no_grad"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.no_grad</span></code></a> unless intentionally
-constructing a differentiable update with an API that supports
-<code class="docutils literal notranslate"><span class="pre">differentiable=True</span></code>. Each tensor list is positional, so entries at the same
-index must correspond to the same parameter.</p>
-<p>The caller has full control and responsibility for creating and retaining state,
-filtering parameters without gradients from every list consistently, and saving
-and restoring that state. Most APIs receive step counters as singleton tensors
-and update them in place, except <a class="reference internal" href="generated/torch.optim.functional.sparse_adam.html#torch.optim.functional.sparse_adam" title="torch.optim.functional.sparse_adam"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.optim.functional.sparse_adam()</span></code></a>
-which has step represented by a Python number.</p>
-<p>The public functional optimizer APIs are exposed uniformly from
-<a class="reference internal" href="optim.functional.html#module-torch.optim.functional" title="torch.optim.functional"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch.optim.functional</span></code></a>:</p>
+<p>大多数情况下，建议使用优化器类。它们管理优化器状态，从参数的 <code class="docutils literal notranslate"><span class="pre">.grad</span></code> 属性读取梯度，组织参数组，并支持状态字典。对于需要显式控制这些细节的场景，模块级的函数式优化器 API 提供了更底层的构建模块。例如，分布式训练系统可能希望在梯度可用时立即执行更新；调用者也可以选用不同的数据类型存储优化器状态，以节省内存。</p>
+<p>函数式优化器按相应算法原地更新参数和状态张量。这些函数不是纯函数，也不负责初始化优化器状态。应在 <a class="reference internal" href="generated/torch.no_grad.html#torch.no_grad" title="torch.no_grad"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.no_grad</span></code></a> 下调用它们，除非有意使用支持 <code class="docutils literal notranslate"><span class="pre">differentiable=True</span></code> 的 API 构造可微的更新。各个张量列表按位置一一对应，因此相同索引处的条目必须属于同一个参数。</p>
+<p>调用者完全掌控并负责创建和保留状态、从所有列表中一致地筛除没有梯度的参数，以及保存和恢复状态。大多数 API 接收单元素张量形式的步数计数器并原地更新它们，只有 <a class="reference internal" href="generated/torch.optim.functional.sparse_adam.html#torch.optim.functional.sparse_adam" title="torch.optim.functional.sparse_adam"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.optim.functional.sparse_adam()</span></code></a> 使用 Python 数值表示步数。</p>
+<p>公共函数式优化器 API 统一由 <a class="reference internal" href="optim.functional.html#module-torch.optim.functional" title="torch.optim.functional"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch.optim.functional</span></code></a> 提供：</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Optimizer</p></th>
-<th class="head"><p>Functional API</p></th>
+<th class="head"><p>函数式 API</p></th>
 </tr>
 </thead>
 <tbody>
@@ -6301,22 +6270,11 @@ which has step represented by a Python number.</p>
 </tbody>
 </table>
 </div>
-<p><a class="reference internal" href="generated/torch.optim.LBFGS.html#torch.optim.LBFGS" title="torch.optim.LBFGS"><code class="xref py py-class docutils literal notranslate"><span class="pre">LBFGS</span></code></a> does not currently expose a functional API. Its update is
-coupled to repeated closure evaluations and optional line-search orchestration,
-rather than implemented as a standalone functional kernel.</p>
+<p><a class="reference internal" href="generated/torch.optim.LBFGS.html#torch.optim.LBFGS" title="torch.optim.LBFGS"><code class="xref py py-class docutils literal notranslate"><span class="pre">LBFGS</span></code></a> 目前不提供函数式 API。其更新过程与多次执行闭包以及可选的线搜索流程紧密相关，未实现为独立的函数式内核。</p>
 <section id="adamw-with-bf16-optimizer-state">
 <span id="functional-adamw-bf16-state"></span><h3>使用 BF16 优化器状态的 AdamW<a class="headerlink" href="#adamw-with-bf16-optimizer-state" title="Link to this heading">#</a></h3>
-<p>One use of the functional API is storing optimizer state in a lower precision
-dtype to save memory, for example storing AdamW’s first- and second-moment
-buffers in BF16 while keeping parameters and gradients in FP32. As seen in
-DeepSeek-V3, this optimization halves the memory occupied by the two moment
-buffers. In particular, PyTorch’s fused CUDA implementations for Adam and AdamW
-supports loading the BF16 moments, performing the update in FP32, and storing
-the updated moments back in BF16. This can be combined with BF16 autocast for
-forward and backward while the stored model parameters remain FP32.</p>
-<p>The following example keeps the optimizer state outside an
-<a class="reference internal" href="#torch.optim.Optimizer" title="torch.optim.Optimizer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Optimizer</span></code></a> and applies the functional update after
-backward:</p>
+<p>函数式 API 的一个用途是以较低精度存储优化器状态来节省内存。例如，使用 BF16 存储 AdamW 的一阶矩和二阶矩缓冲区，同时保持参数和梯度为 FP32。正如 DeepSeek-V3 所示，这一优化可将两个矩缓冲区的内存占用减半。具体来说，PyTorch 中 Adam 和 AdamW 的融合 CUDA 实现支持加载 BF16 格式的矩，以 FP32 执行更新，再以 BF16 存回更新后的矩。这也可以与前向和反向传播中的 BF16 自动类型转换结合使用，存储的模型参数仍为 FP32。</p>
+<p>以下示例将优化器状态保存在 <a class="reference internal" href="#torch.optim.Optimizer" title="torch.optim.Optimizer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Optimizer</span></code></a> 之外，并在反向传播后执行函数式更新：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch.optim.functional</span><span class="w"> </span><span class="kn">import</span> <span class="n">adamw</span>
 
@@ -6368,31 +6326,13 @@ backward:</p>
 <span class="n">model</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">(</span><span class="n">set_to_none</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Note that PyTorch only currently supports this specific mixed-dtype fused CUDA path:
-parameters and gradients must be FP32, the moment buffers must be BF16, and the step
-counters must be FP32 tensors on the same device. If <code class="docutils literal notranslate"><span class="pre">amsgrad=True</span></code>, the caller
-must also create and pass aligned BF16 <code class="docutils literal notranslate"><span class="pre">max_exp_avg_sqs</span></code> buffers. Lower-precision
-moments may affect convergence, so validate the choice for the target workload.</p>
+<p>注意，PyTorch 目前仅支持这一种混合数据类型的融合 CUDA 路径：参数和梯度必须为 FP32，矩缓冲区必须为 BF16，步数计数器必须是同一设备上的 FP32 张量。若设置 <code class="docutils literal notranslate"><span class="pre">amsgrad=True</span></code>，调用者还必须创建并传入对齐的 BF16 <code class="docutils literal notranslate"><span class="pre">max_exp_avg_sqs</span></code> 缓冲区。使用较低精度的矩可能影响收敛，因此应在目标工作负载上验证这一选择。</p>
 </section>
 </section>
 <section id="optimizer-step-hooks">
-<h2>Optimizer step hooks<a class="headerlink" href="#optimizer-step-hooks" title="Link to this heading">#</a></h2>
-<p>Optimizer <a class="reference internal" href="generated/torch.optim.Optimizer.register_step_pre_hook.html#torch.optim.Optimizer.register_step_pre_hook" title="torch.optim.Optimizer.register_step_pre_hook"><code class="xref py py-meth docutils literal notranslate"><span class="pre">register_step_pre_hook()</span></code></a> and
-<a class="reference internal" href="generated/torch.optim.Optimizer.register_step_post_hook.html#torch.optim.Optimizer.register_step_post_hook" title="torch.optim.Optimizer.register_step_post_hook"><code class="xref py py-meth docutils literal notranslate"><span class="pre">register_step_post_hook()</span></code></a> hooks are useful for
-observing or coordinating work around an optimizer update without taking
-ownership of its state. Typical uses include profiling, memory tracking, and
-recording events before or after the update. A pre-hook may also replace the
-positional and keyword arguments passed to <code class="docutils literal notranslate"><span class="pre">step()</span></code>. Use a functional
-optimizer API instead when customization requires directly controlling
-optimizer-state tensors or supplying gradients separately from parameter
-<code class="docutils literal notranslate"><span class="pre">.grad</span></code> attributes.</p>
-<p>Profiler traces contain many low-level operator events, so a custom
-<code class="xref py py-func docutils literal notranslate"><span class="pre">record_function()</span></code> range gives the complete optimizer
-update a stable, application-level label that is easy to find and compare in
-the trace. Hooks add this instrumentation without modifying the training loop
-or optimizer implementation. The active ranges are tracked outside the
-optimizer, and the returned handles can remove the hooks when they are no
-longer needed.</p>
+<h2>优化器更新步骤的钩子<a class="headerlink" href="#optimizer-step-hooks" title="Link to this heading">#</a></h2>
+<p>使用优化器的 <a class="reference internal" href="generated/torch.optim.Optimizer.register_step_pre_hook.html#torch.optim.Optimizer.register_step_pre_hook" title="torch.optim.Optimizer.register_step_pre_hook"><code class="xref py py-meth docutils literal notranslate"><span class="pre">register_step_pre_hook()</span></code></a> 和 <a class="reference internal" href="generated/torch.optim.Optimizer.register_step_post_hook.html#torch.optim.Optimizer.register_step_post_hook" title="torch.optim.Optimizer.register_step_post_hook"><code class="xref py py-meth docutils literal notranslate"><span class="pre">register_step_post_hook()</span></code></a> 钩子，可以在优化器更新前后观察或协调各项工作，而无需接管优化器状态。常见用途包括性能分析、内存跟踪以及在更新前后记录事件。前置钩子还可以替换传给 <code class="docutils literal notranslate"><span class="pre">step()</span></code> 的位置参数和关键字参数。如果定制过程需要直接控制优化器状态张量，或需要单独提供梯度而不使用参数的 <code class="docutils literal notranslate"><span class="pre">.grad</span></code> 属性，请改用函数式优化器 API。</p>
+<p>性能分析跟踪中包含许多底层算子事件。自定义 <code class="xref py py-func docutils literal notranslate"><span class="pre">record_function()</span></code> 区间可以为整个优化器更新过程添加稳定的应用级标签，便于在跟踪记录中查找和比较。通过钩子添加这些检测功能无需修改训练循环或优化器实现。活动区间在优化器外部跟踪；不再需要钩子时，可使用返回的句柄将其移除。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="n">parameter</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Parameter</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="mf">2.0</span><span class="p">))</span>
@@ -6423,9 +6363,7 @@ longer needed.</p>
 <span class="nb">print</span><span class="p">(</span><span class="n">profile</span><span class="o">.</span><span class="n">key_averages</span><span class="p">()</span><span class="o">.</span><span class="n">table</span><span class="p">())</span>
 </pre></div>
 </div>
-<p>Use <a class="reference internal" href="#torch.optim.optimizer.register_optimizer_step_pre_hook" title="torch.optim.optimizer.register_optimizer_step_pre_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.optim.optimizer.register_optimizer_step_pre_hook()</span></code></a> and
-<a class="reference internal" href="#torch.optim.optimizer.register_optimizer_step_post_hook" title="torch.optim.optimizer.register_optimizer_step_post_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.optim.optimizer.register_optimizer_step_post_hook()</span></code></a> to register
-hooks that apply to every optimizer instead of one optimizer instance.</p>
+<p>使用 <a class="reference internal" href="#torch.optim.optimizer.register_optimizer_step_pre_hook" title="torch.optim.optimizer.register_optimizer_step_pre_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.optim.optimizer.register_optimizer_step_pre_hook()</span></code></a> 和 <a class="reference internal" href="#torch.optim.optimizer.register_optimizer_step_post_hook" title="torch.optim.optimizer.register_optimizer_step_post_hook"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.optim.optimizer.register_optimizer_step_post_hook()</span></code></a> 注册的钩子对所有优化器生效，而不仅仅是某个优化器实例。</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.optim.optimizer.register_optimizer_step_post_hook">
 <span class="sig-prename descclassname"><span class="pre">torch.optim.optimizer.</span></span><span class="sig-name descname"><span class="pre">register_optimizer_step_post_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hook</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/optim/optimizer.py#L339"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.optim.optimizer.register_optimizer_step_post_hook" title="Link to this definition">#</a></dt>
@@ -6474,49 +6412,27 @@ hooks that apply to every optimizer instead of one optimizer instance.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.optim.preserve_state_dtype_on_load">
 <span class="sig-prename descclassname"><span class="pre">torch.optim.</span></span><span class="sig-name descname"><span class="pre">preserve_state_dtype_on_load</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">preserve_dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/optim/_utils.py#L14"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.optim.preserve_state_dtype_on_load" title="Link to this definition">#</a></dt>
-<dd><p>Control the dtype of state tensors loaded by
-<a class="reference internal" href="generated/torch.optim.Optimizer.load_state_dict.html#torch.optim.Optimizer.load_state_dict" title="torch.optim.Optimizer.load_state_dict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">load_state_dict()</span></code></a> within this context.</p>
+<dd><p>在此上下文中控制 <a class="reference internal" href="generated/torch.optim.Optimizer.load_state_dict.html#torch.optim.Optimizer.load_state_dict" title="torch.optim.Optimizer.load_state_dict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">load_state_dict()</span></code></a> 加载的状态张量的数据类型。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>preserve_dtype</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, preserve the dtype of saved
-state tensors versus casting to the parameter’s dtype. If <code class="docutils literal notranslate"><span class="pre">False</span></code>,
-cast these tensors to the parameter dtype for floating-point parameters.
-Note that the state will be moved to match the parameter’s device in
-both cases. Default: <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p>
+<dd class="field-odd"><p><strong>preserve_dtype</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>）– 如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，则保留状态张量保存时的数据类型，不将其转换为参数的数据类型。如果为 <code class="docutils literal notranslate"><span class="pre">False</span></code>，则对浮点参数，将这些张量转换为参数的数据类型。两种情况下都会将状态移至参数所在的设备。默认值：<code class="docutils literal notranslate"><span class="pre">True</span></code>。</p>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><em>Iterator</em></a>[None]</p>
 </dd>
 </dl>
-<p>The setting applies only to state processed by
-<a class="reference internal" href="generated/torch.optim.Optimizer.load_state_dict.html#torch.optim.Optimizer.load_state_dict" title="torch.optim.Optimizer.load_state_dict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">load_state_dict()</span></code></a> in the current thread or
-asynchronous task, including nested calls. Exiting the context restores the
-previous setting, including when an exception is raised. Using this context
-manager will suppress the warning about the planned change to the default
-loading behavior.</p>
+<p>此设置仅适用于 <a class="reference internal" href="generated/torch.optim.Optimizer.load_state_dict.html#torch.optim.Optimizer.load_state_dict" title="torch.optim.Optimizer.load_state_dict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">load_state_dict()</span></code></a> 在当前线程或异步任务中处理的状态，包括嵌套调用。退出上下文时将恢复先前的设置，即使抛出异常也不例外。使用此上下文管理器将抑制有关默认加载行为计划变更的警告。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>Preserved state dtypes must be compatible with the selected optimizer
-implementation, for example fused bfloat16 AdamW. Otherwise,
-<a class="reference internal" href="generated/torch.optim.Optimizer.step.html#torch.optim.Optimizer.step" title="torch.optim.Optimizer.step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">step()</span></code></a> may raise a dtype mismatch error
-or use unintended precision. Pass <code class="docutils literal notranslate"><span class="pre">preserve_dtype=False</span></code> to retain
-automatic casting to match parameter dtype, or explicitly convert state
-tensors before stepping, for example with
-<a class="reference internal" href="generated/torch.optim.Optimizer.register_load_state_dict_post_hook.html#torch.optim.Optimizer.register_load_state_dict_post_hook" title="torch.optim.Optimizer.register_load_state_dict_post_hook"><code class="xref py py-meth docutils literal notranslate"><span class="pre">register_load_state_dict_post_hook()</span></code></a>.</p>
+<p>保留的状态数据类型必须与所选优化器实现（例如融合版 bfloat16 AdamW）兼容。否则，<a class="reference internal" href="generated/torch.optim.Optimizer.step.html#torch.optim.Optimizer.step" title="torch.optim.Optimizer.step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">step()</span></code></a> 可能引发类型不匹配错误或使用非预期的精度。传入 <code class="docutils literal notranslate"><span class="pre">preserve_dtype=False</span></code> 可保留自动转换为参数数据类型的行为；也可以在执行更新前显式转换状态张量，例如使用 <a class="reference internal" href="generated/torch.optim.Optimizer.register_load_state_dict_post_hook.html#torch.optim.Optimizer.register_load_state_dict_post_hook" title="torch.optim.Optimizer.register_load_state_dict_post_hook"><code class="xref py py-meth docutils literal notranslate"><span class="pre">register_load_state_dict_post_hook()</span></code></a>。</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>Subclasses that override <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code> control their own loading
-behavior. State loaded independently by an override is unaffected.
-Calls to <a class="reference internal" href="generated/torch.optim.Optimizer.load_state_dict.html#torch.optim.Optimizer.load_state_dict" title="torch.optim.Optimizer.load_state_dict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">load_state_dict()</span></code></a>, through
-<code class="docutils literal notranslate"><span class="pre">super()</span></code> or a wrapped optimizer, use the context’s dtype policy.</p>
+<p>重写 <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code> 的子类自行控制加载行为。重写方法独立加载的状态不受此设置影响。调用 <a class="reference internal" href="generated/torch.optim.Optimizer.load_state_dict.html#torch.optim.Optimizer.load_state_dict" title="torch.optim.Optimizer.load_state_dict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">load_state_dict()</span></code></a> 时，如果是通过 <code class="docutils literal notranslate"><span class="pre">super()</span></code> 或被包装的优化器发起调用，则使用上下文的数据类型策略。</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">step</span></code> tensor keeps its saved dtype and device unless the parameter
-group is fused or capturable, which moves it to the parameter’s device as
-<code class="docutils literal notranslate"><span class="pre">torch.float32</span></code> for performance reasons. This behavior is independent of
-<code class="docutils literal notranslate"><span class="pre">preserve_dtype</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">step</span></code> 张量保留其保存时的数据类型和设备。例外情况是参数组启用了 fused 或 capturable，此时出于性能考虑，会将其以 <code class="docutils literal notranslate"><span class="pre">torch.float32</span></code> 类型移至参数所在的设备。这一行为独立于 <code class="docutils literal notranslate"><span class="pre">preserve_dtype</span></code>。</p>
 </div>
 <p>示例：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">preserve_state_dtype_on_load</span><span class="p">():</span>
@@ -6543,10 +6459,7 @@ group is fused or capturable, which moves it to the parameter’s device as
 </dd>
 </dl>
 <p class="rubric">示例</p>
-<p>One use of this API is to run <code class="docutils literal notranslate"><span class="pre">optimizer.step()</span></code> against
-<code class="docutils literal notranslate"><span class="pre">FakeTensor</span></code> versions of the parameters and state for nonstrict
-tracing — capturing an FX graph of the step without touching the
-live optimizer:</p>
+<p>此 API 的一种用法是运行 <code class="docutils literal notranslate"><span class="pre">optimizer.step()</span></code> 并使用参数与状态的 <code class="docutils literal notranslate"><span class="pre">FakeTensor</span></code> 版本进行非严格跟踪。这样就能捕获该更新步骤的 FX 图，而不影响实际运行的优化器：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch.fx.experimental.proxy_tensor</span><span class="w"> </span><span class="kn">import</span> <span class="n">make_fx</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch._subclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">FakeTensorMode</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">_pytree</span> <span class="k">as</span> <span class="n">pytree</span>
@@ -6618,12 +6531,7 @@ live optimizer:</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>Prior to PyTorch 1.1.0, the learning rate scheduler was expected to be called before
-the optimizer’s update; 1.1.0 changed this behavior in a BC-breaking way.  If you use
-the learning rate scheduler (calling <code class="docutils literal notranslate"><span class="pre">scheduler.step()</span></code>) before the optimizer’s update
-(calling <code class="docutils literal notranslate"><span class="pre">optimizer.step()</span></code>), this will skip the first value of the learning rate schedule.
-If you are unable to reproduce results after upgrading to PyTorch 1.1.0, please check
-if you are calling <code class="docutils literal notranslate"><span class="pre">scheduler.step()</span></code> at the wrong time.</p>
+<p>在 PyTorch 1.1.0 之前，应在优化器更新前调用学习率调度器。1.1.0 对此作了不向后兼容的更改。如果先调用学习率调度器（调用 <code class="docutils literal notranslate"><span class="pre">scheduler.step()</span></code>），再执行优化器更新（调用 <code class="docutils literal notranslate"><span class="pre">optimizer.step()</span></code>），就会跳过学习率计划中的第一个值。如果升级到 PyTorch 1.1.0 后无法复现原有结果，请检查调用 <code class="docutils literal notranslate"><span class="pre">scheduler.step()</span></code> 的时机是否有误。</p>
 </div>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
@@ -6698,8 +6606,7 @@ if you are calling <code class="docutils literal notranslate"><span class="pre">
 <span class="n">torch</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">optimizer</span><span class="o">.</span><span class="n">state_dict</span><span class="p">(),</span> <span class="n">PATH</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Let’s say that <code class="docutils literal notranslate"><span class="pre">model</span></code> implements an expert (MoE), and we want to duplicate it and resume training
-for two experts, both initialized the same way as the <code class="docutils literal notranslate"><span class="pre">fc</span></code> layer. For the following <code class="docutils literal notranslate"><span class="pre">model2</span></code> we create two layers identical to <code class="docutils literal notranslate"><span class="pre">fc</span></code> and resume training by loading the model weights and optimizer states from <code class="docutils literal notranslate"><span class="pre">model</span></code> into both <code class="docutils literal notranslate"><span class="pre">fc1</span></code> and <code class="docutils literal notranslate"><span class="pre">fc2</span></code> of <code class="docutils literal notranslate"><span class="pre">model2</span></code> (and adjust them accordingly):</p>
+<p>假设 <code class="docutils literal notranslate"><span class="pre">model</span></code> 实现了混合专家模型（MoE）中的一个专家。现在要复制它并继续训练两个专家，两者均采用与 <code class="docutils literal notranslate"><span class="pre">fc</span></code> 层相同的初始化方式。对于下面的 <code class="docutils literal notranslate"><span class="pre">model2</span></code>，我们创建两个与 <code class="docutils literal notranslate"><span class="pre">fc</span></code> 相同的层，再从 <code class="docutils literal notranslate"><span class="pre">model</span></code> 加载模型权重和优化器状态，分别用于 <code class="docutils literal notranslate"><span class="pre">fc1</span></code> 和 <code class="docutils literal notranslate"><span class="pre">fc2</span></code>（均属于 <code class="docutils literal notranslate"><span class="pre">model2</span></code>），并进行相应调整以恢复训练：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">TwoLayerModel</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
@@ -6834,8 +6741,7 @@ for two experts, both initialized the same way as the <code class="docutils lite
 <h2>权重平均 (SWA 和 EMA)<a class="headerlink" href="#weight-averaging-swa-and-ema" title="Link to this heading">#</a></h2>
 <p><a class="reference internal" href="generated/torch.optim.swa_utils.AveragedModel.html#torch.optim.swa_utils.AveragedModel" title="torch.optim.swa_utils.AveragedModel"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.optim.swa_utils.AveragedModel</span></code></a> 实现了随机权重平均（SWA）和指数移动平均（EMA），<a class="reference internal" href="generated/torch.optim.swa_utils.SWALR.html#torch.optim.swa_utils.SWALR" title="torch.optim.swa_utils.SWALR"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.optim.swa_utils.SWALR</span></code></a> 实现了 SWA 学习率调度器，而 <a class="reference internal" href="#torch.optim.swa_utils.update_bn" title="torch.optim.swa_utils.update_bn"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.optim.swa_utils.update_bn()</span></code></a> 是一个在训练结束时用于更新 SWA/EMA 批归一化（Batch Normalization）统计数据的实用函数。</p>
 <p>SWA 是在 <a class="reference external" href="https://arxiv.org/abs/1803.05407">Averaging Weights Leads to Wider Optima and Better Generalization</a> 中提出的。</p>
-<p>EMA is a widely known technique to reduce the training time by reducing the number of weight updates needed.
-It is a variation of <a class="reference external" href="https://paperswithcode.com/method/polyak-averaging">Polyak 平均</a>, but using exponential weights instead of equal weights across iterations.</p>
+<p>EMA 是一种常用技术，通过减少所需的权重更新次数来缩短训练时间。它是<a class="reference external" href="https://paperswithcode.com/method/polyak-averaging">Polyak 平均</a>的一个变体，在各次迭代中使用指数权重而非相等权重。</p>
 <section id="constructing-averaged-models">
 <h3>构建平均模型<a class="headerlink" href="#constructing-averaged-models" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">AveragedModel</span></code> 类用于计算 SWA 或 EMA 模型的权重。</p>
@@ -6853,9 +6759,7 @@ It is a variation of <a class="reference external" href="https://paperswithcode.
 <div class="math">
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>W</mi><mn>0</mn><mtext>EMA</mtext></msubsup><mo>=</mo><msubsup><mi>W</mi><mn>0</mn><mtext>model</mtext></msubsup></mrow><annotation encoding="application/x-tex">W_0^{\text{EMA}} = W_0^{\text{model}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1383em;vertical-align:-0.247em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8913em;"><span style="top:-2.453em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">EMA</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1461em;vertical-align:-0.247em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-2.453em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">model</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span></span></span></span></span></div><div class="math">
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msubsup><mi>W</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow><mtext>EMA</mtext></msubsup><mo>=</mo><mtext>decay</mtext><mo>×</mo><msubsup><mi>W</mi><mi>t</mi><mtext>EMA</mtext></msubsup><mo>+</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mtext>decay</mtext><mo stretchy="false">)</mo><mo>×</mo><msubsup><mi>W</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow><mtext>model</mtext></msubsup></mrow><annotation encoding="application/x-tex">W_{t+1}^{\text{EMA}} = \text{decay} \times W_t^{\text{EMA}} + (1 - \text{decay}) \times W_{t+1}^{\text{model}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1967em;vertical-align:-0.3053em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8913em;"><span style="top:-2.453em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">EMA</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3053em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord text"><span class="mord">decay</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1383em;vertical-align:-0.247em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8913em;"><span style="top:-2.453em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">EMA</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.247em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">decay</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">×</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.2044em;vertical-align:-0.3053em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.13889em;">W</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-2.453em;margin-left:-0.1389em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">model</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3053em;"><span></span></span></span></span></span></span></span></span></span></span></div><p>其中 <code class="docutils literal notranslate"><span class="pre">W_t^{\text{EMA}}</span></code> 是第 <code class="docutils literal notranslate"><span class="pre">t</span></code> 步的 EMA 参数，<code class="docutils literal notranslate"><span class="pre">W_t^{\text{model}}</span></code> 是第 <code class="docutils literal notranslate"><span class="pre">t</span></code> 步的模型参数，decay 是 EMA 衰减率（默认值：0.999）。</p>
-<p>Here the model <code class="docutils literal notranslate"><span class="pre">model</span></code> can be an arbitrary <a class="reference internal" href="generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a> object. <code class="docutils literal notranslate"><span class="pre">averaged_model</span></code>
-will keep track of the running averages of the parameters of the <code class="docutils literal notranslate"><span class="pre">model</span></code>. To update these
-averages, you should use the <code class="xref py py-func docutils literal notranslate"><span class="pre">update_parameters()</span></code> function after the <code class="docutils literal notranslate"><span class="pre">optimizer.step()</span></code>:</p>
+<p>这里的模型 <code class="docutils literal notranslate"><span class="pre">model</span></code> 可以是任意 <a class="reference internal" href="generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a> 对象。<code class="docutils literal notranslate"><span class="pre">averaged_model</span></code> 会持续跟踪 <code class="docutils literal notranslate"><span class="pre">model</span></code> 的参数平均值。要更新这些平均值，应调用 <code class="xref py py-func docutils literal notranslate"><span class="pre">update_parameters()</span></code>，调用时机是在 <code class="docutils literal notranslate"><span class="pre">optimizer.step()</span></code> 之后：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">averaged_model</span><span class="o">.</span><span class="n">update_parameters</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -7002,8 +6906,7 @@ averages, you should use the <code class="xref py py-func docutils literal notra
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>loader</strong> (<a class="reference internal" href="utils/data.html#torch.utils.data.DataLoader" title="torch.utils.data.DataLoader"><em>torch.utils.data.DataLoader</em></a>) – 用于计算激活状态统计数据的数据集加载器。每个数据批次要么是一个张量，要么是一个列表/元组，其第一个元素是包含数据的张量。</p></li>
 <li><p><strong>model</strong> (<a class="reference internal" href="generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><em>torch.nn.Module</em></a>) – 我们要为其更新 BatchNorm 统计数据的模型。</p></li>
-<li><p><strong>device</strong> (<a class="reference internal" href="tensor_attributes.html#torch.device" title="torch.device"><em>torch.device</em></a><em>, </em><em>可选</em>) – If set, data will be transferred to
-<code class="xref py py-attr docutils literal notranslate"><span class="pre">device</span></code> before being passed into <code class="xref py py-attr docutils literal notranslate"><span class="pre">model</span></code>.</p></li>
+<li><p><strong>device</strong>（<a class="reference internal" href="tensor_attributes.html#torch.device" title="torch.device"><em>torch.device</em></a><em>, </em><em>可选</em>）– 若指定，则先将数据移至 <code class="xref py py-attr docutils literal notranslate"><span class="pre">device</span></code>，再传给 <code class="xref py py-attr docutils literal notranslate"><span class="pre">model</span></code>。</p></li>
 </ul>
 </dd>
 </dl>
@@ -7014,13 +6917,11 @@ averages, you should use the <code class="xref py py-func docutils literal notra
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>The <cite>update_bn</cite> 实用工具假定 <code class="xref py py-attr docutils literal notranslate"><span class="pre">loader</span></code> 中的每个数据批次要么是张量，要么是张量的列表或元组；在后一种情况下，假定应当在该数据批次对应的列表或元组的第一个元素上调用 <code class="xref py py-meth docutils literal notranslate"><span class="pre">model.forward()</span></code>。</p>
+<p><cite>update_bn</cite> 实用工具假定 <code class="xref py py-attr docutils literal notranslate"><span class="pre">loader</span></code> 中的每个数据批次要么是张量，要么是张量的列表或元组；在后一种情况下，假定应当在该数据批次对应的列表或元组的第一个元素上调用 <code class="xref py py-meth docutils literal notranslate"><span class="pre">model.forward()</span></code>。</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p><cite>update_bn</cite> restores the training mode of <code class="xref py py-attr docutils literal notranslate"><span class="pre">model</span></code> and of each
-submodule afterwards. The running statistics of every BatchNorm layer
-are still reset and re-estimated, including layers in eval mode.</p>
+<p><cite>update_bn</cite> 随后会恢复 <code class="xref py py-attr docutils literal notranslate"><span class="pre">model</span></code> 及其各个子模块的训练模式。每个 BatchNorm 层的运行统计量仍会被重置并重新估计，包括处于评估模式的层。</p>
 </div>
 </dd></dl>
 

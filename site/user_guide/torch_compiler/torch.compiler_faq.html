@@ -2357,18 +2357,14 @@ document.write(`
 <li><p>对于 TorchDynamo 捕获的每个 <code class="docutils literal notranslate"><span class="pre">.forward()</span></code> 片段，它会使用 AOTAutograd 生成对应的反向图片段。</p></li>
 <li><p>每对前向和反向图都会被（可选地）进行最小割分区（min-cut partitioned），以保存前向和反向之间的最小状态。</p></li>
 <li><p>前向和反向对会被包装在 <code class="docutils literal notranslate"><span class="pre">autograd.function</span></code> 模块中。</p></li>
-<li><p>User code calling <code class="docutils literal notranslate"><span class="pre">.backward()</span></code> still triggers eager’s autograd engine,
-which runs each <em>编译后的反向</em> graph as if it were one op, also running
-any non-compiled eager ops’ <code class="docutils literal notranslate"><span class="pre">.backward()</span></code> functions.</p></li>
+<li><p>用户代码调用 <code class="docutils literal notranslate"><span class="pre">.backward()</span></code> 时，仍会触发即时执行模式的自动求导引擎。该引擎将每张<em>编译后的反向</em>图当作一个算子来运行，也会运行所有未经编译的即时执行算子的 <code class="docutils literal notranslate"><span class="pre">.backward()</span></code> 函数。</p></li>
 </ol>
 </section>
 <section id="do-you-support-distributed-code">
 <h2>支持分布式代码吗？<a class="headerlink" href="#do-you-support-distributed-code" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 支持 <code class="docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code> (DDP)。对其他分布式训练库的支持正在考虑中。</p>
 <p>在 Dynamo 中运行分布式代码之所以具有挑战性，主要是因为 AOTAutograd 会展开前向和反向传播过程，并为后端提供 2 个图来优化。这对于分布式代码来说是个问题，因为我们理想中希望将通信操作与计算相重叠。Eager 模式下的 PyTorch 以不同的方式在 DDP/FSDP 中实现这一点——使用 autograd 钩子、模块钩子以及对模块状态的修改/变动。在 Dynamo 的常规应用中，由于 AOTAutograd 编译的函数与分发器（dispatcher）钩子交互的方式，本应在反向传播期间某项操作后直接运行的钩子，可能会被延迟到整个反向算子编译区域之后才运行。</p>
-<p>The basic strategy for optimizing DDP with Dynamo is outlined in
-<a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/torch/_dynamo/backends/distributed.py">distributed.py</a>
-where the main idea will be to graph break on <a class="reference external" href="https://pytorch.org/docs/stable/notes/ddp.html#internal-design">DDP 桶边界</a>.</p>
+<p><a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/torch/_dynamo/backends/distributed.py">distributed.py</a> 概述了使用 Dynamo 优化 DDP 的基本策略，主要思路是在 <a class="reference external" href="https://pytorch.org/docs/stable/notes/ddp.html#internal-design">DDP 桶边界</a> 处中断图。</p>
 <p>当 DDP 中的每个节点需要与其他节点同步其权重时，它会将梯度和参数组织到桶（bucket）中，这可以缩短通信时间，并允许节点向其他等待的节点广播其部分梯度。</p>
 <p>分布式代码中的图断开意味着您可以期望 Dynamo 及其后端优化分布式程序的计算开销，但无法优化其通信开销。如果缩小后的图尺寸使得编译器失去了融合（fusion）的机会，那么图断开可能会干扰编译加速。然而，随着图尺寸的增加，收益会递减，因为目前大多数计算优化都是局部融合。因此在实践中，这种方法可能已经足够了。</p>
 </section>
@@ -2376,8 +2372,7 @@ where the main idea will be to graph break on <a class="reference external" href
 <h2>我还需要导出整图吗？<a class="headerlink" href="#do-i-still-need-to-export-whole-graphs" title="Link to this heading">#</a></h2>
 <p>对于绝大多数模型来说，您可能不需要，可以直接按原样使用 <code class="docutils literal notranslate"><span class="pre">torch.compile()</span></code>。但在少数情况下，必须使用完整的图，您可以通过简单运行 <code class="docutils literal notranslate"><span class="pre">torch.compile(...,</span> <span class="pre">fullgraph=True)</span></code> 来确保获得完整的图。这些情况包括</p>
 <ul class="simple">
-<li><p>Large scale training runs, such as $250K+ that require pipeline parallelism
-and other advanced sharding strategies.</p></li>
+<li><p>大规模训练任务，例如成本达 $250K+、需要流水线并行和其他高级分片策略的任务。</p></li>
 <li><p>推理优化器（如 <a class="reference external" href="https://github.com/pytorch/TensorRT">TensorRT</a> 或 <a class="reference external" href="https://github.com/facebookincubator/AITemplate">AITemplate</a>），它们依赖于比训练优化器更激进的融合。</p></li>
 <li><p>移动端训练或推理。</p></li>
 </ul>
@@ -2395,32 +2390,9 @@ and other advanced sharding strategies.</p></li>
 <section id="why-is-compilation-slow">
 <h2>为什么编译这么慢？<a class="headerlink" href="#why-is-compilation-slow" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>Dynamo 编译</strong>– TorchDynamo has a builtin stats function for
-collecting and displaying the time spent in each compilation phase.
-These stats can be accessed by calling <code class="docutils literal notranslate"><span class="pre">torch._dynamo.utils.compile_times()</span></code>
-after executing <code class="docutils literal notranslate"><span class="pre">torch._dynamo</span></code>. By default, this returns a string
-representation of the compile times spent in each TorchDynamo function by name.</p></li>
-<li><p><strong>Inductor 编译</strong>– TorchInductor has a builtin stats and trace function
-for displaying time spent in each compilation phase, output code, output
-graph visualization and IR dump. <code class="docutils literal notranslate"><span class="pre">env</span> <span class="pre">TORCH_COMPILE_DEBUG=1</span> <span class="pre">python</span> <span class="pre">repro.py</span></code>.
-This is a debugging tool designed to make it easier to debug/understand the
-internals of TorchInductor with an output that will look something like
-<a class="reference external" href="https://gist.github.com/jansel/f4af078791ad681a0d4094adeb844396">这里</a>
-Each file in that debug trace can be enabled/disabled via
-<code class="docutils literal notranslate"><span class="pre">torch._inductor.config.trace.*</span></code>. The profile and the diagram are both
-disabled by default since they are expensive to generate. See the
-<a class="reference external" href="https://gist.github.com/jansel/f4af078791ad681a0d4094adeb844396">示例调试目录输出</a>
-for more examples.</p></li>
-<li><p><strong>过度重编译</strong>
-When TorchDynamo compiles a function (or part of one), it makes certain
-assumptions about locals and globals in order to allow compiler
-optimizations, and expresses these assumptions as guards that check
-particular values at runtime. If any of these guards fail, Dynamo will
-recompile that function (or part) up to
-<code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.recompile_limit</span></code> times. If your program is
-hitting the cache limit, you will first need to determine which guard is
-failing and what part of your program is triggering it. The
-Use <code class="docutils literal notranslate"><span class="pre">TORCH_TRACE/tlparse</span></code> or <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS=recompiles</span></code> to trace the root of the issue, check <a class="reference internal" href="torch.compiler_troubleshooting.html#torch-compiler-troubleshooting"><span class="std std-ref">torch.compile 故障排除</span></a> for more details.</p></li>
+<li><p><strong>Dynamo 编译</strong> – TorchDynamo 内置了统计功能，用于收集并显示每个编译阶段的耗时。可以调用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.utils.compile_times()</span></code> 访问这些统计信息，调用前应先执行 <code class="docutils literal notranslate"><span class="pre">torch._dynamo</span></code>。默认情况下，返回的字符串按名称列出各个 TorchDynamo 函数在编译期间的耗时。</p></li>
+<li><p><strong>Inductor 编译</strong> – TorchInductor 内置了统计和跟踪功能，用于显示每个编译阶段的耗时、输出代码、输出图的可视化结果和 IR 转储。<code class="docutils literal notranslate"><span class="pre">env</span> <span class="pre">TORCH_COMPILE_DEBUG=1</span> <span class="pre">python</span> <span class="pre">repro.py</span></code>。这是一种调试工具，旨在让您更轻松地调试和理解 TorchInductor 的内部机制，其输出类似于<a class="reference external" href="https://gist.github.com/jansel/f4af078791ad681a0d4094adeb844396">这里</a>所示的内容。可以通过 <code class="docutils literal notranslate"><span class="pre">torch._inductor.config.trace.*</span></code> 分别启用或禁用该调试跟踪中的每个文件。由于生成性能分析报告和图表的开销较大，默认情况下两者均禁用。更多示例请参阅<a class="reference external" href="https://gist.github.com/jansel/f4af078791ad681a0d4094adeb844396">示例调试目录输出</a>。</p></li>
+<li><p><strong>过度重编译</strong>。TorchDynamo 编译函数（或其一部分）时，会对局部变量和全局变量作出某些假设，以便编译器进行优化，并将这些假设表示为在运行时检查特定值的守卫。如果其中任何守卫检查失败，Dynamo 就会重新编译该函数（或相应部分），最多重新编译 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.recompile_limit</span></code> 次。如果程序达到了缓存上限，首先需要确定哪个守卫检查失败，以及程序的哪个部分触发了它。请使用 <code class="docutils literal notranslate"><span class="pre">TORCH_TRACE/tlparse</span></code> 或 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS=recompiles</span></code> 追查问题根源，详情请参阅 <a class="reference internal" href="torch.compiler_troubleshooting.html#torch-compiler-troubleshooting"><span class="std std-ref">torch.compile 故障排除</span></a>。</p></li>
 </ul>
 </section>
 <section id="why-are-you-recompiling-in-production">
@@ -2505,17 +2477,8 @@ Use <code class="docutils literal notranslate"><span class="pre">TORCH_TRACE/tlp
 </section>
 <section id="why-didnt-my-code-recompile-when-i-changed-it">
 <h3>为什么我修改了代码，它却没有重新编译？<a class="headerlink" href="#why-didnt-my-code-recompile-when-i-changed-it" title="Link to this heading">#</a></h3>
-<p>By default, <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> uses automatic dynamic shapes (<code class="docutils literal notranslate"><span class="pre">dynamic=None</span></code>).
-The initial compilation assumes static input shapes. If an input shape change
-triggers recompilation, <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> attempts to make the changed dimensions
-dynamic so that subsequent shape changes can reuse the compiled graph. Guards
-or operations that require specialization can still cause recompilation; there
-is no factor-of-two restriction on supported shape changes.</p>
-<p>This is useful for varying image sizes, sequence lengths, or batch sizes. See
-<a class="reference internal" href="torch.compiler_dynamic_shapes.html#dynamic-shapes"><span class="std std-ref">Dynamic Shapes</span></a> for details and <a class="reference internal" href="torch.compiler_dynamic_shapes.html#enable-dynamic-behavior"><span class="std std-ref">Enabling Dynamic Behavior</span></a> for explicit
-control options. Prefer marking specific dimensions as dynamic when needed;
-<code class="docutils literal notranslate"><span class="pre">torch.compile(dynamic=True)</span></code> attempts to make all sizes dynamic and is not
-recommended as a general performance optimization.</p>
+<p>默认情况下，<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 使用自动动态形状（<code class="docutils literal notranslate"><span class="pre">dynamic=None</span></code>）。首次编译时假设输入形状是静态的。如果输入形状变化触发了重新编译，<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 会尝试将发生变化的维度设为动态，使后续形状变化时仍能复用编译后的图。守卫或需要特化的操作仍可能导致重新编译；支持的形状变化没有两倍这一限制。</p>
+<p>这适用于图像大小、序列长度或批次大小不固定的情况。详情请参阅<a class="reference internal" href="torch.compiler_dynamic_shapes.html#dynamic-shapes"><span class="std std-ref">动态形状</span></a>，显式控制选项请参阅<a class="reference internal" href="torch.compiler_dynamic_shapes.html#enable-dynamic-behavior"><span class="std std-ref">启用动态行为</span></a>。建议按需将特定维度标记为动态；<code class="docutils literal notranslate"><span class="pre">torch.compile(dynamic=True)</span></code> 会尝试将所有大小设为动态，不建议将其当作通用的性能优化手段。</p>
 <p>总的来说，TorchDynamo 会极力避免不必要的重新编译，例如，如果 TorchDynamo 发现了 3 个图，而您的更改仅修改了其中一个图，那么就只有这一个图会进行重新编译。因此，另一个避免由于编译时间过长而导致速度慢的技巧是先编译一次以进行模型预热，之后的再次编译速度会快得多。冷启动编译时间仍然是我们重点关注的指标之一。</p>
 </section>
 </section>
@@ -2526,28 +2489,16 @@ recommended as a general performance optimization.</p>
 </section>
 <section id="why-am-i-getting-ooms">
 <h2>为什么会出现 OOM？<a class="headerlink" href="#why-am-i-getting-ooms" title="Link to this heading">#</a></h2>
-<p>If you encounter an out-of-memory (OOM) error only with <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>,
-compare with eager execution and try the following to help isolate the cause:</p>
+<p>如果仅在使用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 时遇到内存不足（OOM）错误，请与即时执行模式进行比较，并尝试以下方法以帮助查明原因：</p>
 <ol class="arabic simple">
-<li><p>If CUDA graphs are enabled (for example, with <code class="docutils literal notranslate"><span class="pre">mode="reduce-overhead"</span></code>),
-try disabling them with <code class="docutils literal notranslate"><span class="pre">torch._inductor.config.triton.cudagraphs</span> <span class="pre">=</span> <span class="pre">False</span></code>
-before compiling. CUDA graphs can increase memory usage by retaining memory
-in a separate pool and recording graphs for different input shapes.</p></li>
-<li><p>If you suspect dynamic-shape compilation is involved, compare with
-<code class="docutils literal notranslate"><span class="pre">torch.compile(model,</span> <span class="pre">dynamic=False)</span></code> to disable automatic dynamic shapes.
-This is a diagnostic experiment, not a general OOM mitigation: changing
-input sizes can cause additional recompilations, and disabling automatic
-dynamic shapes does not necessarily reduce memory usage. See
-<a class="reference internal" href="torch.compiler_dynamic_shapes.html#dynamic-shapes"><span class="std std-ref">Dynamic Shapes</span></a> for details.</p></li>
+<li><p>如果启用了 CUDA 图（例如使用 <code class="docutils literal notranslate"><span class="pre">mode="reduce-overhead"</span></code>），请尝试在编译前通过 <code class="docutils literal notranslate"><span class="pre">torch._inductor.config.triton.cudagraphs</span> <span class="pre">=</span> <span class="pre">False</span></code> 将其禁用。CUDA 图会在单独的池中保留内存，并针对不同的输入形状记录图，因此可能增加内存占用。</p></li>
+<li><p>如果怀疑问题与动态形状编译有关，请用 <code class="docutils literal notranslate"><span class="pre">torch.compile(model,</span> <span class="pre">dynamic=False)</span></code> 禁用自动动态形状后进行对比。这是一项诊断实验，并非常规的 OOM 缓解措施：改变输入大小可能引发额外的重新编译，而禁用自动动态形状也不一定会减少内存占用。详情请参阅<a class="reference internal" href="torch.compiler_dynamic_shapes.html#dynamic-shapes"><span class="std std-ref">动态形状</span></a>。</p></li>
 </ol>
-<p>If the OOM persists, open an issue on GitHub with a minimal reproducer and
-include whether it occurs during compilation or execution. See
-<a class="reference internal" href="torch.compiler_troubleshooting.html#torch-compiler-troubleshooting"><span class="std std-ref">torch.compile 故障排除</span></a> for more debugging guidance.</p>
+<p>如果仍出现 OOM，请在 GitHub 上提交问题，附上最小复现示例，并说明问题发生在编译期间还是执行期间。更多调试指导请参阅 <a class="reference internal" href="torch.compiler_troubleshooting.html#torch-compiler-troubleshooting"><span class="std std-ref">torch.compile 故障排除</span></a>。</p>
 </section>
 <section id="does-torch-func-work-with-torch-compile-for-grad-and-vmap-transforms">
 <h2><code class="docutils literal notranslate"><span class="pre">torch.func</span></code> 是否与 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 兼容（用于 <code class="docutils literal notranslate"><span class="pre">grad</span></code> 和 <code class="docutils literal notranslate"><span class="pre">vmap</span></code> 变换）？<a class="headerlink" href="#does-torch-func-work-with-torch-compile-for-grad-and-vmap-transforms" title="Link to this heading">#</a></h2>
-<p>Applying a <code class="docutils literal notranslate"><span class="pre">torch.func</span></code> transform to a function that uses <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>
-does work:</p>
+<p>将 <code class="docutils literal notranslate"><span class="pre">torch.func</span></code> 变换应用于使用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的函数确实可行：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="nd">@torch</span><span class="o">.</span><span class="n">compile</span>
@@ -2562,10 +2513,10 @@ does work:</p>
 </pre></div>
 </div>
 <section id="calling-torch-func-transform-inside-of-a-function-handled-with-torch-compile">
-<h3>Calling <code class="docutils literal notranslate"><span class="pre">torch.func</span></code> transform inside of a function handled with <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code><a class="headerlink" href="#calling-torch-func-transform-inside-of-a-function-handled-with-torch-compile" title="Link to this heading">#</a></h3>
+<h3>调用 <code class="docutils literal notranslate"><span class="pre">torch.func</span></code> 变换（在由 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 处理的函数内部）<a class="headerlink" href="#calling-torch-func-transform-inside-of-a-function-handled-with-torch-compile" title="Link to this heading">#</a></h3>
 </section>
 <section id="compiling-torch-func-grad-with-torch-compile">
-<h3>Compiling <code class="docutils literal notranslate"><span class="pre">torch.func.grad</span></code> with <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code><a class="headerlink" href="#compiling-torch-func-grad-with-torch-compile" title="Link to this heading">#</a></h3>
+<h3>编译 <code class="docutils literal notranslate"><span class="pre">torch.func.grad</span></code>（使用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>）<a class="headerlink" href="#compiling-torch-func-grad-with-torch-compile" title="Link to this heading">#</a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">wrapper_fn</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
@@ -2577,7 +2528,7 @@ does work:</p>
 </div>
 </section>
 <section id="compiling-torch-vmap-with-torch-compile">
-<h3>Compiling <code class="docutils literal notranslate"><span class="pre">torch.vmap</span></code> with <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code><a class="headerlink" href="#compiling-torch-vmap-with-torch-compile" title="Link to this heading">#</a></h3>
+<h3>编译 <code class="docutils literal notranslate"><span class="pre">torch.vmap</span></code>（使用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>）<a class="headerlink" href="#compiling-torch-vmap-with-torch-compile" title="Link to this heading">#</a></h3>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">my_fn</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
@@ -2619,10 +2570,7 @@ does work:</p>
 <p><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 内部的 NumPy 遵循 NumPy 2.0 预发布版。</p>
 <p>通常，<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 能够追踪大部分 NumPy 结构，如果不能，它会回退到 eager 并让 NumPy 来执行该段代码。即便如此，在少数几个特性上，<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的语义与 NumPy 的语义稍有偏离</p>
 <ul class="simple">
-<li><p>NumPy scalars: We model them as 0-D arrays. That is, <code class="docutils literal notranslate"><span class="pre">np.float32(3)</span></code> returns
-a 0-D array under <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>. To avoid a graph break, it is best to use this 0-D
-array. If this breaks your code, you can workaround this by casting the NumPy scalar
-to the relevant Python scalar type <code class="docutils literal notranslate"><span class="pre">bool/int/float</span></code>.</p></li>
+<li><p>NumPy 标量：我们将其建模为 0 维数组。也就是说，<code class="docutils literal notranslate"><span class="pre">np.float32(3)</span></code> 返回的是 0 维数组（在使用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 时）。为避免图中断，最好使用这个 0 维数组。如果这样会导致代码出错，可以将 NumPy 标量转换为相应的 Python 标量类型 <code class="docutils literal notranslate"><span class="pre">bool/int/float</span></code> 来绕过问题。</p></li>
 <li><p>负步长（Negative strides）：<code class="docutils literal notranslate"><span class="pre">np.flip</span></code> 和负步长切片会返回一个副本。</p></li>
 <li><p>类型提升：NumPy 的类型提升将在 NumPy 2.0 中发生变化。新规则在 <a class="reference external" href="https://numpy.org/neps/nep-0050-scalar-promotion.html">NEP 50</a> 中进行了描述。<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 实现了 NEP 50，而不是当前即将废弃的规则。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">{tril,triu}_indices_from/{tril,triu}_indices</span></code> 返回的是数组，而不是数组的元组。</p></li>
@@ -2690,12 +2638,7 @@ to the relevant Python scalar type <code class="docutils literal notranslate"><s
 <span class="k">assert</span> <span class="n">Z</span><span class="o">.</span><span class="n">device</span><span class="o">.</span><span class="n">type</span> <span class="o">==</span> <span class="s2">"cuda"</span>
 </pre></div>
 </div>
-<p>Here, we explicitly create the tensors in CUDA memory, and pass them to the
-function, which performs all the computations on the CUDA device.
-<code class="docutils literal notranslate"><span class="pre">wrap_numpy</span></code> is in charge of marking any <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code> input as an input
-with <code class="docutils literal notranslate"><span class="pre">np.ndarray</span></code> semantics at a <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> level. Marking tensors
-inside the compiler is a very cheap operation, so no data copy or data movement
-happens during runtime.</p>
+<p>在这里，我们显式地在 CUDA 内存中创建张量并将它们传给函数，所有计算都由该函数在 CUDA 设备上执行。<code class="docutils literal notranslate"><span class="pre">wrap_numpy</span></code> 负责将所有 <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code> 输入标记为具有 <code class="docutils literal notranslate"><span class="pre">np.ndarray</span></code> 语义的输入，这一标记发生在 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 层面。在编译器内部标记张量的开销很小，因此运行时不会复制或移动任何数据。</p>
 <p>使用此装饰器，我们还可以对 NumPy 代码进行微分！</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nd">@torch</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">fullgraph</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="nd">@torch</span><span class="o">.</span><span class="n">compiler</span><span class="o">.</span><span class="n">wrap_numpy</span>
@@ -2733,48 +2676,24 @@ happens during runtime.</p>
 </section>
 <section id="how-do-i-debug-numpy-code-under-torch-compile">
 <h3>我该如何调试 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 下的 NumPy 代码？<a class="headerlink" href="#how-do-i-debug-numpy-code-under-torch-compile" title="Link to this heading">#</a></h3>
-<p>Debugging JIT compiled code is challenging, given the complexity of modern
-compilers and the daunting errors that they raise.
-<a class="reference internal" href="torch.compiler_troubleshooting.html#torch-compiler-troubleshooting"><span class="std std-ref">torch.compile 故障排除文档</span></a>
-contains a few tips and tricks on how to tackle this task.</p>
+<p>现代编译器十分复杂，报错信息也常令人望而却步，所以调试 JIT 编译的代码颇具挑战。<a class="reference internal" href="torch.compiler_troubleshooting.html#torch-compiler-troubleshooting"><span class="std std-ref">torch.compile 故障排除文档</span></a>提供了一些应对这项任务的技巧和窍门。</p>
 <p>如果上述方法不足以精准定位问题来源，我们还可以使用一些 NumPy 特有的工具。我们可以通过禁用追踪 NumPy 函数来判断 Bug 是否完全存在于 PyTorch 代码中</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch._dynamo</span><span class="w"> </span><span class="kn">import</span> <span class="n">config</span>
 <span class="n">config</span><span class="o">.</span><span class="n">trace_numpy</span> <span class="o">=</span> <span class="kc">False</span>
 </pre></div>
 </div>
-<p>If the bug lies in the traced NumPy code, we can execute the NumPy code eagerly (without <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>)
-using PyTorch as a backend by importing <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">torch._numpy</span> <span class="pre">as</span> <span class="pre">np</span></code>.
-This should just be used for <strong>调试目的</strong> and is in no way a
-replacement for the PyTorch API, as it is <strong>性能要差得多</strong> and, as a
-private API, <strong>可能会在不另行通知的情况下发生更改</strong>. At any rate, <code class="docutils literal notranslate"><span class="pre">torch._numpy</span></code> is a
-Python implementation of NumPy in terms of PyTorch and it is used internally by <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> to
-transform NumPy code into PyTorch code. It is rather easy to read and modify,
-so if you find any bug in it feel free to submit a PR fixing it or simply open
-an issue.</p>
-<p>If the program does work when importing <code class="docutils literal notranslate"><span class="pre">torch._numpy</span> <span class="pre">as</span> <span class="pre">np</span></code>, chances are
-that the bug is in TorchDynamo. If this is the case, please feel free to open an issue
-with a <a class="reference internal" href="torch.compiler_troubleshooting.html#torch-compiler-troubleshooting"><span class="std std-ref">最小可复现示例</span></a>.</p>
+<p>如果缺陷出在所跟踪的 NumPy 代码中，可以在即时执行模式下（不使用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>）运行 NumPy 代码，通过 <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">torch._numpy</span> <span class="pre">as</span> <span class="pre">np</span></code> 导入相应模块，以 PyTorch 作为后端。这种做法只应用于<strong>调试目的</strong>，绝不能替代 PyTorch API，因为它<strong>性能要差得多</strong>，而且作为私有 API，<strong>可能会在不另行通知的情况下发生更改</strong>。无论如何，<code class="docutils literal notranslate"><span class="pre">torch._numpy</span></code> 是基于 PyTorch 的 NumPy 的 Python 实现，<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 在内部使用它将 NumPy 代码转换为 PyTorch 代码。其代码很容易阅读和修改，如果您发现任何缺陷，欢迎提交 PR 修复，或直接提交问题。</p>
+<p>如果导入 <code class="docutils literal notranslate"><span class="pre">torch._numpy</span> <span class="pre">as</span> <span class="pre">np</span></code> 后程序能正常工作，那么缺陷很可能出在 TorchDynamo 中。此时，欢迎提交问题，并附上<a class="reference internal" href="torch.compiler_troubleshooting.html#torch-compiler-troubleshooting"><span class="std std-ref">最小可复现示例</span></a>。</p>
 </section>
 <section id="i-torch-compile-some-numpy-code-and-i-did-not-see-any-speed-up">
 <h3>我用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 编译了一些 NumPy 代码，但没有看到任何加速。<a class="headerlink" href="#i-torch-compile-some-numpy-code-and-i-did-not-see-any-speed-up" title="Link to this heading">#</a></h3>
-<p>The best place to start is the
-<a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_faq.html#why-am-i-not-seeing-speedups">这篇包含如何调试此类 torch.compile 问题的一般性建议的教程</a>.</p>
-<p>Some graph breaks may happen because of the use of unsupported features. See
-<a class="reference internal" href="#nonsupported-numpy-feats"><span class="std std-ref">torch.compile 支持哪些 NumPy 特性？</span></a>. More generally, it is useful to keep in mind
-that some widely used NumPy features do not play well with compilers. For
-example, in-place modifications make reasoning difficult within the compiler and
-often yield worse performance than their out-of-place counterparts.As such, it is best to avoid
-them. Same goes for the use of the <code class="docutils literal notranslate"><span class="pre">out=</span></code> parameter. Instead, prefer
-out-of-place ops and let <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> optimize the memory use. Same goes
-for data-dependent ops like masked indexing through boolean masks, or
-data-dependent control flow like <code class="docutils literal notranslate"><span class="pre">if</span></code> or <code class="docutils literal notranslate"><span class="pre">while</span></code> constructions.</p>
+<p>最好从<a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_faq.html#why-am-i-not-seeing-speedups">这篇包含如何调试此类 torch.compile 问题的一般性建议的教程</a>入手。</p>
+<p>使用不受支持的特性可能导致某些图中断。请参阅《<a class="reference internal" href="#nonsupported-numpy-feats"><span class="std std-ref">torch.compile 支持哪些 NumPy 特性？</span></a>》。更一般地说，需要记住一些广泛使用的 NumPy 特性与编译器配合得并不好。例如，原地修改会使编译器内部的推理变得困难，性能也往往不及相应的非原地操作。因此，最好避免原地修改。使用 <code class="docutils literal notranslate"><span class="pre">out=</span></code> 参数也是如此。建议优先使用非原地操作，让 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 优化内存使用。对于通过布尔掩码进行掩码索引等依赖数据的操作，以及 <code class="docutils literal notranslate"><span class="pre">if</span></code> 或 <code class="docutils literal notranslate"><span class="pre">while</span></code> 结构等依赖数据的控制流，同样如此。</p>
 </section>
 </section>
 <section id="which-api-to-use-for-fine-grain-tracing">
-<h2>微调追踪（Fine-grain tracing）该使用哪个 API？<a class="headerlink" href="#which-api-to-use-for-fine-grain-tracing" title="Link to this heading">#</a></h2>
-<p>In some cases, you might need to exclude small parts of your code from the
-torch.compile compilations. This section provides some of the answers and
-you can find more information in <a class="reference internal" href="torch.compiler_fine_grain_apis.html#torchdynamo-fine-grain-tracing"><span class="std std-ref">用于微调追踪的 TorchDynamo API</span></a>.</p>
+<h2>细粒度追踪该使用哪个 API？<a class="headerlink" href="#which-api-to-use-for-fine-grain-tracing" title="Link to this heading">#</a></h2>
+<p>在某些情况下，您可能需要将少量代码排除在 torch.compile 的编译范围之外。本节提供了部分解答，更多信息请参阅<a class="reference internal" href="torch.compiler_fine_grain_apis.html#torchdynamo-fine-grain-tracing"><span class="std std-ref">用于细粒度跟踪的 TorchDynamo API</span></a>。</p>
 <section id="how-do-i-graph-break-on-a-function">
 <h3>如何在一个函数上进行图断开（graph break）？<a class="headerlink" href="#how-do-i-graph-break-on-a-function" title="Link to this heading">#</a></h3>
 <p>仅在函数上进行图断开不足以充分表达您希望 PyTorch 执行的操作。您需要更加明确您的具体用例。以下是一些您可能希望考虑的最常见用例：</p>
@@ -2803,9 +2722,7 @@ you can find more information in <a class="reference internal" href="torch.compi
 <figure class="align-default">
 <img alt="diagram of torch.compile + disable(a_fn, recursive=False)" src="../../_images/call_stack_diagram.png">
 </figure>
-<p>In this case, you can use <code class="docutils literal notranslate"><span class="pre">torch._dynamo.disable(recursive=False)</span></code>.
-In previous versions, this functionality was provided by <code class="docutils literal notranslate"><span class="pre">torch._dynamo.skip</span></code>.
-This is now supported by the <code class="docutils literal notranslate"><span class="pre">recursive</span></code> flag inside <code class="docutils literal notranslate"><span class="pre">torch._dynamo.disable</span></code>.</p>
+<p>这种情况下可以使用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.disable(recursive=False)</span></code>。早期版本由 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.skip</span></code> 提供这项功能。现在则通过 <code class="docutils literal notranslate"><span class="pre">recursive</span></code> 标志提供支持，该标志位于 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.disable</span></code> 中。</p>
 </section>
 </section>
 </section>

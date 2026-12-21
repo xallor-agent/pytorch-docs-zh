@@ -2390,7 +2390,7 @@ document.write(`
 <p>参数 <code class="xref py py-attr docutils literal notranslate"><span class="pre">padding</span></code>、<code class="xref py py-attr docutils literal notranslate"><span class="pre">stride</span></code> 和 <code class="xref py py-attr docutils literal notranslate"><span class="pre">dilation</span></code> 指定了如何提取滑动块。</p>
 <ul class="simple">
 <li><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">stride</span></code> 控制滑动块的步幅。</p></li>
-<li><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">padding</span></code> 控制在重塑之前，每个维度上的 <code class="xref py py-attr docutils literal notranslate"><span class="pre">padding</span></code> 个点两侧的隐式零填充量。</p></li>
+<li><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">padding</span></code> 控制重塑形状之前的隐式零填充量，即在每个维度的两侧各隐式填充 <code class="xref py py-attr docutils literal notranslate"><span class="pre">padding</span></code> 个零。</p></li>
 <li><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">dilation</span></code> 控制卷积核各点之间的间距，这种做法也称为 à trous 算法。其作用较难用文字描述，可通过此<a class="reference external" href="https://github.com/vdumoulin/conv_arithmetic/blob/master/README.md">链接</a>直观了解 <code class="xref py py-attr docutils literal notranslate"><span class="pre">dilation</span></code> 的效果。</p></li>
 </ul>
 <dl class="field-list simple">
@@ -2409,7 +2409,7 @@ document.write(`
 </ul>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p><a class="reference internal" href="torch.nn.Fold.html#torch.nn.Fold" title="torch.nn.Fold"><code class="xref py py-class docutils literal notranslate"><span class="pre">Fold</span></code></a> 通过对所有包含该位置的分块中的所有数值进行累加，来计算结果大张量中的每个组合值。<a class="reference internal" href="torch.nn.Unfold.html#torch.nn.Unfold" title="torch.nn.Unfold"><code class="xref py py-class docutils literal notranslate"><span class="pre">Unfold</span></code></a> 通过从大张量中复制来提取局部块中的数值。因此，如果分块重叠，它们彼此互不为逆操作。</p>
+<p><a class="reference internal" href="torch.nn.Fold.html#torch.nn.Fold" title="torch.nn.Fold"><code class="xref py py-class docutils literal notranslate"><span class="pre">Fold</span></code></a> 将所有覆盖同一位置的块在该位置的值相加，得到结果大张量中该位置的值。<a class="reference internal" href="torch.nn.Unfold.html#torch.nn.Unfold" title="torch.nn.Unfold"><code class="xref py py-class docutils literal notranslate"><span class="pre">Unfold</span></code></a> 则通过从大张量中复制数值来提取局部块。因此，如果块有重叠，这两种操作就不互为逆运算。</p>
 <p>一般而言，折叠（folding）和展开（unfolding）操作的关系如下。考虑使用相同参数创建的 <a class="reference internal" href="torch.nn.Fold.html#torch.nn.Fold" title="torch.nn.Fold"><code class="xref py py-class docutils literal notranslate"><span class="pre">Fold</span></code></a> 和 <a class="reference internal" href="torch.nn.Unfold.html#torch.nn.Unfold" title="torch.nn.Unfold"><code class="xref py py-class docutils literal notranslate"><span class="pre">Unfold</span></code></a> 实例：</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">fold_params</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">kernel_size</span><span class="o">=...</span><span class="p">,</span> <span class="n">dilation</span><span class="o">=...</span><span class="p">,</span> <span class="n">padding</span><span class="o">=...</span><span class="p">,</span> <span class="n">stride</span><span class="o">=...</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">fold</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Fold</span><span class="p">(</span><span class="n">output_size</span><span class="o">=...</span><span class="p">,</span> <span class="o">**</span><span class="n">fold_params</span><span class="p">)</span>
@@ -2425,7 +2425,7 @@ document.write(`
 <span class="gp">&gt;&gt;&gt; </span><span class="n">divisor</span> <span class="o">=</span> <span class="n">fold</span><span class="p">(</span><span class="n">unfold</span><span class="p">(</span><span class="n">input_ones</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>当 <code class="docutils literal notranslate"><span class="pre">divisor</span></code> 张量不包含零元素时，则 <code class="docutils literal notranslate"><span class="pre">fold</span></code> 和 <code class="docutils literal notranslate"><span class="pre">unfold</span></code> 操作是彼此的逆运算（ up to constant divisor）。</p>
+<p>当 <code class="docutils literal notranslate"><span class="pre">divisor</span></code> 张量不含零元素时，<code class="docutils literal notranslate"><span class="pre">fold</span></code> 和 <code class="docutils literal notranslate"><span class="pre">unfold</span></code> 两种操作互为逆运算（相差一个固定的除数因子）。</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>

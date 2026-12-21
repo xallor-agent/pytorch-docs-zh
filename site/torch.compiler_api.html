@@ -2376,7 +2376,7 @@ document.write(`
 <td><p>此函数提供一个装饰器，用于禁用对函数的编译。</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.compiler.set_default_backend"></p><p id="torch.compiler.set_default_backend"></p><a class="reference internal" href="generated/torch.compiler.set_default_backend.html#torch.compiler.set_default_backend" title="torch.compiler.set_default_backend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_default_backend</span></code></a></td>
-<td><p>Set the default backend for <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> when no <code class="docutils literal notranslate"><span class="pre">backend</span></code> argument is specified.</p></td>
+<td><p>设置 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 在未指定 <code class="docutils literal notranslate"><span class="pre">backend</span></code> 参数时使用的默认后端。</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.compiler.get_default_backend"></p><p id="torch.compiler.get_default_backend"></p><a class="reference internal" href="generated/torch.compiler.get_default_backend.html#torch.compiler.get_default_backend" title="torch.compiler.get_default_backend"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_default_backend</span></code></a></td>
 <td><p>返回 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 当前的默认后端。</p></td>
@@ -2385,7 +2385,7 @@ document.write(`
 <td><p>设置编译器的当前姿态（stance）。</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.compiler.set_enable_guard_collectives"></p><p id="torch.compiler.set_enable_guard_collectives"></p><a class="reference internal" href="generated/torch.compiler.set_enable_guard_collectives.html#torch.compiler.set_enable_guard_collectives" title="torch.compiler.set_enable_guard_collectives"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_enable_guard_collectives</span></code></a></td>
-<td><p>Enables use of collectives <em>期间</em> guard evaluation to synchronize behavior across ranks.</p></td>
+<td><p>允许在守卫条件求值<em>期间</em>使用集合通信，使各个 rank 的行为保持同步。</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.compiler.cudagraph_mark_step_begin"></p><p id="torch.compiler.cudagraph_mark_step_begin"></p><a class="reference internal" href="generated/torch.compiler.cudagraph_mark_step_begin.html#torch.compiler.cudagraph_mark_step_begin" title="torch.compiler.cudagraph_mark_step_begin"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cudagraph_mark_step_begin</span></code></a></td>
 <td><p>指示新一轮推理或训练迭代即将开始。</p></td>
@@ -2442,14 +2442,9 @@ document.write(`
 <span id="torch-compiler-precompile"></span><h2>torch.compiler.precompile<a class="headerlink" href="#module-torch.compiler.precompile" title="Link to this heading">#</a></h2>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p><code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile</span></code> and everything reached through it is a prototype API.
-Signatures, error types and the artifact format may change between releases without a
-deprecation cycle.</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile</span></code> 及通过它访问的所有 API 均处于原型阶段。不同版本之间的签名、错误类型和产物格式可能有所变化，且不经过弃用周期。</p>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile</span></code> captures a whole computation – <code class="docutils literal notranslate"><span class="pre">fn(model,</span> <span class="pre">x)</span></code>, with the
-model(s) passed as arguments – ahead of time from the caller’s own calls, and lowers it to
-a self-contained Python source artifact plus an acceleration cache that a fresh process
-reloads. No weights are baked in, so the model is passed again at runtime:</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile</span></code> 会根据调用者实际发起的调用，提前捕获整个计算过程，即 <code class="docutils literal notranslate"><span class="pre">fn(model,</span> <span class="pre">x)</span></code>（一个或多个模型作为参数传入），并将其转换为自包含的 Python 源码文件以及加速缓存，供新进程重新加载。产物中不包含权重，因此运行时需要再次传入模型：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># step is a module-level function: def step(model, x): return model(x)</span>
 <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">compiler</span><span class="o">.</span><span class="n">precompile</span><span class="o">.</span><span class="n">capture</span><span class="p">(</span>
     <span class="n">step</span><span class="p">,</span> <span class="n">artifact_path</span><span class="o">=</span><span class="s2">"m.py"</span><span class="p">,</span> <span class="n">cache_path</span><span class="o">=</span><span class="s2">"m.cache"</span>
@@ -2461,73 +2456,47 @@ reloads. No weights are baked in, so the model is passed again at runtime:</p>
 <span class="n">y</span> <span class="o">=</span> <span class="n">f</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">x1</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The default <code class="docutils literal notranslate"><span class="pre">DynamoTracer</span></code> records every frame Dynamo compiles while your calls run and
-the artifact dispatches among them by their guards; <code class="docutils literal notranslate"><span class="pre">MakeFxTracer</span></code> is a single non-strict
-trace under the contract of Note [precompile programming model] in <code class="docutils literal notranslate"><span class="pre">torch/_precompile.py</span></code>.
-<code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile</span></code> is distinct from <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.caching_precompile</span></code>
-(a <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> caching mode).</p>
+<p>默认使用的 <code class="docutils literal notranslate"><span class="pre">DynamoTracer</span></code> 会记录执行调用期间 Dynamo 编译的每个帧，产物根据各帧的守卫条件进行分派。<code class="docutils literal notranslate"><span class="pre">MakeFxTracer</span></code> 则进行一次非严格跟踪，遵循 <code class="docutils literal notranslate"><span class="pre">torch/_precompile.py</span></code> 中 Note [precompile programming model] 规定的约定。<code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile</span></code> 不同于 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.caching_precompile</span></code>（后者是 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的一种缓存模式）。</p>
 <section id="coverage-the-capture-gates-and-serve-time-misses">
-<h3>Coverage, the capture gates, and serve-time misses<a class="headerlink" href="#coverage-the-capture-gates-and-serve-time-misses" title="Link to this heading">#</a></h3>
-<p>A <code class="docutils literal notranslate"><span class="pre">DynamoTracer</span></code> capture records only what your calls executed: a branch, a shape or a
-configuration no call reached is absent from the artifact. A dimension the capture saw at
-one size compiles static, so feed at least two sizes of any dimension that varies in
-serving, or set <code class="docutils literal notranslate"><span class="pre">DynamoTracer(dynamic=True)</span></code>.</p>
-<p>At serve time the artifact dispatches among the captured variants by their serialized
-guards, and a call no variant covers is a miss:</p>
+<h3>覆盖范围、捕获检查与服务时未命中<a class="headerlink" href="#coverage-the-capture-gates-and-serve-time-misses" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">DynamoTracer</span></code> 只会捕获调用实际执行的内容。未涉及的分支、形状或配置不会出现在产物中。如果捕获时某个维度只有一种大小，编译时就会将其视为静态维度。因此，服务时大小会变化的每个维度都应至少提供两种大小，或者设置 <code class="docutils literal notranslate"><span class="pre">DynamoTracer(dynamic=True)</span></code>。</p>
+<p>提供服务时，产物根据序列化的守卫条件在各个已捕获的变体之间进行分派。如果没有变体能覆盖某次调用，就称为未命中：</p>
 <ul class="simple">
-<li><p>By default a miss raises <code class="docutils literal notranslate"><span class="pre">PrecompileError</span></code>; nothing compiles at serve time.</p></li>
-<li><p>In a frame Dynamo gave up on during capture (<code class="docutils literal notranslate"><span class="pre">PrecompileSummary.eager_fallbacks</span></code>), a
-miss runs eagerly, as that frame did during capture.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">load(...,</span> <span class="pre">allow_serve_time_compiles=True)</span></code> compiles a miss with the capture’s backend
-and options, as <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> would. Only an <em>installed</em> artifact
-(<code class="docutils literal notranslate"><span class="pre">PrecompiledRunnable.installed</span></code>) has a compiler behind it; passing the flag for a
-standalone artifact raises.</p></li>
-<li><p>The <code class="docutils literal notranslate"><span class="pre">"force_eager"</span></code> and <code class="docutils literal notranslate"><span class="pre">"eager_on_recompile"</span></code> stances of
-<a class="reference internal" href="generated/torch.compiler.set_stance.html#torch.compiler.set_stance" title="torch.compiler.set_stance"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compiler.set_stance()</span></code></a> also change serving; see
-<a class="reference internal" href="#torch.compiler.precompile.load" title="torch.compiler.precompile.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compiler.precompile.load()</span></code></a>.</p></li>
+<li><p>默认情况下，未命中会引发 <code class="docutils literal notranslate"><span class="pre">PrecompileError</span></code>；服务期间不会执行任何编译。</p></li>
+<li><p>对于捕获时 Dynamo 放弃编译的帧（<code class="docutils literal notranslate"><span class="pre">PrecompileSummary.eager_fallbacks</span></code>），未命中时会采用即时执行模式，与捕获时一致。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">load(...,</span> <span class="pre">allow_serve_time_compiles=True)</span></code> 会使用捕获时的后端和选项编译未命中的调用，行为与 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 相同。只有 <em>已安装</em> 类型的产物（<code class="docutils literal notranslate"><span class="pre">PrecompiledRunnable.installed</span></code>）才有编译器支持；对独立产物传入此标志会引发异常。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">"force_eager"</span></code> 和 <code class="docutils literal notranslate"><span class="pre">"eager_on_recompile"</span></code> 这两种执行策略（由 <a class="reference internal" href="generated/torch.compiler.set_stance.html#torch.compiler.set_stance" title="torch.compiler.set_stance"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compiler.set_stance()</span></code></a> 设置）也会改变服务时的行为，详见 <a class="reference internal" href="#torch.compiler.precompile.load" title="torch.compiler.precompile.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compiler.precompile.load()</span></code></a>。</p></li>
 </ul>
-<p>Because a miss surfaces in the serving process, the capture refuses, when it writes the
-artifact, one it already knows has a gap or an ambiguity. Two <code class="docutils literal notranslate"><span class="pre">DynamoTracer</span></code> gates, both
-on by default, raise <code class="docutils literal notranslate"><span class="pre">PrecompileError</span></code> instead of writing:</p>
+<p>由于未命中会在提供服务的进程中暴露出来，捕获过程在写入时会拒绝已知存在覆盖缺口或歧义的产物。<code class="docutils literal notranslate"><span class="pre">DynamoTracer</span></code> 提供两项默认开启的检查，若检查失败则引发 <code class="docutils literal notranslate"><span class="pre">PrecompileError</span></code>，而不写入产物：</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>Gate</p></th>
-<th class="head"><p>Refuses to write when</p></th>
-<th class="head"><p>Turning it off means</p></th>
+<tr class="row-odd"><th class="head"><p>检查项</p></th>
+<th class="head"><p>拒绝写入的条件</p></th>
+<th class="head"><p>关闭检查的影响</p></th>
 </tr>
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">require_complete</span></code></p></td>
-<td><p>a capture call raised, nothing compiled to a graph, a frame ran but produced no guarded code, or a frame was bypassed because its guards could not be serialized</p></td>
-<td><p>The partial artifact is written, and <code class="docutils literal notranslate"><span class="pre">PrecompileSummary</span></code> lists the gaps. A frame that only dispatches to compiled children is harmless; a call that needs a missing frame is a miss.</p></td>
+<td><p>捕获期间的调用抛出异常、没有任何内容被编译成图、某个帧执行后没有生成带守卫条件的代码，或某个帧因其守卫条件无法序列化而被跳过。</p></td>
+<td><p>写入不完整的产物，并由 <code class="docutils literal notranslate"><span class="pre">PrecompileSummary</span></code> 列出缺口。如果某个帧只负责将调用分派给已编译的子帧，则没有影响；需要缺失帧的调用会未命中。</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">require_no_risky_drops</span></code></p></td>
-<td><p>a guard the serializer had to drop told captured variants apart, sits on a slot configuration chooses (an attribute, closure cell or aliased import holding a function), or was discarded by your <code class="docutils literal notranslate"><span class="pre">guard_filter_fn</span></code></p></td>
-<td><p>No load checks that slot, so a different value in the serving process silently selects the wrong variant instead of raising. Safe only when the capture and the serving process run the same code and configuration.</p></td>
+<td><p>序列化器不得不丢弃的某个守卫条件用于区分已捕获的变体，或位于由配置决定的槽位上（如属性、闭包单元或指向函数的导入别名），或由你的 <code class="docutils literal notranslate"><span class="pre">guard_filter_fn</span></code> 丢弃。</p></td>
+<td><p>加载时不会再检查该槽位。如果它在服务进程中的值不同，就会选错变体而不报错。只有捕获进程和服务进程运行相同的代码且配置相同时，才可安全关闭这项检查。</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>Turning a gate off does not make serving more forgiving: it moves the failure from the
-capture to a miss at serve time, or for a risky drop to a wrong result. Before turning
-one off, read the capture’s <code class="docutils literal notranslate"><span class="pre">summary()</span></code>: <code class="docutils literal notranslate"><span class="pre">capture_errors</span></code>, <code class="docutils literal notranslate"><span class="pre">uncovered_frames</span></code> and
-<code class="docutils literal notranslate"><span class="pre">bypassed</span></code> explain a <code class="docutils literal notranslate"><span class="pre">require_complete</span></code> refusal, and <code class="docutils literal notranslate"><span class="pre">risky_dropped_guards</span></code> a
-<code class="docutils literal notranslate"><span class="pre">require_no_risky_drops</span></code> one.</p>
+<p>关闭检查不会提高服务阶段的容错能力，只会将捕获阶段的失败推迟到服务时，表现为未命中；如果丢弃了关键守卫条件，甚至可能产生错误结果。关闭检查前，请先查看捕获对象的 <code class="docutils literal notranslate"><span class="pre">summary()</span></code>：<code class="docutils literal notranslate"><span class="pre">capture_errors</span></code>、<code class="docutils literal notranslate"><span class="pre">uncovered_frames</span></code> 和 <code class="docutils literal notranslate"><span class="pre">bypassed</span></code> 说明了 <code class="docutils literal notranslate"><span class="pre">require_complete</span></code> 拒绝写入的原因，<code class="docutils literal notranslate"><span class="pre">risky_dropped_guards</span></code> 则说明了 <code class="docutils literal notranslate"><span class="pre">require_no_risky_drops</span></code> 拒绝写入的原因。</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.compiler.precompile.capture">
 <span class="sig-prename descclassname"><span class="pre">torch.compiler.precompile.</span></span><span class="sig-name descname"><span class="pre">capture</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fn</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">artifact_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tracer</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">DynamoTracer(guard_filter_fn=None,</span> <span class="pre">recompile_limit=256,</span> <span class="pre">dynamic=None,</span> <span class="pre">require_complete=True,</span> <span class="pre">require_no_risky_drops=True)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'inductor'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/_precompile.py#L3951"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.compiler.precompile.capture" title="Link to this definition">#</a></dt>
-<dd><p>Capture <code class="docutils literal notranslate"><span class="pre">fn</span></code> across the calls YOUR loop makes, writing the artifact on exit.</p>
+<dd><p>在你自己的循环发起的各次调用中捕获 <code class="docutils literal notranslate"><span class="pre">fn</span></code>，并在退出时写入产物。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>This is a prototype API. Its signature, error types and artifact
-format may change between releases without a deprecation cycle.</p>
+<p>这是一个原型 API。不同版本之间的签名、错误类型和产物格式可能有所变化，且不经过弃用周期。</p>
 </div>
-<p>Capture is caller-driven: this returns a capture object rather than running
-anything. Enter it as a context manager, call it exactly as you would <code class="docutils literal notranslate"><span class="pre">fn</span></code>
-inside the block (a <a class="reference internal" href="#torch.compiler.precompile.MakeFxTracer" title="torch.compiler.precompile.MakeFxTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">MakeFxTracer</span></code></a> capture takes exactly one call) –
-each call runs for real, folds what it exercised into the capture, and
-returns that run’s result – and the <code class="docutils literal notranslate"><span class="pre">(python_code,</span> <span class="pre">cache)</span></code> artifact is
-written to <code class="docutils literal notranslate"><span class="pre">artifact_path</span></code> / <code class="docutils literal notranslate"><span class="pre">cache_path</span></code> when the block exits:</p>
+<p>捕获由调用者驱动：此函数返回一个捕获对象，本身不执行计算。将其用作上下文管理器，在代码块内像调用 <code class="docutils literal notranslate"><span class="pre">fn</span></code> 一样调用它（<a class="reference internal" href="#torch.compiler.precompile.MakeFxTracer" title="torch.compiler.precompile.MakeFxTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">MakeFxTracer</span></code></a> 捕获要求恰好调用一次）。每次调用都会实际执行，将执行所涉及的内容纳入捕获范围，并返回本次执行的结果。退出代码块时，会将 <code class="docutils literal notranslate"><span class="pre">(python_code,</span> <span class="pre">cache)</span></code> 产物分别写入 <code class="docutils literal notranslate"><span class="pre">artifact_path</span></code> 和 <code class="docutils literal notranslate"><span class="pre">cache_path</span></code>：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">compiler</span><span class="o">.</span><span class="n">precompile</span><span class="o">.</span><span class="n">capture</span><span class="p">(</span>
     <span class="n">fn</span><span class="p">,</span> <span class="n">artifact_path</span><span class="o">=</span><span class="s2">"m.py"</span><span class="p">,</span> <span class="n">cache_path</span><span class="o">=</span><span class="s2">"m.cache"</span>
 <span class="p">)</span> <span class="k">as</span> <span class="n">cap</span><span class="p">:</span>
@@ -2535,119 +2504,15 @@ written to <code class="docutils literal notranslate"><span class="pre">artifact
 <span class="n">f</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">compiler</span><span class="o">.</span><span class="n">precompile</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"m.py"</span><span class="p">,</span> <span class="s2">"m.cache"</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Because the caller makes the calls, inputs flow through naturally and return
-values stay available, so the capture drops into an ordinary pipeline loop.
-To write the artifact before the block ends, call <code class="docutils literal notranslate"><span class="pre">cap.save()</span></code> inside it.
-A block that raises writes nothing it has not already saved, and a block
-that made no call raises <code class="docutils literal notranslate"><span class="pre">PrecompileError</span></code> on exit. A capture is single-use:
-to capture again, call <code class="docutils literal notranslate"><span class="pre">capture()</span></code> again. A <a class="reference internal" href="#torch.compiler.precompile.DynamoTracer" title="torch.compiler.precompile.DynamoTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamoTracer</span></code></a> capture
-records the kernel-cache artifacts of everything compiled inside the block,
-so compile nothing else there, and do not overlap two such captures. Only
-what runs inside the block is carried: run every kernel the serving process
-needs there, since one compiled or launched only before the block is not in
-the cache. Each write also freezes the compiled kernels the serving process
-needs, and raises <a class="reference internal" href="#torch.compiler.PrecompileError" title="torch.compiler.PrecompileError"><code class="xref py py-class docutils literal notranslate"><span class="pre">PrecompileError</span></code></a> for one it cannot
-freeze. That includes kernels launched directly through <code class="docutils literal notranslate"><span class="pre">@triton.jit</span></code> and
-<code class="docutils literal notranslate"><span class="pre">@triton.autotune</span></code> inside the block: Triton compiles into a fresh cache
-directory there, with its autotuning cache on, so a <code class="docutils literal notranslate"><span class="pre">TRITON_CACHE_DIR</span></code>
-you set is not used inside the block, and a JIT kernel or autotuner already
-used before the block compiles and tunes again on its first launch inside
-it. That retune benchmarks on the block’s real inputs, and the config it
-picks, which is what ships and what the process keeps using afterwards, may
-differ from the one picked before the block. Compiled JIT kernel
-specializations and autotuning decisions the block does not produce again
-are kept afterwards.
-Triton does not cache the decision of an autotuner with <code class="docutils literal notranslate"><span class="pre">pre_hook</span></code>
-configs, so one that does not prune its configs keeps its earlier decision
-in the block and is benchmarked again on first use in the serving process.
-No other thread should launch Triton kernels while the block opens or
-closes: the in-memory caches are dropped and restored then without
-synchronizing with launches, so a concurrent autotuner launch can fail.
-Triton kernels another thread compiles or tunes while the block is open
-go into the block’s cache directory and ship with it.</p>
-<p><code class="docutils literal notranslate"><span class="pre">tracer</span></code> picks the capture front-end and carries its tracer-specific
-configuration. <a class="reference internal" href="#torch.compiler.precompile.DynamoTracer" title="torch.compiler.precompile.DynamoTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamoTracer</span></code></a> (the default) is an execution-driven
-multi-graph capture: it analyzes the Python rather than tracing one path,
-records every graph-break continuation and guarded recompilation the calls
-exercise, takes as many calls as you make (keyword arguments included), and
-the artifact dispatches among the captured variants by their guards – a
-call no variant covers RAISES rather than silently serving, since there is
-no compiler behind a source artifact, unless Dynamo gave up on that frame
-during the capture (<code class="docutils literal notranslate"><span class="pre">PrecompileSummary.eager_fallbacks</span></code>): the capture ran
-that frame eagerly, so the call runs eagerly too. <a class="reference internal" href="#torch.compiler.precompile.MakeFxTracer" title="torch.compiler.precompile.MakeFxTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">MakeFxTracer</span></code></a> is
-one non-strict ATen trace: the capture takes exactly ONE positional call,
-refuses a second, and specializes control flow and shapes to that call, with
-the contract of Note [precompile programming model] in
-<code class="docutils literal notranslate"><span class="pre">torch/_precompile.py</span></code>. <code class="docutils literal notranslate"><span class="pre">fn</span></code> is the whole computation, e.g. a
-module-level <code class="docutils literal notranslate"><span class="pre">def</span> <span class="pre">step(model,</span> <span class="pre">x):</span> <span class="pre">return</span> <span class="pre">model(x)</span></code> (only a
-<a class="reference internal" href="#torch.compiler.precompile.MakeFxTracer" title="torch.compiler.precompile.MakeFxTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">MakeFxTracer</span></code></a> capture also takes a lambda): the <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>
-arguments have their params/buffers lifted to graph inputs (no weights are
-baked in) and the rest are the runtime inputs; the reloaded callable is
-invoked with the same argument structure, and the runtime model must match
-the captured model’s parameter/buffer structure.</p>
-<p>A Dynamo artifact is STANDALONE: it rebuilds the entry from its code object
-and installs nothing, so <code class="docutils literal notranslate"><span class="pre">fn</span></code> must be a module-level function of an
-importable module (not a closure, not defined in <code class="docutils literal notranslate"><span class="pre">__main__</span></code>). The
-exception is a capture that compiled a frame the entry cannot reach through
-a graph-break continuation – a graph break inside a child module’s forward:
-its artifact has <code class="docutils literal notranslate"><span class="pre">SERVING_MODE</span> <span class="pre">=</span> <span class="pre">"installed"</span></code> and serves by installing the
-captured entries onto the live code objects when loaded. It is locked
-to the producing Python version and torch build. The guards that could not
-be serialized are reported in the capture’s <code class="docutils literal notranslate"><span class="pre">summary()</span></code> rather than
-checked, and the <a class="reference internal" href="#torch.compiler.precompile.DynamoTracer" title="torch.compiler.precompile.DynamoTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamoTracer</span></code></a> <code class="docutils literal notranslate"><span class="pre">require_*</span></code> gates refuse the risky
-ones by default.</p>
-<p><code class="docutils literal notranslate"><span class="pre">backend</span></code> selects how the captured graph is realized: <code class="docutils literal notranslate"><span class="pre">"inductor"</span></code>
-(default) lowers through AOTAutograd + Inductor into one self-contained
-module, and the cache holds the bundle that primes the inductor kernel caches
-on load; <code class="docutils literal notranslate"><span class="pre">"eager"</span></code> keeps the captured ATen graph and runs it as-is (no
-kernels, so the cache carries no artifact). A make_fx <code class="docutils literal notranslate"><span class="pre">fn</span></code> that runs a
-backward captures it: the trace runs with grad enabled, the resulting
-parameter gradients are scattered onto the runtime model exactly like eager
-<code class="docutils literal notranslate"><span class="pre">.backward()</span></code>, and the artifact returns <code class="docutils literal notranslate"><span class="pre">fn</span></code>’s own result. A Dynamo
-capture runs every call in the caller’s own grad mode and lowers a backward
-whenever grad is enabled (a <code class="docutils literal notranslate"><span class="pre">.backward()</span></code> in <code class="docutils literal notranslate"><span class="pre">fn</span></code> graph-breaks and
-re-runs at serve time through the live autograd engine, accumulating
-<code class="docutils literal notranslate"><span class="pre">.grad</span></code> like eager); serve the artifact under the grad mode it was
-captured in.</p>
-<p>An <code class="docutils literal notranslate"><span class="pre">"inductor"</span></code> capture tunes every kernel while its graph lowers, since
-the artifact replays each kernel with one frozen config: Inductor’s
-kernels, forward included, are tuned on synthetic inputs at the size
-hints, not on the block’s real calls. A <code class="docutils literal notranslate"><span class="pre">@triton.autotune</span></code> kernel traced
-into a captured graph is likewise tuned on random tensors, and the config
-it picks ships in the artifact. A nonzero <code class="docutils literal notranslate"><span class="pre">triton.multi_kernel</span></code> is turned
-off, with a warning, while each captured graph lowers (user code between
-captured calls keeps the ambient config): a multi-kernel picks its
-sub-kernel when the loaded module runs, by benchmarking at first launch or
-from the serving process’s own <code class="docutils literal notranslate"><span class="pre">triton.multi_kernel</span></code>, which the artifact
-cannot record. A <a class="reference internal" href="#torch.compiler.precompile.DynamoTracer" title="torch.compiler.precompile.DynamoTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamoTracer</span></code></a> capture with grad enabled lowers
-each backward while the forward’s tensors are still live, so peak device
-memory during the capture grows by roughly the backward’s working set.</p>
-<p><code class="docutils literal notranslate"><span class="pre">mode</span></code> and <code class="docutils literal notranslate"><span class="pre">options</span></code> configure Inductor as they do for
-<a class="reference internal" href="generated/torch.compile.html#torch.compile" title="torch.compile"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compile()</span></code></a>: at most one of them may be given, and only with
-<code class="docutils literal notranslate"><span class="pre">backend="inductor"</span></code>. They apply to every graph the capture compiles. A
-<code class="docutils literal notranslate"><span class="pre">mode</span></code> or <code class="docutils literal notranslate"><span class="pre">options</span></code> that turns on <code class="docutils literal notranslate"><span class="pre">triton.cudagraphs</span></code> (such as
-<code class="docutils literal notranslate"><span class="pre">mode="reduce-overhead"</span></code>) is refused: a loaded <a class="reference internal" href="#torch.compiler.precompile.DynamoTracer" title="torch.compiler.precompile.DynamoTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamoTracer</span></code></a>
-artifact does not serve the capture’s CUDA graph choice yet, and a
-<a class="reference internal" href="#torch.compiler.precompile.MakeFxTracer" title="torch.compiler.precompile.MakeFxTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">MakeFxTracer</span></code></a> capture’s standalone module runs outside Inductor’s
-CUDA graph wrapper. Either tracer refuses <code class="docutils literal notranslate"><span class="pre">triton.autotune_at_compile_time</span></code>
-off and a nonzero <code class="docutils literal notranslate"><span class="pre">triton.multi_kernel</span></code>, which the paragraph above turns
-off. A <a class="reference internal" href="#torch.compiler.precompile.DynamoTracer" title="torch.compiler.precompile.DynamoTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamoTracer</span></code></a> capture refuses <code class="docutils literal notranslate"><span class="pre">freezing</span></code>
-and <code class="docutils literal notranslate"><span class="pre">force_disable_caches</span></code>, whose compiles file no AOTAutograd cache
-entry for the artifact to ship, <code class="docutils literal notranslate"><span class="pre">fx_wrapper</span></code>, whose graphs Inductor does
-not cache, and <code class="docutils literal notranslate"><span class="pre">bundled_autotune_remote_cache</span></code> on, which the capture
-turns off (its eager backward lowering fails on a remote autotune cache
-miss); its <code class="docutils literal notranslate"><span class="pre">cpp_wrapper</span></code> graphs capture on CPU only. A
-<a class="reference internal" href="#torch.compiler.precompile.MakeFxTracer" title="torch.compiler.precompile.MakeFxTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">MakeFxTracer</span></code></a> capture refuses options its standalone module pins:
-<code class="docutils literal notranslate"><span class="pre">size_asserts</span></code> or <code class="docutils literal notranslate"><span class="pre">scalar_asserts</span></code> off, <code class="docutils literal notranslate"><span class="pre">cpp_wrapper</span></code>,
-<code class="docutils literal notranslate"><span class="pre">fx_wrapper</span></code>, <code class="docutils literal notranslate"><span class="pre">benchmark_harness</span></code> or <code class="docutils literal notranslate"><span class="pre">freezing</span></code> on (freezing’s
-compiler would rewrite the graph the module is built from). Other options
-pass through unchecked, as under <a class="reference internal" href="generated/torch.compile.html#torch.compile" title="torch.compile"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compile()</span></code></a>.</p>
+<p>由于调用者发起调用，输入会自然传入，返回值也仍然可用，因此可以直接在普通的流水线循环中进行捕获。要在代码块结束前写入产物，请在块内调用 <code class="docutils literal notranslate"><span class="pre">cap.save()</span></code>。若块内抛出异常，则不会再写入尚未保存的内容；若未发起任何调用，退出时会引发 <code class="docutils literal notranslate"><span class="pre">PrecompileError</span></code>。捕获对象只能使用一次，要再次捕获，请重新调用 <code class="docutils literal notranslate"><span class="pre">capture()</span></code>。<a class="reference internal" href="#torch.compiler.precompile.DynamoTracer" title="torch.compiler.precompile.DynamoTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamoTracer</span></code></a> 捕获会记录块内所有编译操作生成的内核缓存产物，因此请勿在块内编译其他内容，也不要让两次此类捕获相互重叠。只有块内执行的内容才会随产物保存：请在块内运行服务进程需要的每个内核，因为仅在进入块之前编译或启动的内核不会出现在缓存中。每次写入还会冻结服务进程所需的已编译内核，遇到无法冻结的内核时会引发 <a class="reference internal" href="#torch.compiler.PrecompileError" title="torch.compiler.PrecompileError"><code class="xref py py-class docutils literal notranslate"><span class="pre">PrecompileError</span></code></a>。这也包括块内通过 <code class="docutils literal notranslate"><span class="pre">@triton.jit</span></code> 和 <code class="docutils literal notranslate"><span class="pre">@triton.autotune</span></code> 直接启动的内核：Triton 会在新的缓存目录中编译并启用自动调优缓存，因此块内不会使用你设置的 <code class="docutils literal notranslate"><span class="pre">TRITON_CACHE_DIR</span></code>，此前使用过的 JIT 内核或自动调优器也会在块内首次启动时重新编译和调优。重新调优时会使用块内的真实输入进行基准测试，选出的配置将随产物分发，当前进程随后也会继续使用它，该配置可能与进入块之前选出的不同。块内未重新生成的已编译 JIT 内核特化版本及自动调优决策会在退出后保留。对于配置带有 <code class="docutils literal notranslate"><span class="pre">pre_hook</span></code> 的自动调优器，Triton 不会缓存其决策，因此不对配置进行剪枝的此类调优器会在块内沿用先前的决策，并在服务进程中首次使用时重新进行基准测试。进入或退出代码块时，其他线程不应启动 Triton 内核：这时会清除或恢复内存中的缓存，且不会与内核启动同步，因此并发启动自动调优器可能会失败。代码块执行期间，其他线程编译或调优的 Triton 内核会写入该块的缓存目录，并随产物一起分发。</p>
+<p><code class="docutils literal notranslate"><span class="pre">tracer</span></code> 用于选择捕获前端，并携带相应跟踪器的专用配置。默认的 <a class="reference internal" href="#torch.compiler.precompile.DynamoTracer" title="torch.compiler.precompile.DynamoTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamoTracer</span></code></a> 采用执行驱动的多图捕获方式：它分析 Python 代码，而非跟踪单一路径，记录实际调用涉及的每个图中断续接点和每次带守卫条件的重新编译，并接受任意次数的调用（包括关键字参数）。产物依据守卫条件在已捕获的变体之间进行分派。由于源码产物没有编译器支持，若某次调用没有匹配的变体，就会引发异常，而不会静默处理。例外是 Dynamo 在捕获期间已放弃该帧（<code class="docutils literal notranslate"><span class="pre">PrecompileSummary.eager_fallbacks</span></code>）：捕获时该帧以即时模式执行，因此该调用也以即时模式执行。<a class="reference internal" href="#torch.compiler.precompile.MakeFxTracer" title="torch.compiler.precompile.MakeFxTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">MakeFxTracer</span></code></a> 只执行一次非严格 ATen 跟踪：捕获时只接受一次使用位置参数的调用，拒绝第二次调用，并针对这一次调用特化控制流和形状，遵循 <code class="docutils literal notranslate"><span class="pre">torch/_precompile.py</span></code> 中 Note [precompile programming model] 的约定。<code class="docutils literal notranslate"><span class="pre">fn</span></code> 表示整个计算，例如在模块级定义的 <code class="docutils literal notranslate"><span class="pre">def</span> <span class="pre">step(model,</span> <span class="pre">x):</span> <span class="pre">return</span> <span class="pre">model(x)</span></code>（只有 <a class="reference internal" href="#torch.compiler.precompile.MakeFxTracer" title="torch.compiler.precompile.MakeFxTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">MakeFxTracer</span></code></a> 捕获还接受 lambda 表达式）。类型为 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 的实参所含的模型参数和缓冲区会提升为图输入（不固化权重），其余参数为运行时输入。重新加载后，须使用相同的参数结构调用该可调用对象，运行时模型的参数和缓冲区结构必须与捕获时的模型一致。</p>
+<p>Dynamo 产物可独立运行：它根据代码对象重建入口，不安装任何内容，因此 <code class="docutils literal notranslate"><span class="pre">fn</span></code> 必须是可导入模块中的模块级函数（不能是闭包，也不能定义在 <code class="docutils literal notranslate"><span class="pre">__main__</span></code> 中）。例外是捕获时编译了入口无法经由图中断续接点到达的帧，例如子模块的前向传播内部发生图中断。此时产物带有 <code class="docutils literal notranslate"><span class="pre">SERVING_MODE</span> <span class="pre">=</span> <span class="pre">"installed"</span></code>，加载时会将捕获的条目安装到当前的代码对象上以提供服务。产物只能用于生成它时的 Python 版本和 torch 构建版本。无法序列化的守卫条件只会在捕获对象的 <code class="docutils literal notranslate"><span class="pre">summary()</span></code> 中列出，不会进行检查；<a class="reference internal" href="#torch.compiler.precompile.DynamoTracer" title="torch.compiler.precompile.DynamoTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamoTracer</span></code></a> 的 <code class="docutils literal notranslate"><span class="pre">require_*</span></code> 检查默认会拒绝其中有风险的情况。</p>
+<p><code class="docutils literal notranslate"><span class="pre">backend</span></code> 决定如何实现所捕获的图。默认的 <code class="docutils literal notranslate"><span class="pre">"inductor"</span></code> 通过 AOTAutograd 和 Inductor 将图转换为单个自包含模块，缓存中保存的资源包会在加载时预填充 Inductor 内核缓存。<code class="docutils literal notranslate"><span class="pre">"eager"</span></code> 保留捕获的 ATen 图并原样运行（没有内核，因此缓存不包含产物）。如果 make_fx 的 <code class="docutils literal notranslate"><span class="pre">fn</span></code> 执行反向传播，反向传播也会被捕获：跟踪时启用梯度，生成的参数梯度会像即时模式下的 <code class="docutils literal notranslate"><span class="pre">.backward()</span></code> 一样分发到运行时模型上，产物返回 <code class="docutils literal notranslate"><span class="pre">fn</span></code> 自身的结果。Dynamo 捕获在调用者自己的梯度模式下执行每次调用，只要启用了梯度就会转换反向传播（<code class="docutils literal notranslate"><span class="pre">.backward()</span></code> 位于 <code class="docutils literal notranslate"><span class="pre">fn</span></code> 中时会引发图中断，提供服务时再通过当前的 autograd 引擎重新执行，像即时模式一样累积 <code class="docutils literal notranslate"><span class="pre">.grad</span></code>）。提供服务时，请使用捕获该产物时的梯度模式。</p>
+<p>由于产物使用固定的配置重放每个内核，<code class="docutils literal notranslate"><span class="pre">"inductor"</span></code> 捕获会在转换图时对每个内核进行调优。Inductor 的内核（包括前向内核）使用按大小提示生成的合成输入进行调优，而不使用块内调用的真实输入。跟踪并纳入所捕获图中的 <code class="docutils literal notranslate"><span class="pre">@triton.autotune</span></code> 内核也会在随机张量上调优，选出的配置随产物分发。每个捕获的图在转换时，若 <code class="docutils literal notranslate"><span class="pre">triton.multi_kernel</span></code> 非零，则将其关闭并发出警告（各次捕获调用之间的用户代码仍沿用原有配置）。这是因为多内核会在加载的模块运行时，通过首次启动时的基准测试或服务进程自己的 <code class="docutils literal notranslate"><span class="pre">triton.multi_kernel</span></code> 选择子内核，产物无法记录该选择。启用梯度时，<a class="reference internal" href="#torch.compiler.precompile.DynamoTracer" title="torch.compiler.precompile.DynamoTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamoTracer</span></code></a> 捕获会在前向传播的张量仍然存活时转换每个反向传播图，因此捕获期间设备内存的峰值增量大致等于反向传播的工作集大小。</p>
+<p><code class="docutils literal notranslate"><span class="pre">mode</span></code> 和 <code class="docutils literal notranslate"><span class="pre">options</span></code> 配置 Inductor 的方式与 <a class="reference internal" href="generated/torch.compile.html#torch.compile" title="torch.compile"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compile()</span></code></a> 相同：最多只能指定其中一项，且仅限于 <code class="docutils literal notranslate"><span class="pre">backend="inductor"</span></code>。这些配置适用于捕获时编译的每个图。若 <code class="docutils literal notranslate"><span class="pre">mode</span></code> 或 <code class="docutils literal notranslate"><span class="pre">options</span></code> 启用了 <code class="docutils literal notranslate"><span class="pre">triton.cudagraphs</span></code>（如 <code class="docutils literal notranslate"><span class="pre">mode="reduce-overhead"</span></code>），则会被拒绝：加载后的 <a class="reference internal" href="#torch.compiler.precompile.DynamoTracer" title="torch.compiler.precompile.DynamoTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamoTracer</span></code></a> 产物尚不能在服务时沿用捕获时的 CUDA 图设置，而 <a class="reference internal" href="#torch.compiler.precompile.MakeFxTracer" title="torch.compiler.precompile.MakeFxTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">MakeFxTracer</span></code></a> 捕获生成的独立模块在 Inductor 的 CUDA 图包装器之外运行。两种跟踪器均不允许关闭 <code class="docutils literal notranslate"><span class="pre">triton.autotune_at_compile_time</span></code>，也不接受非零的 <code class="docutils literal notranslate"><span class="pre">triton.multi_kernel</span></code>（如上段所述，该选项会被关闭）。<a class="reference internal" href="#torch.compiler.precompile.DynamoTracer" title="torch.compiler.precompile.DynamoTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamoTracer</span></code></a> 捕获不接受 <code class="docutils literal notranslate"><span class="pre">freezing</span></code> 和 <code class="docutils literal notranslate"><span class="pre">force_disable_caches</span></code>，因为这些配置下的编译不会生成可随产物分发的 AOTAutograd 缓存条目；也不接受 <code class="docutils literal notranslate"><span class="pre">fx_wrapper</span></code>，因为 Inductor 不缓存这种图；还不允许启用 <code class="docutils literal notranslate"><span class="pre">bundled_autotune_remote_cache</span></code>，捕获时会关闭它（远程自动调优缓存未命中时，立即转换反向传播图会失败）。其 <code class="docutils literal notranslate"><span class="pre">cpp_wrapper</span></code> 图仅支持在 CPU 上捕获。<a class="reference internal" href="#torch.compiler.precompile.MakeFxTracer" title="torch.compiler.precompile.MakeFxTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">MakeFxTracer</span></code></a> 捕获不接受与独立模块的固定设置相冲突的选项，即关闭 <code class="docutils literal notranslate"><span class="pre">size_asserts</span></code> 或 <code class="docutils literal notranslate"><span class="pre">scalar_asserts</span></code>，或启用 <code class="docutils literal notranslate"><span class="pre">cpp_wrapper</span></code>、<code class="docutils literal notranslate"><span class="pre">fx_wrapper</span></code>、<code class="docutils literal notranslate"><span class="pre">benchmark_harness</span></code> 或 <code class="docutils literal notranslate"><span class="pre">freezing</span></code>（冻结所用的编译器会改写构建模块所用的图）。其他选项与 <a class="reference internal" href="generated/torch.compile.html#torch.compile" title="torch.compile"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compile()</span></code></a> 一样直接传递，不进行检查。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p><code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile</span></code> is NOT
-<code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.caching_precompile</span></code> (a <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>
-guard-serialization caching mode); it captures <code class="docutils literal notranslate"><span class="pre">fn</span></code> ahead of time and
-lowers it to a self-contained Python source artifact.</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile</span></code> 不同于 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.caching_precompile</span></code>（<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的一种守卫条件序列化缓存模式）；它会提前捕获 <code class="docutils literal notranslate"><span class="pre">fn</span></code> 并将其转换为自包含的 Python 源码产物。</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
@@ -2659,118 +2524,20 @@ lowers it to a self-contained Python source artifact.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.compiler.precompile.load">
 <span class="sig-prename descclassname"><span class="pre">torch.compiler.precompile.</span></span><span class="sig-name descname"><span class="pre">load</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">artifact_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cache_path</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_serve_time_compiles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/_precompile.py#L4192"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.compiler.precompile.load" title="Link to this definition">#</a></dt>
-<dd><p>Reconstruct a runnable from the two files a precompile capture wrote.</p>
+<dd><p>根据预编译捕获写入的两个文件重建可运行对象。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>This is a prototype API. Its signature, error types and artifact
-format may change between releases without a deprecation cycle.</p>
+<p>这是一个原型 API。不同版本之间的签名、错误类型和产物格式可能有所变化，且不经过弃用周期。</p>
 </div>
-<p>Name the two files <a class="reference internal" href="#torch.compiler.precompile.capture" title="torch.compiler.precompile.capture"><code class="xref py py-func docutils literal notranslate"><span class="pre">capture()</span></code></a> wrote – the <code class="docutils literal notranslate"><span class="pre">python_code</span></code> artifact and
-its <code class="docutils literal notranslate"><span class="pre">cache</span></code>. A readable, current-format cache loads only
-against the <code class="docutils literal notranslate"><span class="pre">python_code</span></code> it was emitted with (it carries a sha256 of exactly
-those bytes); an unreadable or other-format cache is ignored with a warning.</p>
-<p>The driver runs from <code class="docutils literal notranslate"><span class="pre">python_code</span></code> – the single source of truth for the whole
-calling convention. <code class="docutils literal notranslate"><span class="pre">load</span></code> reads the source’s <code class="docutils literal notranslate"><span class="pre">BACKEND</span></code>, checks the cache’s
-<code class="docutils literal notranslate"><span class="pre">backend</span></code> tag against it, primes the inductor kernel caches when the cache
-carries a bundle so a warm reload loads precompiled kernels instead of
-JIT-compiling, and then exec’s <code class="docutils literal notranslate"><span class="pre">python_code</span></code>. With no usable cache a
-<a class="reference internal" href="#torch.compiler.precompile.MakeFxTracer" title="torch.compiler.precompile.MakeFxTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">MakeFxTracer</span></code></a> artifact degrades to JIT’ing from <code class="docutils literal notranslate"><span class="pre">python_code</span></code>; a
-<a class="reference internal" href="#torch.compiler.precompile.DynamoTracer" title="torch.compiler.precompile.DynamoTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamoTracer</span></code></a> artifact carries its compiled subgraphs inside
-<code class="docutils literal notranslate"><span class="pre">python_code</span></code>, with their kernels under inductor’s default bundling, so it
-serves without JIT either way. Both files are trusted, EXECUTABLE input: load
-only artifacts you produced or otherwise trust.</p>
-<p>Call the result with the SAME argument structure <code class="docutils literal notranslate"><span class="pre">fn</span></code> took – the model(s)
-in their original positions plus the runtime inputs (keyword arguments too,
-for a <a class="reference internal" href="#torch.compiler.precompile.DynamoTracer" title="torch.compiler.precompile.DynamoTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamoTracer</span></code></a> artifact). The runtime model must match the
-captured model’s parameter/buffer structure. The result is a
-<a class="reference internal" href="#torch.compiler.precompile.PrecompiledRunnable" title="torch.compiler.precompile.PrecompiledRunnable"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.compiler.precompile.PrecompiledRunnable</span></code></a>; a Dynamo artifact
-is standalone, so entering and unloading it are no-ops, and it re-seeds the
-names Dynamo minted into the captured module. The exception is a capture that
-compiled a frame the entry reaches only by an ordinary call (a graph break
-inside a child module’s forward): its artifact has <code class="docutils literal notranslate"><span class="pre">SERVING_MODE</span> <span class="pre">=</span>
-<span class="pre">"installed"</span></code> and serves by installing the captured entries onto the live
-code objects; its calls refuse to compile, as under the <code class="docutils literal notranslate"><span class="pre">fail_on_recompile</span></code>
-stance, without setting that process-wide stance, and keep refusing under
-every process-wide stance that would compile (<code class="docutils literal notranslate"><span class="pre">force_backend</span></code>,
-<code class="docutils literal notranslate"><span class="pre">"eager_then_compile"</span></code>, …). Under <code class="docutils literal notranslate"><span class="pre">"force_eager"</span></code> every call runs
-eagerly, bypassing the installed entries; under <code class="docutils literal notranslate"><span class="pre">"eager_on_recompile"</span></code> the
-captured variants are served and any other call runs eagerly. An installed
-artifact refuses to load with <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.compiled_autograd</span></code>
-enabled, which would compile backward graphs outside it, and with Dynamo
-disabled (<code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_DISABLE=1</span></code> or the <code class="docutils literal notranslate"><span class="pre">enable_dynamo</span></code> killswitch),
-which it serves through. A Dynamo artifact whose
-capture graph-broke cannot load beside the live compile that captured it
-(the continuation names collide), and an installed artifact is refused
-wherever any frame it installs onto already has live Dynamo cache entries:
-load it in a fresh process. That check runs only at load: compiling those
-frames after load adds live entries that serve the calls the installed
-ones miss.</p>
-<p>Either kind of artifact runs a call eagerly instead of refusing it when the
-missed frame is one Dynamo gave up on during the capture (listed in
-<code class="docutils literal notranslate"><span class="pre">PrecompileSummary.eager_fallbacks</span></code> and marked <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">eager</span> <span class="pre">fallback</span></code> in the
-artifact’s <code class="docutils literal notranslate"><span class="pre">FRAMES</span></code>), since the capture ran that frame eagerly too. A
-frame that kept variants logs a warning the first time a call misses them;
-one that compiled none is served as plain Python from the start, as a
-trivial frame is, with no warning, since there is no compiled code to lose.
-Under an installed artifact only that frame runs eagerly: the frames it
-calls still dispatch to their own variants. A standalone artifact installs
-nothing, so the rest of the call from that frame on, its callees included,
-runs as plain Python; whatever ran before it, such as the entry’s variant
-up to a graph break whose continuation fell back, still ran compiled.</p>
-<p>Frozen C++ kernels are keyed by their build command with the PyTorch install
-taken out, so they serve a host that installed the same PyTorch build
-elsewhere. The Python, compiler, CUDA and other SDK paths must still match the
-producer’s. The key also covers each kernel’s source, so a kernel whose source
-or command names a path in the Inductor cache dir (a linked Halide runtime,
-CUTLASS or CK library, or a GPU <code class="docutils literal notranslate"><span class="pre">cpp_wrapper</span></code> wrapper’s cubin path) keeps
-that path: a host whose cache dir is at the producer’s path restores the frozen
-binary, which needs those files at the same path, and any other host rebuilds
-it. Rebuilding needs a C++ compiler on the serving host: <a class="reference internal" href="#torch.compiler.precompile.no_compilation" title="torch.compiler.precompile.no_compilation"><code class="xref py py-func docutils literal notranslate"><span class="pre">no_compilation()</span></code></a>
-does not gate C++ builds.</p>
-<p><code class="docutils literal notranslate"><span class="pre">allow_serve_time_compiles=True</span></code> opts an installed artifact out of the
-refusal: a call no captured variant covers compiles with the artifact’s
-backend and the capture’s <code class="docutils literal notranslate"><span class="pre">mode</span></code> or <code class="docutils literal notranslate"><span class="pre">options</span></code> (recorded in the
-artifact’s <code class="docutils literal notranslate"><span class="pre">INDUCTOR_OPTIONS</span></code>), as <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> would, under the
-process-wide stance like any other compile. An artifact whose options are
-not all Python literals (such as a custom pass) refuses the flag. The
-captured variants are still served first and do not count toward
-<code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.recompile_limit</span></code>, so each frame gets
-that many serve-time compiles on top of them; a missed call past the limit
-runs eagerly instead of compiling.
-Serve-time compiles are recorded nowhere, but they are built under the
-process’s Dynamo config: with <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.caching_precompile</span></code> on
-they drop identity guards (<code class="docutils literal notranslate"><span class="pre">ID_MATCH</span></code>, <code class="docutils literal notranslate"><span class="pre">CLOSURE_MATCH</span></code>, …) exactly as
-any other compile in that process does.
-The flag does not lift the <code class="docutils literal notranslate"><span class="pre">compiled_autograd</span></code> refusal above. A standalone
-artifact has no compiler behind it, and an installed artifact captured
-before the flag existed cannot honor it, so passing the flag for either
-raises <code class="docutils literal notranslate"><span class="pre">PrecompileError</span></code>.</p>
-<p>Before its graphs load, the artifact imports the modules in its
-<code class="docutils literal notranslate"><span class="pre">CUSTOM_OP_MODULES</span></code> (the ones registering the custom ops its graphs call)
-and then checks that every op in <code class="docutils literal notranslate"><span class="pre">CUSTOM_OPS</span></code> is registered, with a kernel
-for each dispatch key <code class="docutils literal notranslate"><span class="pre">CUSTOM_OP_KERNELS</span></code> lists for it (the composite keys,
-and the backend keys of the graph’s tensors, that it had a kernel for at
-capture). A module in <code class="docutils literal notranslate"><span class="pre">CUSTOM_OP_OVERRIDE_MODULES</span></code>, one whose kernel the
-graph ran at capture overrode another kernel for the same dispatch key, must
-import, and that kernel must still be the active one, registered from the same
-module’s file: otherwise the replaced kernel would run in its place. The same
-holds for a module that called <code class="docutils literal notranslate"><span class="pre">register_kernel</span></code> on another module’s custom
-op, whose kernel must still be the one that call registered. So such a module
-is refused, not warned about, when it raises on import (even after
-registering), when the server imported it under another name, or when
-another module registers the same kernel. Any other module not in
-<code class="docutils literal notranslate"><span class="pre">SERVED_MODULES</span></code> only warns when it fails to import and the ops and kernels
-are registered anyway, e.g. by a module the server imported under another
-name.</p>
-<p>Raises <code class="docutils literal notranslate"><span class="pre">PrecompileError</span></code> if either file cannot be read, if <code class="docutils literal notranslate"><span class="pre">python_code</span></code> is
-not a <code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile</span></code> artifact, or if the cache’s <code class="docutils literal notranslate"><span class="pre">backend</span></code>,
-<code class="docutils literal notranslate"><span class="pre">tracer</span></code> or <code class="docutils literal notranslate"><span class="pre">code_hash</span></code> does not match <code class="docutils literal notranslate"><span class="pre">python_code</span></code> – the pair came from different
-captures – or if an installed artifact cannot install onto the serving process (for
-example, a captured source changed since capture), or if a custom op the
-artifact calls, or one of its captured kernels, is not registered once its
-imports ran, or if a captured overriding kernel is no longer the active one. A cache whose <code class="docutils literal notranslate"><span class="pre">format</span></code>/<code class="docutils literal notranslate"><span class="pre">version</span></code> does not match (a foreign or
-different-build envelope) is NOT fatal: the cache is acceleration only, so
-<code class="docutils literal notranslate"><span class="pre">load</span></code> degrades to JIT’ing from <code class="docutils literal notranslate"><span class="pre">python_code</span></code> rather than crashing.</p>
+<p>指定 <a class="reference internal" href="#torch.compiler.precompile.capture" title="torch.compiler.precompile.capture"><code class="xref py py-func docutils literal notranslate"><span class="pre">capture()</span></code></a> 写入的两个文件，即 <code class="docutils literal notranslate"><span class="pre">python_code</span></code> 产物及其 <code class="docutils literal notranslate"><span class="pre">cache</span></code>。可读取且格式为当前版本的缓存只能与生成它时的 <code class="docutils literal notranslate"><span class="pre">python_code</span></code> 配合加载（缓存中包含该文件原始字节的 sha256 值）。无法读取或格式不同的缓存会被忽略，并发出警告。</p>
+<p>驱动程序根据 <code class="docutils literal notranslate"><span class="pre">python_code</span></code> 运行，整个调用约定以此为唯一依据。<code class="docutils literal notranslate"><span class="pre">load</span></code> 读取源码中的 <code class="docutils literal notranslate"><span class="pre">BACKEND</span></code>，检查缓存的 <code class="docutils literal notranslate"><span class="pre">backend</span></code> 标签是否与之匹配；若缓存含有资源包，则预填充 Inductor 内核缓存，使热重载时直接加载预编译内核，无需即时编译，随后执行 <code class="docutils literal notranslate"><span class="pre">python_code</span></code>。没有可用缓存时，<a class="reference internal" href="#torch.compiler.precompile.MakeFxTracer" title="torch.compiler.precompile.MakeFxTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">MakeFxTracer</span></code></a> 产物会退回到从 <code class="docutils literal notranslate"><span class="pre">python_code</span></code> 即时编译的方式；<a class="reference internal" href="#torch.compiler.precompile.DynamoTracer" title="torch.compiler.precompile.DynamoTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamoTracer</span></code></a> 产物将已编译的子图保存在 <code class="docutils literal notranslate"><span class="pre">python_code</span></code> 中，按 Inductor 的默认打包方式，其中还包含内核，因此有无缓存均无需即时编译。这两个文件都被视为可信的可执行输入：请只加载自己生成或以其他方式确认可信的产物。</p>
+<p>调用返回对象时，须使用与 <code class="docutils literal notranslate"><span class="pre">fn</span></code> 相同的参数结构：模型仍放在原来的位置，并传入运行时输入（对于 <a class="reference internal" href="#torch.compiler.precompile.DynamoTracer" title="torch.compiler.precompile.DynamoTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamoTracer</span></code></a> 产物，还包括关键字参数）。运行时模型的参数和缓冲区结构必须与捕获时的模型一致。返回对象是一个 <a class="reference internal" href="#torch.compiler.precompile.PrecompiledRunnable" title="torch.compiler.precompile.PrecompiledRunnable"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.compiler.precompile.PrecompiledRunnable</span></code></a>。Dynamo 产物可独立运行，因此进入其上下文和卸载它均不执行任何操作。它还会将 Dynamo 生成的名称重新注入捕获时的模块。例外是捕获时编译了入口只能通过普通调用到达的帧（子模块的前向传播内部发生图中断）。此时产物带有 <code class="docutils literal notranslate"><span class="pre">SERVING_MODE</span> <span class="pre">=</span>
+<span class="pre">"installed"</span></code>，会将捕获的条目安装到当前的代码对象上以提供服务。调用时会像采用 <code class="docutils literal notranslate"><span class="pre">fail_on_recompile</span></code> 策略一样拒绝编译，但不会为整个进程设置该策略。即使进程采用了会执行编译的策略（<code class="docutils literal notranslate"><span class="pre">force_backend</span></code>、<code class="docutils literal notranslate"><span class="pre">"eager_then_compile"</span></code> 等），调用时也仍会拒绝编译。采用 <code class="docutils literal notranslate"><span class="pre">"force_eager"</span></code> 时，每次调用都会绕过已安装条目，以即时模式执行；采用 <code class="docutils literal notranslate"><span class="pre">"eager_on_recompile"</span></code> 时，匹配的调用执行已捕获的变体，其他调用以即时模式执行。若启用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.compiled_autograd</span></code>，已安装型产物会拒绝加载，因为这会在产物之外编译反向传播图；若禁用 Dynamo（通过 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_DISABLE=1</span></code> 或 <code class="docutils literal notranslate"><span class="pre">enable_dynamo</span></code> 总开关），也会拒绝加载，因为服务依赖 Dynamo。若 Dynamo 产物在捕获时发生过图中断，则无法在捕获它的编译实例仍在运行时加载（续接函数名称冲突）。若要安装到的任一帧上已有活动的 Dynamo 缓存条目，也会拒绝安装。请在新进程中加载。该检查仅在加载时执行：加载后编译这些帧会添加活动条目，用于处理已安装条目未命中的调用。</p>
+<p>对于这两种产物，如果未命中的帧是 Dynamo 在捕获期间放弃的帧（列于 <code class="docutils literal notranslate"><span class="pre">PrecompileSummary.eager_fallbacks</span></code>，且在产物中标有 <code class="docutils literal notranslate"><span class="pre">#</span> <span class="pre">eager</span> <span class="pre">fallback</span></code>，见 <code class="docutils literal notranslate"><span class="pre">FRAMES</span></code>），则调用会以即时模式执行而不会被拒绝，因为捕获时该帧也是以即时模式执行的。保留了变体的帧在某次调用首次未命中这些变体时会记录警告；未编译出任何变体的帧则和简单帧一样，从一开始就作为普通 Python 代码运行，没有警告，因为没有可失去的已编译代码。使用已安装型产物时，只有该帧以即时模式执行；它调用的帧仍会分派到各自的变体。独立产物不安装任何内容，因此从该帧开始，调用的剩余部分（包括该帧调用的函数）均作为普通 Python 代码执行。此前执行的部分仍然运行的是编译后的代码，例如入口变体中位于图中断之前的部分，即使中断后的续接函数已回退。</p>
+<p>冻结的 C++ 内核以去除 PyTorch 安装路径后的构建命令为键，因此即使主机将相同构建版本的 PyTorch 安装在其他位置，也可以使用这些内核。Python、编译器、CUDA 和其他 SDK 的路径仍须与生成产物的主机一致。键还涵盖每个内核的源码，因此若内核的源码或命令中指定了 Inductor 缓存目录中的路径（如链接的 Halide 运行时、CUTLASS 或 CK 库，或 GPU <code class="docutils literal notranslate"><span class="pre">cpp_wrapper</span></code> 包装器的 cubin 路径），该路径会被保留。若主机的缓存目录路径与生成产物的主机一致，就会恢复冻结的二进制文件，运行它要求上述文件位于相同路径；其他主机则会重新构建。重新构建要求服务主机上有 C++ 编译器：<a class="reference internal" href="#torch.compiler.precompile.no_compilation" title="torch.compiler.precompile.no_compilation"><code class="xref py py-func docutils literal notranslate"><span class="pre">no_compilation()</span></code></a> 不限制 C++ 构建。</p>
+<p><code class="docutils literal notranslate"><span class="pre">allow_serve_time_compiles=True</span></code> 使已安装型产物不再拒绝编译：如果没有已捕获的变体能覆盖某次调用，就会使用产物的后端以及捕获时的 <code class="docutils literal notranslate"><span class="pre">mode</span></code> 或 <code class="docutils literal notranslate"><span class="pre">options</span></code>（记录在产物的 <code class="docutils literal notranslate"><span class="pre">INDUCTOR_OPTIONS</span></code> 中）编译，与 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的行为相同，并像其他编译一样遵循进程级策略。如果选项不全是 Python 字面量（如包含自定义编译过程），产物会拒绝此标志。仍会优先使用已捕获的变体，且它们不计入 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.recompile_limit</span></code>，因此在这些变体之外，每帧在服务时还能编译这么多次；超过限制后，未命中的调用将以即时模式运行，不再编译。服务时的编译不会记录在任何地方，但会使用该进程的 Dynamo 配置：若启用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.caching_precompile</span></code>，就会像该进程中的其他编译一样丢弃对象标识守卫条件（<code class="docutils literal notranslate"><span class="pre">ID_MATCH</span></code>、<code class="docutils literal notranslate"><span class="pre">CLOSURE_MATCH</span></code> 等）。该标志不会解除上述对 <code class="docutils literal notranslate"><span class="pre">compiled_autograd</span></code> 的限制。独立产物没有编译器支持，而引入该标志之前捕获的已安装型产物也无法遵循此标志，因此对这两者传入该标志都会引发 <code class="docutils literal notranslate"><span class="pre">PrecompileError</span></code>。</p>
+<p>加载图之前，产物会导入其 <code class="docutils literal notranslate"><span class="pre">CUSTOM_OP_MODULES</span></code> 中的模块（即注册图所调用的自定义算子的模块），然后检查 <code class="docutils literal notranslate"><span class="pre">CUSTOM_OPS</span></code> 中的每个算子是否都已注册，并且对于 <code class="docutils literal notranslate"><span class="pre">CUSTOM_OP_KERNELS</span></code> 为其列出的每个分派键（捕获时该算子有对应内核的复合键以及图中张量的后端键），是否都有相应的内核。对于 <code class="docutils literal notranslate"><span class="pre">CUSTOM_OP_OVERRIDE_MODULES</span></code> 中的模块，捕获时图所运行的内核覆盖了同一分派键的另一个内核，因此这些模块必须能成功导入，该内核也必须仍是当前生效的内核，且仍由同一模块文件注册，否则运行的将是被替换的内核。如果某个模块对其他模块的自定义算子调用了 <code class="docutils literal notranslate"><span class="pre">register_kernel</span></code>，情况也一样：生效的内核必须仍是该调用注册的内核。因此，若这类模块在导入时抛出异常（即使已经完成注册）、服务端以其他名称导入了该模块，或其他模块注册了同一内核，加载就会被拒绝，而不只是发出警告。对于其他不在 <code class="docutils literal notranslate"><span class="pre">SERVED_MODULES</span></code> 中的模块，如果导入失败但算子和内核已通过其他方式注册（如由服务端以其他名称导入的模块注册），则只发出警告。</p>
+<p>出现以下任一情况时引发 <code class="docutils literal notranslate"><span class="pre">PrecompileError</span></code>：任一文件无法读取；<code class="docutils literal notranslate"><span class="pre">python_code</span></code> 不是 <code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile</span></code> 产物；缓存的 <code class="docutils literal notranslate"><span class="pre">backend</span></code>、<code class="docutils literal notranslate"><span class="pre">tracer</span></code> 或 <code class="docutils literal notranslate"><span class="pre">code_hash</span></code> 与 <code class="docutils literal notranslate"><span class="pre">python_code</span></code> 不匹配（即两个文件来自不同的捕获）；已安装型产物无法安装到服务进程中（例如捕获后某个已捕获的源发生了变化）；导入完成后，产物调用的自定义算子或其已捕获的某个内核没有注册；或者捕获的覆盖内核已不再生效。缓存的 <code class="docutils literal notranslate"><span class="pre">format</span></code>/<code class="docutils literal notranslate"><span class="pre">version</span></code> 不匹配（封装来自其他系统或不同构建版本）并非致命错误：缓存只用于加速，因此 <code class="docutils literal notranslate"><span class="pre">load</span></code> 会退回到从 <code class="docutils literal notranslate"><span class="pre">python_code</span></code> 即时编译的方式，而不会崩溃。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#torch.compiler.precompile.PrecompiledRunnable" title="torch.compiler.precompile.PrecompiledRunnable"><em>PrecompiledRunnable</em></a></p>
@@ -2781,24 +2548,15 @@ different-build envelope) is NOT fatal: the cache is acceleration only, so
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.compiler.precompile.no_compilation">
 <span class="sig-prename descclassname"><span class="pre">torch.compiler.precompile.</span></span><span class="sig-name descname"><span class="pre">no_compilation</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/_precompile.py#L3811"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.compiler.precompile.no_compilation" title="Link to this definition">#</a></dt>
-<dd><p>Forbid graph/kernel compilation and autotuning on every thread of this process.</p>
-<p>Use it around a serving worker’s lifetime to prove that a loaded artifact
-and its kernel/autotune cache cover every execution: anything that would
-trace a graph, compile a kernel, benchmark or autotune raises
-<a class="reference internal" href="#torch.compiler.PrecompileError" title="torch.compiler.PrecompileError"><code class="xref py py-class docutils literal notranslate"><span class="pre">PrecompileError</span></code></a> instead of silently compiling:</p>
+<dd><p>禁止此进程中的所有线程编译图或内核以及执行自动调优。</p>
+<p>在服务工作进程的整个生命周期内使用它，可验证加载的产物及其内核和自动调优缓存是否覆盖每次执行：任何本会触发图跟踪、内核编译、基准测试或自动调优的操作都会引发 <a class="reference internal" href="#torch.compiler.PrecompileError" title="torch.compiler.PrecompileError"><code class="xref py py-class docutils literal notranslate"><span class="pre">PrecompileError</span></code></a>，而不会静默编译：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">runnable</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">compiler</span><span class="o">.</span><span class="n">precompile</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">artifact_path</span><span class="p">,</span> <span class="n">cache_path</span><span class="p">)</span>
 <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">compiler</span><span class="o">.</span><span class="n">precompile</span><span class="o">.</span><span class="n">no_compilation</span><span class="p">():</span>
     <span class="n">serve</span><span class="p">(</span><span class="n">runnable</span><span class="p">)</span>  <span class="c1"># raises rather than compiling on a cache miss</span>
 </pre></div>
 </div>
-<p>Only kernels already in the in-process kernel cache may run.</p>
-<p>Unlike <code class="docutils literal notranslate"><span class="pre">precompile.serving()</span></code>, which is thread-local, the policy is
-process-wide. Nested and overlapping uses are depth-counted, so it stays
-active until the last owner exits; callers must drain work they dispatched
-(e.g. to compile workers) before that exit. While active,
-<code class="docutils literal notranslate"><span class="pre">TORCH_PRECOMPILE_NO_COMPILATION=1</span></code> is exported so child processes
-inherit it, and setting exactly <code class="docutils literal notranslate"><span class="pre">"1"</span></code> before startup enables the policy
-for the whole process.</p>
+<p>只能运行进程内的内核缓存中已有的内核。</p>
+<p>与仅对当前线程生效的 <code class="docutils literal notranslate"><span class="pre">precompile.serving()</span></code> 不同，此策略对整个进程生效。嵌套或重叠使用时会按深度计数，因此直到最后一个使用者退出时策略才会失效。退出前，调用者必须等待已分派的工作（例如发给编译工作进程的任务）全部完成。策略生效期间会导出 <code class="docutils literal notranslate"><span class="pre">TORCH_PRECOMPILE_NO_COMPILATION=1</span></code>，以便子进程继承。启动前将该环境变量的值准确设为 <code class="docutils literal notranslate"><span class="pre">"1"</span></code>，即可为整个进程启用此策略。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/contextlib.html#contextlib.AbstractContextManager" title="(in Python v3.15)"><em>AbstractContextManager</em></a>[None]</p>
@@ -2810,38 +2568,15 @@ for the whole process.</p>
 <dt class="sig sig-object py" id="torch.compiler.PrecompileError">
 <em class="property"><span class="pre">exception</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.compiler.</span></span><span class="sig-name descname"><span class="pre">PrecompileError</span></span><a class="headerlink" href="#torch.compiler.PrecompileError" title="Link to this definition">#</a></dt>
 <dd><p>由 <code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile</span></code> 及其工件所引发的错误类型。</p>
-<p>Raised when capture, lowering, <code class="docutils literal notranslate"><span class="pre">load</span></code>, or a runtime call violates the precompile
-contract – e.g. a tensor baked as a constant (invariant 1), an unsupported /
-effectful op, a nested example input, which capture does not support on either path
-(invariant 3), an UNBACKED capture attempted inside another trace (invariant 3), a
-non-tensor output the inductor backend cannot lower, or a runtime input whose shape or
-memory format differs from the example (invariants 3 and 6).
-See Note [precompile programming model] in this module for the full contract.</p>
+<p>当捕获、图转换、<code class="docutils literal notranslate"><span class="pre">load</span></code> 或运行时调用违反预编译约定时引发此异常。例如：将张量固化为常量（不变量 1）；使用不受支持或有副作用的算子；示例输入嵌套（两条捕获路径都不支持，不变量 3）；在另一次跟踪中尝试进行 UNBACKED 捕获（不变量 3）；输出不是张量且 Inductor 后端无法转换该输出；运行时输入的形状或内存格式与示例不同（不变量 3 和 6）。完整约定见此模块中的 Note [precompile programming model]。</p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.compiler.precompile.DynamoTracer">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.compiler.precompile.</span></span><span class="sig-name descname"><span class="pre">DynamoTracer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">guard_filter_fn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">recompile_limit</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">256</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dynamic</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">require_complete</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">require_no_risky_drops</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#torch.compiler.precompile.DynamoTracer" title="Link to this definition">#</a></dt>
-<dd><p>The <code class="docutils literal notranslate"><span class="pre">dynamo</span></code> capture front-end (the default), passed as <code class="docutils literal notranslate"><span class="pre">tracer=</span></code> to
-<a class="reference internal" href="#torch.compiler.precompile.capture" title="torch.compiler.precompile.capture"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compiler.precompile.capture()</span></code></a>.</p>
-<p>An execution-driven multi-graph capture that analyzes the Python (bytecode)
-rather than tracing one path: it records graph-break continuations and every
-guarded recompilation the calls exercise, so a capture with this tracer takes
-as many calls as you make, keyword arguments included. Part of the prototype
-<code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile</span></code> API, so it may change without a deprecation cycle.</p>
-<p><code class="docutils literal notranslate"><span class="pre">guard_filter_fn</span></code> takes the <code class="docutils literal notranslate"><span class="pre">GuardFilterEntry</span></code> records (<code class="docutils literal notranslate"><span class="pre">guard_type</span></code>,
-<code class="docutils literal notranslate"><span class="pre">name</span></code>, …) and returns one keep flag per entry. It filters the runtime
-guards during capture as well as the serialized ones (the default drops only
-what cannot be serialized), so a dropped guard never triggers a recompile during
-capture; <code class="docutils literal notranslate"><span class="pre">recompile_limit</span></code> caps recompilations per frame, and a call past it
-runs eager and is absent from the artifact without any gate refusing it;
-<code class="docutils literal notranslate"><span class="pre">dynamic</span></code> forces dynamic shapes as <code class="docutils literal notranslate"><span class="pre">torch.compile(dynamic=)</span></code> does. The
-<code class="docutils literal notranslate"><span class="pre">require_*</span></code> gates refuse, at write time, an artifact with a coverage gap
-(<code class="docutils literal notranslate"><span class="pre">require_complete</span></code>: a bypassed or uncovered frame, a call that raised) or one
-whose dropped guards told captured variants apart or hang off a
-configuration-chosen slot (<code class="docutils literal notranslate"><span class="pre">require_no_risky_drops</span></code>). Other dropped guards,
-such as the identity guards every model drops because they cannot be serialized,
-are listed in the artifact rather than refused.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">dynamo</span></code> 捕获前端（默认），通过 <code class="docutils literal notranslate"><span class="pre">tracer=</span></code> 传给 <a class="reference internal" href="#torch.compiler.precompile.capture" title="torch.compiler.precompile.capture"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compiler.precompile.capture()</span></code></a>。</p>
+<p>一种执行驱动的多图捕获方式，它分析 Python 代码（字节码），而非跟踪单一路径。它会记录图中断后的续接点以及调用触发的每次带守卫条件的重新编译，因此使用此跟踪器时可以发起任意次数的调用，也可以使用关键字参数。它是原型 API <code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile</span></code> 的一部分，可能会发生变化且不经过弃用周期。</p>
+<p><code class="docutils literal notranslate"><span class="pre">guard_filter_fn</span></code> 接收 <code class="docutils literal notranslate"><span class="pre">GuardFilterEntry</span></code> 记录（<code class="docutils literal notranslate"><span class="pre">guard_type</span></code>、<code class="docutils literal notranslate"><span class="pre">name</span></code> 等），并为每个条目返回一个是否保留的标志。它既过滤捕获时的运行时守卫条件，也过滤序列化的守卫条件（默认仅丢弃无法序列化的条件），因此被丢弃的守卫条件在捕获期间不会触发重新编译。<code class="docutils literal notranslate"><span class="pre">recompile_limit</span></code> 限制每帧的重新编译次数，超出限制的调用以即时模式执行，不会纳入产物，也不会被任何检查拒绝。<code class="docutils literal notranslate"><span class="pre">dynamic</span></code> 与 <code class="docutils literal notranslate"><span class="pre">torch.compile(dynamic=)</span></code> 一样强制使用动态形状。写入时，<code class="docutils literal notranslate"><span class="pre">require_*</span></code> 检查会拒绝存在覆盖缺口（<code class="docutils literal notranslate"><span class="pre">require_complete</span></code>：绕过或未覆盖的帧、抛出异常的调用）的产物，也会拒绝所丢弃的守卫条件用于区分已捕获变体或依附于配置所决定的槽位的产物（<code class="docutils literal notranslate"><span class="pre">require_no_risky_drops</span></code>）。其他被丢弃的守卫条件（如每个模型都会因无法序列化而丢弃的对象标识守卫条件）只会在产物中列出，不会导致产物被拒绝。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -2849,28 +2584,10 @@ are listed in the artifact rather than refused.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.compiler.precompile.MakeFxTracer">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.compiler.precompile.</span></span><span class="sig-name descname"><span class="pre">MakeFxTracer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">decompositions</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#torch.compiler.precompile.MakeFxTracer" title="Link to this definition">#</a></dt>
-<dd><p>The <code class="docutils literal notranslate"><span class="pre">make_fx</span></code> capture front-end, passed as <code class="docutils literal notranslate"><span class="pre">tracer=</span></code> to a precompile capture.</p>
-<p>A NON-STRICT single make_fx trace: it records the ATen ops of ONE execution of
-<code class="docutils literal notranslate"><span class="pre">fn</span></code>, so a <code class="docutils literal notranslate"><span class="pre">capture</span></code> with this tracer takes exactly one call and refuses a
-second, and control flow and shapes are specialized to that call (the source of
-the programming-model contract). Part of the prototype <code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile</span></code>
-API, so it may change without a deprecation cycle.</p>
-<p>The contract in brief (Note [precompile programming model] in
-<code class="docutils literal notranslate"><span class="pre">torch/_precompile.py</span></code> has the full list): every tensor <code class="docutils literal notranslate"><span class="pre">fn</span></code> reads is an
-argument or a registered parameter/buffer of an <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> argument, and
-shapes are static unless a dim is marked with <code class="docutils literal notranslate"><span class="pre">mark_unbacked</span></code>
-(<code class="docutils literal notranslate"><span class="pre">torch._dynamo.decorators</span></code>, inductor backend only) before the call: a
-marked dim is captured as an unbacked symint, so one artifact serves any
-runtime size of it, and a graph that needs to guard on it fails at capture.
-Dims that must be equal at runtime must share a <code class="docutils literal notranslate"><span class="pre">shape_id</span></code>: marked
-independently they bake a silent equal-size assumption, and a mismatch at
-runtime is not caught. Each input’s dtype and device are specialized too (a
-runtime mismatch is rejected), the inductor backend additionally specializes
-on memory format, and a nested-tensor example input is refused.</p>
-<p><code class="docutils literal notranslate"><span class="pre">decompositions</span></code> is an optional decomposition table (a dict mapping each
-<code class="docutils literal notranslate"><span class="pre">OpOverload</span></code> to a decomposition function) forwarded to <code class="docutils literal notranslate"><span class="pre">make_fx</span></code> as its
-<code class="docutils literal notranslate"><span class="pre">decomposition_table</span></code>; it is specific to this tracer (Dynamo lowers through the
-backend instead).</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">make_fx</span></code> 捕获前端，通过 <code class="docutils literal notranslate"><span class="pre">tracer=</span></code> 传给预编译捕获。</p>
+<p>一次非严格的 make_fx 跟踪：它记录 <code class="docutils literal notranslate"><span class="pre">fn</span></code> 一次执行中的 ATen 算子，因此使用此跟踪器的 <code class="docutils literal notranslate"><span class="pre">capture</span></code> 只接受一次调用，会拒绝第二次调用。控制流和形状会针对此次调用特化（这也是编程模型约定的由来）。它是原型 API <code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile</span></code> 的一部分，可能会发生变化且不经过弃用周期。</p>
+<p>约定概述（完整列表见 <code class="docutils literal notranslate"><span class="pre">torch/_precompile.py</span></code> 中的 Note [precompile programming model]）：<code class="docutils literal notranslate"><span class="pre">fn</span></code> 读取的每个张量都必须是实参，或是某个 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 实参中已注册的参数或缓冲区。形状是静态的，除非在调用前使用 <code class="docutils literal notranslate"><span class="pre">mark_unbacked</span></code>（位于 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.decorators</span></code>，仅限 Inductor 后端）标记某个维度。被标记的维度会被捕获为没有具体值的符号整数，因此同一产物可以处理该维度的任意运行时大小。如果图需要对该维度设置守卫条件，则捕获会失败。运行时必须相等的维度必须共用一个 <code class="docutils literal notranslate"><span class="pre">shape_id</span></code>：如果分别标记，就会隐式固化大小相等的假设，运行时即使不相等也检测不到。每个输入的数据类型和设备也会特化（运行时不匹配将被拒绝），Inductor 后端还会针对内存格式特化。示例输入不能是嵌套张量。</p>
+<p><code class="docutils literal notranslate"><span class="pre">decompositions</span></code> 是可选的分解表（将每个 <code class="docutils literal notranslate"><span class="pre">OpOverload</span></code> 映射到分解函数的字典），作为 <code class="docutils literal notranslate"><span class="pre">make_fx</span></code> 的 <code class="docutils literal notranslate"><span class="pre">decomposition_table</span></code> 参数传入。该选项仅适用于此跟踪器（Dynamo 则通过后端进行转换）。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -2878,32 +2595,15 @@ backend instead).</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.compiler.precompile.Capture">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.compiler.precompile.</span></span><span class="sig-name descname"><span class="pre">Capture</span></span><a class="headerlink" href="#torch.compiler.precompile.Capture" title="Link to this definition">#</a></dt>
-<dd><p>The caller-driven capture <code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile.capture</span></code> returns.</p>
-<p>Part of the prototype <code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile</span></code> API, so it may change
-without a deprecation cycle. Enter it as a context manager to arm the
-capture, call it exactly as you would <code class="docutils literal notranslate"><span class="pre">fn</span></code> inside the block – each call
-runs for real, is folded into the capture, and returns that run’s result
-– and the artifact is written to the <code class="docutils literal notranslate"><span class="pre">artifact_path</span></code> / <code class="docutils literal notranslate"><span class="pre">cache_path</span></code>
-files when the block exits. How many calls a capture takes is the tracer’s:
-<a class="reference internal" href="#torch.compiler.precompile.MakeFxTracer" title="torch.compiler.precompile.MakeFxTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">MakeFxTracer</span></code></a> takes exactly one. Call <a class="reference internal" href="#torch.compiler.precompile.Capture.save" title="torch.compiler.precompile.Capture.save"><code class="xref py py-meth docutils literal notranslate"><span class="pre">save()</span></code></a> inside the block
-to write what has been captured so far to those same files without ending
-the capture. A block that raises writes nothing it has not already saved,
-and a block that made no call raises <code class="docutils literal notranslate"><span class="pre">PrecompileError</span></code> on exit rather
-than writing an empty artifact. A capture is single-use: once its block
-exits it cannot be entered again, so call <code class="docutils literal notranslate"><span class="pre">capture()</span></code> again to retry.
-That includes a failed write at exit: the spent capture does not keep its
-pair, so fix the path and capture again.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile.capture</span></code> 返回的、由调用者驱动的捕获对象。</p>
+<p>它是原型 API <code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile</span></code> 的一部分，可能会发生变化且不经过弃用周期。将其用作上下文管理器以启动捕获，在代码块中像调用 <code class="docutils literal notranslate"><span class="pre">fn</span></code> 一样调用它。每次调用都会实际执行、纳入捕获范围并返回本次执行的结果。退出代码块时，产物会写入 <code class="docutils literal notranslate"><span class="pre">artifact_path</span></code> 和 <code class="docutils literal notranslate"><span class="pre">cache_path</span></code> 文件。可调用的次数取决于跟踪器：<a class="reference internal" href="#torch.compiler.precompile.MakeFxTracer" title="torch.compiler.precompile.MakeFxTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">MakeFxTracer</span></code></a> 要求恰好调用一次。在块内调用 <a class="reference internal" href="#torch.compiler.precompile.Capture.save" title="torch.compiler.precompile.Capture.save"><code class="xref py py-meth docutils literal notranslate"><span class="pre">save()</span></code></a> 可将此前捕获的内容写入这两个文件而不结束捕获。如果块内抛出异常，则不会再写入尚未保存的内容。如果未发起任何调用，退出时会引发 <code class="docutils literal notranslate"><span class="pre">PrecompileError</span></code>，而不会写入空产物。捕获对象只能使用一次：退出代码块后就不能再次进入，要重试请再次调用 <code class="docutils literal notranslate"><span class="pre">capture()</span></code>。退出时写入失败也不例外：用过的捕获对象不会保留这对文件的内容，请修正路径后重新捕获。</p>
 <dl class="field-list simple">
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.compiler.precompile.Capture.save">
 <span class="sig-name descname"><span class="pre">save</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/_precompile.py#L539"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.compiler.precompile.Capture.save" title="Link to this definition">#</a></dt>
-<dd><p>Write everything captured so far to the artifact files without ending the capture.</p>
-<p>Each call re-renders and rewrites both files, so a job that dies between
-saves leaves the last checkpoint loadable. A refusal (such as a
-<a class="reference internal" href="#torch.compiler.precompile.DynamoTracer" title="torch.compiler.precompile.DynamoTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamoTracer</span></code></a> <code class="docutils literal notranslate"><span class="pre">require_*</span></code> gate) or a failed write raises but
-writes nothing partial, and the capture stays open. Raises
-<code class="docutils literal notranslate"><span class="pre">PrecompileError</span></code> outside the capture’s <code class="docutils literal notranslate"><span class="pre">with</span></code> block.</p>
+<dd><p>将迄今捕获的全部内容写入产物文件，不结束捕获。</p>
+<p>每次调用都会重新生成并重写两个文件，因此即使作业在两次保存之间意外终止，也仍可加载上次的检查点。若写入遭拒（如未通过 <a class="reference internal" href="#torch.compiler.precompile.DynamoTracer" title="torch.compiler.precompile.DynamoTracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamoTracer</span></code></a> 的 <code class="docutils literal notranslate"><span class="pre">require_*</span></code> 检查）或写入失败，会引发异常，但不会留下不完整的文件，捕获也会继续。以下情况会引发 <code class="docutils literal notranslate"><span class="pre">PrecompileError</span></code>：在捕获的 <code class="docutils literal notranslate"><span class="pre">with</span></code> 块外调用。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -2913,26 +2613,17 @@ writes nothing partial, and the capture stays open. Raises
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.compiler.precompile.PrecompiledRunnable">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.compiler.precompile.</span></span><span class="sig-name descname"><span class="pre">PrecompiledRunnable</span></span><a class="headerlink" href="#torch.compiler.precompile.PrecompiledRunnable" title="Link to this definition">#</a></dt>
-<dd><p>What <code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile.load</span></code> returns.</p>
-<p>A callable with the captured <code class="docutils literal notranslate"><span class="pre">fn</span></code>’s calling convention that can also be
-entered as a context manager and unloaded. A standalone artifact installs
-nothing, so for it <code class="docutils literal notranslate"><span class="pre">__enter__</span></code>/<code class="docutils literal notranslate"><span class="pre">__exit__</span></code>/<a class="reference internal" href="#torch.compiler.precompile.PrecompiledRunnable.unload" title="torch.compiler.precompile.PrecompiledRunnable.unload"><code class="xref py py-meth docutils literal notranslate"><span class="pre">unload()</span></code></a> are no-ops.
-Removing an installed artifact’s entries is not implemented yet either, so
-they stay installed until the process exits: serve an installed artifact
-from a process you can throw away.
-Part of the prototype <code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile</span></code> API, so it may change
-without a deprecation cycle.</p>
+<dd><p><code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile.load</span></code> 的返回对象。</p>
+<p>一个遵循所捕获的 <code class="docutils literal notranslate"><span class="pre">fn</span></code> 的调用约定的可调用对象，也可用作上下文管理器，并可卸载。独立产物不安装任何内容，因此对它调用 <code class="docutils literal notranslate"><span class="pre">__enter__</span></code>、<code class="docutils literal notranslate"><span class="pre">__exit__</span></code> 或 <a class="reference internal" href="#torch.compiler.precompile.PrecompiledRunnable.unload" title="torch.compiler.precompile.PrecompiledRunnable.unload"><code class="xref py py-meth docutils literal notranslate"><span class="pre">unload()</span></code></a> 均不执行任何操作。目前尚未实现移除已安装型产物的条目，因此这些条目会一直保留到进程退出：请使用可以随时丢弃的进程来运行已安装型产物。此对象是原型 API <code class="docutils literal notranslate"><span class="pre">torch.compiler.precompile</span></code> 的一部分，可能会发生变化且不经过弃用周期。</p>
 <dl class="field-list simple">
 <dt class="field-odd">变量<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>installed</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – Whether loading this artifact installed onto the captured
-code objects (<code class="docutils literal notranslate"><span class="pre">SERVING_MODE</span> <span class="pre">=</span> <span class="pre">"installed"</span></code>); <code class="docutils literal notranslate"><span class="pre">False</span></code> for a
-standalone artifact.</p>
+<dd class="field-odd"><p><strong>installed</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>）– 加载此产物时是否将条目安装到了捕获的代码对象上（<code class="docutils literal notranslate"><span class="pre">SERVING_MODE</span> <span class="pre">=</span> <span class="pre">"installed"</span></code>）。对于独立产物，值为 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p>
 </dd>
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.compiler.precompile.PrecompiledRunnable.unload">
 <span class="sig-name descname"><span class="pre">unload</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/_precompile.py#L481"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.compiler.precompile.PrecompiledRunnable.unload" title="Link to this definition">#</a></dt>
-<dd><p>Remove whatever this loaded artifact installed; currently a no-op in every mode.</p>
+<dd><p>移除此产物加载时安装的内容；目前在所有模式下均不执行任何操作。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -2942,202 +2633,56 @@ standalone artifact.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.compiler.precompile.PrecompileSummary">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.compiler.precompile.</span></span><span class="sig-name descname"><span class="pre">PrecompileSummary</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">frames</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resume_functions</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">guarded_codes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend_graphs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bypassed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">truncated</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">uncovered_frames</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eager_fallbacks</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wont_generalize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dropped_guards</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kept_guards</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">risky_dropped_guards</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">policy_dropped_guards</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dropped_guard_code</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">capture_errors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#torch.compiler.precompile.PrecompileSummary" title="Link to this definition">#</a></dt>
-<dd><p>Coverage and guard information from an observed precompile capture.</p>
-<p><code class="docutils literal notranslate"><span class="pre">str(summary)</span></code> renders a one-line digest: the counts, the dropped guards
-tallied by type, the risky slots and frame lists cut to their first five
-entries (<code class="docutils literal notranslate"><span class="pre">+N</span> <span class="pre">more</span></code>), and the first non-empty line of the first capture
-error.
-Everything here describes the calls that ran, not every possible input or
-unexecuted branch, and once <code class="docutils literal notranslate"><span class="pre">truncated</span></code> is non-empty every count and
-frame list is a lower bound: from a limit hit on, that frame and everything
-it called ran untraced, so a frame first reached there is in no list here.</p>
-<p>The guard fields hold <code class="docutils literal notranslate"><span class="pre">(guard_type,</span> <span class="pre">source)</span></code> slots, the source spelled
-with the local scope stripped (<code class="docutils literal notranslate"><span class="pre">L['self'].act</span></code> -&gt; <code class="docutils literal notranslate"><span class="pre">self.act</span></code>;
-<code class="docutils literal notranslate"><span class="pre">G['CFG'].width</span></code> unchanged). Each list holds a slot once, however many
-frames or variants carried it, so <code class="docutils literal notranslate"><span class="pre">dropped_guard_types</span></code> counts distinct
-slots, not occurrences. The relations between the lists hold within one
-frame variant, where the producer applies them, and are stated here rather
-than checked:</p>
+<dd><p>观测到的预编译捕获的覆盖范围及守卫条件信息。</p>
+<p><code class="docutils literal notranslate"><span class="pre">str(summary)</span></code> 生成单行摘要，包括各项计数、按类型统计的已丢弃守卫条件、仅显示前五项的风险槽位和帧列表（<code class="docutils literal notranslate"><span class="pre">+N</span> <span class="pre">more</span></code>），以及首个捕获错误的首个非空行。这里描述的都是实际执行的调用，并非所有可能的输入或未执行的分支。一旦 <code class="docutils literal notranslate"><span class="pre">truncated</span></code> 非空，所有计数和帧列表都只是下界：从达到限制起，该帧及其调用的所有内容都在未跟踪的情况下运行，因此从这时起才首次执行的帧不会出现在这里的任何列表中。</p>
+<p>守卫条件字段保存的是 <code class="docutils literal notranslate"><span class="pre">(guard_type,</span> <span class="pre">source)</span></code> 槽位，其中的来源去掉了局部作用域前缀（<code class="docutils literal notranslate"><span class="pre">L['self'].act</span></code> 变为 <code class="docutils literal notranslate"><span class="pre">self.act</span></code>，<code class="docutils literal notranslate"><span class="pre">G['CFG'].width</span></code> 不变）。无论有多少帧或变体包含一个槽位，该槽位在每个列表中只出现一次，因此 <code class="docutils literal notranslate"><span class="pre">dropped_guard_types</span></code> 统计的是不同槽位的数量，而非出现次数。以下列表间的关系在单个帧变体内成立，生成产物时会在这一范围内应用这些关系。这里只作说明，不进行检查：</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">kept_guards</span></code> and <code class="docutils literal notranslate"><span class="pre">dropped_guards</span></code> are disjoint: the filter gives a
-slot one verdict, keep or reject.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">risky_dropped_guards</span></code> is drawn from <code class="docutils literal notranslate"><span class="pre">dropped_guards</span></code>.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">policy_dropped_guards</span></code> is disjoint from both: a policy drop is taken
-out of the serialized copy the filter kept, once the slot held
-identically across every captured variant, and is not checked either.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">dropped_guard_code</span></code> draws its slots from <code class="docutils literal notranslate"><span class="pre">dropped_guards</span></code> and
-<code class="docutils literal notranslate"><span class="pre">policy_dropped_guards</span></code>.</p></li>
-<li><p>every <code class="docutils literal notranslate"><span class="pre">wont_generalize</span></code> source is the source half of a <code class="docutils literal notranslate"><span class="pre">kept_guards</span></code>
-slot, the value-equality guard that pins it.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">kept_guards</span></code> 与 <code class="docutils literal notranslate"><span class="pre">dropped_guards</span></code> 互不相交：过滤器只对每个槽位做一次决定，即保留或拒绝。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">risky_dropped_guards</span></code> 是 <code class="docutils literal notranslate"><span class="pre">dropped_guards</span></code> 的子集。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">policy_dropped_guards</span></code> 与两者均不相交：若某个槽位在所有已捕获的变体中都完全相同，策略就会从过滤器保留的序列化副本中移除它，也不再检查它。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dropped_guard_code</span></code> 的槽位来自 <code class="docutils literal notranslate"><span class="pre">dropped_guards</span></code> 和 <code class="docutils literal notranslate"><span class="pre">policy_dropped_guards</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">wont_generalize</span></code> 中的每个来源都是某个 <code class="docutils literal notranslate"><span class="pre">kept_guards</span></code> 槽位的来源部分，对应将其值固定下来的等值守卫条件。</p></li>
 </ul>
-<p>The lists aggregate every captured frame and a slot names no frame, so two
-frames’ <code class="docutils literal notranslate"><span class="pre">self.act</span></code> are one slot: a slot one frame kept and another dropped
-is in both <code class="docutils literal notranslate"><span class="pre">kept_guards</span></code> and <code class="docutils literal notranslate"><span class="pre">dropped_guards</span></code> (the digest’s <code class="docutils literal notranslate"><span class="pre">(N</span> <span class="pre">kept)</span></code>
-is the kept count beside the drops, not the other half of a total), and a
-slot one frame’s filter rejected and another frame’s invariance policy
-dropped is in both drop lists. Nothing is enforced, as for the frame lists
-below: a report that raised on its own bookkeeping would lose the coverage
-it exists to describe. The one exception to “every captured frame” is a
-frame the artifact runs as plain Python (see <code class="docutils literal notranslate"><span class="pre">frames</span></code>): its guards are left
-out, so a slot only such frames kept, dropped or riskily dropped is not in
-that list.</p>
-<p>The frame lists differ in what an entry is. <code class="docutils literal notranslate"><span class="pre">bypassed</span></code> and
-<code class="docutils literal notranslate"><span class="pre">uncovered_frames</span></code> hold one bare <code class="docutils literal notranslate"><span class="pre">co_name</span></code> per frame, read off the
-package’s entries, so a name can repeat (every <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> has a
-<code class="docutils literal notranslate"><span class="pre">forward</span></code>: <code class="docutils literal notranslate"><span class="pre">['forward',</span> <span class="pre">'forward']</span></code> is two frames, not a repeat) and
-their lengths count frames. <code class="docutils literal notranslate"><span class="pre">truncated</span></code> and <code class="docutils literal notranslate"><span class="pre">eager_fallbacks</span></code> hold
-<code class="docutils literal notranslate"><span class="pre">co_name</span> <span class="pre">(filename:firstlineno)</span></code>, once per code object, so their entries
-do identify a frame. A bare name identifies none, so the two
-bare lists cannot be checked disjoint.</p>
+<p>这些列表汇总了所有捕获的帧，而槽位不标明帧，因此两个帧中的 <code class="docutils literal notranslate"><span class="pre">self.act</span></code> 算作同一个槽位。一个帧保留而另一个帧丢弃的槽位会同时出现在 <code class="docutils literal notranslate"><span class="pre">kept_guards</span></code> 和 <code class="docutils literal notranslate"><span class="pre">dropped_guards</span></code> 中（摘要中的 <code class="docutils literal notranslate"><span class="pre">(N</span> <span class="pre">kept)</span></code> 是与丢弃数并列显示的保留数，不能将两者相加求总数）。若一个帧的过滤器拒绝了某槽位，另一个帧的不变性策略也丢弃了它，该槽位会同时出现在两个丢弃列表中。与下文的帧列表一样，此处不强制检查这些关系，因为报告如果因自身的记录问题而抛出异常，就会丢失本应描述的覆盖信息。“所有捕获的帧”有一个例外，即产物作为普通 Python 代码运行的帧（见 <code class="docutils literal notranslate"><span class="pre">frames</span></code>）：这些帧的守卫条件不计入统计，因此仅在这类帧中被保留、丢弃或因丢弃而产生风险的槽位不会出现在相应列表中。</p>
+<p>各帧列表的条目含义不同。<code class="docutils literal notranslate"><span class="pre">bypassed</span></code> 和 <code class="docutils literal notranslate"><span class="pre">uncovered_frames</span></code> 从包中的条目读取每个帧的 <code class="docutils literal notranslate"><span class="pre">co_name</span></code>，只保留名称，因此名称可以重复（每个 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 都有一个 <code class="docutils literal notranslate"><span class="pre">forward</span></code>，所以 <code class="docutils literal notranslate"><span class="pre">['forward',</span> <span class="pre">'forward']</span></code> 表示两个帧，而非重复记录），列表长度即帧数。<code class="docutils literal notranslate"><span class="pre">truncated</span></code> 和 <code class="docutils literal notranslate"><span class="pre">eager_fallbacks</span></code> 则保存 <code class="docutils literal notranslate"><span class="pre">co_name</span> <span class="pre">(filename:firstlineno)</span></code>，每个代码对象只出现一次，因此这些条目可以标识帧。单凭名称无法标识帧，故无法检查两个仅含名称的列表是否互不相交。</p>
 <dl class="field-list simple">
 <dt class="field-odd">变量<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>frames</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Captured frames: every frame the package holds an entry for, the
-<code class="docutils literal notranslate"><span class="pre">bypassed</span></code>, <code class="docutils literal notranslate"><span class="pre">truncated</span></code>, <code class="docutils literal notranslate"><span class="pre">uncovered_frames</span></code> and
-<code class="docutils literal notranslate"><span class="pre">eager_fallbacks</span></code> ones included, so the digest’s frame clauses
-cut into this count rather than add to it. Also included are the
-frames the artifact deliberately runs as plain Python: a frame
-other than the entry that compiled no graph or graph-break
-continuation and either lost a guard to the filter or was
-bypassed. Running its original bytecode gives up no compiled
-code, so it is served that way rather than through a variant
-missing a guard, and it is listed in neither <code class="docutils literal notranslate"><span class="pre">bypassed</span></code> nor
-<code class="docutils literal notranslate"><span class="pre">uncovered_frames</span></code>.</p></li>
-<li><p><strong>resume_functions</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Of those, the graph-break continuations.</p></li>
-<li><p><strong>guarded_codes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Guarded code objects across all frames.</p></li>
-<li><p><strong>backend_graphs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Compiled backend graphs.</p></li>
-<li><p><strong>bypassed</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>...</em><em>]</em>) – The <code class="docutils literal notranslate"><span class="pre">co_name</span></code> of each frame the package holds nothing
-servable for: no compile of the frame recorded a guarded code and
-one was bypassed (its guards could not be serialized, or its graph
-held parameters by static address), or a backend artifact was
-missing when the package was saved. A graphless frame run as plain
-Python (see <code class="docutils literal notranslate"><span class="pre">frames</span></code>) is not listed. Not an eager fallback: the
-frame ran compiled during capture, but the package kept no variant
-of it a load can serve, so a call that reaches it raises.</p></li>
-<li><p><strong>truncated</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>...</em><em>]</em>) – <code class="docutils literal notranslate"><span class="pre">co_name</span> <span class="pre">(filename:firstlineno)</span></code> of each frame that hit the
-recompile limit. A lower bound, which is why the digest prints it
-as <code class="docutils literal notranslate"><span class="pre">&gt;=</span></code>: from a limit hit on, that frame and the frames it calls
-run without tracing, so a limit hit that would follow it there is
-never recorded.</p></li>
-<li><p><strong>uncovered_frames</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>...</em><em>]</em>) – The <code class="docutils literal notranslate"><span class="pre">co_name</span></code> of each frame the capture ran that
-ended with no guarded code and was not bypassed, so the artifact
-cannot serve it: a thin wrapper whose graphs all landed in an inner
-frame, a frame whose compile raised (its message is in
-<code class="docutils literal notranslate"><span class="pre">capture_errors</span></code>, so one failure shows in both digest clauses), a
-frame whose compile error <code class="docutils literal notranslate"><span class="pre">suppress_errors=True</span></code> swallowed, or an
-entry frame Dynamo gave up on at its first call. A different cause
-from <code class="docutils literal notranslate"><span class="pre">bypassed</span></code>, never the same frame; a frame that hit the
-recompile limit before it recorded a guarded code is in
-<code class="docutils literal notranslate"><span class="pre">truncated</span></code> too. Not a remainder: which frames count as a gap is
-the producer’s decision, and a frame the package holds an entry for
-but never ran is not one, so this is not <code class="docutils literal notranslate"><span class="pre">frames</span></code> minus
-<code class="docutils literal notranslate"><span class="pre">bypassed</span></code> minus the frames that hold guarded code.</p></li>
-<li><p><strong>eager_fallbacks</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>...</em><em>]</em>) – <code class="docutils literal notranslate"><span class="pre">co_name</span> <span class="pre">(filename:firstlineno)</span></code> of each frame Dynamo
-gave up on during the capture and skipped for the rest of it, for
-any of Dynamo’s soft reasons: a graph break it could
-not resume from (such as one inside a loop), a
-<code class="docutils literal notranslate"><span class="pre">torch._dynamo.skip_frame()</span></code> call, a frame it refuses to trace, a
-<code class="docutils literal notranslate"><span class="pre">UserError</span></code> it suppressed by skipping the frame, or a backend that
-declined the graph by raising <code class="docutils literal notranslate"><span class="pre">SkipFrame</span></code> or failed on it with an
-error Dynamo falls back on (such as
-<code class="docutils literal notranslate"><span class="pre">DynamicOutputShapeException</span></code>). A compile error
-<code class="docutils literal notranslate"><span class="pre">suppress_errors=True</span></code> swallows is not one: Dynamo skips that
-frame too, but it stays in <code class="docutils literal notranslate"><span class="pre">uncovered_frames</span></code> so the failure is
-seen. Not a gap, and not in <code class="docutils literal notranslate"><span class="pre">uncovered_frames</span></code>: a load serves the
-variants its earlier calls compiled and runs any call they miss
-eagerly, logging a warning once per frame (the capture skipped every
-later call, even one a variant matches). A frame that compiled no
-variant is served as plain Python from the start, as a trivial frame
-is, with no warning. The exception is an entry frame that fell back
-on its first call, such as an entry generator, which Dynamo refuses
-before tracing: it has no variant to dispatch to, so it is in
-<code class="docutils literal notranslate"><span class="pre">uncovered_frames</span></code> instead.</p></li>
-<li><p><strong>wont_generalize</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>...</em><em>]</em>) – Guard <em>sources</em> (not frame names) a kept value-equality
-guard on a bare argument name pins in some variant (<code class="docutils literal notranslate"><span class="pre">self.eps</span></code> is
-not a bare name) while no other variant of the same frame guards the
-source without pinning it, so as captured no variant served another
-value. Observed, not proven: a variant that never guarded the source
-does not count as serving other values of it.</p></li>
-<li><p><strong>dropped_guards</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>...</em><em>]</em>) – Slots the serialized copy’s guard filter rejected; a
-variant that dropped a slot does not check it, so a load through
-that variant cannot notice whatever it checked. The default filter
-drops a guard when the serializer refuses its type or a type its
-check derives: the identity guards (<code class="docutils literal notranslate"><span class="pre">ID_MATCH</span></code>,
-<code class="docutils literal notranslate"><span class="pre">FUNCTION_MATCH</span></code>, <code class="docutils literal notranslate"><span class="pre">NN_MODULE</span></code> and the like), <code class="docutils literal notranslate"><span class="pre">WEAKREF_ALIVE</span></code>
-and most <code class="docutils literal notranslate"><span class="pre">DICT_VERSION</span></code> guards, so a load cannot notice that the
-objects they checked were rebound, mutated or collected. Passing it
-does not make a guard serializable; a caller-supplied filter decides
-its own set. A slot is listed under the guard’s own type whatever
-the reason for the drop, so a <code class="docutils literal notranslate"><span class="pre">TENSOR_MATCH</span></code> rejected for what its
-check derives is a dropped <code class="docutils literal notranslate"><span class="pre">TENSOR_MATCH</span></code>.</p></li>
-<li><p><strong>kept_guards</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>...</em><em>]</em>) – Slots the serialized copy’s guard filter kept and the
-invariance policy left in place.</p></li>
-<li><p><strong>risky_dropped_guards</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>...</em><em>]</em>) – The subset of <code class="docutils literal notranslate"><span class="pre">dropped_guards</span></code> observed to tell
-captured variants apart, or flagged by the risky-drop lint as a
-configuration-chosen binding.</p></li>
-<li><p><strong>policy_dropped_guards</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>...</em><em>]</em>) – Slots the filter kept that the invariance policy
-then dropped because they held identically across every captured
-variant (only guard types from a fixed set are eligible). Reported
-apart from <code class="docutils literal notranslate"><span class="pre">dropped_guards</span></code> because the remedy differs, and
-reported at all because a capture that discards a precondition
-should not look like one that had none.</p></li>
-<li><p><strong>dropped_guard_code</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>...</em><em>]</em>) – <code class="docutils literal notranslate"><span class="pre">(guard_type,</span> <span class="pre">source,</span> <span class="pre">rendered_check)</span></code>, one per
-slot of <code class="docutils literal notranslate"><span class="pre">dropped_guards</span></code> or <code class="docutils literal notranslate"><span class="pre">policy_dropped_guards</span></code> whose guard
-rendered a check (how a guard is installed does not predict whether
-it renders one, and a slot whose guard rendered none has no entry).
-One rendering however many variants dropped the slot: where the
-check embeds the guarded value (<code class="docutils literal notranslate"><span class="pre">EQUALS_MATCH</span></code> renders
-<code class="docutils literal notranslate"><span class="pre">L['n']</span> <span class="pre">==</span> <span class="pre">3</span></code>) it is one variant’s, the producer’s pick rather
-than a merge, so it tells the form of the check and not the value;
-that the slot varied at all is what <code class="docutils literal notranslate"><span class="pre">risky_dropped_guards</span></code>
-records. Carried because a slot alone can be ambiguous: a dropped
-<code class="docutils literal notranslate"><span class="pre">('HASATTR',</span> <span class="pre">"counts['pixel']")</span></code> is either the benign companion of
-a kept <code class="docutils literal notranslate"><span class="pre">TENSOR_MATCH</span></code> on the same source or the only guard on an
-optional attribute, and only the rendered check tells them apart.
-Kept beside the slot lists so the slots stay the identity the policy
-compares on; for programmatic consumers, not the digest.</p></li>
-<li><p><strong>capture_errors</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>...</em><em>]</em>) – One message per distinct exception a capture call raised
-(repeats of the same type and message collapse), the exception type
-first (<code class="docutils literal notranslate"><span class="pre">"RuntimeError:</span> <span class="pre">boom"</span></code>), so the digest’s first line is
-never empty however the exception was raised.</p></li>
+<li><p><strong>frames</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 捕获的帧数：包中有条目的每个帧都计入，包括属于 <code class="docutils literal notranslate"><span class="pre">bypassed</span></code>、<code class="docutils literal notranslate"><span class="pre">truncated</span></code>、<code class="docutils literal notranslate"><span class="pre">uncovered_frames</span></code> 和 <code class="docutils literal notranslate"><span class="pre">eager_fallbacks</span></code> 的帧，因此摘要中各项帧统计都已包含在此计数中，不能再相加。还包括产物有意作为普通 Python 代码运行的帧：这类非入口帧没有编译出图或图中断续接函数，并且被过滤器移除了某个守卫条件，或被绕过。运行其原始字节码不会损失任何已编译代码，因此直接这样运行，而不使用缺少守卫条件的变体。此类帧既不列入 <code class="docutils literal notranslate"><span class="pre">bypassed</span></code>，也不列入 <code class="docutils literal notranslate"><span class="pre">uncovered_frames</span></code>。</p></li>
+<li><p><strong>resume_functions</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 上述帧中图中断续接函数的数量。</p></li>
+<li><p><strong>guarded_codes</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 所有帧中带守卫条件的代码对象数。</p></li>
+<li><p><strong>backend_graphs</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 后端编译的图数。</p></li>
+<li><p><strong>bypassed</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>...</em><em>]</em>）– 包中没有可供服务使用的内容的每个帧的 <code class="docutils literal notranslate"><span class="pre">co_name</span></code>。可能是该帧的所有编译都没有记录带守卫条件的代码，且至少一次编译被绕过（守卫条件无法序列化，或者图按静态地址持有参数），也可能是保存包时缺少后端产物。作为普通 Python 代码运行的无图帧（见 <code class="docutils literal notranslate"><span class="pre">frames</span></code>）不列入其中。这不属于回退到即时模式的情况：捕获期间该帧执行了已编译的代码，但包中没有保留加载后可供服务使用的变体，因此执行到该帧的调用会引发异常。</p></li>
+<li><p><strong>truncated</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>...</em><em>]</em>）– 达到重新编译次数限制的每个帧的 <code class="docutils literal notranslate"><span class="pre">co_name</span> <span class="pre">(filename:firstlineno)</span></code>。这只是下界，因此摘要中以 <code class="docutils literal notranslate"><span class="pre">&gt;=</span></code> 表示：一旦达到限制，该帧及其调用的帧都会在未跟踪的情况下运行，此后在那里本应发生的其他达到限制的情况就不会被记录。</p></li>
+<li><p><strong>uncovered_frames</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>...</em><em>]</em>）– 捕获期间执行过、最终没有带守卫条件的代码且未被绕过的每个帧的 <code class="docutils literal notranslate"><span class="pre">co_name</span></code>。产物无法处理这些帧，例如：所有图都落在内层帧的简单包装函数、编译抛出异常的帧（消息记录在 <code class="docutils literal notranslate"><span class="pre">capture_errors</span></code> 中，因此一次失败会出现在摘要的两项中）、编译错误被 <code class="docutils literal notranslate"><span class="pre">suppress_errors=True</span></code> 忽略的帧，或首次调用时就被 Dynamo 放弃的入口帧。这与 <code class="docutils literal notranslate"><span class="pre">bypassed</span></code> 的成因不同，同一帧绝不会同时属于这两类。若在记录带守卫条件的代码之前就达到了重新编译次数限制，该帧也会列入 <code class="docutils literal notranslate"><span class="pre">truncated</span></code>。此列表不能通过相减得到：哪些帧构成覆盖缺口由产物生成方决定，包中有条目但从未运行的帧不算缺口，因此此列表并非从 <code class="docutils literal notranslate"><span class="pre">frames</span></code> 中减去 <code class="docutils literal notranslate"><span class="pre">bypassed</span></code>，再减去具有带守卫条件的代码的帧。</p></li>
+<li><p><strong>eager_fallbacks</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>...</em><em>]</em>）– 捕获期间 Dynamo 因可回退的原因放弃并在本次捕获的剩余时间内跳过的每个帧的 <code class="docutils literal notranslate"><span class="pre">co_name</span> <span class="pre">(filename:firstlineno)</span></code>。原因包括：无法恢复的图中断（例如循环内的图中断）、调用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.skip_frame()</span></code>、Dynamo 拒绝跟踪该帧、Dynamo 通过跳过该帧抑制了 <code class="docutils literal notranslate"><span class="pre">UserError</span></code>，或后端引发 <code class="docutils literal notranslate"><span class="pre">SkipFrame</span></code> 以拒绝该图，或在处理该图时遇到会使 Dynamo 回退的错误（如 <code class="docutils literal notranslate"><span class="pre">DynamicOutputShapeException</span></code>）。被 <code class="docutils literal notranslate"><span class="pre">suppress_errors=True</span></code> 忽略的编译错误不在此列：Dynamo 也会跳过该帧，但它仍保留在 <code class="docutils literal notranslate"><span class="pre">uncovered_frames</span></code> 中，以便发现这次失败。这些回退不属于覆盖缺口，也不列入 <code class="docutils literal notranslate"><span class="pre">uncovered_frames</span></code>：加载后会使用此前调用编译出的变体，未命中的调用则以即时模式运行，每帧只记录一次警告（在捕获时，后续所有调用都被跳过，即使调用与某个变体匹配也不例外）。没有编译出任何变体的帧与简单帧一样，从一开始就作为普通 Python 代码执行，不发出警告。例外是首次调用就回退的入口帧，例如 Dynamo 在跟踪前就拒绝的入口生成器。它没有可分派的变体，因此改列入 <code class="docutils literal notranslate"><span class="pre">uncovered_frames</span></code>。</p></li>
+<li><p><strong>wont_generalize</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>...</em><em>]</em>）– 守卫条件的 <em>来源</em>（不是帧名）。在某个变体中，针对单独参数名（<code class="docutils literal notranslate"><span class="pre">self.eps</span></code> 不算单独的名称）保留的等值守卫条件固定了该来源的值，而同一帧的其他变体中，没有哪个在检查该来源的同时允许其值变化。因此，就捕获到的情况而言，没有变体处理过其他值。这是观测结果，并非证明：从未检查过该来源的变体不视为可以处理它的其他值。</p></li>
+<li><p><strong>dropped_guards</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>...</em><em>]</em>）– 序列化副本的守卫条件过滤器拒绝的槽位。丢弃某个槽位的变体不会检查它，因此加载后使用该变体时无法察觉该条件原本检查的变化。如果序列化器不接受某个守卫条件自身的类型或由其检查衍生的类型，默认过滤器就会丢弃它。这包括对象标识守卫条件（<code class="docutils literal notranslate"><span class="pre">ID_MATCH</span></code>、<code class="docutils literal notranslate"><span class="pre">FUNCTION_MATCH</span></code>、<code class="docutils literal notranslate"><span class="pre">NN_MODULE</span></code> 等）、<code class="docutils literal notranslate"><span class="pre">WEAKREF_ALIVE</span></code> 和大多数 <code class="docutils literal notranslate"><span class="pre">DICT_VERSION</span></code> 守卫条件，因此加载后无法察觉这些条件所检查的对象是否已被重新绑定、修改或回收。通过过滤器并不会使守卫条件变得可序列化；调用者提供的过滤器自行决定取舍。无论丢弃的原因是什么，槽位都按守卫条件自身的类型列出，因此若某个 <code class="docutils literal notranslate"><span class="pre">TENSOR_MATCH</span></code> 因其检查衍生的类型而被拒绝，它仍计为被丢弃的 <code class="docutils literal notranslate"><span class="pre">TENSOR_MATCH</span></code>。</p></li>
+<li><p><strong>kept_guards</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>...</em><em>]</em>）– 序列化副本的守卫条件过滤器保留且不变性策略未移除的槽位。</p></li>
+<li><p><strong>risky_dropped_guards</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>...</em><em>]</em>）– <code class="docutils literal notranslate"><span class="pre">dropped_guards</span></code> 的子集，包括观测到能区分已捕获变体的槽位，以及被丢弃风险检查标记为由配置决定的绑定的槽位。</p></li>
+<li><p><strong>policy_dropped_guards</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>...</em><em>]</em>）– 过滤器保留、但随后被不变性策略丢弃的槽位，原因是这些槽位在所有已捕获变体中都完全相同（只适用于一组固定的守卫条件类型）。处理方式不同，因此与 <code class="docutils literal notranslate"><span class="pre">dropped_guards</span></code> 分开报告。之所以仍要报告，是因为丢弃了前置条件的捕获不应看起来与原本就没有前置条件的捕获一样。</p></li>
+<li><p><strong>dropped_guard_code</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>...</em><em>]</em>）– <code class="docutils literal notranslate"><span class="pre">(guard_type,</span> <span class="pre">source,</span> <span class="pre">rendered_check)</span></code>，对于 <code class="docutils literal notranslate"><span class="pre">dropped_guards</span></code> 或 <code class="docutils literal notranslate"><span class="pre">policy_dropped_guards</span></code> 中守卫条件生成了检查表达式的每个槽位，各有一项（不能根据守卫条件的安装方式推断它是否会生成检查表达式；没有生成表达式的槽位没有对应条目）。无论多少个变体丢弃了该槽位，都只保留一个表达式。如果检查中包含受守卫条件约束的值（如 <code class="docutils literal notranslate"><span class="pre">EQUALS_MATCH</span></code> 生成 <code class="docutils literal notranslate"><span class="pre">L['n']</span> <span class="pre">==</span> <span class="pre">3</span></code>），它来自生成方选定的某一个变体，而非合并结果，因此只能说明检查的形式，不能用来确定该值。槽位是否发生过变化由 <code class="docutils literal notranslate"><span class="pre">risky_dropped_guards</span></code> 记录。之所以保存表达式，是因为只看槽位可能有歧义：被丢弃的 <code class="docutils literal notranslate"><span class="pre">('HASATTR',</span> <span class="pre">"counts['pixel']")</span></code> 可能只是对同一来源保留的 <code class="docutils literal notranslate"><span class="pre">TENSOR_MATCH</span></code> 的无害附加条件，也可能是某个可选属性上唯一的守卫条件，只有检查表达式才能区分。表达式与槽位列表分开保存，以便策略仍以槽位作为比较标识。这些信息供程序使用，不在摘要中显示。</p></li>
+<li><p><strong>capture_errors</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>...</em><em>]</em>）– 捕获调用引发的每种不同异常各对应一条消息（类型和消息均相同的异常会合并）。异常类型放在开头（<code class="docutils literal notranslate"><span class="pre">"RuntimeError:</span> <span class="pre">boom"</span></code>），因此无论异常以何种方式引发，摘要的首行都不会为空。</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.compiler.precompile.PrecompileSummary.complete">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">complete</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><a class="headerlink" href="#torch.compiler.precompile.PrecompileSummary.complete" title="Link to this definition">#</a></dt>
-<dd><p>Whether the capture covers everything it exercised.</p>
-<p>Coverage only: False if a frame was <code class="docutils literal notranslate"><span class="pre">bypassed</span></code>, hit the recompile
-limit (<code class="docutils literal notranslate"><span class="pre">truncated</span></code>) or ended with no guarded code
-(<code class="docutils literal notranslate"><span class="pre">uncovered_frames</span></code>), if a capture call raised (<code class="docutils literal notranslate"><span class="pre">capture_errors</span></code>),
-or if nothing was compiled. <code class="docutils literal notranslate"><span class="pre">eager_fallbacks</span></code> never makes a capture
-incomplete: a load runs those frames eagerly, as Dynamo chose to (an
-entry frame with no variant is not one, see <code class="docutils literal notranslate"><span class="pre">uncovered_frames</span></code>). Both
-<code class="docutils literal notranslate"><span class="pre">guarded_codes</span></code> and <code class="docutils literal notranslate"><span class="pre">backend_graphs</span></code> must be non-zero for the last
-check, because a frame that compiled nothing can still count as one
-guarded code, so <code class="docutils literal notranslate"><span class="pre">guarded_codes</span></code> alone cannot tell a real capture
-from an empty one.
-Nor does it promise that a load serves every call the capture ran: once
-a frame falls back, the capture runs its later calls eagerly, even one
-an earlier variant matches, and records nothing past it. A load serves
-such a call through that variant, and a continuation or callee it then
-reaches may have no variant for it and refuse the call.
-The guard fields never enter: <code class="docutils literal notranslate"><span class="pre">risky_dropped_guards</span></code> is a lint
-finding, not a proof, and <code class="docutils literal notranslate"><span class="pre">wont_generalize</span></code> follows from any value the
-capture pinned, so both describe how far a complete capture generalizes
-and the digest reports them on their own.</p>
+<dd><p>捕获是否覆盖了实际执行的全部内容。</p>
+<p>仅考察覆盖情况：若某帧被绕过（<code class="docutils literal notranslate"><span class="pre">bypassed</span></code>）、达到重新编译次数限制（<code class="docutils literal notranslate"><span class="pre">truncated</span></code>）或最终没有带守卫条件的代码（<code class="docutils literal notranslate"><span class="pre">uncovered_frames</span></code>），或某次捕获调用抛出异常（<code class="docutils literal notranslate"><span class="pre">capture_errors</span></code>），或没有编译出任何内容，则为 False。<code class="docutils literal notranslate"><span class="pre">eager_fallbacks</span></code> 不会导致捕获不完整：加载后会按 Dynamo 的选择以即时模式执行这些帧（没有变体的入口帧不在此列，见 <code class="docutils literal notranslate"><span class="pre">uncovered_frames</span></code>）。对于最后一项检查，<code class="docutils literal notranslate"><span class="pre">guarded_codes</span></code> 和 <code class="docutils literal notranslate"><span class="pre">backend_graphs</span></code> 都必须非零，因为没有编译出任何内容的帧也可能计作一个带守卫条件的代码对象，所以仅凭 <code class="docutils literal notranslate"><span class="pre">guarded_codes</span></code> 无法区分实际捕获和空捕获。这也不保证加载后可以处理捕获时执行过的每次调用：一旦某帧回退，捕获时就会以即时模式执行其后续调用，即使某次调用匹配此前的变体也不例外，且不再记录此后的内容。加载后会通过该变体处理这样的调用，而接下来执行到的续接函数或被调用函数可能没有匹配的变体，从而拒绝该调用。守卫条件字段不参与判断：<code class="docutils literal notranslate"><span class="pre">risky_dropped_guards</span></code> 是静态检查的发现，并非证明；只要捕获固定了某个值，就可能产生 <code class="docutils literal notranslate"><span class="pre">wont_generalize</span></code>。因此这两项描述的是完整捕获的泛化范围，摘要会分别列出。</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.compiler.precompile.PrecompileSummary.dropped_guard_types">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">dropped_guard_types</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#torch.compiler.precompile.PrecompileSummary.dropped_guard_types" title="Link to this definition">#</a></dt>
-<dd><p>The distinct dropped slots counted by guard type.</p>
+<dd><p>按守卫条件类型统计丢弃的不同槽位数。</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.compiler.precompile.PrecompileSummary.kept_guard_types">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">kept_guard_types</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><span class="pre">dict</span></a><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#torch.compiler.precompile.PrecompileSummary.kept_guard_types" title="Link to this definition">#</a></dt>
-<dd><p>The distinct kept slots counted by guard type.</p>
+<dd><p>按守卫条件类型统计保留的不同槽位数。</p>
 </dd></dl>
 
 </dd></dl>

@@ -1,0 +1,427 @@
+{
+  "generated/torch.ones_like.html": {
+    "decision": "pass",
+    "comment": "五项关键字参数均标为可选，requires_grad 已改为是否记录对返回张量执行的操作。全 1 张量的形状与输入一致，旧 out 写法的替代调用仍保留。",
+    "source_sha256": "c05cd96dcb8bb91ef1cec6055d7f233c148b5d97fce016c662c999ebfa33b45e",
+    "target_sha256": "536490b2fae06c1027842025fdf193be664ce5140a85d0d41b5dee290dfab793",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "全 1 张量与 input 同形、从 0.4 起用 torch.ones 替代带 out 的旧调用都译对了。dtype、layout、device 和 memory_format 后的 optional 漏译；requires_grad 说明应写成“是否让 autograd 记录对返回张量执行的操作”，而非“如果……”的半句话。",
+      "source_sha256": "c05cd96dcb8bb91ef1cec6055d7f233c148b5d97fce016c662c999ebfa33b45e",
+      "target_sha256": "31fed7bb603cb2003b5b9ba4b9609227ed55fe9b0006f22a6d5dd6471b5e5ad7",
+      "superseded": true
+    }
+  },
+  "generated/torch.ormqr.html": {
+    "decision": "pass",
+    "comment": "left 决定 op(Q) 在 C 的哪一侧以及隐式 Q 是 m 阶还是 n 阶，transpose 控制共轭转置。译文还保留了反向传播速度取决于是否需要梯度和 tau 末维大小的条件。",
+    "source_sha256": "98f091c83191d4c997f6fb9b66ad0fd0c50e472fd7515f0d5cf91b2a488a7ed5",
+    "target_sha256": "915dc056601d5c37c308f823192aacfcc5bbaa9c97b7a0e71c3d55ef62e0a7ab"
+  },
+  "generated/torch.pca_lowrank.html": {
+    "decision": "pass",
+    "comment": "文末标题已补译为“参考文献”，作者、年份和 arXiv 编号与原文相符。中心化条件下 S 与协方差矩阵特征值的关系、V 的列表示主方向等说明完整。",
+    "source_sha256": "28929c6d72697ce22cd60cba00e16f19988ddbdccdfcaff94c579b94d00d2626",
+    "target_sha256": "96d2e849e820b84009b5966d53f90a824679f23b00b853226ecca4553abf5ef2",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "V 的列与主方向、中心化后协方差矩阵的特征值及 q 对返回形状的影响都说明准确。文末已译论文标题，但栏目标题 References 仍应译为“参考文献”。",
+      "source_sha256": "28929c6d72697ce22cd60cba00e16f19988ddbdccdfcaff94c579b94d00d2626",
+      "target_sha256": "8432bd3b1b95cfe1f5fdbced13161f90c6f7096b2306634ef9264a3f412f9ce6",
+      "superseded": true
+    }
+  },
+  "generated/torch.pdist.html": {
+    "decision": "pass",
+    "comment": "两两距离取自不含对角线的上三角，输出长度为 N(N−1)/2。译文区分了有限正 p 的闵可夫斯基距离、p 为 0 时需乘 M 的汉明距离以及无穷范数的 SciPy 对应写法。",
+    "source_sha256": "11b6a856b72801be272a8e48c7a6b2c2e95eed32d9295b0f4812fd4adeec5ade",
+    "target_sha256": "a709ff08097e662914fb37780898e442f49a6a5224f6b431130a5e60a51a548c"
+  },
+  "generated/torch.pixel_unshuffle.html": {
+    "decision": "pass",
+    "comment": "downscale_factor 现按英文 increase 译为“提高空间分辨率的因子”。该表述与示例中空间尺寸从 12 降至 4 的差异来自原文，逆重排公式及示例均保留。",
+    "source_sha256": "b9df1cdf3cd079bbc650aecebd4f935f0ede9fa9a6367b38dffd7bb7cd18ee95",
+    "target_sha256": "ba5f4050e1f59cb6bedec0233835a888498e6970897a3e3fce3f1dc4bfdb4e89",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "逆重排的形状与示例一致，但 downscale_factor 参数原文是“factor to increase spatial resolution by”，译文把提高改成了降低。即使原文与示例方向相反，也应按原文译为“提高空间分辨率的因子”，另记原文疑点。",
+      "source_sha256": "b9df1cdf3cd079bbc650aecebd4f935f0ede9fa9a6367b38dffd7bb7cd18ee95",
+      "target_sha256": "8cf4db651e9d2339a05ce89be1e8e5a31098e6d060243d23da89e871e9d92efa",
+      "superseded": true
+    }
+  },
+  "generated/torch.poisson.html": {
+    "decision": "pass",
+    "comment": "generator 已明确是可选的采样用伪随机数生成器。泊松分布的率由每一位置对应的输入值确定，非负限制和输出大小均准确。",
+    "source_sha256": "b4b2f6c9d5b9d9b762096427d93348a893da9b1712a7ef4ca6adb6cd37b508af",
+    "target_sha256": "9b32d50969f25d1b354fcc58af7ed9e477233e6a048eff91158964256ba78e4a",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "每个输出位置按对应输入元素给出的非负率参数采样，译意准确。generator 的类型说明中漏译了 optional，应为“可选”。",
+      "source_sha256": "b4b2f6c9d5b9d9b762096427d93348a893da9b1712a7ef4ca6adb6cd37b508af",
+      "target_sha256": "84a776e681be4a91c63ffd36929dcf4c5978f5fa416d95e76ec7d00919a6e927",
+      "superseded": true
+    }
+  },
+  "generated/torch.polar.html": {
+    "decision": "pass",
+    "comment": "从模和角构造直角坐标形式的复数与极分解的区别清楚。负模、模为 NaN 和角度无穷时行为未定义的范围，以及两种实数精度对应的复数输出类型均正确。",
+    "source_sha256": "7ebbc781bc3d11b53e1d4eb95ba99bcb92b7870ca0266f7337676b9fdfb34d6c",
+    "target_sha256": "b7f6ef51ade93fdca8eeeb0ccca9aeb32ca6b3f56f877ad5b32b93253098fa92"
+  },
+  "generated/torch.pow.html": {
+    "decision": "pass",
+    "comment": "三个幂运算公式中的底数与指数没有颠倒。张量底数配张量指数须可广播；第二个重载改用标量底数时，输出形状随指数张量。",
+    "source_sha256": "dc0638710b49b37917ecca2a8aa86cbf9b41446faa5f6bd8eae85356767368f4",
+    "target_sha256": "8aaf424574db7ede530ad499e8c1a2a64f1f497ac0a70ef9a1d38edf3410d295"
+  },
+  "generated/torch.prelu.html": {
+    "decision": "pass",
+    "comment": "可学习权重作用于负半轴。一维权重长度按输入通道数确定，低维输入取 1；输入超过两维时能做普通广播无法实现的扩展，这一例外也已译出。",
+    "source_sha256": "3b3ce1719d5b166370e91940b54c041bce8f737363fa83324ca7cd2c5efeeca9",
+    "target_sha256": "24e169eb977389e016ae78dbef99dd1eeb0ab42c090ec5c708c81b4bb9d33600"
+  },
+  "generated/torch.prod.html": {
+    "decision": "pass",
+    "comment": "全元素连乘与按 dim 求积两种调用区分清楚。keepdim 决定约简轴大小变为 1 还是移除该轴；dtype 在连乘前转换以防溢出的时点准确。",
+    "source_sha256": "d9289913e9cc8f8025cb8956f4081273adbe322dc28bedd3a291fbc243f41b28",
+    "target_sha256": "9dd84eed50c9b81b93b4fb56f47b9ef7941076b611ad9058f1a7887a314449b2"
+  },
+  "generated/torch.quantile.html": {
+    "decision": "pass",
+    "comment": "nearest 比较的是排序后两点的索引与目标索引的距离，linear 使用目标索引的小数部分。默认先展平、一维 q 的长度决定输出首维大小等说明都与示例吻合。",
+    "source_sha256": "acf0e9ffa70e7fdab5a752c8851d0f05878b4d5d35141dc053d9d8663a237857",
+    "target_sha256": "491c797ac9116a0dc16c2e8384a056b6d62bbf065c3f89a9e483a679be4dde27"
+  },
+  "generated/torch.quantize_per_channel.html": {
+    "decision": "pass",
+    "comment": "沿 axis 对各通道分别量化，scales 为浮点向量、zero_points 为整数向量，二者长度都应等于 input.size(axis)。示例的两组参数与文字说明相符。",
+    "source_sha256": "5e02ae49bbc934d7c2eca783ba6966fcc50fcba07f9d1500e29446aafe8d98fe",
+    "target_sha256": "d4b101aec7a585758aa399d4a7f152195c747a8ef88d6d5ce4032c9dcd59c09e"
+  },
+  "generated/torch.quantize_per_tensor.html": {
+    "decision": "pass",
+    "comment": "译文明确 zero_point 是与浮点零对应的整数偏移量，scale 是量化公式的缩放因子，且保留了输入和返回值均可为张量列表的情况。",
+    "source_sha256": "63839cf91961482ef9092afd648645f620a69467549bca3a2308cf1a697551b8",
+    "target_sha256": "512919089da2512aeb03239e18c79f92070fee6f47d7a2aacfee110070459cdc"
+  },
+  "generated/torch.quantize_per_tensor_dynamic.html": {
+    "decision": "pass",
+    "comment": "原文分列的三项现在分别交代了 reduce_range 控制取值范围、位宽减少 1 位、部分硬件以此避免指令溢出。动态计算比例和零点的说明完整。",
+    "source_sha256": "7e75bd242c0ff3b18f493a118de328a951176f9c241f68d2db6e34e0b186682f",
+    "target_sha256": "ce25a1d069f42b6cce9ded003de7b4acf6786fed3f728cfec1493ccc45d065c3",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "根据输入动态计算缩放因子与零点的含义正确。原页把 reduce_range 的说明拆成三项，现译首项停在“是否将量化数据的”，另两项留下 bit 和 hardwares。保留三项结构，首项可译为“是否缩小量化数据的取值范围”，后两项说明位宽减少 1 位及部分硬件防指令溢出的需要。",
+      "source_sha256": "7e75bd242c0ff3b18f493a118de328a951176f9c241f68d2db6e34e0b186682f",
+      "target_sha256": "2da55f38b96bb073dcb778ca4158af96073c23a750e49495f87657edf3f3287c",
+      "superseded": true
+    }
+  },
+  "generated/torch.quantized_batch_norm.html": {
+    "decision": "pass",
+    "comment": "归一化输入为 NCHW 四维量化张量，权重与偏置对应公式中的 γ、β，均值和方差也按 C 给出。稳定分母的 eps 与输出量化的比例及零点没有混淆。",
+    "source_sha256": "13df910c07b8c191df478f94560f779eed1fc209ae2700beaa978fc363e4d834",
+    "target_sha256": "cf76f17dfc06f2f93576747d789e03198cacebc5119128c82c9b2571929bdd92"
+  },
+  "generated/torch.quantized_max_pool1d.html": {
+    "decision": "pass",
+    "comment": "一维窗口的移动步长与窗口内部的采样间距区分明确。两侧填充从 0 到半个窗口且含边界，dilation 为正并默认为 1。",
+    "source_sha256": "9578b7c6b55ba49f50e58e67d940ed323b9b2cb65c0d8e0fb777c7b6a31c5709",
+    "target_sha256": "9fef80691ce688b4b684ce7d2e5f158b69a67d0ba973b97f8d1e669b4cfc281d"
+  },
+  "generated/torch.quantized_max_pool2d.html": {
+    "decision": "pass",
+    "comment": "二维最大池化返回的仍是量化张量；ceil_mode 为真时向上取整计算输出形状，默认关闭。示例中 2×2 窗口作用后两个空间维度均为 1。",
+    "source_sha256": "6f2845f84a1a11427d2f2dcf7fcb28ed10a07bba3a16f5bf922612c33d91a2a2",
+    "target_sha256": "e5d23b408b1206f8ba828cc32fa0bab459176eb4d55fd1dd5bb7f0aaac872701"
+  },
+  "generated/torch.rand.html": {
+    "decision": "pass",
+    "comment": "generator 与 dtype 的可选性已标出，未指定类型时使用全局默认值。均匀分布左闭右开的区间、是否记录张量操作和仅 CPU 可用的固定内存选项都清楚。",
+    "source_sha256": "62eb04c1f06f09c4e99053f71b1653c7f17e73ddf249ab1defb9294cc6d9cf0b",
+    "target_sha256": "2e61ce42d071b9cd86758b8f3255c8bb15aade201eeb16604762502558771ef0",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "均匀分布区间是左闭右开的 [0, 1)，固定内存仅适用于 CPU 的限定也在。generator 和 dtype 的 optional 应译为“可选”；requires_grad 中的 If 引出是否记录操作的选择，不应用“如果”开头。",
+      "source_sha256": "62eb04c1f06f09c4e99053f71b1653c7f17e73ddf249ab1defb9294cc6d9cf0b",
+      "target_sha256": "8858797afdebcfa1f0fa1d235cda1e418a37f0f8bd90ee27c66a0e962a6eb018",
+      "superseded": true
+    }
+  },
+  "generated/torch.rand_like.html": {
+    "decision": "pass",
+    "comment": "各项可选标注已补齐，均匀采样结果与输入大小相同，类型、布局和设备在为 None 时沿用输入；是否由 autograd 记录操作则默认关闭。",
+    "source_sha256": "6de284e6dc4178a8cbb4c9819928438ce2107a994d7ee135878f71edbf9278c8",
+    "target_sha256": "c554693be1040570f33e041f37ec32bfebd9fae7f2a93862f025acc007da0dfc",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "按输入大小生成均匀随机数、默认沿用输入的类型、布局和设备均无误。这三项以及 generator、memory_format 的 optional 漏译；requires_grad 应明确“是否让 autograd 记录对返回张量执行的操作”。",
+      "source_sha256": "6de284e6dc4178a8cbb4c9819928438ce2107a994d7ee135878f71edbf9278c8",
+      "target_sha256": "ac7a81fbd8e3277e01e2a22993e1b03460f0a7e2d88dc76ddef38624dd248e83",
+      "superseded": true
+    }
+  },
+  "generated/torch.randint.html": {
+    "decision": "pass",
+    "comment": "生成器已标明可选，requires_grad 也已说明其控制操作记录。整数范围包含 low 而不含 high，默认返回 int64 与全局默认浮点类型的区别保留。",
+    "source_sha256": "7e8468abbd1739106fa030fcf90d7945deead4a5e51d8b483c3eaa9ff61018c4",
+    "target_sha256": "709b426ebf062beffaff2588044d22518eb81af3cc9f36df7373fefa7e19abc1",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "high 比最大可抽取整数大一，全局默认 float32 时仍返回 int64，两点都已译准。generator 后的 optional 需补译；requires_grad 当前是缺主句的条件句，改为说明是否启用操作记录。",
+      "source_sha256": "7e8468abbd1739106fa030fcf90d7945deead4a5e51d8b483c3eaa9ff61018c4",
+      "target_sha256": "3cd11c6271d8e627b6fa803a571613d22d5559b3df62b51999da313d82220aef",
+      "superseded": true
+    }
+  },
+  "generated/torch.randint_like.html": {
+    "decision": "pass",
+    "comment": "生成与输入同形的随机整数，dtype 为 None 时采用输入类型。可选参数的标注完整，requires_grad 的布尔含义与默认 False 已明确。",
+    "source_sha256": "a1411d004d121ec14232296ffcbc9ab9d7b6c79f0625fec407f6b500936fbe49",
+    "target_sha256": "ce398cfbbe566850cb182c1b10fe1c41fb127ae5838ca7f7d46da0e639225757",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "整数采样包含 low、排除 high，形状与 input 相同，dtype 为 None 时取输入类型。除 requires_grad 外其余关键字参数中的 optional 均未译；requires_grad 的“如果”须改为“是否”，说明开关含义。",
+      "source_sha256": "a1411d004d121ec14232296ffcbc9ab9d7b6c79f0625fec407f6b500936fbe49",
+      "target_sha256": "2e048d493ea09b2c33c8c3c4be7528bb06bbde734f47dad1eef538c8c8f24957",
+      "superseded": true
+    }
+  },
+  "generated/torch.randn.html": {
+    "decision": "pass",
+    "comment": "generator、dtype 已译出可选，操作记录开关的说明完整。复正态分布方差为 1，与分别采样实部和虚部时各自为 1/2 的方差对应。",
+    "source_sha256": "8fdb2b0f655ad562b596d65490082b43e2d73c302dc856656b79084616dd3379",
+    "target_sha256": "19d122eaf9d93489fb69cf38529f0cda1dec8c05f08e3979596d3269d012b6d7",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "复正态采样的单位方差与实部、虚部各自的 1/2 方差区分正确。需补译 generator、dtype 后的 optional，并将 requires_grad 改成“是否让 autograd 记录对返回张量执行的操作”。",
+      "source_sha256": "8fdb2b0f655ad562b596d65490082b43e2d73c302dc856656b79084616dd3379",
+      "target_sha256": "663b83ef45ce464d6862e55282d98298f6a37e1900a4ceb88f60d2216b92d748",
+      "superseded": true
+    }
+  },
+  "generated/torch.randn_like.html": {
+    "decision": "pass",
+    "comment": "与输入同大小的标准正态采样及复数情况参见 torch.randn 的说明准确。六个关键字参数均已标注可选，记录操作与保留内存格式的默认设置区分清楚。",
+    "source_sha256": "45c5ed9f62cc1c99b63c4149366363a55afd3d2ec43f1be3646b82526f11d91b",
+    "target_sha256": "0614cb9d5f430f73f07308e12030bc6cf270f2792a8456981763708f18d1acec",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "均值 0、方差 1 及复数采样参见 torch.randn 的指引准确。generator、dtype、layout、device、memory_format 都还带有英文 optional；requires_grad 说明应表达是否记录后续操作，现译“如果……”语意未完。",
+      "source_sha256": "45c5ed9f62cc1c99b63c4149366363a55afd3d2ec43f1be3646b82526f11d91b",
+      "target_sha256": "68740caac65cd22581a8f239370752d989363d5918ccecdbb2dd9881198abcb2",
+      "superseded": true
+    }
+  },
+  "generated/torch.randperm.html": {
+    "decision": "pass",
+    "comment": "n 是不包含的上界，随机排列覆盖从 0 到 n−1 的整数。generator 作为可选采样工具和 requires_grad 是否启用记录的说明都已补全，默认类型仍为 torch.int64。",
+    "source_sha256": "3463e170777e52f9ef63f19e87869ee0a7f2f9cc4d455f2224843e30eb61db54",
+    "target_sha256": "8defd6a4eaa975f72da643e54abc7a1f285b61ea401c0efa769937bc76c91166",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "排列的整数范围为 0 至 n−1，默认类型 torch.int64 也正确。generator 一项的 optional 仍是英文，requires_grad 应说明是否记录返回张量上的操作，而非只有“如果”条件。",
+      "source_sha256": "3463e170777e52f9ef63f19e87869ee0a7f2f9cc4d455f2224843e30eb61db54",
+      "target_sha256": "f65150db9e103d11445698e0606a8ad1a71022e6027bdc0828900a214982aa2d",
+      "superseded": true
+    }
+  },
+  "generated/torch.range.html": {
+    "decision": "pass",
+    "comment": "警告中 Python 内置函数 range 已无多余反引号，替代接口 arange 的 [start, end) 区间准确。requires_grad 也已写明是否让 autograd 记录操作。",
+    "source_sha256": "b6d59f3c3d9194fefdc935037030dfc60c5a24019a94737a2b67aa0a06e93a0e",
+    "target_sha256": "07a20c04db784a83092254f5eab2c8412e525f933bde7b7cafef32f1598eba49",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "弃用原因、替代函数 arange 的右开区间与按输入推断 dtype 的规则无误。警告中 range 两侧多出可见反引号；末项 requires_grad 应译成“是否让 autograd 记录对返回张量执行的操作”，避免残缺的条件句。",
+      "source_sha256": "b6d59f3c3d9194fefdc935037030dfc60c5a24019a94737a2b67aa0a06e93a0e",
+      "target_sha256": "ade3ea9ae5c2964887d04481de2043eb7f12e9ccb43d3cf1adec45fdd5f7abf8",
+      "superseded": true
+    }
+  },
+  "generated/torch.reciprocal.html": {
+    "decision": "pass",
+    "comment": "倒数按元素以 1 除以对应输入计算，结果是新张量。与 NumPy 的对比保留了整数输入会自动提升为默认标量类型这一点。",
+    "source_sha256": "9946ab4712585fed22fb4fc828a2c91d8fe5a977923e028744ccde2aad8bffea",
+    "target_sha256": "b39fe4215ba441a0f98e9363877027304bf88fc2a9988cd64d722b115ae9ed1d"
+  },
+  "generated/torch.remainder.html": {
+    "decision": "pass",
+    "comment": "余数与除数 other 同号且绝对值小于除数的绝对值。译文准确区分按向下取整定义的 Python 取模与按向零舍入定义的 fmod，也保留了复数限制。",
+    "source_sha256": "dc4ad562eb0efc5803325d9f7676c58e72229d0d204b932c8aa307121d5a0b3b",
+    "target_sha256": "71d6f59eb99d2c3c0011e84bdffe2bc0abfa1994fa11964ab1317ba28a8fa831"
+  },
+  "generated/torch.renorm.html": {
+    "decision": "pass",
+    "comment": "dim 指定切出子张量的维度，p 决定范数的阶，maxnorm 是约束各子张量的上限。已低于上限的行保持不变，和示例首行一致。",
+    "source_sha256": "b7e1a8bda123549ca195376c67ea5c8c63f9547f55d17b502fe4fd0cfb25cd0a",
+    "target_sha256": "ad604d463a82e2503af7d7e2570ef5c27aae8a88ad74108a4712773fc610f46d"
+  },
+  "generated/torch.repeat_interleave.html": {
+    "decision": "pass",
+    "comment": "逐元素重复与整块 repeat 的差别、默认展平和给定 output_size 可避免计算形状时的流同步均准确。仅给 repeats 的重载按各自次数重复索引，长度为次数总和。",
+    "source_sha256": "cb9a832d5a204b7f257c7221b3337a67eb48228ab8b7082daf18fe3e6601c380",
+    "target_sha256": "2c643da7280d0be195cc794533916e4650d5deb92c3e2e5b6412e3acbc0767c7"
+  },
+  "generated/torch.result_type.html": {
+    "decision": "pass",
+    "comment": "两项输入各自都可以是张量或数值；返回的是按算术运算的类型提升规则推得的 torch.dtype，未误写成返回运算结果张量。",
+    "source_sha256": "2cc83171359a0eedadf0aabed3ad7ec5a3afee0b657eea918b3ed1275ab37765",
+    "target_sha256": "7b2d029a88b95a0a5de61289efe8c091e85d58f27b198a1a7030596642bfb5f0"
+  },
+  "generated/torch.roll.html": {
+    "decision": "pass",
+    "comment": "移出末端的元素回到起点，省略 dims 时先展平再还原形状；用元组指定多个位移时各位移与同长度的轴元组逐一对应。",
+    "source_sha256": "fc9dbeb002724eb17307899c8f09132950230ee0c21cbe00efdc0dc14bac5c64",
+    "target_sha256": "905b9a10dfc6f32996604ebe05afc1df54489bc0abfba054e13ae5191565be20"
+  },
+  "generated/torch.rot90.html": {
+    "decision": "pass",
+    "comment": "在 dims 选定的平面内每次旋转 90 度；k 为正时由第一轴转向第二轴，为负时反向。默认次数与两个不同平面的示例均相符。",
+    "source_sha256": "65c0b581776537c5eb65ae904f8ab2a2ca7235f5b5ecae3215e61b0ffb4e2b14",
+    "target_sha256": "69dd04b33e3fe543a121bbf3f06ddd35fd97c59415a9dbeed61ba66ca77bd383"
+  },
+  "generated/torch.round.html": {
+    "decision": "pass",
+    "comment": "首句改为“舍入到最接近的整数”，与中点取偶、2.5 舍入为 2 的例子一致。负 decimals 指定小数点左侧位数和低精度计算溢出的说明均保留。",
+    "source_sha256": "8293d655ce1762d639bc9365491037693187237133f034c48ea5a0c58a5c2852",
+    "target_sha256": "a0161d97d18ad2fc02899594eae418b90991af3843f179e8f6b57fca712b4a13",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "首句把 nearest integer 译成“四舍五入”，容易让读者把 2.5 舍入为 3，与紧接着的中点取偶规则相矛盾。建议改为“将 input 的各元素舍入到最接近的整数”。负 decimals 和低精度溢出的说明准确。",
+      "source_sha256": "8293d655ce1762d639bc9365491037693187237133f034c48ea5a0c58a5c2852",
+      "target_sha256": "6210ad927d737e9625361b8498b35f1b93d976002be8343b8e4593904e404f6d",
+      "superseded": true
+    }
+  },
+  "generated/torch.save.html": {
+    "decision": "pass",
+    "comment": "文件对象须实现 write 和 flush，序列化会保留存储共享。1.6 起默认格式变更后，读取旧格式要设 weights_only=False，写出旧格式则用 _use_new_zipfile_serialization=False，两个条件没有混用。",
+    "source_sha256": "ce22714a5001840ee676ebd893e4d5fb010871f76991e26779a0e311a2b0cb6b",
+    "target_sha256": "8d38a2a3fab2fe6e4c3cbd4dc55f44cca987697e2d2cfbe9fa2b3f5a9d458faf"
+  },
+  "generated/torch.segment_reduce.html": {
+    "decision": "pass",
+    "comment": "lengths 与 offsets 分别给出各段长度和偏移量，axis 默认沿第 0 轴归约，unsafe 为真时才跳过验证。五种归约方式及 initial 的用途齐全。",
+    "source_sha256": "d893c5476e35590f896be43eef2c60b9541c79e386ea33075922c57d5e2961f9",
+    "target_sha256": "9f76e1dc21f618c101fb265aea1d3738deb8373142b3764457ed98045325f520"
+  },
+  "generated/torch.select.html": {
+    "decision": "pass",
+    "comment": "按索引选取后返回移除相应维度的视图。对稀疏输入，只有无法返回视图时才触发 RuntimeError 并建议改用 select_copy，译文保留了这个前提。",
+    "source_sha256": "cc34e0c9f4581d6a7e37ba8fa27064c0c386b8e358faadef7b2a08bfb4b5459b",
+    "target_sha256": "7e7fe7627ad3919f0dca6daac4362ad68b2bb5609c8f15cb6b02626a32ef784f"
+  },
+  "generated/torch.select_scatter.html": {
+    "decision": "pass",
+    "comment": "src 的形状要匹配同一维度、同一索引处的 select 结果。写入后得到具有独立存储的新张量，译文清楚排除了创建视图的理解。",
+    "source_sha256": "e0d1526267d06f90508a9c70a436f28d6cd33b97d7c25bf465fc49f9a6a3e404",
+    "target_sha256": "9aad337e15b011941bac00e64af474e2da74b124635380d35ff6cfa04566f839"
+  },
+  "generated/torch.set_default_device.html": {
+    "decision": "pass",
+    "comment": "现在清楚区分了两种工厂调用：显式传入设备时不受影响，省略时才等效于传入默认设备。未指定索引时跟随当前设备的说明与 CUDA 示例对应。",
+    "source_sha256": "e588135d24e262bc1f64b85884f6bf7ca50fc855347814d4681238938cb238bc",
+    "target_sha256": "a2f44b62d00852bf2fe25def9f0d502a0183d7e50830d770b6df955d30b4102e",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "“这些工厂函数”紧跟显式传入 device 的例外，容易把默认设备的作用对象指反。建议写成“未显式指定设备时，调用工厂函数的效果相当于传入了 device 参数”。未指定索引时跟随当前设备、共享内存例外均准确。",
+      "source_sha256": "e588135d24e262bc1f64b85884f6bf7ca50fc855347814d4681238938cb238bc",
+      "target_sha256": "700a3fe00d36a04c923605d58ba6173bea17deecbfc9b2a21f07de5588057bb6",
+      "superseded": true
+    }
+  },
+  "generated/torch.set_default_dtype.html": {
+    "decision": "pass",
+    "comment": "float16、float32、float64 分别推得 complex32、complex64、complex128，bfloat16 因无对应复数类型而报错。译文还区分了构造张量时的类型推断和参与运算时的类型提升。",
+    "source_sha256": "4331e085ec34ed0e8d9cde493acfe36928ae055faddc995373d43f2d927f89d6",
+    "target_sha256": "f5c518e0d987824d7b2d117bc6b56a36c25f8cfb7a758b66f2ad40ba723ec244"
+  },
+  "generated/torch.set_default_tensor_type.html": {
+    "decision": "pass",
+    "comment": "从 2.1 起弃用并改用分别设置数据类型和设备的两个接口，警告完整。初始类型 torch.FloatTensor 和该设置影响 torch.tensor 浮点推断的含义准确。",
+    "source_sha256": "8a4dd46d306b52f8159d10eaf5130e0df91039120053e103b5f432f365afe499",
+    "target_sha256": "f0ba9d641450d1f27951fb53a4a7bcfa8c00dee4c8a12ad296893fe6b1d492b4"
+  },
+  "generated/torch.set_deterministic_debug_mode.html": {
+    "decision": "pass",
+    "comment": "与 use_deterministic_algorithms 的替代接口关系交代清楚。遇到非确定性操作时，default/0 不报告、warn/1 警告、error/2 报错，三组映射正确。",
+    "source_sha256": "005ac7b49ea54298cc0c226ec42d8f878bab7616b567111ac05f6e58afdc44a9",
+    "target_sha256": "03c8ad014bc8201453a2c09b078833dbb020eb88b6c98c11c60e40ed5ba6f086"
+  },
+  "generated/torch.set_float32_matmul_precision.html": {
+    "decision": "pass",
+    "comment": "FMA 指令速度对比已明确为通常超过相应 float32 指令的 10 倍，保留严格大于的含义。三档内部计算精度的回退条件及 MI300 向下舍入的偏差也已核对。",
+    "source_sha256": "311012fcfb437160b610c21c361dc64c06bd6198d51a971953298493dedec2d3",
+    "target_sha256": "761e93be2669889145b27d7829549460c6d853b75e3c190e699f59c72b0c58da",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "三档精度的回退顺序、MI300 的向下舍入偏差及不改变输出类型均正确。FMA 段的“指令的通常能达到 10 倍以上的加速比”语句不通，也把 >10x 写成了包含边界的“以上”。可译为“bfloat16 融合乘加（FMA）指令的速度通常超过对应 float32 指令的 10 倍”。",
+      "source_sha256": "311012fcfb437160b610c21c361dc64c06bd6198d51a971953298493dedec2d3",
+      "target_sha256": "4f68d88714f042926795c865f52cc830abfc8ba5d678fce1dfdb9e0b223b86d2",
+      "superseded": true
+    }
+  },
+  "generated/torch.set_flush_denormal.html": {
+    "decision": "pass",
+    "comment": "返回 True 要求系统支持清零且设置成功，并非表示当前模式一定为开启；两个示例正好展示了这一点。SSE3 条件仅修饰 x86，另列 AArch64 也正确。",
+    "source_sha256": "a5b3ccb2bb665d37b79f9694a9021062b8a22a4cc59972b54e40cc12398c94fe",
+    "target_sha256": "a411294a595b0a5913364c793dc580f5d4cc031c28abb0c5a84a66022870d300"
+  },
+  "generated/torch.set_printoptions.html": {
+    "decision": "pass",
+    "comment": "threshold 决定何时省略显示，edgeitems 控制每维两端保留的项数；省略显示时忽略 linewidth。sci_mode 为 None 时由框架自动选择科学记数法的含义清楚。",
+    "source_sha256": "935e472bd9c36f3e6818e5971d875f8870c28ee569017f9266d7f75b0102d288",
+    "target_sha256": "8cb3068aea855a0cd5a117e92605997d24c1b308cfd97df0a1bb98c060ddaa9f"
+  },
+  "generated/torch.sgn.html": {
+    "decision": "pass",
+    "comment": "复数情形保留辐角并归一化模，零输入的分支在分段公式和示例中均保留。对非复数张量等价于 torch.sign 的范围译得准确。",
+    "source_sha256": "40f8242938ba761566b40bbd980afa58f51e49a22e7c96211e53cc68fb90742e",
+    "target_sha256": "7a6069742ff5a96d12c1be5db8d28b971c5beb681da4ed63360962563e9eb49d"
+  },
+  "generated/torch.slice_scatter.html": {
+    "decision": "pass",
+    "comment": "沿 dim 把 src 嵌入由 start、end 和 step 指定的切片，返回新存储而非视图。末例从列索引 2 起以步长 2 选列，与参数对应。",
+    "source_sha256": "525a38d72391818bbb1c4250efe8569f3e1c070ac24cfcb1474e8567d5007698",
+    "target_sha256": "32c75d3dbf12b72f6aca7506c46d572a8053fe1ec36b21bca3054e2597c7ce13"
+  },
+  "generated/torch.sort.html": {
+    "decision": "pass",
+    "comment": "默认在最后一维升序排序，descending 控制方向，stable 保留相等元素原有的先后次序。返回的 indices 指向输入中的原位置，与重复值示例相符。",
+    "source_sha256": "d6aed99dda4b921e789420d92be386f9f24783f049b44a3482e4e7f8f84c79b3",
+    "target_sha256": "c6a2b97167602c815b000b873782f1b6b6dd99b1a4c9768c5084c530670a9094"
+  },
+  "generated/torch.sparse.addmm.html": {
+    "decision": "pass",
+    "comment": "COO 和 CSR 乘稠密矩阵时两个输入均支持反向传播，稀疏梯度各自保留对应格式；同格式稀疏矩阵相乘仅支持前向。alpha 乘矩阵积、beta 乘加项的关系也正确。",
+    "source_sha256": "ada34ae271f8099f1dfe7d454f4e4a2ea7034a415026d103185f8be10437b7a0",
+    "target_sha256": "80eb7a481ab840eb1a146874d66112e42b40ee45007dc7ecf40e29ef88ce9ecc"
+  },
+  "generated/torch.sparse.as_sparse_gradcheck.html": {
+    "decision": "pass",
+    "comment": "装饰器允许被检函数接收或返回稀疏张量，而传入的 gradcheck 本身仍只操作 strided 张量。对 functools.partial 变体的支持和 COO 转 CSR 的示例也在。",
+    "source_sha256": "3c19be9a77951f88778785f0267dabd9f7f27cbea3a3e74b832168de64b5b3cc",
+    "target_sha256": "31e07d387e8c6e8d0732f5d390b60e8bb13f423cba1ca3716a261afce6db7d74"
+  },
+  "generated/torch.sparse.check_sparse_tensor_invariants.html": {
+    "decision": "pass",
+    "comment": "正文与三个静态方法均统一为“不变量检查”，与 CSR 示例中行指针末项必须等于 nnz 的约束相符。检查默认关闭，Python 和 ATen 的构造函数均受设置影响，局部可用 check_invariants 覆盖。",
+    "source_sha256": "064d6ad1033b5b3b448f76de8a4de1d23a2486ea8401eea8234dbc796faa929c",
+    "target_sha256": "c526e0ff4936aa487ddb8c76645a3021aab50b147f970d216ecd0df95bf09514",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "这里的 invariants 是构造稀疏张量时必须满足的约束，如示例要求行指针末项等于 nnz。全文译为“不变性”容易理解成检查张量是否发生变化，建议统一用“不变量检查”。默认禁用和 check_invariants 局部覆盖的说明准确。",
+      "source_sha256": "064d6ad1033b5b3b448f76de8a4de1d23a2486ea8401eea8234dbc796faa929c",
+      "target_sha256": "5941539dc5812f23705358eeba3779cb980819a2656fb6455d818c823d7391ab",
+      "superseded": true
+    }
+  },
+  "generated/torch.sparse.log_softmax.html": {
+    "decision": "pass",
+    "comment": "先沿 dim 计算 softmax 再取对数，运算顺序无误。指定 dtype 会在计算开始前转换输入以防止溢出，默认值仍为 None。",
+    "source_sha256": "cfdf6eec70eb28336e453cda9ae8f79073a5405e7bc8e177570ad2c4bbc08323",
+    "target_sha256": "a2e4f533c551a39dcb9284bb128a73cab45b52a61fc50401cfa7c0b121ee5cda"
+  }
+}

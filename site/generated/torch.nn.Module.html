@@ -2771,7 +2771,7 @@ document.write(`
 </div>
 <p>(图示了一个 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> <code class="docutils literal notranslate"><span class="pre">A</span></code>。 <code class="docutils literal notranslate"><span class="pre">A</span></code> 包含一个嵌套子模块 <code class="docutils literal notranslate"><span class="pre">net_b</span></code>，该子模块本身有两个子模块 <code class="docutils literal notranslate"><span class="pre">net_c</span></code> 和 <code class="docutils literal notranslate"><span class="pre">linear</span></code>。 <code class="docutils literal notranslate"><span class="pre">net_c</span></code> 随后又有一个子模块 <code class="docutils literal notranslate"><span class="pre">conv</span></code>。)</p>
 <p>要检查是否存在 <code class="docutils literal notranslate"><span class="pre">linear</span></code> 子模块，可以调用 <code class="docutils literal notranslate"><span class="pre">get_submodule("net_b.linear")</span></code>。要检查是否存在 <code class="docutils literal notranslate"><span class="pre">conv</span></code> 子模块，可以调用 <code class="docutils literal notranslate"><span class="pre">get_submodule("net_b.net_c.conv")</span></code>。</p>
-<p><code class="docutils literal notranslate"><span class="pre">get_submodule</span></code> 的运行时复杂度受 <code class="docutils literal notranslate"><span class="pre">target</span></code> 中模块嵌套深度的限制。与 <code class="docutils literal notranslate"><span class="pre">named_modules</span></code> 的查询相比，后者的复杂度是按传递模块数量计算的 O(N)。因此，对于简单地检查某个子模块是否存在，应始终使用 <code class="docutils literal notranslate"><span class="pre">get_submodule</span></code>。</p>
+<p><code class="docutils literal notranslate"><span class="pre">get_submodule</span></code> 的运行时间受 <code class="docutils literal notranslate"><span class="pre">target</span></code> 中模块嵌套深度的限制。查询 <code class="docutils literal notranslate"><span class="pre">named_modules</span></code> 也能得到相同的结果，但其时间复杂度为 O(N)，其中 N 是递归包含的模块数。因此，如果只是检查某个子模块是否存在，应始终使用 <code class="docutils literal notranslate"><span class="pre">get_submodule</span></code>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>target</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – 要查找的子模块的完整限定字符串名称。（如上例所示，如何指定完整限定字符串。）</p>
@@ -3399,11 +3399,11 @@ document.write(`
 <p>参数和持久缓冲区（例如，运行均值）都会包含在内。键是相应的参数和缓冲区名称。设置为 <code class="docutils literal notranslate"><span class="pre">None</span></code> 的参数和缓冲区不包含在内。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>返回的对象是一个浅拷贝。它包含对该模块参数 and 缓冲区的引用。</p>
+<p>返回的对象是一个浅拷贝。它包含对该模块参数和缓冲区的引用。</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>当前 <code class="docutils literal notranslate"><span class="pre">state_dict()</span></code> 还接受 <code class="docutils literal notranslate"><span class="pre">destination</span></code>、<code class="docutils literal notranslate"><span class="pre">prefix</span></code> 和 <code class="docutils literal notranslate"><span class="pre">keep_vars</span></code> 的位置参数，顺序为。但是，这正在被弃用，并且在未来的版本中将强制使用关键字参数。</p>
+<p>目前，<code class="docutils literal notranslate"><span class="pre">state_dict()</span></code> 仍可按 <code class="docutils literal notranslate"><span class="pre">destination</span></code>、<code class="docutils literal notranslate"><span class="pre">prefix</span></code> 和 <code class="docutils literal notranslate"><span class="pre">keep_vars</span></code> 的顺序接收位置参数。但这种用法正在弃用，未来版本将强制使用关键字参数。</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
@@ -3414,7 +3414,7 @@ document.write(`
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>destination</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>, </em><em>可选</em>) – 如果提供，模块的状态将被更新到字典中，并返回同一个对象。否则，将创建一个 <code class="docutils literal notranslate"><span class="pre">OrderedDict</span></code> 并返回。默认为 <code class="docutils literal notranslate"><span class="pre">None</span></code>。</p></li>
 <li><p><strong>prefix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>可选</em>) – 添加到参数和缓冲区名称的前缀，用于构成 state_dict 中的键。默认为 <code class="docutils literal notranslate"><span class="pre">''</span></code>。</p></li>
-<li><p><strong>keep_vars</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 默认情况下，state_dict 中返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> s 会从自动求导中分离。如果设置为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，则不会进行分离。默认为 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p></li>
+<li><p><strong>keep_vars</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 默认情况下，state_dict 中返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 会从自动求导中分离。如果设置为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，则不会进行分离。默认为 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
@@ -3473,7 +3473,7 @@ document.write(`
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>device</strong> (<a class="reference internal" href="../tensor_attributes.html#torch.device" title="torch.device"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.device</span></code></a>) – 此模块中的参数和缓冲区的目标设备</p></li>
 <li><p><strong>dtype</strong> (<a class="reference internal" href="../tensor_attributes.html#torch.dtype" title="torch.dtype"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.dtype</span></code></a>) – 此模块参数和缓冲区所需的浮点或复数数据类型</p></li>
-<li><p><strong>tensor</strong> (<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>torch.Tensor</em></a>) – 其 dtype 和 device 是该模块中所有参数 and 缓冲区所需之 dtype 和 device 的张量</p></li>
+<li><p><strong>tensor</strong> (<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>torch.Tensor</em></a>) – 其 dtype 和 device 是该模块中所有参数和缓冲区所需之 dtype 和 device 的张量</p></li>
 <li><p><strong>memory_format</strong> (<a class="reference internal" href="../tensor_attributes.html#torch.memory_format" title="torch.memory_format"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.memory_format</span></code></a>) – 此模块中 4D 参数和缓冲区的目标内存格式（仅限关键字参数）</p></li>
 </ul>
 </dd>
@@ -3586,7 +3586,7 @@ document.write(`
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.nn.Module.xpu">
 <span class="sig-name descname"><span class="pre">xpu</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/modules/module.py#L1120"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.nn.Module.xpu" title="Link to this definition">#</a></dt>
-<dd><p>将所有模型参数 and 缓冲区移至 XPU。</p>
+<dd><p>将所有模型参数和缓冲区移至 XPU。</p>
 <p>这也使得关联的参数和缓冲区成为不同的对象。因此，如果该模块在优化的同时将驻留在 XPU 上，则应在构建优化器之前调用该方法。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
