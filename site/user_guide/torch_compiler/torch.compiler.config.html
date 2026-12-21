@@ -2365,13 +2365,13 @@ document.write(`
 <dl class="py data">
 <dt class="sig sig-object py" id="torch.compiler.config.allow_unspec_int_on_nn_module">
 <span class="sig-prename descclassname"><span class="pre">torch.compiler.config.</span></span><span class="sig-name descname"><span class="pre">allow_unspec_int_on_nn_module</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">False</span></em><a class="headerlink" href="#torch.compiler.config.allow_unspec_int_on_nn_module" title="Link to this definition">#</a></dt>
-<dd><p>允许通过动态形状机制使 nn.Module 实例的整型属性去特异化（unspecialized）。默认情况下，TorchDynamo 会对所有整型模块属性进行特异化，但是当类似步骤计数器之类的整数频繁更改时，这可能会导致过多的重新编译。</p>
+<dd><p>允许通过动态形状机制使 nn.Module 实例的整型属性去特化（unspecialized）。默认情况下，TorchDynamo 会对所有整型模块属性进行特化，但是当类似步骤计数器之类的整数频繁更改时，这可能会导致过多的重新编译。</p>
 </dd></dl>
 
 <dl class="py data">
 <dt class="sig sig-object py" id="torch.compiler.config.assume_static_by_default">
 <span class="sig-prename descclassname"><span class="pre">torch.compiler.config.</span></span><span class="sig-name descname"><span class="pre">assume_static_by_default</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></em><a class="headerlink" href="#torch.compiler.config.assume_static_by_default" title="Link to this definition">#</a></dt>
-<dd><p>启用时，所有张量维度都将被假定为静态的，除非显式标记为动态的或检测到发生了变化。这种全局编译行为会影响整个堆栈如何处理形状特异化，并能提高静态工作负载的性能。</p>
+<dd><p>启用时，所有张量维度都将被假定为静态的，除非显式标记为动态的或检测到发生了变化。这种全局编译行为会影响整个堆栈如何处理形状特化，并能提高静态工作负载的性能。</p>
 </dd></dl>
 
 <dl class="py data">
@@ -2401,8 +2401,7 @@ document.write(`
 <dl class="py data">
 <dt class="sig sig-object py" id="torch.compiler.config.dynamic_shapes">
 <span class="sig-prename descclassname"><span class="pre">torch.compiler.config.</span></span><span class="sig-name descname"><span class="pre">dynamic_shapes</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></em><a class="headerlink" href="#torch.compiler.config.dynamic_shapes" title="Link to this definition">#</a></dt>
-<dd><p>This is a legacy option that is no longer used. See <code class="docutils literal notranslate"><span class="pre">assume_static_by_default</span></code>
-and <code class="docutils literal notranslate"><span class="pre">automatic_dynamic_shapes</span></code> instead.</p>
+<dd><p>此旧选项已不再使用。请改为参阅 <code class="docutils literal notranslate"><span class="pre">assume_static_by_default</span></code> 和 <code class="docutils literal notranslate"><span class="pre">automatic_dynamic_shapes</span></code>。</p>
 </dd></dl>
 
 <dl class="py data">
@@ -2427,18 +2426,7 @@ and <code class="docutils literal notranslate"><span class="pre">automatic_dynam
 <dt class="sig sig-object py" id="torch.compiler.config.job_id">
 <span class="sig-prename descclassname"><span class="pre">torch.compiler.config.</span></span><span class="sig-name descname"><span class="pre">job_id</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">None</span></em><a class="headerlink" href="#torch.compiler.config.job_id" title="Link to this definition">#</a></dt>
 <dd><p>从语义上讲，这应该是一个能唯一标识诸如训练任务（training job）的标识符。对于同一个任务，您可能多次尝试运行（例如，如果它被抢占了或需要重新启动），但每次尝试应运行基本相同的工作负载且具有相同的分布式拓扑。您可以通过环境变量 <span class="target" id="index-0"></span><code class="xref std std-envvar docutils literal notranslate"><span class="pre">TORCH_COMPILE_JOB_ID</span></code> 来设置此项。</p>
-<p>Operationally, this controls the effect of profile-guided optimization related
-persistent state.  PGO state can affect how we perform compilation across
-multiple invocations of PyTorch, e.g., the first time you run your program we
-may compile twice as we discover what inputs are dynamic, and then PGO will
-save this state so subsequent invocations only need to compile once, because
-they remember it is dynamic.  This profile information, however, is sensitive
-to what workload you are running, so we require you to tell us that two jobs
-are <em>related</em> (i.e., are the same workload) before we are willing to reuse
-this information.  Notably, PGO does nothing (even if explicitly enabled)
-unless a valid <code class="docutils literal notranslate"><span class="pre">job_id</span></code> is available.  In some situations, PyTorch can be
-configured to automatically compute a <code class="docutils literal notranslate"><span class="pre">job_id</span></code> based on the environment it
-is running in.</p>
+<p>具体而言，此选项控制与基于性能分析的优化（PGO）相关的持久状态如何生效。PGO 状态会影响多次调用 PyTorch 时的编译方式。例如，首次运行程序时，为了确定哪些输入是动态的，可能需要编译两次。PGO 会保存这一状态，后续运行时已知哪些输入是动态的，因此只需编译一次。不过，分析信息取决于实际工作负载，所以只有明确告知两个作业<em>相关</em>（即工作负载相同），我们才会复用这些信息。特别要注意，若没有有效的 <code class="docutils literal notranslate"><span class="pre">job_id</span></code>，即使显式启用 PGO 也不会生效。在某些情况下，可以配置 PyTorch，让它根据运行环境自动计算 <code class="docutils literal notranslate"><span class="pre">job_id</span></code>。</p>
 <p>Profile 信息总是基于每个 rank 收集的，因此不同的 rank 可能会有不同的 profile。如果您知道您的工作负载是真正的 SPMD，您可以使用 <code class="xref py py-data docutils literal notranslate"><span class="pre">torch._dynamo.config.enable_compiler_collectives</span></code> 运行，以确保节点在所有 rank 之间获得一致的 profile。</p>
 </dd></dl>
 
@@ -2463,7 +2451,7 @@ is running in.</p>
 <dl class="py data">
 <dt class="sig sig-object py" id="torch.compiler.config.skip_tensor_guards_with_matching_dict_tags">
 <span class="sig-prename descclassname"><span class="pre">torch.compiler.config.</span></span><span class="sig-name descname"><span class="pre">skip_tensor_guards_with_matching_dict_tags</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">True</span></em><a class="headerlink" href="#torch.compiler.config.skip_tensor_guards_with_matching_dict_tags" title="Link to this definition">#</a></dt>
-<dd><p>当张量是具有一致字典标签的字典值时，通过将其视为不可变张量来优化 guard 生成。这减少了存储在持久数据结构中的张量的 guard 开销。</p>
+<dd><p>当张量作为字典的值，且字典标签在多次调用之间保持一致时，将这些张量视为不可变，从而优化守卫的生成。这可以降低持久化数据结构中张量的守卫检查开销。</p>
 </dd></dl>
 
 <dl class="py data">

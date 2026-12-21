@@ -2387,7 +2387,7 @@ pip install ninja
 <h2>扩展<a class="headerlink" href="#extension" title="Link to this heading">#</a></h2>
 <section id="cffi-extension">
 <h3>CFFI 扩展<a class="headerlink" href="#cffi-extension" title="Link to this heading">#</a></h3>
-<p>CFFI 扩展的支持仍处于实验阶段。必须在 <code class="docutils literal notranslate"><span class="pre">libraries</span></code> 中指定额外的 <code class="docutils literal notranslate"><span class="pre">Extension</span></code>，才能在 Windows 上构建。</p>
+<p>对 CFFI 扩展的支持尚处于早期实验阶段。要在 Windows 上构建此类扩展，必须指定额外的 <code class="docutils literal notranslate"><span class="pre">libraries</span></code>，设置位置在 <code class="docutils literal notranslate"><span class="pre">Extension</span></code> 对象中。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ffi</span> <span class="o">=</span> <span class="n">create_extension</span><span class="p">(</span>
     <span class="s1">'_ext.my_lib'</span><span class="p">,</span>
     <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span>
@@ -2483,7 +2483,7 @@ Current channels:
 <span class="ne">BrokenPipeError</span><span class="p">:</span> <span class="p">[</span><span class="n">Errno</span> <span class="mi">32</span><span class="p">]</span> <span class="n">Broken</span> <span class="n">pipe</span>
 </pre></div>
 </div>
-<p>此问题发生在子进程结束，而父进程尚未完成发送数据时。你的代码可能存在问题。可以将 <code class="docutils literal notranslate"><span class="pre">num_worker</span></code> 的 <a class="reference internal" href="../utils/data.html#torch.utils.data.DataLoader" title="torch.utils.data.DataLoader"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataLoader</span></code></a> 减小到零，检查问题是否仍然存在。</p>
+<p>如果子进程在父进程发送完数据之前就已结束，就会出现此问题。你的代码可能有误。可以将 <code class="docutils literal notranslate"><span class="pre">num_worker</span></code>（<a class="reference internal" href="../utils/data.html#torch.utils.data.DataLoader" title="torch.utils.data.DataLoader"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataLoader</span></code></a> 的参数）设为零，看看问题是否仍然存在。</p>
 </section>
 <section id="multiprocessing-error-driver-shut-down">
 <h3>多进程错误 “driver shut down”<a class="headerlink" href="#multiprocessing-error-driver-shut-down" title="Link to this heading">#</a></h3>
@@ -2501,8 +2501,7 @@ Current channels:
 </div>
 <p>这些在 Windows 上不被支持。诸如对 CUDA 张量进行多进程处理的操作无法成功，对此有两种替代方案。</p>
 <ol class="arabic simple">
-<li><p>Don’t use <code class="docutils literal notranslate"><span class="pre">multiprocessing</span></code>. Set the <code class="docutils literal notranslate"><span class="pre">num_worker</span></code> of
-<a class="reference internal" href="../utils/data.html#torch.utils.data.DataLoader" title="torch.utils.data.DataLoader"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataLoader</span></code></a> to zero.</p></li>
+<li><p>不要使用 <code class="docutils literal notranslate"><span class="pre">multiprocessing</span></code>。将 <code class="docutils literal notranslate"><span class="pre">num_worker</span></code>（<a class="reference internal" href="../utils/data.html#torch.utils.data.DataLoader" title="torch.utils.data.DataLoader"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataLoader</span></code></a> 的参数）设为零。</p></li>
 <li><p>改为共享 CPU 张量。确保您自定义的 <code class="xref py py-class docutils literal notranslate"><span class="pre">DataSet</span></code> 返回的是 CPU 张量。</p></li>
 </ol>
 </section>

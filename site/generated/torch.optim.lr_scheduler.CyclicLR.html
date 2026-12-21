@@ -2261,43 +2261,18 @@ document.write(`
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>optimizer</strong> (<a class="reference internal" href="../optim.html#torch.optim.Optimizer" title="torch.optim.Optimizer"><em>Optimizer</em></a>) – 被包装的优化器。</p></li>
-<li><p><strong>base_lr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>) – Initial learning rate which is the
-lower boundary in the cycle for each parameter group.</p></li>
-<li><p><strong>max_lr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>) – Upper learning rate boundaries in the cycle
-for each parameter group. Functionally,
-it defines the cycle amplitude (max_lr - base_lr).
-The lr at any cycle is the sum of base_lr
-and some scaling of the amplitude; therefore
-max_lr may not actually be reached depending on
-scaling function.</p></li>
+<li><p><strong>base_lr</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>）– 初始学习率，即各参数组在周期内的学习率下限。</p></li>
+<li><p><strong>max_lr</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>）– 各参数组在周期内的学习率上限。该参数决定周期振幅 (max_lr - base_lr)。周期内的学习率等于 base_lr 加上按一定比例缩放后的振幅，因此能否达到 max_lr 取决于缩放函数。</p></li>
 <li><p><strong>step_size_up</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – 循环递增半周期的训练迭代次数。默认值：2000</p></li>
 <li><p><strong>step_size_down</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – 循环递减半周期的训练迭代次数。如果 step_size_down 为 None，则设置为 step_size_up。默认值：None</p></li>
 <li><p><strong>mode</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – {triangular, triangular2, exp_range} 之一。取值对应于上面详述的策略。如果 scale_fn 不为 None，则忽略此参数。默认值：‘triangular’</p></li>
 <li><p><strong>gamma</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – ‘exp_range’ 缩放函数中的常数：gamma**(cycle iterations)。默认值：1.0</p></li>
 <li><p><strong>scale_fn</strong> (<em>function</em>) – 由单参数 lambda 函数自定义的缩放策略，其中对于所有 x &gt;= 0，0 &lt;= scale_fn(x) &lt;= 1。如果指定，则忽略 ‘mode’。默认值：None</p></li>
 <li><p><strong>scale_mode</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – {‘cycle’, ‘iterations’}。定义 scale_fn 是根据周期数还是循环迭代次数（自循环开始以来的训练迭代次数）进行求值。默认值：‘cycle’</p></li>
-<li><p><strong>cycle_momentum</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，动量在 ‘base_momentum’ 和 ‘max_momentum’ 之间与学习率成反比循环。默认值：True</p></li>
-<li><p><strong>base_momentum</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>) – Lower momentum boundaries in the cycle
-for each parameter group. Note that momentum is cycled inversely
-to learning rate; at the peak of a cycle, momentum is
-‘base_momentum’ and learning rate is ‘max_lr’.
-Default: 0.8</p></li>
-<li><p><strong>max_momentum</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>) – Upper momentum boundaries in the cycle
-for each parameter group. Functionally,
-it defines the cycle amplitude (max_momentum - base_momentum).
-The momentum at any cycle is the difference of max_momentum
-and some scaling of the amplitude; therefore
-base_momentum may not actually be reached depending on
-scaling function. Note that momentum is cycled inversely
-to learning rate; at the start of a cycle, momentum is ‘max_momentum’
-and learning rate is ‘base_lr’
-Default: 0.9</p></li>
-<li><p><strong>last_epoch</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The index of the last batch. This parameter is used when
-resuming a training job. Since <cite>step()</cite> should be invoked after each
-batch instead of after each epoch, this number represents the total
-number of <em>batches</em> computed, not the total number of epochs computed.
-When last_epoch=-1, the schedule is started from the beginning.
-Default: -1</p></li>
+<li><p><strong>cycle_momentum</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，动量在 ‘base_momentum’ 和 ‘max_momentum’ 之间与学习率反向循环变化。默认值：True</p></li>
+<li><p><strong>base_momentum</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>）– 各参数组在周期内的动量下限。动量与学习率反向变化：在周期峰值处，动量为 base_momentum，学习率为 max_lr。默认值：0.8</p></li>
+<li><p><strong>max_momentum</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>）– 各参数组在周期内的动量上限。该参数决定周期振幅 (max_momentum - base_momentum)。周期内的动量等于 max_momentum 减去按一定比例缩放后的振幅，因此能否达到 base_momentum 取决于缩放函数。动量与学习率反向变化：在周期开始时，动量为 max_momentum，学习率为 base_lr。默认值：0.9</p></li>
+<li><p><strong>last_epoch</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 上一个批次的索引，用于恢复训练。由于 <cite>step()</cite> 应在每个批次而非每轮训练结束后调用，该值表示已处理的<em>批次</em>总数，而非已完成的训练轮数。当 last_epoch=-1 时，调度从头开始。默认值：-1。</p></li>
 </ul>
 </dd>
 </dl>
@@ -2331,7 +2306,7 @@ Default: -1</p></li>
 </dl>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 是副本，并且从不别名优化器的 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code>。</p>
+<p>返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 是副本，不与优化器的 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code> 共享存储空间。</p>
 </div>
 </dd></dl>
 
@@ -2339,9 +2314,7 @@ Default: -1</p></li>
 <dt class="sig sig-object py" id="torch.optim.lr_scheduler.CyclicLR.get_lr">
 <span class="sig-name descname"><span class="pre">get_lr</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/optim/lr_scheduler.py#L2013"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.optim.lr_scheduler.CyclicLR.get_lr" title="Link to this definition">#</a></dt>
 <dd><p>计算优化器 <code class="xref py py-attr docutils literal notranslate"><span class="pre">param_groups</span></code> 中每个参数组的下一个学习率。</p>
-<p>Advances each <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code> in the optimizer’s
-<code class="xref py py-attr docutils literal notranslate"><span class="pre">param_groups</span></code> along a cycle between the
-group’s <code class="docutils literal notranslate"><span class="pre">base_lr</span></code> and <code class="docutils literal notranslate"><span class="pre">max_lr</span></code> using <a class="reference internal" href="#torch.optim.lr_scheduler.CyclicLR.scale_fn" title="torch.optim.lr_scheduler.CyclicLR.scale_fn"><code class="xref py py-meth docutils literal notranslate"><span class="pre">scale_fn()</span></code></a>.</p>
+<p>让各组的 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code>（这些组位于优化器的 <code class="xref py py-attr docutils literal notranslate"><span class="pre">param_groups</span></code> 中）在该组的 <code class="docutils literal notranslate"><span class="pre">base_lr</span></code> 与 <code class="docutils literal notranslate"><span class="pre">max_lr</span></code> 之间周期性变化，缩放函数为 <a class="reference internal" href="#torch.optim.lr_scheduler.CyclicLR.scale_fn" title="torch.optim.lr_scheduler.CyclicLR.scale_fn"><code class="xref py py-meth docutils literal notranslate"><span class="pre">scale_fn()</span></code></a>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回值<span class="colon">:</span></dt>
 <dd class="field-odd"><p>一个 <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>，其中包含优化器每个 <code class="xref py py-attr docutils literal notranslate"><span class="pre">param_groups</span></code> 的学习率，其类型与其当前 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code> 相同。</p>
@@ -2356,7 +2329,7 @@ group’s <code class="docutils literal notranslate"><span class="pre">base_lr</
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 是副本，并且从不别名优化器的 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code>。</p>
+<p>返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 是副本，不与优化器的 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code> 共享存储空间。</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
@@ -2392,7 +2365,7 @@ group’s <code class="docutils literal notranslate"><span class="pre">base_lr</
 <span class="sig-name descname"><span class="pre">state_dict</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/optim/lr_scheduler.py#L2084"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.optim.lr_scheduler.CyclicLR.state_dict" title="Link to this definition">#</a></dt>
 <dd><p>返回调度器状态，作为一个 <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>。</p>
 <p>它为 <code class="docutils literal notranslate"><span class="pre">self.__dict__</span></code> 中除优化器之外的每个变量包含一个条目。只有当学习率 lambda 函数是可调用对象时才会保存；如果它们是普通函数或 lambda，则不会保存。</p>
-<p>在保存或加载 scheduler 时，请确保同时保存或加载 optimizer 的状态。</p>
+<p>保存或加载调度器时，请务必同时保存或加载优化器的状态。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a>]</p>

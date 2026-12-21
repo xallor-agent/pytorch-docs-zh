@@ -2353,18 +2353,10 @@ document.write(`
 <p>本页记录了 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的 autograd 语义与 eager 模式 PyTorch 的不同之处，以及如何解决此问题。</p>
 <section id="autocast-behavior">
 <h2><code class="docutils literal notranslate"><span class="pre">Autocast</span></code> 行为<a class="headerlink" href="#autocast-behavior" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 会硬编码一个假设，即反向传播是否会在环境 autocast 上下文管理器下运行。使用 <code class="docutils literal notranslate"><span class="pre">torch._functorch.config.backward_pass_autocast</span></code> 来控制该假设；不正确的假设可能会导致隐式的不正确结果。</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 会硬编码一个假设，即反向传播是否会在环境 autocast 上下文管理器下运行。使用 <code class="docutils literal notranslate"><span class="pre">torch._functorch.config.backward_pass_autocast</span></code> 来控制该假设；如果假设有误，程序可能在不报错的情况下产生错误结果。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>AMP recommends that <a class="reference internal" href="../../amp.html#torch.autocast" title="torch.autocast"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.autocast</span></code></a> wrap only the forward pass and loss
-computation. Backward passes under autocast are not recommended; see the
-<a class="reference internal" href="../../amp.html#torch.autocast" title="torch.autocast"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.autocast</span></code></a> guidance in <a class="reference internal" href="../../amp.html#autocasting"><span class="std std-ref">Autocasting</span></a>. The default compiler
-setting, <code class="docutils literal notranslate"><span class="pre">"same_as_forward"</span></code>, intentionally preserves existing
-<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> behavior by assuming the compiled backward runs under the
-same autocast context as the compiled forward. If your code follows the AMP
-recommendation and runs backward outside autocast, set
-<code class="docutils literal notranslate"><span class="pre">torch._functorch.config.backward_pass_autocast</span></code> to <code class="docutils literal notranslate"><span class="pre">"off"</span></code> for the
-compiled region.</p>
+<p>AMP 建议仅用 <a class="reference internal" href="../../amp.html#torch.autocast" title="torch.autocast"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.autocast</span></code></a> 包裹前向传播和损失计算。不建议在 autocast 下进行反向传播；有关 <a class="reference internal" href="../../amp.html#torch.autocast" title="torch.autocast"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.autocast</span></code></a> 的用法，请参阅<a class="reference internal" href="../../amp.html#autocasting"><span class="std std-ref">Autocasting</span></a>。编译器默认设置为 <code class="docutils literal notranslate"><span class="pre">"same_as_forward"</span></code>，即假定编译后的反向传播与前向传播在相同的 autocast 上下文中运行，以保留 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的现有行为。若代码遵循 AMP 的建议，在 autocast 之外运行反向传播，请为编译区域将 <code class="docutils literal notranslate"><span class="pre">torch._functorch.config.backward_pass_autocast</span></code> 设为 <code class="docutils literal notranslate"><span class="pre">"off"</span></code>。</p>
 </div>
 <p>可选项如下：</p>
 <ul>

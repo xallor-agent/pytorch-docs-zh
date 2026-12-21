@@ -2354,21 +2354,19 @@ document.write(`
   <section class="tex2jax_ignore mathjax_ignore" id="working-with-graph-breaks">
 <h1>处理图中断<a class="headerlink" href="#working-with-graph-breaks" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Jul 28, 2025 | 更新日期： Dec 03, 2025</p>
-<p>As you might remember from <a class="reference internal" href="programming_model.dynamo_core_concepts.html"><span class="doc std std-doc">Dynamo 核心概念</span></a> that Dynamo performs a graph break when
-it encounters code that can’t be traced. In the default <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> settings, Dynamo compiles the FX graph
-that has been determined up to that point, executes the unsupported code in regular Python, and then resumes tracing.</p>
+<p>正如<a class="reference internal" href="programming_model.dynamo_core_concepts.html"><span class="doc std std-doc">Dynamo 核心概念</span></a>中所述，遇到无法跟踪的代码时，Dynamo 会触发图中断。在 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的默认设置下，Dynamo 会编译截至该处构建的 FX 图，用普通 Python 执行不受支持的代码，然后恢复跟踪。</p>
 <p>图中断使 Dynamo 能够追踪任意 Python 代码，并划分出可以单独进行优化的函数式子图。</p>
 <p>然而，图中断可能会导致 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 出现意外的变慢。如果您没有看到预期的加速效果，我们建议您检查是否存在图中断并将其消除。</p>
 <p>以下章节概述了解决图中断的策略。</p>
 <div class="toctree-wrapper compound">
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="programming_model.fullgraph_true.html">使用 <code class="docutils literal notranslate"><span class="pre">fullgraph=True</span></code> 来识别和消除图断点</a><ul>
+<li class="toctree-l1"><a class="reference internal" href="programming_model.fullgraph_true.html">使用 <code class="docutils literal notranslate"><span class="pre">fullgraph=True</span></code> 来识别和消除图中断</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="programming_model.fullgraph_true.html#strategy-1-rewrite-the-unsupported-code-to-use-features-supported-by-dynamo">策略 1：重写不支持的代码以使用 Dynamo 支持的功能</a></li>
-<li class="toctree-l2"><a class="reference internal" href="programming_model.fullgraph_true.html#strategy-2-pure-functions-can-always-be-compiled-via-an-escape-hatch">策略 2：纯函数可以通过逃生舱口始终编译。</a></li>
+<li class="toctree-l2"><a class="reference internal" href="programming_model.fullgraph_true.html#strategy-2-pure-functions-can-always-be-compiled-via-an-escape-hatch">策略 2：总能通过变通机制编译纯函数。</a></li>
 <li class="toctree-l2"><a class="reference internal" href="programming_model.fullgraph_true.html#strategy-3-don-t-compile-the-code">策略 3：不编译代码</a></li>
 </ul>
 </li>
-<li class="toctree-l1"><a class="reference internal" href="programming_model.common_graph_breaks.html">常见图断点</a><ul>
+<li class="toctree-l1"><a class="reference internal" href="programming_model.common_graph_breaks.html">常见图中断</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="programming_model.common_graph_breaks.html#incorrect-code">错误的代码</a></li>
 <li class="toctree-l2"><a class="reference internal" href="programming_model.common_graph_breaks.html#data-dependent-operations">数据依赖操作</a></li>
 <li class="toctree-l2"><a class="reference internal" href="programming_model.common_graph_breaks.html#printing-and-logging">打印和日志记录</a></li>

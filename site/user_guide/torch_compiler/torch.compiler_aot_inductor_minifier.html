@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>AOTInductor Minifier — PyTorch 2.16 中文文档</title>
+    <title>AOTInductor 最小复现工具 — PyTorch 2.16 中文文档</title>
   
   
   
@@ -2346,9 +2346,9 @@ document.write(`
                 <article class="bd-article">
                   
   <section class="tex2jax_ignore mathjax_ignore" id="aotinductor-minifier">
-<h1>AOTInductor Minifier<a class="headerlink" href="#aotinductor-minifier" title="Link to this heading">#</a></h1>
+<h1>AOTInductor 最小复现工具<a class="headerlink" href="#aotinductor-minifier" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Jun 13, 2025 | 更新日期： Dec 03, 2025</p>
-<p>如果您在试用 AOT Inductor API（例如 <code class="docutils literal notranslate"><span class="pre">torch._inductor.aoti_compile_and_package</span></code>、<code class="docutils literal notranslate"><span class="pre">torch._indcutor.aoti_load_package</span></code>，或在某些输入上运行加载的 <code class="docutils literal notranslate"><span class="pre">aoti_load_package</span></code> 模型）时遇到错误，您可以使用 AOTInductor Minifier，通过设置 <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">torch._inductor</span> <span class="pre">import</span> <span class="pre">config;</span> <span class="pre">config.aot_inductor.dump_aoti_minifier</span> <span class="pre">=</span> <span class="pre">True</span></code>，来创建一个能够复现该错误的最小 nn.Module。</p>
+<p>如果您在使用 AOT Inductor API（例如 <code class="docutils literal notranslate"><span class="pre">torch._inductor.aoti_compile_and_package</span></code>、<code class="docutils literal notranslate"><span class="pre">torch._indcutor.aoti_load_package</span></code>，或在某些输入上运行加载的 <code class="docutils literal notranslate"><span class="pre">aoti_load_package</span></code> 模型）时遇到错误，您可以使用 AOTInductor Minifier，通过设置 <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">torch._inductor</span> <span class="pre">import</span> <span class="pre">config;</span> <span class="pre">config.aot_inductor.dump_aoti_minifier</span> <span class="pre">=</span> <span class="pre">True</span></code>，来创建一个能够复现该错误的最小 nn.Module。</p>
 <p>从高层来看，使用 minifier 包含两个步骤</p>
 <ul class="simple">
 <li><p>设置 <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">torch._inductor</span> <span class="pre">import</span> <span class="pre">config;</span> <span class="pre">config.aot_inductor.dump_aoti_minifier</span> <span class="pre">=</span> <span class="pre">True</span></code> 或设置环境变量 <code class="docutils literal notranslate"><span class="pre">DUMP_AOTI_MINIFIER=1</span></code>。然后运行出错的脚本，将会生成一个 <code class="docutils literal notranslate"><span class="pre">minifier_launcher.py</span></code> 脚本。输出目录可以通过将 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.debug_dir_root</span></code> 设置为有效目录名来配置。</p></li>
@@ -2391,8 +2391,7 @@ document.write(`
 SyntaxError: invalid syntax (cfrlf4smkwe4lub4i4cahkrb3qiczhf7hliqqwpewbw3aplj5g3s.py, line 29)
 </pre></div>
 </div>
-<p>This is because we injected an error on relu, and so the generated triton kernel looks like below. Note that we have <code class="docutils literal notranslate"><span class="pre">compile</span> <span class="pre">error!</span></code>
-instead if <code class="docutils literal notranslate"><span class="pre">relu</span></code>, so we get a <code class="docutils literal notranslate"><span class="pre">SyntaxError</span></code>.</p>
+<p>这是因为我们在 relu 中注入了错误，所以生成的 Triton 内核如下所示。注意，这里出现的是 <code class="docutils literal notranslate"><span class="pre">compile</span> <span class="pre">error!</span></code> 而非 <code class="docutils literal notranslate"><span class="pre">relu</span></code>，因此会引发 <code class="docutils literal notranslate"><span class="pre">SyntaxError</span></code>。</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>@triton.jit
 def triton_poi_fused_addmm_relu_sigmoid_0(in_out_ptr0, in_ptr0, xnumel, XBLOCK : tl.constexpr):
     xnumel = 128
@@ -2467,10 +2466,10 @@ W1031 16:48:08.975000 3598491 torch/_dynamo/repro/aoti.py:101] Copying repro fil
 Wrote minimal repro out to repro.py
 </pre></div>
 </div>
-<p>If you get an <code class="docutils literal notranslate"><span class="pre">AOTIMinifierError</span></code> when running <code class="docutils literal notranslate"><span class="pre">minifier_launcher.py</span></code>, please report a bug <a class="reference external" href="https://github.com/pytorch/pytorch/issues/new?assignees=&amp;amp;labels=&amp;amp;projects=&amp;amp;template=bug-report.yml">此处</a>.</p>
+<p>如果遇到 <code class="docutils literal notranslate"><span class="pre">AOTIMinifierError</span></code>，且错误发生在运行 <code class="docutils literal notranslate"><span class="pre">minifier_launcher.py</span></code> 时，请在<a class="reference external" href="https://github.com/pytorch/pytorch/issues/new?assignees=&amp;amp;labels=&amp;amp;projects=&amp;amp;template=bug-report.yml">此处</a>提交错误报告。</p>
 </section>
 <section id="minified-result">
-<h2>Minified 结果<a class="headerlink" href="#minified-result" title="Link to this heading">#</a></h2>
+<h2>精简结果<a class="headerlink" href="#minified-result" title="Link to this heading">#</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">repro.py</span></code> 如下所示。请注意，导出的程序会打印在文件的顶部，且仅包含 relu 节点。minifier 成功将图缩减为引发错误的算子。</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># from torch.nn import *</span>
 <span class="c1"># class Repro(torch.nn.Module):</span>

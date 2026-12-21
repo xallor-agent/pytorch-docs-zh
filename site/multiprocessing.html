@@ -2101,7 +2101,7 @@ document.write(`
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Dec 23, 2016 | 更新日期： Apr 13, 2026</p>
 <p>torch.multiprocessing 是对原生 <a class="reference external" href="https://docs.python.org/3/library/multiprocessing.html#module-multiprocessing" title="(in Python v3.15)"><code class="xref py py-mod docutils literal notranslate"><span class="pre">multiprocessing</span></code></a> 模块的封装。</p>
 <p>它注册了自定义的 reducer，这些 reducer 利用共享内存在不同进程中提供对相同数据的共享视图。一旦张量/存储移动到共享内存（参见 <a class="reference internal" href="generated/torch.Tensor.share_memory_.html#torch.Tensor.share_memory_" title="torch.Tensor.share_memory_"><code class="xref py py-func docutils literal notranslate"><span class="pre">share_memory_()</span></code></a>），就可以将其发送到其他进程而无需进行任何复制。</p>
-<p>该 API 与原始模块 100% 兼容——只需将 <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">multiprocessing</span></code> 更改为 <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">torch.multiprocessing</span></code>，即可通过队列发送或通过其他机制共享的所有张量移至共享内存。</p>
+<p>该 API 与原始模块 100% 兼容——只需将 <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">multiprocessing</span></code> 更改为 <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">torch.multiprocessing</span></code>，即可将通过队列发送或通过其他机制共享的所有张量移至共享内存。</p>
 <p>由于 API 的相似性，我们没有对该包的大部分内容进行专门记录，建议参考原始模块非常优秀的文档。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
@@ -2157,7 +2157,7 @@ document.write(`
 </pre></div>
 </div>
 <ol class="arabic simple" start="2">
-<li><p>保持生成者进程运行，直到所有消费者进程退出。这将防止生成者进程释放仍在被消费者使用的内存的情况。</p></li>
+<li><p>保持生产者进程运行，直到所有消费者进程退出。这将防止生产者进程释放仍在被消费者使用的内存的情况。</p></li>
 </ol>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1">## producer</span>
 <span class="c1"># send tensors, do something</span>
@@ -2212,8 +2212,7 @@ document.write(`
 <div class="admonition note">
 <p class="admonition-title">注意</p>
 <p>适用于 Python &gt;= 3.4。</p>
-<p>This depends on the <code class="docutils literal notranslate"><span class="pre">spawn</span></code> start method in Python’s
-<code class="docutils literal notranslate"><span class="pre">multiprocessing</span></code> package.</p>
+<p>这依赖于 <code class="docutils literal notranslate"><span class="pre">spawn</span></code> 启动方式，该方式由 Python 的 <code class="docutils literal notranslate"><span class="pre">multiprocessing</span></code> 包提供。</p>
 </div>
 <p>生成若干子进程来执行某些函数可以通过创建 <code class="docutils literal notranslate"><span class="pre">Process</span></code> 实例并调用 <code class="docutils literal notranslate"><span class="pre">join</span></code> 等待它们完成来实现。这种方法在处理单个子进程时效果很好，但在处理多个进程时会带来潜在问题。</p>
 <p>也就是说，按顺序等待进程（join）意味着它们将按顺序终止。如果它们不按顺序终止，且第一个进程不终止，其他进程的终止将无法被注意到。此外，也没有原生的机制来传递错误。</p>
@@ -2221,7 +2220,7 @@ document.write(`
 <dl class="py function" id="module-torch.multiprocessing.spawn">
 <dt class="sig sig-object py" id="torch.multiprocessing.spawn.spawn">
 <span class="sig-prename descclassname"><span class="pre">torch.multiprocessing.spawn.</span></span><span class="sig-name descname"><span class="pre">spawn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">args</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nprocs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">join</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">daemon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'spawn'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/multiprocessing/spawn.py#L309"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.multiprocessing.spawn.spawn" title="Link to this definition">#</a></dt>
-<dd><p>Spawns <code class="docutils literal notranslate"><span class="pre">nprocs</span></code> processes that run <code class="docutils literal notranslate"><span class="pre">fn</span></code> with <code class="docutils literal notranslate"><span class="pre">args</span></code>.</p>
+<dd><p>启动 <code class="docutils literal notranslate"><span class="pre">nprocs</span></code> 个进程，每个进程都运行 <code class="docutils literal notranslate"><span class="pre">fn</span></code>，使用的参数为 <code class="docutils literal notranslate"><span class="pre">args</span></code>。</p>
 <p>如果其中一个进程退出时带有非零退出状态，则其余进程会被终止，并引发包含终止原因的异常。如果在子进程中捕获到异常，它将被转发，且其回溯（traceback）将被包含在父进程中引发的异常中。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
@@ -2237,8 +2236,7 @@ document.write(`
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
-<dd class="field-even"><p>None if <code class="docutils literal notranslate"><span class="pre">join</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code>,
-<code class="xref py py-class docutils literal notranslate"><span class="pre">ProcessContext</span></code> if <code class="docutils literal notranslate"><span class="pre">join</span></code> is <code class="docutils literal notranslate"><span class="pre">False</span></code></p>
+<dd class="field-even"><p>返回 None（若 <code class="docutils literal notranslate"><span class="pre">join</span></code> 为 <code class="docutils literal notranslate"><span class="pre">True</span></code>）或 <code class="xref py py-class docutils literal notranslate"><span class="pre">ProcessContext</span></code>（若 <code class="docutils literal notranslate"><span class="pre">join</span></code> 为 <code class="docutils literal notranslate"><span class="pre">False</span></code>）。</p>
 </dd>
 </dl>
 </dd></dl>
@@ -2246,12 +2244,12 @@ document.write(`
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.multiprocessing.SpawnContext">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.multiprocessing.</span></span><span class="sig-name descname"><span class="pre">SpawnContext</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/multiprocessing/spawn.py#L223"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.multiprocessing.SpawnContext" title="Link to this definition">#</a></dt>
-<dd><p>Returned by <a class="reference internal" href="#module-torch.multiprocessing.spawn" title="torch.multiprocessing.spawn"><code class="xref py py-func docutils literal notranslate"><span class="pre">spawn()</span></code></a> when called with <code class="docutils literal notranslate"><span class="pre">join=False</span></code>.</p>
+<dd><p>由 <a class="reference internal" href="#module-torch.multiprocessing.spawn" title="torch.multiprocessing.spawn"><code class="xref py py-func docutils literal notranslate"><span class="pre">spawn()</span></code></a> 在指定 <code class="docutils literal notranslate"><span class="pre">join=False</span></code> 时返回。</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.multiprocessing.SpawnContext.join">
 <span class="sig-name descname"><span class="pre">join</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grace_period</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/multiprocessing/spawn.py#L127"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.multiprocessing.SpawnContext.join" title="Link to this definition">#</a></dt>
 <dd><p>在 spawn 上下文中等待一个或多个进程。</p>
-<p>尝试在此 spawn 上下文中等待（join）一个或多个进程。如果其中一个进程以非零退出状态退出，此函数将杀死其余进程（可以选择带有宽限期），并抛出由于第一个进程退出引起的异常。</p>
+<p>尝试在此 spawn 上下文中等待（join）一个或多个进程。如果其中一个进程以非零退出状态退出，此函数将杀死其余进程（可以选择带有宽限期），并抛出包含首个退出进程的退出原因的异常。</p>
 <p>如果所有进程都已成功等待完成，则返回 <code class="docutils literal notranslate"><span class="pre">True</span></code>；如果还有更多进程需要等待，则返回 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>

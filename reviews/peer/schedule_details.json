@@ -1,0 +1,80 @@
+{
+  "generated/torch.optim.SparseAdam.html": {
+    "decision": "pass",
+    "comment": "重新核对了掩码与非零梯度位置的对应关系，已准确区分一阶矩、二阶矩和参数更新；手动替换 .grad 的稀疏形式、零梯度与 None 是否执行优化步骤的差别均已补正。",
+    "source_sha256": "882eec5bc6aa985bbcf6107a51edd87b314d25bcbe591043cc23233b61bad2da",
+    "target_sha256": "6eb0df8a55e95309eeb0e3350701abb0650a444afde9bc58628adc3ed28ecbb7"
+  },
+  "generated/torch.optim.lr_scheduler.ChainedScheduler.html": {
+    "decision": "pass",
+    "comment": "一次 step() 依次调用各调度器，状态字典也保存被包装调度器的状态。学习率列表按参数组逐项对应，返回的张量副本不与优化器共享存储。",
+    "source_sha256": "8cee7f956d1c8795152f70422da3e9a1c37830a8b026ca6b87d03dba9581632b",
+    "target_sha256": "f700508f84be32c19f943ba4ecef75b6253b317c06fef3661d89693275edba84"
+  },
+  "generated/torch.optim.lr_scheduler.ConstantLR.html": {
+    "decision": "pass",
+    "comment": "last_epoch 为 0 时将各组学习率乘以 factor，达到 total_iters 后按倒数撤销缩放，零因子引发 ValueError；缩放对象和副本说明均已修正。",
+    "source_sha256": "3248c07ca0b950d1f2a9812cd22fb890c7f923cd88f881eeeb609c291f744906",
+    "target_sha256": "510dc7e731483b943c3deff0237725a667493f1d14ff3d4076750e7f910e3d91"
+  },
+  "generated/torch.optim.lr_scheduler.CosineAnnealingWarmRestarts.html": {
+    "decision": "pass",
+    "comment": "T_cur 等于 T_i 时取最小值，重启归零时取最大值。重启后 T_i 的倍率、交替调用示例和返回张量不共享存储的注释均与原文一致。",
+    "source_sha256": "9809fec3156ecd21f3b56829cacccaa9ced64d7264fe561c92868c1e1e7ef0e7",
+    "target_sha256": "ceea5ecb8d2738bd50029af7b7e7759d31c434acf426aeca15859d411eff6fd1"
+  },
+  "generated/torch.optim.lr_scheduler.ExponentialLR.html": {
+    "decision": "pass",
+    "comment": "每个 epoch 将当前各组学习率乘以 gamma 的规则准确；查询最近值与计算下一值的用途清楚，两个方法均已说明返回张量为独立副本。",
+    "source_sha256": "a9fdfe0cfde8f4bce7a60b06f495ea5168bdd7086ce014762bfa2741cec08ce2",
+    "target_sha256": "777595503b887ca2747dbf8946e4438a7642b13f201387e32cc806c63e622190"
+  },
+  "generated/torch.optim.lr_scheduler.LRScheduler.html": {
+    "decision": "pass",
+    "comment": "检查点恢复警告已完整译出：先初始化调度器，再加载优化器状态以免覆盖学习率。last_epoch 的非默认用法、返回副本与调用顺序均相符。",
+    "source_sha256": "34b84d1c9dbe6f624291aa32e6abf43c7dbca9a5326e57ec21f0a1d1e966472c",
+    "target_sha256": "1ebf7a2567579ac20f5cb8e0b3d7fb7d1c7bddeea1d880abf9a4b6d3d957dc6e"
+  },
+  "generated/torch.optim.lr_scheduler.LinearLR.html": {
+    "decision": "pass",
+    "comment": "已核对在 total_iters 步内从 start_factor 到 end_factor 线性插值，以及外部同时调整学习率的说明。返回副本不共享存储的两处注释正确。",
+    "source_sha256": "9ea52dd87de081abff0581ddef702e34915393f43fe420a711cdbb04edbfe883",
+    "target_sha256": "90fe2d6c6ae13cd72dacd9664ab8db86daec47bc3943fba36c77dac2be784618"
+  },
+  "generated/torch.optim.lr_scheduler.MultiStepLR.html": {
+    "decision": "pass",
+    "comment": "重复里程碑的说明已改为当前 epoch 出现 n 次就将学习率乘以 gamma 的 n 次方；里程碑顺序、示例和返回副本的说明均符合原文。",
+    "source_sha256": "632ef8dbf046ae7d796daa59e5d1cab85ae857b3d2b5455e80a0e42c082b2f73",
+    "target_sha256": "2e8c154bff0ad620924a5a7e090f3b9d6d1867b9fd04dfc71162825b262da78c"
+  },
+  "generated/torch.optim.lr_scheduler.ReduceLROnPlateau.html": {
+    "decision": "pass",
+    "comment": "min_lr 已译清标量指定共用下限、标量列表分别指定各组下限，默认值为 0。patience 为 0 的示例、相对与绝对阈值及副本说明均完整。",
+    "source_sha256": "d555b8acc68160507d0ab3e7ac598b934f824b9f613f84936d74860ccd515a4a",
+    "target_sha256": "9cab1b46d9583c4e3e65146b01d081960d5d2fcc3eaee97d5c4159d556b71afa"
+  },
+  "generated/torch.optim.lr_scheduler.SequentialLR.html": {
+    "decision": "pass",
+    "comment": "milestones 决定各调度器的调用区间，recursive_undo 递归撤销初始化步骤；已核对被包装调度器状态的保存及返回张量不共享存储的说明。",
+    "source_sha256": "ca12314bcbd5b5c57811ae02b6f7915bce55336ebe3679f2f1871d6b6d6ae3e2",
+    "target_sha256": "4b6f7a957ccce80b53172514e622cb103ed08793e2bebd85b88141aba15f6d00"
+  },
+  "generated/torch.optim.lr_scheduler.StepLR.html": {
+    "decision": "pass",
+    "comment": "step_size 必须为正整数，当前 epoch 为其非零倍数时按 gamma 缩放。示例分段、优化器先执行 step() 和学习率副本的说明均准确。",
+    "source_sha256": "ba88a16c019e5c570dfb44bc29e796b36ee473bbd69e1d4651642b42bb0c6333",
+    "target_sha256": "bbc544fdc8045bf97b58abe60005c2d1f08563c598ca279c6564d93f10e2c7fb"
+  },
+  "generated/torch.optim.sparse_adam.SparseAdam.html": {
+    "decision": "pass",
+    "comment": "掩码作用于持续更新的矩估计值，且只更新非零梯度对应的矩与参数。已区分语义稀疏与稀疏布局，并补齐了在 .step() 前用对应的稀疏梯度替换 .grad 的说明。",
+    "source_sha256": "7a3775596eedeb82eeb7e15766c06c4bf571aa71248bd9f1cf0c16968b38d8e6",
+    "target_sha256": "1ef39d83ea1add39f54a7137866c0e0e90b708b6ed9b931aa29b3497a5011324"
+  },
+  "generated/torch.optim.swa_utils.get_ema_avg_fn.html": {
+    "decision": "pass",
+    "comment": "EMA 初值、递推公式及第 t 步模型参数和 EMA 参数的区别完整；decay 的范围 [0, 1]、默认值 0.999 和用当前模型参数更新 EMA 的返回函数均与原文一致。",
+    "source_sha256": "253c6325ea352d1d54a1ffdd283e6998d7b0af4a2ddeb3aa5609aa7394e95ca3",
+    "target_sha256": "eff858a2800164e92dfe9ec6adcff56b2e8391f76100dd7276d39039ae58467c"
+  }
+}

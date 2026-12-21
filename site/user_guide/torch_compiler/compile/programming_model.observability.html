@@ -2354,7 +2354,7 @@ document.write(`
   <section class="tex2jax_ignore mathjax_ignore" id="tlparse-torch-trace">
 <h1>tlparse / TORCH_TRACE<a class="headerlink" href="#tlparse-torch-trace" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Jul 29, 2025 | 更新日期： Jan 04, 2026</p>
-<p>tlparse / <code class="docutils literal notranslate"><span class="pre">TORCH_TRACE</span></code> is a pair of tools that produce compilation reports that look <a class="reference external" href="https://web.mit.edu/~ezyang/Public/bhack-20240609-tlparse/index.html">如下所示</a>.</p>
+<p>tlparse 和 <code class="docutils literal notranslate"><span class="pre">TORCH_TRACE</span></code> 是一对工具，用于生成<a class="reference external" href="https://web.mit.edu/~ezyang/Public/bhack-20240609-tlparse/index.html">如下所示</a>的编译报告。</p>
 <p>Trace（追踪信息）的收集相当直接。要收集 Trace，请按如下方式运行您的模型</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">TORCH_TRACE</span><span class="o">=</span><span class="s2">"/tmp/tracedir"</span><span class="w"> </span>python<span class="w"> </span>foo.py
 pip<span class="w"> </span>install<span class="w"> </span>tlparse
@@ -2366,7 +2366,7 @@ tlparse<span class="w"> </span>/tmp/tracedir<span class="w"> </span>--latest
 <p>即使您运行的是分布式任务，此方法也同样适用，它会为每个 rank 提供一个 trace。它会在浏览器中打开与上方生成的 HTML 类似的页面。如果您正在针对一个复杂问题编写错误报告，且无法提供独立的重现代码，您仍然可以通过以下方式为 PyTorch 开发人员提供极大的帮助：</p>
 <ol class="arabic simple">
 <li><p>附上在 <code class="docutils literal notranslate"><span class="pre">/tmp/tracedir</span></code> 中生成的 trace 日志，或者</p></li>
-<li><p>attaching a <strong>tlparse 所有输出的 zip 压缩包</strong> (e.g. all files in <code class="docutils literal notranslate"><span class="pre">tl_out</span></code>). Please do not just attach the index.html file as it only contains a catalogue of the output files, not the real outputs.</p></li>
+<li><p>附上<strong>tlparse 所有输出的 zip 压缩包</strong>（例如，<code class="docutils literal notranslate"><span class="pre">tl_out</span></code> 中的所有文件）。请勿只附上 index.html，因为它只是输出文件的目录，并不包含实际输出。</p></li>
 </ol>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
@@ -2443,7 +2443,7 @@ tlparse<span class="w"> </span>/tmp/tracedir<span class="w"> </span>--latest
 <td><p>fx 图缓存的缓存键，以及我们是缓存命中还是未命中</p></td>
 </tr>
 <tr class="row-odd"><td><p>dynamo_cpp_guards_str</p></td>
-<td><p>来自 dynamo 的保护（guard）信息</p></td>
+<td><p>来自 dynamo 的守卫条件（guard）信息</p></td>
 </tr>
 </tbody>
 </table>
@@ -2459,11 +2459,11 @@ tlparse<span class="w"> </span>/tmp/tracedir<span class="w"> </span>--latest
 <span class="n">torch</span><span class="o">.</span><span class="n">_logging</span><span class="o">.</span><span class="n">set_logs</span><span class="p">(</span><span class="n">graph_breaks</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">dynamic</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">DEBUG</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>最常用的选项包括</p>
+<p>最有用的选项包括</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">graph_breaks</span></code>：记录用户代码中发生图中断的位置以及中断原因</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">guards</span></code>：记录生成的保护（guards）</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">recompiles</span></code>：记录哪个函数被重复编译，以及导致重复编译的失败保护</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">guards</span></code>：记录生成的守卫条件（guards）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">recompiles</span></code>：记录哪个函数被重复编译，以及触发重新编译的未通过检查的守卫条件</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">dynamic</span></code>：与动态形状相关的日志</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">output_code</span></code>：记录由 Inductor 生成的代码</p></li>
 </ul>
@@ -2510,13 +2510,13 @@ tlparse<span class="w"> </span>/tmp/tracedir<span class="w"> </span>--latest
 <td><p>输出 Dynamo 生成的字节码</p></td>
 </tr>
 <tr class="row-even"><td><p>guards</p></td>
-<td><p>输出生成的保护（guards）</p></td>
+<td><p>输出生成的守卫条件（guards）</p></td>
 </tr>
 <tr class="row-odd"><td><p>recompiles</p></td>
-<td><p>输出重复编译的原因（仅限第一个失败的保护检查）</p></td>
+<td><p>输出重复编译的原因（仅限第一个未通过的守卫检查）</p></td>
 </tr>
 <tr class="row-even"><td><p>recompiles_verbose</p></td>
-<td><p>输出重复编译发生时所有失败的保护检查</p></td>
+<td><p>输出重复编译发生时所有未通过的守卫检查</p></td>
 </tr>
 <tr class="row-odd"><td><p>aot_graphs</p></td>
 <td><p>输出 AOTAutograd 生成的图</p></td>
@@ -2546,10 +2546,7 @@ tlparse<span class="w"> </span>/tmp/tracedir<span class="w"> </span>--latest
 </section>
 <section id="tlparse-vs-torch-logs">
 <h2>tlparse 与 TORCH_LOGS<a class="headerlink" href="#tlparse-vs-torch-logs" title="Link to this heading">#</a></h2>
-<p>Generally, we suggest first using <code class="docutils literal notranslate"><span class="pre">tlparse</span></code> when encountering issues.
-<code class="docutils literal notranslate"><span class="pre">tlparse</span></code> is ideal for debugging large models and gaining a high-level overview of how your model was compiled.
-On the other hand, <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS</span></code> is preferred for small examples and fine-grained debugging detail,
-when we already have an idea of which <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> component is causing the problem.</p>
+<p>一般来说，遇到问题时建议先使用 <code class="docutils literal notranslate"><span class="pre">tlparse</span></code>。<code class="docutils literal notranslate"><span class="pre">tlparse</span></code> 适合调试大型模型和了解模型编译过程的全貌。而 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS</span></code> 更适合调试小型示例或查看调试细节，尤其是已大致知道是 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的哪个组件导致问题时。</p>
 </section>
 </section>
 

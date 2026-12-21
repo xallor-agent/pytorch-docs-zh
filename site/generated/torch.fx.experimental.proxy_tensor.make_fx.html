@@ -2533,12 +2533,8 @@ document.write(`
 <dl class="simple">
 <dt><code class="docutils literal notranslate"><span class="pre">tracing_mode</span></code>:</dt><dd><ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">"real"</span></code>：无虚构化（fakification），使用真实张量进行跟踪。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">"fake"</span></code>：张量变更为 FakeTensor。默认情况下，所有维度都是静态的（具体维度）；如果设置了 <code class="docutils literal notranslate"><span class="pre">dynamic_shapes</span></code>，则该规范将控制哪些维度变更为非底持的符号大小（unbacked symbolic sizes）——未被该规范声明的所有内容均保持静态。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">"symbolic"</span></code>: tensors become FakeTensors and <strong>每个维度都会变更为底持的符号大小（backed symbolic size）</strong>. NOTE: using backed symbols this way is generally
-<strong>不推荐且不安全（not sound）</strong> — backed symbols come with assumptions
-and can be constrained by guards silently. Kept for backward compatibility.
-Prefer <code class="docutils literal notranslate"><span class="pre">"fake"</span></code> + <code class="docutils literal notranslate"><span class="pre">dynamic_shapes</span></code> to declare dynamism explicitly with
-unbacked symbols.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">"fake"</span></code>：张量变更为 FakeTensor。默认情况下，所有维度都是静态的（具体维度）；如果设置了 <code class="docutils literal notranslate"><span class="pre">dynamic_shapes</span></code>，则该规范将控制哪些维度变更为无具体值的符号大小（unbacked symbolic sizes）——未被该规范声明的所有内容均保持静态。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">"symbolic"</span></code>：张量变为 FakeTensor，<strong>各维度的大小均变为有具体值的符号大小</strong>。注意：这种使用有具体值的符号的方式通常<strong>不推荐，也无法保证正确性</strong>，因为这类符号自带假设，守卫可能在不发出提示的情况下对其施加约束。保留此方式是为了向后兼容。建议优先使用 <code class="docutils literal notranslate"><span class="pre">"fake"</span></code> + <code class="docutils literal notranslate"><span class="pre">dynamic_shapes</span></code>，通过没有具体值的符号显式声明动态性。</p></li>
 </ul>
 </dd>
 </dl>

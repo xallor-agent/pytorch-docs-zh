@@ -2250,11 +2250,8 @@ document.write(`
 <dd><p>实现用于随机权重平均（SWA）和指数移动平均（EMA）的平均模型。</p>
 <p>随机权重平均（Stochastic Weight Averaging）是在 Pavel Izmailov、Dmitrii Podoprikhin、Timur Garipov、Dmitry Vetrov 和 Andrew Gordon Wilson 的论文 <a class="reference external" href="https://arxiv.org/abs/1803.05407">Averaging Weights Leads to
 Wider Optima and Better Generalization</a> (UAI 2018) 中提出的。</p>
-<p>Exponential Moving Average is a variation of <a class="reference external" href="https://paperswithcode.com/method/polyak-averaging">Polyak 平均</a>,
-but using exponential weights instead of equal weights across iterations.</p>
-<p>AveragedModel class creates a copy of the provided module <code class="xref py py-attr docutils literal notranslate"><span class="pre">model</span></code>
-on the device <code class="xref py py-attr docutils literal notranslate"><span class="pre">device</span></code> and allows computing running averages of the
-parameters of the <code class="xref py py-attr docutils literal notranslate"><span class="pre">model</span></code>.</p>
+<p>指数移动平均是 <a class="reference external" href="https://paperswithcode.com/method/polyak-averaging">Polyak 平均</a> 的一种变体，对各次迭代使用指数权重而非相等的权重。</p>
+<p>AveragedModel 类将给定模块 <code class="xref py py-attr docutils literal notranslate"><span class="pre">model</span></code> 复制到设备 <code class="xref py py-attr docutils literal notranslate"><span class="pre">device</span></code> 上，并可计算 <code class="xref py py-attr docutils literal notranslate"><span class="pre">model</span></code> 各参数的移动平均值。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2393,7 +2390,7 @@ parameters of the <code class="xref py py-attr docutils literal notranslate"><sp
 <dd class="field-even"><p><em>torch.Tensor</em> – 模块缓冲区</p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><em>迭代器</em></a>[<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>]</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><em>Iterator</em></a>[<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>]</p>
 </dd>
 </dl>
 <p>示例：</p>
@@ -2414,7 +2411,7 @@ parameters of the <code class="xref py py-attr docutils literal notranslate"><sp
 <dd class="field-odd"><p><em>Module</em> – 子模块</p>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><em>迭代器</em></a>[<a class="reference internal" href="torch.nn.Module.html#torch.nn.Module" title="torch.nn.modules.module.Module"><em>Module</em></a>]</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><em>Iterator</em></a>[<a class="reference internal" href="torch.nn.Module.html#torch.nn.Module" title="torch.nn.modules.module.Module"><em>Module</em></a>]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -2491,7 +2488,7 @@ parameters of the <code class="xref py py-attr docutils literal notranslate"><sp
 <dt class="sig sig-object py" id="torch.optim.swa_utils.AveragedModel.eval">
 <span class="sig-name descname"><span class="pre">eval</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/modules/module.py#L2921"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.optim.swa_utils.AveragedModel.eval" title="Link to this definition">#</a></dt>
 <dd><p>将模块设置为评估模式。</p>
-<p>这仅对某些模块有影响。有关模块在训练/评估模式下的行为，例如它们是否受影响（如 <code class="xref py py-class docutils literal notranslate"><span class="pre">Dropout</span></code>、<code class="xref py py-class docutils literal notranslate"><span class="pre">BatchNorm</span></code> 等），请参阅具体模块的文档。</p>
+<p>这仅对部分模块生效。请参阅具体模块的文档，了解其在训练和评估模式下的行为及是否受影响，例如 <code class="xref py py-class docutils literal notranslate"><span class="pre">Dropout</span></code>、<code class="xref py py-class docutils literal notranslate"><span class="pre">BatchNorm</span></code> 等。</p>
 <p>这等同于 <a class="reference internal" href="torch.nn.Module.html#torch.nn.Module.train" title="torch.nn.Module.train"><code class="xref py py-meth docutils literal notranslate"><span class="pre">self.train(False)</span></code></a>。</p>
 <p>参见 <a class="reference internal" href="../notes/autograd.html#locally-disable-grad-doc"><span class="std std-ref">局部禁用梯度计算</span></a>，了解 <cite>.eval()</cite> 与几种容易混淆的类似机制有何区别。</p>
 <dl class="field-list simple">
@@ -2615,7 +2612,7 @@ parameters of the <code class="xref py py-attr docutils literal notranslate"><sp
 </div>
 <p>(图示了一个 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> <code class="docutils literal notranslate"><span class="pre">A</span></code>。 <code class="docutils literal notranslate"><span class="pre">A</span></code> 包含一个嵌套子模块 <code class="docutils literal notranslate"><span class="pre">net_b</span></code>，该子模块本身有两个子模块 <code class="docutils literal notranslate"><span class="pre">net_c</span></code> 和 <code class="docutils literal notranslate"><span class="pre">linear</span></code>。 <code class="docutils literal notranslate"><span class="pre">net_c</span></code> 随后又有一个子模块 <code class="docutils literal notranslate"><span class="pre">conv</span></code>。)</p>
 <p>要检查是否存在 <code class="docutils literal notranslate"><span class="pre">linear</span></code> 子模块，可以调用 <code class="docutils literal notranslate"><span class="pre">get_submodule("net_b.linear")</span></code>。要检查是否存在 <code class="docutils literal notranslate"><span class="pre">conv</span></code> 子模块，可以调用 <code class="docutils literal notranslate"><span class="pre">get_submodule("net_b.net_c.conv")</span></code>。</p>
-<p><code class="docutils literal notranslate"><span class="pre">get_submodule</span></code> 的运行时复杂度受 <code class="docutils literal notranslate"><span class="pre">target</span></code> 中模块嵌套深度的限制。与 <code class="docutils literal notranslate"><span class="pre">named_modules</span></code> 的查询相比，后者的复杂度是按传递模块数量计算的 O(N)。因此，对于简单地检查某个子模块是否存在，应始终使用 <code class="docutils literal notranslate"><span class="pre">get_submodule</span></code>。</p>
+<p><code class="docutils literal notranslate"><span class="pre">get_submodule</span></code> 的运行时复杂度受 <code class="docutils literal notranslate"><span class="pre">target</span></code> 中模块嵌套深度的限制。查询 <code class="docutils literal notranslate"><span class="pre">named_modules</span></code> 也能得到相同结果，但其时间复杂度为 O(N)，其中 N 是所有直接和间接子模块的数量。因此，对于简单地检查某个子模块是否存在，应始终使用 <code class="docutils literal notranslate"><span class="pre">get_submodule</span></code>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>target</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – 要查找的子模块的完整限定字符串名称。（如上例所示，如何指定完整限定字符串。）</p>
@@ -2726,7 +2723,7 @@ parameters of the <code class="xref py py-attr docutils literal notranslate"><sp
 <dd class="field-even"><p><em>Module</em> – 网络中的一个模块</p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><em>迭代器</em></a>[<a class="reference internal" href="torch.nn.Module.html#torch.nn.Module" title="torch.nn.modules.module.Module"><em>Module</em></a>]</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><em>Iterator</em></a>[<a class="reference internal" href="torch.nn.Module.html#torch.nn.Module" title="torch.nn.modules.module.Module"><em>Module</em></a>]</p>
 </dd>
 </dl>
 <div class="admonition note">
@@ -2786,7 +2783,7 @@ parameters of the <code class="xref py py-attr docutils literal notranslate"><sp
 <dd class="field-even"><p><em>(str, torch.Tensor)</em> – 包含名称和缓冲区的元组</p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><em>迭代器</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>]]</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><em>Iterator</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>]]</p>
 </dd>
 </dl>
 <p>示例：</p>
@@ -2806,7 +2803,7 @@ parameters of the <code class="xref py py-attr docutils literal notranslate"><sp
 <dd class="field-odd"><p><em>(str, Module)</em> – 包含名称和子模块的元组</p>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><em>迭代器</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference internal" href="torch.nn.Module.html#torch.nn.Module" title="torch.nn.modules.module.Module"><em>Module</em></a>]]</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><em>Iterator</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference internal" href="torch.nn.Module.html#torch.nn.Module" title="torch.nn.modules.module.Module"><em>Module</em></a>]]</p>
 </dd>
 </dl>
 <p>示例：</p>
@@ -2868,7 +2865,7 @@ parameters of the <code class="xref py py-attr docutils literal notranslate"><sp
 <dd class="field-even"><p><em>(str, Parameter)</em> – 包含名称和参数的元组</p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><em>迭代器</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference internal" href="torch.nn.parameter.Parameter.html#torch.nn.parameter.Parameter" title="torch.nn.parameter.Parameter"><em>Parameter</em></a>]]</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><em>Iterator</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference internal" href="torch.nn.parameter.Parameter.html#torch.nn.parameter.Parameter" title="torch.nn.parameter.Parameter"><em>Parameter</em></a>]]</p>
 </dd>
 </dl>
 <p>示例：</p>
@@ -2893,7 +2890,7 @@ parameters of the <code class="xref py py-attr docutils literal notranslate"><sp
 <dd class="field-even"><p><em>Parameter</em> – 模块参数</p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><em>迭代器</em></a>[<a class="reference internal" href="torch.nn.parameter.Parameter.html#torch.nn.parameter.Parameter" title="torch.nn.parameter.Parameter"><em>Parameter</em></a>]</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><em>Iterator</em></a>[<a class="reference internal" href="torch.nn.parameter.Parameter.html#torch.nn.parameter.Parameter" title="torch.nn.parameter.Parameter"><em>Parameter</em></a>]</p>
 </dd>
 </dl>
 <p>示例：</p>
@@ -3080,11 +3077,7 @@ parameters of the <code class="xref py py-attr docutils literal notranslate"><sp
 </dl>
 <p>参数 <code class="docutils literal notranslate"><span class="pre">module</span></code> 是注册此钩子的当前模块，参数 <code class="docutils literal notranslate"><span class="pre">incompatible_keys</span></code> 是一个 <code class="docutils literal notranslate"><span class="pre">NamedTuple</span></code>，包含属性 <code class="docutils literal notranslate"><span class="pre">missing_keys</span></code> 和 <code class="docutils literal notranslate"><span class="pre">unexpected_keys</span></code>。<code class="docutils literal notranslate"><span class="pre">missing_keys</span></code> 是一个 <code class="docutils literal notranslate"><span class="pre">list</span></code>，其元素为 <code class="docutils literal notranslate"><span class="pre">str</span></code>，列出缺失的键；<code class="docutils literal notranslate"><span class="pre">unexpected_keys</span></code> 是一个 <code class="docutils literal notranslate"><span class="pre">list</span></code>，其元素为 <code class="docutils literal notranslate"><span class="pre">str</span></code>，列出意外的键。</p>
 <p>如果需要，可以就地修改给定的 incompatible_keys。</p>
-<p>Note that the checks performed when calling <a class="reference internal" href="#torch.optim.swa_utils.AveragedModel.load_state_dict" title="torch.optim.swa_utils.AveragedModel.load_state_dict"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_state_dict()</span></code></a> with
-<code class="docutils literal notranslate"><span class="pre">strict=True</span></code> are affected by modifications the hook makes to
-<code class="docutils literal notranslate"><span class="pre">missing_keys</span></code> or <code class="docutils literal notranslate"><span class="pre">unexpected_keys</span></code>, as expected. Additions to either
-set of keys will result in an error being thrown when <code class="docutils literal notranslate"><span class="pre">strict=True</span></code>, and
-clearing out both missing and unexpected keys will avoid an error.</p>
+<p>注意，调用 <a class="reference internal" href="#torch.optim.swa_utils.AveragedModel.load_state_dict" title="torch.optim.swa_utils.AveragedModel.load_state_dict"><code class="xref py py-func docutils literal notranslate"><span class="pre">load_state_dict()</span></code></a> 且设置 <code class="docutils literal notranslate"><span class="pre">strict=True</span></code> 时执行的检查，会如预期那样受到钩子对 <code class="docutils literal notranslate"><span class="pre">missing_keys</span></code> 或 <code class="docutils literal notranslate"><span class="pre">unexpected_keys</span></code> 所做修改的影响。在任一集合中添加键都会在 <code class="docutils literal notranslate"><span class="pre">strict=True</span></code> 时引发错误，而同时清空缺失的键和意外出现的键则可避免报错。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回值<span class="colon">:</span></dt>
 <dd class="field-odd"><p>一个句柄，可以通过调用 <code class="docutils literal notranslate"><span class="pre">handle.remove()</span></code> 来移除所添加的钩子（hook）</p>
@@ -3214,7 +3207,7 @@ clearing out both missing and unexpected keys will avoid an error.</p>
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>target</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – 要查找的子模块的完整限定字符串名称。（如上例所示，如何指定完整限定字符串。）</p></li>
-<li><p><strong>module</strong> (<a class="reference internal" href="torch.nn.Module.html#torch.nn.Module" title="torch.nn.modules.module.Module"><em>Module</em></a>) – 要将子模块设置到的模块。</p></li>
+<li><p><strong>module</strong> (<a class="reference internal" href="torch.nn.Module.html#torch.nn.Module" title="torch.nn.modules.module.Module"><em>Module</em></a>) – 用作新子模块的模块。</p></li>
 <li><p><strong>strict</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 如果为 <code class="docutils literal notranslate"><span class="pre">False</span></code>，则该方法将替换现有子模块或在父模块存在的情况下创建新子模块。如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，则该方法将仅尝试替换现有子模块，并在子模块不存在时引发错误。</p></li>
 </ul>
 </dd>
@@ -3245,11 +3238,11 @@ clearing out both missing and unexpected keys will avoid an error.</p>
 <p>参数和持久缓冲区（例如，运行均值）都会包含在内。键是相应的参数和缓冲区名称。设置为 <code class="docutils literal notranslate"><span class="pre">None</span></code> 的参数和缓冲区不包含在内。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>返回的对象是一个浅拷贝。它包含对该模块参数 and 缓冲区的引用。</p>
+<p>返回的对象是一个浅拷贝。它包含对该模块参数和缓冲区的引用。</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>当前 <code class="docutils literal notranslate"><span class="pre">state_dict()</span></code> 还接受 <code class="docutils literal notranslate"><span class="pre">destination</span></code>、<code class="docutils literal notranslate"><span class="pre">prefix</span></code> 和 <code class="docutils literal notranslate"><span class="pre">keep_vars</span></code> 的位置参数，顺序为。但是，这正在被弃用，并且在未来的版本中将强制使用关键字参数。</p>
+<p>目前，<code class="docutils literal notranslate"><span class="pre">state_dict()</span></code> 还允许依次将 <code class="docutils literal notranslate"><span class="pre">destination</span></code>、<code class="docutils literal notranslate"><span class="pre">prefix</span></code> 和 <code class="docutils literal notranslate"><span class="pre">keep_vars</span></code> 作为位置参数传入。但这种用法正在弃用，后续版本将要求使用关键字参数。</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
@@ -3260,7 +3253,7 @@ clearing out both missing and unexpected keys will avoid an error.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>destination</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>, </em><em>可选</em>) – 如果提供，模块的状态将被更新到字典中，并返回同一个对象。否则，将创建一个 <code class="docutils literal notranslate"><span class="pre">OrderedDict</span></code> 并返回。默认为 <code class="docutils literal notranslate"><span class="pre">None</span></code>。</p></li>
 <li><p><strong>prefix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>可选</em>) – 添加到参数和缓冲区名称的前缀，用于构成 state_dict 中的键。默认为 <code class="docutils literal notranslate"><span class="pre">''</span></code>。</p></li>
-<li><p><strong>keep_vars</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 默认情况下，state_dict 中返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> s 会从自动求导中分离。如果设置为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，则不会进行分离。默认为 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p></li>
+<li><p><strong>keep_vars</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 默认情况下，state_dict 中返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 会从自动求导中分离。如果设置为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，则不会进行分离。默认为 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
@@ -3302,7 +3295,7 @@ clearing out both missing and unexpected keys will avoid an error.</p>
 <span class="sig-name descname"><span class="pre">to</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">memory_format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">torch.channels_last</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/modules/module.py#L1260"><span class="viewcode-link"><span class="pre">[source]</span></span></a></dt>
 <dd></dd></dl>
 
-<p>其签名类似于 <a class="reference internal" href="torch.Tensor.to.html#torch.Tensor.to" title="torch.Tensor.to"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.to()</span></code></a>，但仅接受浮点型或复数型 <code class="xref py py-attr docutils literal notranslate"><span class="pre">dtype</span></code>。此外，此方法只会将浮点型或复数型参数 and 缓冲区转换为指定的 <code class="xref py py-attr docutils literal notranslate"><span class="pre">dtype</span></code>。整型参数和缓冲区将被移动到指定的 <code class="xref py py-attr docutils literal notranslate"><span class="pre">device</span></code>，但数据类型（dtypes）保持不变。设置 <code class="xref py py-attr docutils literal notranslate"><span class="pre">non_blocking</span></code> 时，它将尝试异步于主机进行转换/移动（如果可能的话），例如将带有固定内存（pinned memory）的 CPU 张量移动到 CUDA 设备上。</p>
+<p>其签名类似于 <a class="reference internal" href="torch.Tensor.to.html#torch.Tensor.to" title="torch.Tensor.to"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.to()</span></code></a>，但仅接受浮点型或复数型 <code class="xref py py-attr docutils literal notranslate"><span class="pre">dtype</span></code>。此外，此方法只会将浮点型或复数型参数和缓冲区转换为指定的 <code class="xref py py-attr docutils literal notranslate"><span class="pre">dtype</span></code>。整型参数和缓冲区将被移动到指定的 <code class="xref py py-attr docutils literal notranslate"><span class="pre">device</span></code>，但数据类型（dtypes）保持不变。设置 <code class="xref py py-attr docutils literal notranslate"><span class="pre">non_blocking</span></code> 时，它将尝试异步于主机进行转换/移动（如果可能的话），例如将带有固定内存（pinned memory）的 CPU 张量移动到 CUDA 设备上。</p>
 <p>有关示例，请参见下文。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
@@ -3388,10 +3381,7 @@ clearing out both missing and unexpected keys will avoid an error.</p>
 <dt class="sig sig-object py" id="torch.optim.swa_utils.AveragedModel.train">
 <span class="sig-name descname"><span class="pre">train</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mode</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/modules/module.py#L2899"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.optim.swa_utils.AveragedModel.train" title="Link to this definition">#</a></dt>
 <dd><p>将模块设置为训练模式。</p>
-<p>This has an effect only on certain modules. See the documentation of
-particular modules for details of their behaviors in training/evaluation
-mode, i.e., whether they are affected, e.g. <code class="xref py py-class docutils literal notranslate"><span class="pre">Dropout</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">BatchNorm</span></code>,
-etc.</p>
+<p>这仅对部分模块生效。请参阅具体模块的文档，了解其在训练和评估模式下的行为及是否受影响，例如 <code class="xref py py-class docutils literal notranslate"><span class="pre">Dropout</span></code>、<code class="xref py py-class docutils literal notranslate"><span class="pre">BatchNorm</span></code> 等。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>mode</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 设置训练模式（<code class="docutils literal notranslate"><span class="pre">True</span></code>）还是评估模式（<code class="docutils literal notranslate"><span class="pre">False</span></code>）。默认值：<code class="docutils literal notranslate"><span class="pre">True</span></code>。</p>
@@ -3437,7 +3427,7 @@ etc.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.optim.swa_utils.AveragedModel.xpu">
 <span class="sig-name descname"><span class="pre">xpu</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/modules/module.py#L1120"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.optim.swa_utils.AveragedModel.xpu" title="Link to this definition">#</a></dt>
-<dd><p>将所有模型参数 and 缓冲区移至 XPU。</p>
+<dd><p>将所有模型参数和缓冲区移至 XPU。</p>
 <p>这也使得关联的参数和缓冲区成为不同的对象。因此，如果该模块在优化的同时将驻留在 XPU 上，则应在构建优化器之前调用该方法。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>

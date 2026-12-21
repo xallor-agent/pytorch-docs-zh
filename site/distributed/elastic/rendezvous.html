@@ -5852,7 +5852,7 @@ document.write(`
 <p>进行 rendezvous 的节点都将处于阻塞状态，直到 rendezvous 被视为完成——当（针对同一任务）至少有 <code class="docutils literal notranslate"><span class="pre">min</span></code> 个节点加入 rendezvous 屏障时，即视为完成。这也意味着屏障的规模不一定是固定的。</p>
 <p>在达到最少节点数 <code class="docutils literal notranslate"><span class="pre">min</span></code> 之后，会有一小段额外的等待时间——这是为了确保 rendezvous 不会“过快”完成（过快完成可能会将大约在同一时间尝试加入的其他节点排除在外）。</p>
 <p>如果在屏障处聚集了最多节点数 <code class="docutils literal notranslate"><span class="pre">max</span></code>，则 rendezvous 会立即完成。</p>
-<p>还有一个总体的超时机制，如果一直没有达到最少节点数 <code class="docutils literal notranslate"><span class="pre">min</span></code>，就会导致 rendezvous 失败——这是一种简单的故障安全机制，旨在当资源管理器出现问题时释放部分分配的任务资源，并且这通常被解释为不可重试的。</p>
+<p>还有一个总体的超时机制，如果一直没有达到最少节点数 <code class="docutils literal notranslate"><span class="pre">min</span></code>，就会导致 rendezvous 失败——这是一种简单的故障安全机制，旨在当资源管理器出现问题时释放部分分配的任务资源，此类超时应视为不可重试。</p>
 <p><strong>独占性 (Exclusivity)</strong>:</p>
 <p>仅仅使用简单的分布式屏障是不够的，因为我们还需要确保在任何给定的时间（对于给定的任务）只存在一个节点组。换句话说，新节点（即晚加入的节点）不应该能够为同一任务形成一个并行的独立工作者（worker）组。</p>
 <p>Torch Distributed Elastic rendezvous 确保，如果一组节点已经完成了 rendezvous（因此可能已经开始训练），那么尝试进行 rendezvous 的其他“晚到”节点将仅宣告自己处于等待状态，并且必须等待（此前已完成的）现有 rendezvous 被销毁。</p>
@@ -5861,14 +5861,14 @@ document.write(`
 <p>请注意，rank <em>不稳定</em>，也就是说，同一节点在下一次（重新）rendezvous 中可能会被分配不同的 rank。</p>
 <p><strong>容错性 (Fault-tolerance)</strong>:</p>
 <p>Torch Distributed Elastic rendezvous 旨在容忍 rendezvous 过程中的节点故障。如果一个进程在加入 rendezvous 和它完成之间发生崩溃（或失去网络连接等），则其余健康节点将自动开始重新 rendezvous（re-rendezvous）。</p>
-<p>节点也可能在 rendezvous 完成<em>之后</em>后发生故障（或被其他节点<em>之后</em>完成）。这种情况将由 Torch Distributed Elastic 的 <code class="docutils literal notranslate"><span class="pre">train_loop</span></code> 处理，并在那里触发重新 rendezvous。</p>
+<p>节点也可能在完成会合<em>之后</em>（或其他节点<em>观察到</em>它已完成会合后）发生故障。这种情况由 Torch Distributed Elastic 的 <code class="docutils literal notranslate"><span class="pre">train_loop</span></code> 处理，也会触发重新会合。</p>
 <p><strong>共享键值存储 (Shared key-value store)</strong>:</p>
 <p>会合完成后，系统会创建并返回一个共享键值存储。此存储实现了 <code class="docutils literal notranslate"><span class="pre">torch.distributed.Store</span></code> API（见<a class="reference external" href="https://pytorch.org/docs/stable/distributed.html">分布式通信文档</a>）。</p>
 <p>此存储仅由已完成 rendezvous 的成员共享。它旨在由 Torch Distributed Elastic 用于交换初始化任务控制面和数据面所需的信息。</p>
 <p><strong>等待的工作者与 rendezvous 关闭</strong>:</p>
 <p>Torch Distributed Elastic rendezvous 处理程序对象提供了额外功能，这些功能在技术上不属于 rendezvous 过程的一部分</p>
 <ol class="arabic simple">
-<li><p>查询哪些工作进程在屏障处迟到，以及它们能否参与<em>下一次</em>次 rendezvous。</p></li>
+<li><p>查询在屏障处迟到且可参加<em>下一次</em>会合的工作进程数量。</p></li>
 <li><p>将 rendezvous 设置为 <em>关闭</em>，通知所有节点不要参与下一次 rendezvous。</p></li>
 </ol>
 <p><strong>DynamicRendezvousHandler</strong>:</p>
@@ -5988,7 +5988,7 @@ document.write(`
 <dd><p>主要 rendezvous 接口。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>Distributed Torch 用户通常<strong>不需要</strong>需要自行实现 <code class="docutils literal notranslate"><span class="pre">RendezvousHandler</span></code>。系统已经提供了基于 C10d Store 的实现，并建议大多数用户使用该实现。</p>
+<p>Distributed Torch 用户通常<strong>不需要</strong>自行实现 <code class="docutils literal notranslate"><span class="pre">RendezvousHandler</span></code>。系统已经提供了基于 C10d Store 的实现，并建议大多数用户使用该实现。</p>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.RendezvousHandler.get_backend">
@@ -6196,7 +6196,7 @@ document.write(`
 </dl>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<tr class="row-odd"><th class="head"><p>参数</p></th>
 <th class="head"><p>描述</p></th>
 </tr>
 </thead>
@@ -6352,20 +6352,20 @@ document.write(`
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout.last_call">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">last_call</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><span class="pre">timedelta</span></a></em><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout.last_call" title="Link to this definition">#</a></dt>
-<dd><p>获取最后一次调用（last call）的超时时间。</p>
+<dd><p>获取最后等待阶段（last call）的超时时间。</p>
 </dd></dl>
 
 </dd></dl>
 
 <section id="c10d-backend">
-<h4>C10d Backend<a class="headerlink" href="#c10d-backend" title="Link to this heading">#</a></h4>
+<h4>C10d 后端<a class="headerlink" href="#c10d-backend" title="Link to this heading">#</a></h4>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.create_backend">
 <span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.</span></span><span class="sig-name descname"><span class="pre">create_backend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/c10d_rendezvous_backend.py#L213"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.create_backend" title="Link to this definition">#</a></dt>
 <dd><p>根据指定的参数创建一个新的 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend" title="torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">C10dRendezvousBackend</span></code></a>。</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<tr class="row-odd"><th class="head"><p>参数</p></th>
 <th class="head"><p>描述</p></th>
 </tr>
 </thead>
@@ -6444,7 +6444,7 @@ document.write(`
 <dd><p>根据指定的参数创建一个新的 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend" title="torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">EtcdRendezvousBackend</span></code></a>。</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<tr class="row-odd"><th class="head"><p>参数</p></th>
 <th class="head"><p>描述</p></th>
 </tr>
 </thead>
@@ -6539,7 +6539,7 @@ etcd://localhost:2379/1234?min_workers=1&amp;max_workers=3
 </div>
 <p>上述 URL 被解释如下</p>
 <ol class="arabic simple">
-<li><p>使用使用 <code class="docutils literal notranslate"><span class="pre">etcd</span></code> 协议注册的 rendezvous 处理程序</p></li>
+<li><p>使用 <code class="docutils literal notranslate"><span class="pre">etcd</span></code> 协议注册的 rendezvous 处理程序</p></li>
 <li><p>使用的 <code class="docutils literal notranslate"><span class="pre">etcd</span></code> 端点是 <code class="docutils literal notranslate"><span class="pre">localhost:2379</span></code></p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">job_id</span> <span class="pre">==</span> <span class="pre">1234</span></code> 用作 etcd 中的前缀（这允许在保证 <code class="docutils literal notranslate"><span class="pre">job_ids</span></code> 唯一的情况下，为多个任务共享同一个 etcd 服务器）。请注意，job id 可以是任何字符串（例如不一定必须是数字），只要它是唯一的。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">min_workers=1</span></code> 和 <code class="docutils literal notranslate"><span class="pre">max_workers=3</span></code> 指定了成员规模范围——只要集群规模大于或等于 <code class="docutils literal notranslate"><span class="pre">min_workers</span></code>，Torch Distributed Elastic 就会开始运行任务，并允许最多 <code class="docutils literal notranslate"><span class="pre">max_workers</span></code> 个节点加入集群。</p></li>
@@ -6547,7 +6547,7 @@ etcd://localhost:2379/1234?min_workers=1&amp;max_workers=3
 <p>下面是可传递给 etcd rendezvous 的完整参数列表</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<tr class="row-odd"><th class="head"><p>参数</p></th>
 <th class="head"><p>描述</p></th>
 </tr>
 </thead>

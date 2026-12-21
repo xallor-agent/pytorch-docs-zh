@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Fake tensor — PyTorch 2.16 中文文档</title>
+    <title>模拟张量（Fake Tensor） — PyTorch 2.16 中文文档</title>
   
   
   
@@ -2346,12 +2346,12 @@ document.write(`
                 <article class="bd-article">
                   
   <section class="tex2jax_ignore mathjax_ignore" id="fake-tensor">
-<h1>Fake tensor<a class="headerlink" href="#fake-tensor" title="Link to this heading">#</a></h1>
+<h1>模拟张量（Fake Tensor）<a class="headerlink" href="#fake-tensor" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： May 19, 2023 | 更新日期： Apr 28, 2026</p>
 <p>代码：<a class="reference external" href="https://github.com/pytorch/pytorch/blob/db4572dbf18f1cf50cf662547e272d3117063747/torch/_subclasses/fake_tensor.py">fake_tensor.py</a></p>
 <section id="motivation">
 <h2>动机<a class="headerlink" href="#motivation" title="Link to this heading">#</a></h2>
-<p>在进行 Dynamo 符号评估和编译器 Pass 时，我们通常希望能够运行张量操作以了解输出的大小（size）、数据类型（dtype）和设备（device），而无需实际运行这些操作（或破坏预先存在的张量），因为实际运行会更慢（如果你正在进行大量计算）且消耗大量内存（如果你的编译器在编译程序时需要使用 GPU 内存，那就不太妙）。Fake tensor（虚张量）在所有方面都与真实张量相似，除了它实际上不包含任何数据。例如，当进行 Dynamo 跟踪（tracing）时，我们需要跟踪用户的 Tensor 代码并回答有关中间体的问题（例如，如果用户在中间张量上执行了条件判断）。如果没有 fake tensor，我们将无法为这些查询提供准确的信息。</p>
+<p>在进行 Dynamo 符号评估和编译器 Pass 时，我们通常希望能够运行张量操作以了解输出的大小（size）、数据类型（dtype）和设备（device），而无需实际运行这些操作（或破坏预先存在的张量），因为实际运行会更慢（如果你正在进行大量计算）且消耗大量内存（如果你的编译器在编译程序时需要使用 GPU 内存，那就不太妙）。Fake tensor（模拟张量）在所有方面都与真实张量相似，除了它实际上不包含任何数据。例如，当进行 Dynamo 跟踪（tracing）时，我们需要跟踪用户的 Tensor 代码并回答有关中间体的问题（例如，如果用户在中间张量上执行了条件判断）。如果没有 fake tensor，我们将无法为这些查询提供准确的信息。</p>
 <p>同样地，假设你想为张量存储元数据，例如在 FX IR 节点上（meta['val']）。你可以直接在节点上存储一个 fake tensor，这将为你提供该张量所需的所有元数据，包括你可能无法处理的微妙细节（例如，别名关系）。</p>
 </section>
 <section id="related-work">
@@ -2359,12 +2359,12 @@ document.write(`
 <ul class="simple">
 <li><p>Meta tensor 是设备为 'meta' 的张量。这实际上符合你对 fake tensor 的大部分需求，但 meta tensor 不模拟设备，而且有时步长（stride）行为会因设备而异，因此 fake tensor 确实可以通过这种方式获取更准确的信息。此外，meta tensor 是“全局”的（它们独立存在，类似于 CPU/CUDA 张量独立存在），而 fake tensor 的范围则限定在 FakeTensorMode 中。</p></li>
 <li><p>张量子类（Tensor subclass）允许你子类化 torch.Tensor 并自定义其行为。Fake tensor 是作为张量子类实现的；这意味着它几乎所有的实现都存在于 Python 中！有关张量子类的更多简单示例，请查看 <a class="reference external" href="https://github.com/albanD/subclass_zoo/">subclass_zoo</a>。</p></li>
-<li><p>动态形状（Dynamic shapes）允许你创建具有符号大小（symbolic sizes）而非仅具有具体大小的张量，并在操作中以符号方式传播这些大小。动态形状在 ShapeEnv 中维护状态，该状态始终与 FakeTensorMode 相关联（因此 fake tensor 也负责管理符号大小）。通常，每当我们使用 PT2 编译子图时，都会有一个与该编译关联的跟踪上下文，其中包含（其中包括）FakeTensorMode 和（可能）ShapeEnv。</p></li>
+<li><p>动态形状（Dynamic shapes）允许你创建具有符号大小（symbolic sizes）而非仅具有具体大小的张量，并在操作中以符号方式传播这些大小。动态形状在 ShapeEnv 中维护状态，该状态始终与 FakeTensorMode 相关联（因此 fake tensor 也负责管理符号大小）。通常，每当我们使用 PT2 编译子图时，都会有一个与该编译关联的跟踪上下文，其中包含FakeTensorMode 和（可能）ShapeEnv。</p></li>
 </ul>
 </section>
 <section id="overall-architecture">
 <h2>总体架构<a class="headerlink" href="#overall-architecture" title="Link to this heading">#</a></h2>
-<p>所有 fake tensor 都与一个 FakeTensorMode 相关联。因为 fake tensor 的主要用例是对真实张量进行分析，所以通用工作流程是：你拥有一堆真实张量，分配一个 FakeTensorMode，然后使用 from_real_tensor 将所有这些真实张量转换为 fake tensor，接着对这些 fake tensor 执行操作。具体而言，FakeTensorMode 维护一个备忘表（memo table），持久地将张量（及存储）映射到相同的存储。如果你多次对同一个张量进行 fakeify，你将获得相同的 fake tensor；如果你对两个互为别名的张量进行 fakeify，你将获得两个别名指向相同假存储（fake storage）的 fake tensor。FakeTensor 是张量子类，因此如果你对它们执行操作，你将自动获得一个 fake tensor，但通常你会希望在 FakeTensorMode 处于活动状态时对 fake tensor 执行操作（例如，在运行 FX pass 时）；张量操作会自动开启 fake tensor 模式并重试。</p>
+<p>所有模拟张量都与一个 FakeTensorMode 关联。模拟张量主要用于分析真实张量。通常的做法是：给定一组真实张量，先创建一个 FakeTensorMode，再用 from_real_tensor 将这些真实张量转换为模拟张量，然后对模拟张量执行操作。具体来说，FakeTensorMode 维护一张持久的映射表，确保同一张量（及其存储）始终映射到相同的存储。多次将同一个张量转换为模拟张量，得到的是同一个模拟张量；将互为别名的两个张量转换为模拟张量后，得到的两个模拟张量共享同一份模拟存储。FakeTensor 是张量子类，因此对其执行操作会自动得到模拟张量。不过，通常应在启用 FakeTensorMode 的情况下对模拟张量执行操作（例如运行 FX 变换时）。张量操作会自动启用模拟张量模式并重试。</p>
 <p>Fake tensor 被表示为一个 meta tensor（元张量）的 __torch_dispatch__ 张量子类。这意味着在底层，fake tensor 是 meta 设备张量；它们随后使用额外的可扩展性钩子（特别是 dispatch_device）来谎报张量的实际设备。在早期，这是 fake tensor 中较容易出错的部分之一：有时，fake tensor 太擅长谎称自己是 CPU/CUDA 之类的东西，结果导致使用 fake tensor 调用了 CPU 内核并试图解引用数据指针，这显然是不行的。如果在 fake tensor 代码中遇到段错误（segfault），这是你首先需要检查的事情：C++ 回溯信息是在 CPU 内核中（意料之外！）还是在 meta 内核中（意料之中！） Meta 内核类似于真实内核，但它所做的只是分配输出，不进行任何数据计算。</p>
 <p>张量子类必须定义如何实现各种操作。以下是通用的 fake tensor 配方（recipe）</p>
 <ul class="simple">
@@ -2433,12 +2433,12 @@ document.write(`
 </section>
 <section id="details">
 <h2>细节<a class="headerlink" href="#details" title="Link to this heading">#</a></h2>
-<p>是否自动转换？最初，如果你尝试在 FakeTensorMode 区域内对真实张量进行计算，FakeTensorMode 不会自动对其进行 fakeify。这背后的动机是为了防止以下搬起石头砸自己脚的情形</p>
+<p>是否自动转换？最初，如果在 FakeTensorMode 区域内对真实张量执行计算，FakeTensorMode 不会自动将其转换为模拟张量。这是为了避免以下容易误用的情况：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">FakeTensorMode</span><span class="p">():</span>
     <span class="n">real_tensor</span><span class="o">.</span><span class="n">t_</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>What should this code do? It would be surprising if we actually modified the metadata on the real tensor. But at the same time, there isn’t any obvious opportunity to create a FakeTensor. So we conservatively decided to make this raise an error: “Invoking operators with non-Fake Tensor inputs in FakeTensorMode is not yet supported. Please convert all Tensors to FakeTensors first.”</p>
+<p>这段代码应该如何运行？如果它真的修改了实际张量的元数据，会让人感到意外。但这里也找不到明显合适的时机来创建 FakeTensor。因此，出于谨慎考虑，我们决定在这种情况下报错：“Invoking operators with non-Fake Tensor inputs in FakeTensorMode is not yet supported. Please convert all Tensors to FakeTensors first.”</p>
 <p>这个错误在实践中相当令人恼火。例如，假设你有一个真实的 nn.Module，并且你想向其中传入 fake tensor。你需要以某种方式将该 nn.Module 虚拟化。这促成了 FakeCopyMode 的诞生。</p>
 <p>最终，我们做出了妥协，添加了自动虚拟化。然而，在 FakeTensorMode 的许多用法中，默认情况下仍未启用此功能。</p>
 <p>Fake tensor 上的元数据变动：如果你有一个 fake tensor 并对其进行 t_() 操作，该 fake tensor 上的元数据会发生改变。这表面上是合理的，但有时你还想将 fake tensor 作为元数据存储在 FX 节点上；修改 fake tensor 是不好的，因为这会使旧的元数据失效！</p>
@@ -2478,7 +2478,7 @@ document.write(`
 <section id="interaction-with-dynamic-shapes">
 <h2>与动态形状的交互<a class="headerlink" href="#interaction-with-dynamic-shapes" title="Link to this heading">#</a></h2>
 <p>每个 FakeTensorMode 都包含一个 ShapeEnv，用于跟踪所有的符号形状信息。它们的生命周期通常是绑定的：同生共死。</p>
-<p>因为 FakeTensorMode 具有 ShapeEnv（但 meta 实现没有），依赖数据并需要分配未支持的 SymInt 的 meta 函数存活在 fake tensor 中。Fake tensor 还负责对未支持的 SymInt 进行备忘记录（memoize），这样，例如，如果你对同一个 fake tensor 调用两次 nonzero()，你将得到相同的符号大小。</p>
+<p>因为 FakeTensorMode 具有 ShapeEnv（但 meta 实现没有），依赖数据并需要分配无具体值的 SymInt 的 meta 函数存活在 fake tensor 中。Fake tensor 还负责对无具体值的 SymInt 进行备忘记录（memoize），这样，例如，如果你对同一个 fake tensor 调用两次 nonzero()，你将得到相同的符号大小。</p>
 </section>
 <section id="other-resources">
 <h2>其他资源<a class="headerlink" href="#other-resources" title="Link to this heading">#</a></h2>

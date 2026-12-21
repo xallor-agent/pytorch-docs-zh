@@ -5833,8 +5833,8 @@ document.write(`
 <h2>为何以及何时使用稀疏性<a class="headerlink" href="#why-and-when-to-use-sparsity" title="Link to this heading">#</a></h2>
 <p>默认情况下，PyTorch 将 <a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a> 元素连续存储在物理内存中。这为各种需要快速访问元素的数组处理算法提供了高效的实现。</p>
 <p>现在，一些用户可能会使用张量表示图邻接矩阵、剪枝权重或点云，这些张量的 <em>元素大部分为零值</em>。我们认识到这些是重要的应用，并计划通过稀疏存储格式为这些场景提供性能优化。</p>
-<p>多年来，人们开发了 COO、CSR/CSC、半结构化、LIL 等各种稀疏存储格式。虽然它们的具体布局不同，但都通过高效表示零值元素来压缩数据。我们将未压缩的值称为 <em>specified</em>，以区别于 <em>指定</em>，即压缩后的值。</p>
-<p>通过压缩重复的零，稀疏存储格式旨在节省各种 CPU 和 GPU 上的内存和计算资源。特别是对于高度稀疏或高度结构化稀疏的情况，这会带来显著的性能提升。因此，稀疏存储格式可以被视为一种性能优化。</p>
+<p>多年来，人们开发了 COO、CSR/CSC、半结构化、LIL 等各种稀疏存储格式。虽然它们的具体布局不同，但都通过高效表示零值元素来压缩数据。我们将未压缩的值称为<em>指定</em>元素，以区别于经过压缩的<em>未指定</em>元素。</p>
+<p>通过压缩重复的零，稀疏存储格式旨在节省各种 CPU 和 GPU 上的内存和计算资源。特别是对于高度稀疏或高度结构化稀疏的情况，这可能对性能产生显著影响。因此，稀疏存储格式可以被视为一种性能优化。</p>
 <p>与许多其他性能优化一样，稀疏存储格式并不总是具有优势。在为您的用例尝试稀疏格式时，您可能会发现执行时间非但没有减少，反而增加了。</p>
 <p>如果您从分析上预期性能会有明显提升，但实际测量却发现性能下降，请随时在 GitHub 上开一个 issue。这有助于我们确定实现高效内核和更广泛性能优化的优先级。</p>
 <p>我们使用户可以轻松尝试不同的稀疏布局，并在它们之间进行转换，而不会对最适合您特定应用的布局带有偏见。</p>
@@ -5898,7 +5898,7 @@ tensor(crow_indices=tensor([0, 3, 6]),
        size=(2, 6), nnz=6, layout=torch.sparse_csr)
 </pre></div>
 </div>
-<p>如上例所示，我们不支持非零保持的单目算子，例如 cos。非零保持的单目操作的输出将无法像输入那样利用稀疏存储格式的优势，并且可能导致内存剧烈增加。相反，我们依赖用户先显式转换回稠密张量，然后执行该操作。</p>
+<p>如上例所示，我们不支持 cos 等不保零的一元算子。此类运算的输出无法像输入那样充分利用稀疏存储格式，可能导致内存占用急剧增加。因此，用户需要先显式地将输入转换为稠密张量，再执行该操作。</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; b_s.to_dense().cos()
 tensor([[ 1.0000, -0.4161],
         [-0.9900,  1.0000]])
@@ -5923,11 +5923,11 @@ tensor([[0., 3.],
 <p>此稀疏布局存储 <code class="docutils literal notranslate"><span class="pre">n</span></code> 个元素（每 <code class="docutils literal notranslate"><span class="pre">2n</span></code> 个元素），其中 <code class="docutils literal notranslate"><span class="pre">n</span></code> 由 Tensor 数据类型（dtype）的位宽决定。最常用的 dtype 是 float16，此时 <code class="docutils literal notranslate"><span class="pre">n=2</span></code>，因此称为 2:4 结构化稀疏。</p>
 <p>有关半结构化稀疏的更多信息，请参阅<a class="reference external" href="https://developer.nvidia.com/blog/exploiting-ampere-structured-sparsity-with-cusparselt">这篇 NVIDIA 博客文章</a>。</p>
 <p>在 PyTorch 中，半结构化稀疏是通过 Tensor 子类实现的。通过划分子类，我们可以重写 <code class="docutils literal notranslate"><span class="pre">__torch_dispatch__</span></code>，从而允许我们在执行矩阵乘法时使用更快的稀疏内核。我们还可以在子类内部以压缩形式存储张量，以减少内存开销。</p>
-<p>在这种压缩形式中，稀疏张量只保留 <em>specified</em> 元素以及编码掩码的元数据。</p>
+<p>在这种压缩形式中，稀疏张量只保留<em>指定</em>元素以及编码掩码的元数据。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
 <p>半结构化稀疏张量的指定元素和元数据掩码一起存储在单个扁平的压缩张量中。它们相互拼接以形成一块连续的内存。</p>
-<p>压缩张量 = [ 原始张量的指定元素 | 元数据掩码 ]</p>
+<p>压缩张量 = [ 原始张量的指定元素 | metadata_mask ]</p>
 <p>对于大小为 <code class="docutils literal notranslate"><span class="pre">(r,</span> <span class="pre">c)</span></code> 的原始张量，我们期望前 <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">*</span> <span class="pre">k</span> <span class="pre">//</span> <span class="pre">2</span></code> 个元素是保留的元素，张量的其余部分是元数据。</p>
 <p>为了使用户更容易查看指定的元素和掩码，可以使用 <code class="docutils literal notranslate"><span class="pre">.indices()</span></code> 和 <code class="docutils literal notranslate"><span class="pre">.values()</span></code> 分别访问掩码和指定的元素。</p>
 <ul class="simple">
@@ -6119,7 +6119,7 @@ True
 <span id="sparse-coo-docs"></span><h2>稀疏 COO 张量<a class="headerlink" href="#sparse-coo-tensors" title="Link to this heading">#</a></h2>
 <p>PyTorch 实现了所谓的坐标格式（Coordinate format，或 COO 格式），作为实现稀疏张量的存储格式之一。在 COO 格式中，指定的元素存储为元素索引和对应值的元组。具体而言，</p>
 <ul class="simple">
-<li><p>指定元素的索引收集在 <code class="docutils literal notranslate"><span class="pre">indices</span></code> 张量中，其大小为 <code class="docutils literal notranslate"><span class="pre">(ndim,</span> <span class="pre">nse)</span></code>，元素类型为 <code class="docutils literal notranslate"><span class="pre">torch.int64</span></code>。</p></li>
+<li><p>指定元素的索引存储在 <code class="docutils literal notranslate"><span class="pre">indices</span></code> 张量中，其大小为 <code class="docutils literal notranslate"><span class="pre">(ndim,</span> <span class="pre">nse)</span></code>，元素类型为 <code class="docutils literal notranslate"><span class="pre">torch.int64</span></code>，</p></li>
 <li><p>相应的值收集在 <code class="docutils literal notranslate"><span class="pre">values</span></code> 张量中，其大小为 <code class="docutils literal notranslate"><span class="pre">(nse,)</span></code>，元素类型可以是任意整数或浮点数。</p></li>
 </ul>
 <p>其中 <code class="docutils literal notranslate"><span class="pre">ndim</span></code> 是张量的维度，而 <code class="docutils literal notranslate"><span class="pre">nse</span></code> 是指定元素的数量。</p>
@@ -6127,7 +6127,7 @@ True
 <p class="admonition-title">注意</p>
 <p>稀疏 COO 张量的内存占用至少为 <code class="docutils literal notranslate"><span class="pre">(ndim</span> <span class="pre">*</span> <span class="pre">8</span> <span class="pre">+</span> <span class="pre">&lt;size</span> <span class="pre">of</span> <span class="pre">element</span> <span class="pre">type</span> <span class="pre">in</span> <span class="pre">bytes&gt;)</span> <span class="pre">*</span> <span class="pre">nse</span></code> 字节（另加存储其他张量数据的固定开销）。</p>
 <p>带步幅张量的内存占用至少为 <code class="docutils literal notranslate"><span class="pre">product(&lt;tensor</span> <span class="pre">shape&gt;)</span> <span class="pre">*</span> <span class="pre">&lt;size</span> <span class="pre">of</span> <span class="pre">element</span> <span class="pre">type</span> <span class="pre">in</span> <span class="pre">bytes&gt;</span></code>。</p>
-<p>例如，一个包含 100 000 个非零 32 位浮点数的 10 000 x 10 000 张量，当使用 COO 张量布局时，其内存消耗至少为 <code class="docutils literal notranslate"><span class="pre">(2</span> <span class="pre">*</span> <span class="pre">8</span> <span class="pre">+</span> <span class="pre">4)</span> <span class="pre">*</span> <span class="pre">100</span> <span class="pre">000</span> <span class="pre">=</span> <span class="pre">2</span> <span class="pre">000</span> <span class="pre">000</span></code> 字节；而使用默认的带步长张量布局时，内存消耗为 <code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">000</span> <span class="pre">*</span> <span class="pre">10</span> <span class="pre">000</span> <span class="pre">*</span> <span class="pre">4</span> <span class="pre">=</span> <span class="pre">400</span> <span class="pre">000</span> <span class="pre">000</span></code> 字节。可见使用 COO 存储格式可以节省 200 倍的内存。</p>
+<p>例如，一个包含 100 000 个非零 32 位浮点数的 10 000 x 10 000 张量，当使用 COO 张量布局时，其内存消耗至少为 <code class="docutils literal notranslate"><span class="pre">(2</span> <span class="pre">*</span> <span class="pre">8</span> <span class="pre">+</span> <span class="pre">4)</span> <span class="pre">*</span> <span class="pre">100</span> <span class="pre">000</span> <span class="pre">=</span> <span class="pre">2</span> <span class="pre">000</span> <span class="pre">000</span></code> 字节；而使用默认的带步长张量布局时，内存消耗为 <code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">000</span> <span class="pre">*</span> <span class="pre">10</span> <span class="pre">000</span> <span class="pre">*</span> <span class="pre">4</span> <span class="pre">=</span> <span class="pre">400</span> <span class="pre">000</span> <span class="pre">000</span></code> 字节。可见，默认带步长布局的内存用量是 COO 存储格式的 200 倍。</p>
 </div>
 <section id="construction">
 <h3>构造<a class="headerlink" href="#construction" title="Link to this heading">#</a></h3>
@@ -6170,12 +6170,8 @@ tensor(indices=tensor([], size=(2, 0)),
 <p>PyTorch 实现了具有标量值的稀疏张量到具有（连续）张量值的稀疏张量的扩展。此类张量称为混合张量。</p>
 <p>PyTorch 混合 COO 张量通过允许 <code class="docutils literal notranslate"><span class="pre">values</span></code> 张量是多维张量来扩展稀疏 COO 张量，从而我们有</p>
 <ul class="simple">
-<li><p>the indices of specified elements are collected in <code class="docutils literal notranslate"><span class="pre">indices</span></code>
-tensor of size <code class="docutils literal notranslate"><span class="pre">(sparse_dims,</span> <span class="pre">nse)</span></code> and with element type
-<code class="docutils literal notranslate"><span class="pre">torch.int64</span></code>,</p></li>
-<li><p>the corresponding (tensor) values are collected in <code class="docutils literal notranslate"><span class="pre">values</span></code>
-tensor of size <code class="docutils literal notranslate"><span class="pre">(nse,</span> <span class="pre">dense_dims)</span></code> and with an arbitrary integer
-or floating point number element type.</p></li>
+<li><p>指定元素的索引存储在 <code class="docutils literal notranslate"><span class="pre">indices</span></code> 张量中，其大小为 <code class="docutils literal notranslate"><span class="pre">(sparse_dims,</span> <span class="pre">nse)</span></code>，元素类型为 <code class="docutils literal notranslate"><span class="pre">torch.int64</span></code>，</p></li>
+<li><p>对应的值（张量）存储在 <code class="docutils literal notranslate"><span class="pre">values</span></code> 张量中，其大小为 <code class="docutils literal notranslate"><span class="pre">(nse,</span> <span class="pre">dense_dims)</span></code>，元素类型可以是任意整数或浮点数类型。</p></li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
@@ -6221,12 +6217,7 @@ tensor([[[0, 0],
 </section>
 <section id="uncoalesced-sparse-coo-tensors">
 <span id="sparse-uncoalesced-coo-docs"></span><h3>未合并的稀疏 COO 张量<a class="headerlink" href="#uncoalesced-sparse-coo-tensors" title="Link to this heading">#</a></h3>
-<p>PyTorch sparse COO tensor format permits sparse <em>未合并（uncoalesced）</em> tensors,
-where there may be duplicate coordinates in the indices; in this case,
-the interpretation is that the value at that index is the sum of all
-duplicate value entries. For example, one can specify multiple values,
-<code class="docutils literal notranslate"><span class="pre">3</span></code> and <code class="docutils literal notranslate"><span class="pre">4</span></code>, for the same index <code class="docutils literal notranslate"><span class="pre">1</span></code>, that leads to an 1-D
-uncoalesced tensor:</p>
+<p>PyTorch 的稀疏 COO 格式允许使用<em>未合并（uncoalesced）</em>的稀疏张量，即索引中可以有重复的坐标。此时，该索引处的值为所有重复条目的值之和。例如，可以将多个值 <code class="docutils literal notranslate"><span class="pre">3</span></code> 和 <code class="docutils literal notranslate"><span class="pre">4</span></code> 指定给同一索引 <code class="docutils literal notranslate"><span class="pre">1</span></code>，从而得到一个未合并的 1 维张量：</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; i = [[1, 1]]
 &gt;&gt;&gt; v =  [3, 4]
 &gt;&gt;&gt; s=torch.sparse_coo_tensor(i, v, (3,))
@@ -6306,9 +6297,7 @@ tensor([[0, 1, 1],
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>Calling <code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor._values()</span></code> will return a <em>分离的（detached）</em> tensor.
-To track gradients, <code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.coalesce().values()</span></code> must be
-used instead.</p>
+<p>调用 <code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor._values()</span></code> 会返回一个<em>分离的（detached）</em>张量。要跟踪梯度，必须改用 <code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.coalesce().values()</span></code>。</p>
 </div>
 <p>构建新的稀疏 COO 张量会得到一个未合并的张量</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; s.is_coalesced()
@@ -6341,14 +6330,7 @@ tensor([6])
 </section>
 <section id="sparse-compressed-tensors">
 <span id="sparse-compressed-docs"></span><h2>稀疏压缩张量<a class="headerlink" href="#sparse-compressed-tensors" title="Link to this heading">#</a></h2>
-<p>Sparse Compressed Tensors represents a class of sparse tensors that
-have a common feature of compressing the indices of a certain dimension
-using an encoding that enables certain optimizations on linear algebra
-kernels of sparse compressed tensors. This encoding is based on the
-<a class="reference external" href="https://en.wikipedia.org/wiki/Sparse_matrix#Compressed_sparse_row_(CSR,_CRS_or_Yale_format)">压缩稀疏行（Compressed Sparse Row, CSR）</a> format that PyTorch sparse compressed
-tensors extend with the support of sparse tensor batches, allowing
-multi-dimensional tensor values, and storing sparse tensor values in
-dense blocks.</p>
+<p>压缩稀疏张量的共同特点是使用特定编码压缩某个维度的索引，从而对处理这类张量的线性代数内核进行优化。这种编码以 <a class="reference external" href="https://en.wikipedia.org/wiki/Sparse_matrix#Compressed_sparse_row_(CSR,_CRS_or_Yale_format)">压缩稀疏行（Compressed Sparse Row, CSR）</a> 格式为基础，PyTorch 在此基础上扩展了对稀疏张量批次的支持，允许使用多维张量作为值，还允许以稠密块的形式存储稀疏张量的值。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
 <p>我们使用 (B + M + K) 维张量来表示 N 维稀疏压缩混合张量，其中 B、M 和 K 分别是批次、稀疏和稠密维度的数量，使得 <code class="docutils literal notranslate"><span class="pre">B</span> <span class="pre">+</span> <span class="pre">M</span> <span class="pre">+</span> <span class="pre">K</span> <span class="pre">==</span> <span class="pre">N</span></code> 成立。稀疏压缩张量的稀疏维度数量始终为两个，即 <code class="docutils literal notranslate"><span class="pre">M</span> <span class="pre">==</span> <span class="pre">2</span></code>。</p>
@@ -6367,42 +6349,16 @@ dense blocks.</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>The generalization of sparse compressed layouts to N-dimensional
-tensors can lead to some confusion regarding the count of specified
-elements. When a sparse compressed tensor contains batch dimensions
-the number of specified elements will correspond to the number of such
-elements per-batch. When a sparse compressed tensor has dense dimensions
-the element considered is now the K-dimensional array. Also for block
-sparse compressed layouts the 2-D block is considered as the element
-being specified.  Take as an example a 3-dimensional block sparse
-tensor, with one batch dimension of length <code class="docutils literal notranslate"><span class="pre">b</span></code>, and a block
-shape of <code class="docutils literal notranslate"><span class="pre">p,</span> <span class="pre">q</span></code>. If this tensor has <code class="docutils literal notranslate"><span class="pre">n</span></code> specified elements, then
-in fact we have <code class="docutils literal notranslate"><span class="pre">n</span></code> blocks specified per batch. This tensor would
-have <code class="docutils literal notranslate"><span class="pre">values</span></code> with shape <code class="docutils literal notranslate"><span class="pre">(b,</span> <span class="pre">n,</span> <span class="pre">p,</span> <span class="pre">q)</span></code>. This interpretation of the
-number of specified elements comes from all sparse compressed layouts
-being derived from the compression of a 2-dimensional matrix. Batch
-dimensions are treated as stacking of sparse matrices, dense dimensions
-change the meaning of the element from a simple scalar value to an
-array with its own dimensions.</p>
+<p>将压缩稀疏布局推广到 N 维张量时，指定元素的计数方式可能令人困惑。对于具有批次维度的压缩稀疏张量，指定元素的数量是指每个批次中的指定元素数。对于具有稠密维度的压缩稀疏张量，每个元素都是一个 K 维数组。而对于块压缩稀疏布局，每个指定元素都是一个 2 维块。例如，某个 3 维块稀疏张量有一个长度为 <code class="docutils literal notranslate"><span class="pre">b</span></code> 的批次维度，块形状为 <code class="docutils literal notranslate"><span class="pre">p,</span> <span class="pre">q</span></code>。如果该张量有 <code class="docutils literal notranslate"><span class="pre">n</span></code> 个指定元素，实际上每个批次就有 <code class="docutils literal notranslate"><span class="pre">n</span></code> 个指定块。该张量的 <code class="docutils literal notranslate"><span class="pre">values</span></code> 形状为 <code class="docutils literal notranslate"><span class="pre">(b,</span> <span class="pre">n,</span> <span class="pre">p,</span> <span class="pre">q)</span></code>。之所以这样计算指定元素的数量，是因为所有压缩稀疏布局均源于对 2 维矩阵的压缩。批次维度表示多个稀疏矩阵的堆叠，而稠密维度则使元素从简单的标量变成具有自身维度的数组。</p>
 </div>
 <section id="sparse-csr-tensor">
 <span id="sparse-csr-docs"></span><h3>稀疏 CSR 张量<a class="headerlink" href="#sparse-csr-tensor" title="Link to this heading">#</a></h3>
 <p>与 COO 格式相比，CSR 格式的主要优势在于更好地利用了存储空间，以及执行更快的计算操作，例如使用 MKL 和 MAGMA 后端进行的稀疏矩阵-向量乘法。</p>
-<p>In the simplest case, a (0 + 2 + 0)-dimensional sparse CSR tensor
-consists of three 1-D tensors: <code class="docutils literal notranslate"><span class="pre">crow_indices</span></code>, <code class="docutils literal notranslate"><span class="pre">col_indices</span></code> and
-<code class="docutils literal notranslate"><span class="pre">values</span></code>:</p>
+<p>在最简单的情况下，一个 (0 + 2 + 0) 维稀疏 CSR 张量由三个 1 维张量组成：<code class="docutils literal notranslate"><span class="pre">crow_indices</span></code>、<code class="docutils literal notranslate"><span class="pre">col_indices</span></code> 和 <code class="docutils literal notranslate"><span class="pre">values</span></code>：</p>
 <ul class="simple">
-<li><p>The <code class="docutils literal notranslate"><span class="pre">crow_indices</span></code> tensor consists of compressed row
-indices. This is a 1-D tensor of size <code class="docutils literal notranslate"><span class="pre">nrows</span> <span class="pre">+</span> <span class="pre">1</span></code> (the number of
-rows plus 1). The last element of <code class="docutils literal notranslate"><span class="pre">crow_indices</span></code> is the number
-of specified elements, <code class="docutils literal notranslate"><span class="pre">nse</span></code>. This tensor encodes the index in
-<code class="docutils literal notranslate"><span class="pre">values</span></code> and <code class="docutils literal notranslate"><span class="pre">col_indices</span></code> depending on where the given row
-starts. Each successive number in the tensor subtracted by the
-number before it denotes the number of elements in a given row.</p></li>
-<li><p>The <code class="docutils literal notranslate"><span class="pre">col_indices</span></code> tensor contains the column indices of each
-element. This is a 1-D tensor of size <code class="docutils literal notranslate"><span class="pre">nse</span></code>.</p></li>
-<li><p>The <code class="docutils literal notranslate"><span class="pre">values</span></code> tensor contains the values of the CSR tensor
-elements. This is a 1-D tensor of size <code class="docutils literal notranslate"><span class="pre">nse</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">crow_indices</span></code> 张量包含压缩行索引。它是大小为 <code class="docutils literal notranslate"><span class="pre">nrows</span> <span class="pre">+</span> <span class="pre">1</span></code>（行数加 1）的 1 维张量。<code class="docutils literal notranslate"><span class="pre">crow_indices</span></code> 的最后一个元素是指定元素的数量 <code class="docutils literal notranslate"><span class="pre">nse</span></code>。该张量根据给定行的起始位置对 <code class="docutils literal notranslate"><span class="pre">values</span></code> 和 <code class="docutils literal notranslate"><span class="pre">col_indices</span></code> 中的索引进行编码。张量中每个数减去前一个数的差表示相应行中的元素数。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">col_indices</span></code> 张量包含每个元素的列索引。它是大小为 <code class="docutils literal notranslate"><span class="pre">nse</span></code> 的 1 维张量。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">values</span></code> 张量包含 CSR 张量各元素的值。它是大小为 <code class="docutils literal notranslate"><span class="pre">nse</span></code> 的 1 维张量。</p></li>
 </ul>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
@@ -6425,15 +6381,8 @@ elements. This is a 1-D tensor of size <code class="docutils literal notranslate
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>The memory consumption of a sparse CSR tensor is at least
-<code class="docutils literal notranslate"><span class="pre">(nrows</span> <span class="pre">*</span> <span class="pre">8</span> <span class="pre">+</span> <span class="pre">(8</span> <span class="pre">+</span> <span class="pre">&lt;size</span> <span class="pre">of</span> <span class="pre">element</span> <span class="pre">type</span> <span class="pre">in</span> <span class="pre">bytes&gt;</span> <span class="pre">*</span> <span class="pre">prod(densesize))</span> <span class="pre">*</span> <span class="pre">nse)</span> <span class="pre">*</span> <span class="pre">prod(batchsize)</span></code> bytes (plus a constant
-overhead from storing other tensor data).</p>
-<p>With the same example data of <a class="reference internal" href="#sparse-coo-docs"><span class="std std-ref">稀疏 COO 格式介绍中的说明</span></a>, the memory consumption of a 10 000
-x 10 000 tensor with 100 000 non-zero 32-bit floating point numbers
-is at least <code class="docutils literal notranslate"><span class="pre">(10000</span> <span class="pre">*</span> <span class="pre">8</span> <span class="pre">+</span> <span class="pre">(8</span> <span class="pre">+</span> <span class="pre">4</span> <span class="pre">*</span> <span class="pre">1)</span> <span class="pre">*</span> <span class="pre">100</span> <span class="pre">000)</span> <span class="pre">*</span> <span class="pre">1</span> <span class="pre">=</span> <span class="pre">1</span> <span class="pre">280</span> <span class="pre">000</span></code>
-bytes when using CSR tensor layout. Notice the 1.6 and 310 fold
-savings from using CSR storage format compared to using the COO and
-strided formats, respectively.</p>
+<p>稀疏 CSR 张量至少占用 <code class="docutils literal notranslate"><span class="pre">(nrows</span> <span class="pre">*</span> <span class="pre">8</span> <span class="pre">+</span> <span class="pre">(8</span> <span class="pre">+</span> <span class="pre">&lt;size</span> <span class="pre">of</span> <span class="pre">element</span> <span class="pre">type</span> <span class="pre">in</span> <span class="pre">bytes&gt;</span> <span class="pre">*</span> <span class="pre">prod(densesize))</span> <span class="pre">*</span> <span class="pre">nse)</span> <span class="pre">*</span> <span class="pre">prod(batchsize)</span></code> 字节的内存（另有用于存储其他张量数据的固定开销）。</p>
+<p>使用与<a class="reference internal" href="#sparse-coo-docs"><span class="std std-ref">稀疏 COO 格式介绍中的说明</span></a>相同的示例数据，包含 100 000 个非零 32 位浮点数的 10 000 x 10 000 张量采用 CSR 布局时，至少占用 <code class="docutils literal notranslate"><span class="pre">(10000</span> <span class="pre">*</span> <span class="pre">8</span> <span class="pre">+</span> <span class="pre">(8</span> <span class="pre">+</span> <span class="pre">4</span> <span class="pre">*</span> <span class="pre">1)</span> <span class="pre">*</span> <span class="pre">100</span> <span class="pre">000)</span> <span class="pre">*</span> <span class="pre">1</span> <span class="pre">=</span> <span class="pre">1</span> <span class="pre">280</span> <span class="pre">000</span></code> 字节的内存。相比之下，COO 格式和带步长格式的内存用量分别是 CSR 存储格式的 1.6 倍和 310 倍。</p>
 </div>
 <section id="construction-of-csr-tensors">
 <h4>构建 CSR 张量<a class="headerlink" href="#construction-of-csr-tensors" title="Link to this heading">#</a></h4>
@@ -6456,10 +6405,7 @@ tensor([[1., 2.],
 <p class="admonition-title">注意</p>
 <p>推导出的 <code class="docutils literal notranslate"><span class="pre">size</span></code> 中稀疏维度的值是从 <code class="docutils literal notranslate"><span class="pre">crow_indices</span></code> 的大小以及 <code class="docutils literal notranslate"><span class="pre">col_indices</span></code> 中的最大索引值计算出来的。如果列数需要大于推导出的 <code class="docutils literal notranslate"><span class="pre">size</span></code> 中的列数，则必须显式指定 <code class="docutils literal notranslate"><span class="pre">size</span></code> 参数。</p>
 </div>
-<p>The simplest way of constructing a 2-D sparse CSR tensor from a
-strided or sparse COO tensor is to use
-<a class="reference internal" href="generated/torch.Tensor.to_sparse_csr.html#torch.Tensor.to_sparse_csr" title="torch.Tensor.to_sparse_csr"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.to_sparse_csr()</span></code></a> method. Any zeros in the (strided)
-tensor will be interpreted as missing values in the sparse tensor:</p>
+<p>要从带步长张量或稀疏 COO 张量构造 2 维稀疏 CSR 张量，最简单的办法是使用 <a class="reference internal" href="generated/torch.Tensor.to_sparse_csr.html#torch.Tensor.to_sparse_csr" title="torch.Tensor.to_sparse_csr"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.to_sparse_csr()</span></code></a> 方法。带步长张量中的零值都会被视为稀疏张量中的缺失值：</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; a = torch.tensor([[0, 0, 1, 0], [1, 2, 0, 0], [0, 0, 0, 0]], dtype=torch.float64)
 &gt;&gt;&gt; sp = a.to_sparse_csr()
 &gt;&gt;&gt; sp
@@ -6483,17 +6429,12 @@ tensor([[0.9078],
 </section>
 <section id="sparse-csc-tensor">
 <span id="sparse-csc-docs"></span><h3>稀疏 CSC 张量<a class="headerlink" href="#sparse-csc-tensor" title="Link to this heading">#</a></h3>
-<p>The sparse CSC (Compressed Sparse Column) tensor format implements the
-CSC format for storage of 2 dimensional tensors with an extension to
-supporting batches of sparse CSC tensors and values being
-multi-dimensional tensors.</p>
+<p>稀疏 CSC（压缩稀疏列）张量格式实现了用于存储 2 维张量的 CSC 格式，并扩展了对批量稀疏 CSC 张量和多维张量值的支持。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
 <p>如果转置是在于交换稀疏维度，那么稀疏 CSC 张量实质上是稀疏 CSR 张量的转置。</p>
 </div>
-<p>Similarly to <a class="reference internal" href="#sparse-csr-docs"><span class="std std-ref">稀疏 CSR 张量</span></a>, a sparse CSC
-tensor consists of three tensors: <code class="docutils literal notranslate"><span class="pre">ccol_indices</span></code>, <code class="docutils literal notranslate"><span class="pre">row_indices</span></code>
-and <code class="docutils literal notranslate"><span class="pre">values</span></code>:</p>
+<p>与<a class="reference internal" href="#sparse-csr-docs"><span class="std std-ref">稀疏 CSR 张量</span></a>类似，稀疏 CSC 张量由三个张量组成：<code class="docutils literal notranslate"><span class="pre">ccol_indices</span></code>、<code class="docutils literal notranslate"><span class="pre">row_indices</span></code> 和 <code class="docutils literal notranslate"><span class="pre">values</span></code>：</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">ccol_indices</span></code> 张量由压缩的列索引组成。这是一个形状为 <code class="docutils literal notranslate"><span class="pre">(*batchsize,</span> <span class="pre">ncols</span> <span class="pre">+</span> <span class="pre">1)</span></code> 的 (B + 1) 维张量。最后一个元素是指定元素的数量 <code class="docutils literal notranslate"><span class="pre">nse</span></code>。该张量编码了 <code class="docutils literal notranslate"><span class="pre">values</span></code> 和 <code class="docutils literal notranslate"><span class="pre">row_indices</span></code> 中的索引，具体取决于给定列的起始位置。张量中每个连续的数减去它前面的数，即表示给定列中的元素数量。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">row_indices</span></code> 张量包含每个元素的行索引。这是一个形状为 <code class="docutils literal notranslate"><span class="pre">(*batchsize,</span> <span class="pre">nse)</span></code> 的 (B + 1) 维张量。</p></li>
@@ -6537,7 +6478,7 @@ tensor(ccol_indices=tensor([0, 1, 2, 3, 3]),
 <p>稀疏 BSR（Block compressed Sparse Row，块压缩稀疏行）张量格式实现了用于存储二维张量的 BSR 格式，并扩展为支持稀疏 BSR 张量批处理，其值是多维张量的块。</p>
 <p>一个稀疏 BSR 张量由三个张量组成：<code class="docutils literal notranslate"><span class="pre">crow_indices</span></code>、<code class="docutils literal notranslate"><span class="pre">col_indices</span></code> 和 <code class="docutils literal notranslate"><span class="pre">values</span></code></p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">crow_indices</span></code> 张量由压缩行索引组成，是大小为 <code class="docutils literal notranslate"><span class="pre">(*batchsize,</span> <span class="pre">nrowblocks</span> <span class="pre">+</span> <span class="pre">1)</span></code> 的（B+1）维张量。最后一个元素是指定块的数量 <code class="docutils literal notranslate"><span class="pre">nse</span></code>。该张量根据给定列块的起始位置，在 <code class="docutils literal notranslate"><span class="pre">values</span></code> 和 <code class="docutils literal notranslate"><span class="pre">col_indices</span></code> 中编码索引。张量中每个连续元素减去前一个元素所得的值，表示对应行中的块数量。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">crow_indices</span></code> 张量包含压缩行索引。它是形状为 <code class="docutils literal notranslate"><span class="pre">(*batchsize,</span> <span class="pre">nrowblocks</span> <span class="pre">+</span> <span class="pre">1)</span></code> 的 (B + 1) 维张量。最后一个元素是指定块的数量 <code class="docutils literal notranslate"><span class="pre">nse</span></code>。该张量根据给定列块的起始位置对 <code class="docutils literal notranslate"><span class="pre">values</span></code> 和 <code class="docutils literal notranslate"><span class="pre">col_indices</span></code> 中的索引进行编码。张量中每个数减去前一个数的差表示相应行中的块数。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">col_indices</span></code> 张量包含每个元素的列块索引。这是一个形状为 <code class="docutils literal notranslate"><span class="pre">(*batchsize,</span> <span class="pre">nse)</span></code> 的 (B + 1) 维张量。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">values</span></code> 张量包含收集到二维块中的稀疏 BSR 张量元素的值。这是一个形状为 <code class="docutils literal notranslate"><span class="pre">(nse,</span> <span class="pre">nrowblocks,</span> <span class="pre">ncolblocks,</span> <span class="pre">*densesize)</span></code> 的 (1 + 2 + K) 维张量。</p></li>
 </ul>
@@ -6659,13 +6600,7 @@ tensor(True)
 <span id="sparse-ops-docs"></span><h2>支持的操作<a class="headerlink" href="#supported-operations" title="Link to this heading">#</a></h2>
 <section id="linear-algebra-operations">
 <h3>线性代数操作<a class="headerlink" href="#linear-algebra-operations" title="Link to this heading">#</a></h3>
-<p>The following table summarizes supported Linear Algebra operations on
-sparse matrices where the operands layouts may vary. Here
-<code class="docutils literal notranslate"><span class="pre">T[layout]</span></code> denotes a tensor with a given layout. Similarly,
-<code class="docutils literal notranslate"><span class="pre">M[layout]</span></code> denotes a matrix (2-D PyTorch tensor), and <code class="docutils literal notranslate"><span class="pre">V[layout]</span></code>
-denotes a vector (1-D PyTorch tensor). In addition, <code class="docutils literal notranslate"><span class="pre">f</span></code> denotes a
-scalar (float or 0-D PyTorch tensor), <code class="docutils literal notranslate"><span class="pre">*</span></code> is element-wise
-multiplication, and <code class="docutils literal notranslate"><span class="pre">@</span></code> is matrix multiplication.</p>
+<p>下表汇总了稀疏矩阵支持的线性代数运算，操作数的布局可以不同。这里，<code class="docutils literal notranslate"><span class="pre">T[layout]</span></code> 表示具有给定布局的张量。同样，<code class="docutils literal notranslate"><span class="pre">M[layout]</span></code> 表示矩阵（2 维 PyTorch 张量），<code class="docutils literal notranslate"><span class="pre">V[layout]</span></code> 表示向量（1 维 PyTorch 张量）。此外，<code class="docutils literal notranslate"><span class="pre">f</span></code> 表示标量（浮点数或 0 维 PyTorch 张量），<code class="docutils literal notranslate"><span class="pre">*</span></code> 表示逐元素乘法，<code class="docutils literal notranslate"><span class="pre">@</span></code> 表示矩阵乘法。</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 23.5%">
@@ -6794,7 +6729,7 @@ multiplication, and <code class="docutils literal notranslate"><span class="pre"
 <td><p>返回 <a class="reference internal" href="#sparse-docs"><span class="std std-ref">稀疏张量</span></a> <code class="xref py py-attr docutils literal notranslate"><span class="pre">self</span></code> 的稀疏维度数。</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/torch.Tensor.sparse_mask.html#torch.Tensor.sparse_mask" title="torch.Tensor.sparse_mask"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Tensor.sparse_mask</span></code></a></p></td>
-<td><p>Returns a new <a class="reference internal" href="#sparse-docs"><span class="std std-ref">稀疏张量</span></a> with values from a strided tensor <code class="xref py py-attr docutils literal notranslate"><span class="pre">self</span></code> filtered by the indices of the sparse tensor <code class="xref py py-attr docutils literal notranslate"><span class="pre">mask</span></code>.</p></td>
+<td><p>返回新的<a class="reference internal" href="#sparse-docs"><span class="std std-ref">稀疏张量</span></a>，其值来自带步长张量 <code class="xref py py-attr docutils literal notranslate"><span class="pre">self</span></code>，按稀疏张量 <code class="xref py py-attr docutils literal notranslate"><span class="pre">mask</span></code> 的索引筛选。</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/torch.Tensor.to_sparse.html#torch.Tensor.to_sparse" title="torch.Tensor.to_sparse"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Tensor.to_sparse</span></code></a></p></td>
 <td><p>返回张量的稀疏副本。</p></td>
@@ -6844,19 +6779,19 @@ multiplication, and <code class="docutils literal notranslate"><span class="pre"
 </tbody>
 </table>
 </div>
-<p>The following methods are specific to <a class="reference internal" href="#sparse-csr-docs"><span class="std std-ref">稀疏 CSR 张量</span></a> and <a class="reference internal" href="#sparse-bsr-docs"><span class="std std-ref">稀疏 BSR 张量</span></a>:</p>
+<p>以下方法仅适用于<a class="reference internal" href="#sparse-csr-docs"><span class="std std-ref">稀疏 CSR 张量</span></a>和<a class="reference internal" href="#sparse-bsr-docs"><span class="std std-ref">稀疏 BSR 张量</span></a>：</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/torch.Tensor.crow_indices.html#torch.Tensor.crow_indices" title="torch.Tensor.crow_indices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Tensor.crow_indices</span></code></a></p></td>
-<td><p>Returns the tensor containing the compressed row indices of the <code class="xref py py-attr docutils literal notranslate"><span class="pre">self</span></code> tensor when <code class="xref py py-attr docutils literal notranslate"><span class="pre">self</span></code> is a sparse CSR tensor of layout <code class="docutils literal notranslate"><span class="pre">sparse_csr</span></code>.</p></td>
+<td><p>返回包含 <code class="xref py py-attr docutils literal notranslate"><span class="pre">self</span></code> 张量压缩行索引的张量，要求 <code class="xref py py-attr docutils literal notranslate"><span class="pre">self</span></code> 是布局为 <code class="docutils literal notranslate"><span class="pre">sparse_csr</span></code> 的稀疏 CSR 张量。</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/torch.Tensor.col_indices.html#torch.Tensor.col_indices" title="torch.Tensor.col_indices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Tensor.col_indices</span></code></a></p></td>
-<td><p>Returns the tensor containing the column indices of the <code class="xref py py-attr docutils literal notranslate"><span class="pre">self</span></code> tensor when <code class="xref py py-attr docutils literal notranslate"><span class="pre">self</span></code> is a sparse CSR tensor of layout <code class="docutils literal notranslate"><span class="pre">sparse_csr</span></code>.</p></td>
+<td><p>返回包含 <code class="xref py py-attr docutils literal notranslate"><span class="pre">self</span></code> 张量列索引的张量，要求 <code class="xref py py-attr docutils literal notranslate"><span class="pre">self</span></code> 是布局为 <code class="docutils literal notranslate"><span class="pre">sparse_csr</span></code> 的稀疏 CSR 张量。</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>The following methods are specific to <a class="reference internal" href="#sparse-csc-docs"><span class="std std-ref">稀疏 CSC 张量</span></a> and <a class="reference internal" href="#sparse-bsc-docs"><span class="std std-ref">稀疏 BSC 张量</span></a>:</p>
+<p>以下方法仅适用于<a class="reference internal" href="#sparse-csc-docs"><span class="std std-ref">稀疏 CSC 张量</span></a>和<a class="reference internal" href="#sparse-bsc-docs"><span class="std std-ref">稀疏 BSC 张量</span></a>：</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/torch.Tensor.row_indices.html#torch.Tensor.row_indices" title="torch.Tensor.row_indices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Tensor.row_indices</span></code></a></p></td>
@@ -6950,7 +6885,7 @@ multiplication, and <code class="docutils literal notranslate"><span class="pre"
 <td><p>此函数在前向传播中的作用与 <a class="reference internal" href="generated/torch.addmm.html#torch.addmm" title="torch.addmm"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.addmm()</span></code></a> 完全相同，区别在于它支持对稀疏 COO 和 CSR 矩阵 <code class="xref py py-attr docutils literal notranslate"><span class="pre">mat1</span></code> 的反向传播。</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/torch.sparse.sampled_addmm.html#torch.sparse.sampled_addmm" title="torch.sparse.sampled_addmm"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sparse.sampled_addmm</span></code></a></p></td>
-<td><p>Performs a matrix multiplication of the dense matrices <code class="xref py py-attr docutils literal notranslate"><span class="pre">mat1</span></code> and <code class="xref py py-attr docutils literal notranslate"><span class="pre">mat2</span></code> at the locations specified by the sparsity pattern of <code class="xref py py-attr docutils literal notranslate"><span class="pre">input</span></code>.</p></td>
+<td><p>对稠密矩阵 <code class="xref py py-attr docutils literal notranslate"><span class="pre">mat1</span></code> 和 <code class="xref py py-attr docutils literal notranslate"><span class="pre">mat2</span></code> 执行矩阵乘法，仅计算 <code class="xref py py-attr docutils literal notranslate"><span class="pre">input</span></code> 的稀疏模式指定的位置。</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="generated/torch.sparse.mm.html#torch.sparse.mm" title="torch.sparse.mm"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sparse.mm</span></code></a></p></td>
 <td><p>执行稀疏矩阵 <code class="xref py py-attr docutils literal notranslate"><span class="pre">mat1</span></code> 的矩阵乘法。</p></td>
@@ -6959,7 +6894,7 @@ multiplication, and <code class="docutils literal notranslate"><span class="pre"
 <td><p>将稀疏张量 <code class="xref py py-attr docutils literal notranslate"><span class="pre">mat1</span></code> 与稠密张量 <code class="xref py py-attr docutils literal notranslate"><span class="pre">mat2</span></code> 进行矩阵相乘，然后将稀疏张量 <code class="xref py py-attr docutils literal notranslate"><span class="pre">input</span></code> 加到结果中。</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.hspmm"></p><p id="torch.hspmm"></p><a class="reference internal" href="generated/torch.hspmm.html#torch.hspmm" title="torch.hspmm"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hspmm</span></code></a></td>
-<td><p>Performs a matrix multiplication of a <a class="reference internal" href="#sparse-coo-docs"><span class="std std-ref">稀疏 COO 矩阵</span></a> <code class="xref py py-attr docutils literal notranslate"><span class="pre">mat1</span></code> and a strided matrix <code class="xref py py-attr docutils literal notranslate"><span class="pre">mat2</span></code>.</p></td>
+<td><p>计算<a class="reference internal" href="#sparse-coo-docs"><span class="std std-ref">稀疏 COO 矩阵</span></a> <code class="xref py py-attr docutils literal notranslate"><span class="pre">mat1</span></code> 与带步长矩阵 <code class="xref py py-attr docutils literal notranslate"><span class="pre">mat2</span></code> 的矩阵乘积。</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.smm"></p><p id="torch.smm"></p><a class="reference internal" href="generated/torch.smm.html#torch.smm" title="torch.smm"><code class="xref py py-obj docutils literal notranslate"><span class="pre">smm</span></code></a></td>
 <td><p>执行稀疏矩阵 <code class="xref py py-attr docutils literal notranslate"><span class="pre">input</span></code> 与稠密矩阵 <code class="xref py py-attr docutils literal notranslate"><span class="pre">mat</span></code> 的矩阵乘法。</p></td>
@@ -6974,7 +6909,7 @@ multiplication, and <code class="docutils literal notranslate"><span class="pre"
 <td><p>应用 softmax 函数，然后取对数。</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="generated/torch.sparse.spdiags.html#torch.sparse.spdiags" title="torch.sparse.spdiags"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sparse.spdiags</span></code></a></p></td>
-<td><p>Creates a sparse 2D tensor by placing the values from rows of <code class="xref py py-attr docutils literal notranslate"><span class="pre">diagonals</span></code> along specified diagonals of the output</p></td>
+<td><p>将 <code class="xref py py-attr docutils literal notranslate"><span class="pre">diagonals</span></code> 各行中的值放到输出的指定对角线上，创建稀疏 2D 张量。</p></td>
 </tr>
 </tbody>
 </table>
@@ -7029,7 +6964,7 @@ multiplication, and <code class="docutils literal notranslate"><span class="pre"
 <h3>保零一元函数<a class="headerlink" href="#zero-preserving-unary-functions" title="Link to this heading">#</a></h3>
 <p>我们的目标是支持所有“保零一元函数”：将零映射到零的单参数函数。</p>
 <p>如果您发现我们遗漏了您所需要的保零一元函数，欢迎提交议题（issue）提出功能请求。像往常一样，请在提交议题之前先尝试使用搜索功能。</p>
-<p>以下运算符目前支持稀疏 COO/CSR/CSC/BSR/CSC 张量输入。</p>
+<p>以下算子目前支持稀疏 COO/CSR/CSC/BSR/CSR 张量输入。</p>
 <p><a class="reference internal" href="generated/torch.abs.html#torch.abs" title="torch.abs"><code class="xref py py-func docutils literal notranslate"><span class="pre">abs()</span></code></a>
 <a class="reference internal" href="generated/torch.asin.html#torch.asin" title="torch.asin"><code class="xref py py-func docutils literal notranslate"><span class="pre">asin()</span></code></a>
 <a class="reference internal" href="generated/torch.asinh.html#torch.asinh" title="torch.asinh"><code class="xref py py-func docutils literal notranslate"><span class="pre">asinh()</span></code></a>

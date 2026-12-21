@@ -5884,7 +5884,7 @@ document.write(`
 </div>
 </li>
 <li><p><strong>experimental_config</strong> (<em>_ExperimentalConfig</em>) – 一组用于 Kineto 库功能的实验性选项。注意，不保证向后兼容性。</p></li>
-<li><p><strong>execution_trace_observer</strong> (<em>ExecutionTraceObserver</em>) – PyTorch 执行跟踪观察器对象。<a class="reference external" href="https://arxiv.org/pdf/2305.14516.pdf">PyTorch Execution Traces</a>（执行跟踪）提供了基于图的 AI/ML 工作负载表示，并支持回放基准测试、模拟器和仿真器。当包含此参数时，观察器的 start() 和 stop() 将在与 PyTorch 分析器相同的时间窗口内被调用。代码示例参见下文的示例部分。</p></li>
+<li><p><strong>execution_trace_observer</strong> (<em>ExecutionTraceObserver</em>) – PyTorch 执行跟踪观察器对象。<a class="reference external" href="https://arxiv.org/pdf/2305.14516.pdf">PyTorch 执行跟踪</a>提供了基于图的 AI/ML 工作负载表示，并支持回放基准测试、模拟器和仿真器。当包含此参数时，观察器的 start() 和 stop() 将在与 PyTorch 分析器相同的时间窗口内被调用。代码示例参见下文的示例部分。</p></li>
 <li><p><strong>acc_events</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 启用在多个分析周期中 FunctionEvents 的累积</p></li>
 <li><p><strong>post_processing_timeout_s</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – 后处理分析器结果的可选超时时间（秒）。如果指定，事件解析将在该时长后停止并返回部分结果。适用于处理可能需要过长时间处理的大型跟踪。</p></li>
 <li><p><strong>custom_trace_id_callback</strong> (<em>可调用对象</em><em>[</em><em>[</em><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>可选</em>) – 用户提供的跟踪 ID 生成器，在每个分析周期调用一次。默认为随机 UUID；可通过 <a class="reference internal" href="#torch.profiler.profile.get_trace_id" title="torch.profiler.profile.get_trace_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_trace_id()</span></code></a> 检索。</p></li>
@@ -5901,7 +5901,7 @@ document.write(`
 <p><code class="docutils literal notranslate"><span class="pre">on_trace_ready=torch.profiler.tensorboard_trace_handler(dir_name)</span></code></p>
 <p>在分析之后，可以在指定的目录中找到结果文件。使用以下命令</p>
 <p><code class="docutils literal notranslate"><span class="pre">tensorboard</span> <span class="pre">--logdir</span> <span class="pre">dir_name</span></code></p>
-<p>在 TensorBoard 中查看结果。欲了解更多信息，请参见 <a class="reference external" href="https://github.com/pytorch/kineto/tree/master/tb_plugin">PyTorch Profiler TensorBoard Plugin</a></p>
+<p>在 TensorBoard 中查看结果。欲了解更多信息，请参见 <a class="reference external" href="https://github.com/pytorch/kineto/tree/master/tb_plugin">PyTorch 性能分析器 TensorBoard 插件</a></p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
@@ -5992,28 +5992,9 @@ document.write(`
 <span class="sig-name descname"><span class="pre">export_chrome_trace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_python_export</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cuda_graph_annotations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">graph_lanes</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'none'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_stream</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">7</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/profiler/profiler.py#L647"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.profiler.profile.export_chrome_trace" title="Link to this definition">#</a></dt>
 <dd><p>以 Chrome JSON 格式导出收集到的跟踪数据。如果启用了 kineto，则仅导出调度计划中的最后一个周期。</p>
 <p>以 <code class="docutils literal notranslate"><span class="pre">.gz</span></code> 结尾的路径使用 gzip 压缩；以 <code class="docutils literal notranslate"><span class="pre">.zst</span></code> 结尾的路径使用 zstd 压缩，并需要可选的 <code class="docutils literal notranslate"><span class="pre">zstandard</span></code> 或 <code class="docutils literal notranslate"><span class="pre">pyzstd</span></code> 包。其他路径不压缩（<code class="docutils literal notranslate"><span class="pre">cuspy</span></code> 后端默认为 gzip）。Zstd 支持 Chrome JSON，不支持 Cuspy 的 Perfetto 格式。</p>
-<p>Raises <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">RuntimeError</span></code></a> if Kineto cannot write the trace. Exports
-that write the file from Python, such as compressed paths and
-<code class="docutils literal notranslate"><span class="pre">use_python_export</span></code>, raise <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#OSError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">OSError</span></code></a> instead, for example
-<a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">FileNotFoundError</span></code></a> when the destination directory does not exist.</p>
-<p><code class="docutils literal notranslate"><span class="pre">cuda_graph_annotations</span></code> bakes CUDA-graph kernel annotations into the trace:
-matching graphed work carries its annotation’s fields in <code class="docutils literal notranslate"><span class="pre">args</span></code>. Pass
-<a class="reference internal" href="generated/torch.cuda.graph_annotations.get_kernel_annotations.html#torch.cuda.graph_annotations.get_kernel_annotations" title="torch.cuda.graph_annotations.get_kernel_annotations"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cuda.graph_annotations.get_kernel_annotations()</span></code></a> to use what
-<a class="reference internal" href="generated/torch.cuda.graph_annotations.mark_kernels.html#torch.cuda.graph_annotations.mark_kernels" title="torch.cuda.graph_annotations.mark_kernels"><code class="xref py py-func docutils literal notranslate"><span class="pre">mark_kernels()</span></code></a> recorded, or any mapping in
-that shape – a filtered or edited copy, or one unpickled from an earlier run.
-An empty mapping is treated as no annotations at all. Passing it implies
-<code class="docutils literal notranslate"><span class="pre">use_python_export</span></code>, the export path able to inject (the <code class="docutils literal notranslate"><span class="pre">cuspy</span></code>
-backend does its own injection and ignores this argument).</p>
-<p><code class="docutils literal notranslate"><span class="pre">graph_lanes</span></code> decides whether graphed events are moved onto display lanes.
-<code class="docutils literal notranslate"><span class="pre">"none"</span></code> (default) leaves the trace’s stream layout alone, reporting a recorded
-lane as <code class="docutils literal notranslate"><span class="pre">args["annotated_stream"]</span></code> instead of acting on it. <code class="docutils literal notranslate"><span class="pre">"all"</span></code> moves each
-graphed event to the lane its annotation names (as
-<code class="xref py py-func docutils literal notranslate"><span class="pre">mark_stream()</span></code> records) and the rest onto
-<code class="docutils literal notranslate"><span class="pre">default_stream</span></code> – what a replay scattered over many hardware streams needs,
-at the cost of piling everything onto one lane when no annotation names a stream.
-A moved event keeps the stream it ran on as <code class="docutils literal notranslate"><span class="pre">args["original_stream"]</span></code>. <code class="docutils literal notranslate"><span class="pre">"all"</span></code>
-requires <code class="docutils literal notranslate"><span class="pre">cuda_graph_annotations</span></code> and raises without them, since on its own it
-would only do the collapsing half.</p>
+<p>若 Kineto 无法写入跟踪记录，则会引发 <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">RuntimeError</span></code></a>。如果通过 Python 写入文件（例如导出到压缩路径或使用 <code class="docutils literal notranslate"><span class="pre">use_python_export</span></code>），则会改为引发 <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#OSError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">OSError</span></code></a>，例如在目标目录不存在时引发 <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#FileNotFoundError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">FileNotFoundError</span></code></a>。</p>
+<p><code class="docutils literal notranslate"><span class="pre">cuda_graph_annotations</span></code> 会将 CUDA 图的内核注解写入跟踪记录：匹配的图内操作会在 <code class="docutils literal notranslate"><span class="pre">args</span></code> 中携带相应的注解字段。传入 <a class="reference internal" href="generated/torch.cuda.graph_annotations.get_kernel_annotations.html#torch.cuda.graph_annotations.get_kernel_annotations" title="torch.cuda.graph_annotations.get_kernel_annotations"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cuda.graph_annotations.get_kernel_annotations()</span></code></a> 即可使用 <a class="reference internal" href="generated/torch.cuda.graph_annotations.mark_kernels.html#torch.cuda.graph_annotations.mark_kernels" title="torch.cuda.graph_annotations.mark_kernels"><code class="xref py py-func docutils literal notranslate"><span class="pre">mark_kernels()</span></code></a> 记录的注解，也可以传入相同结构的任意映射，例如经过筛选或编辑的副本，或从之前运行的结果中用 pickle 反序列化得到的映射。空映射视为完全没有注解。传入此参数意味着将采用支持注入注解的 <code class="docutils literal notranslate"><span class="pre">use_python_export</span></code> 导出路径（<code class="docutils literal notranslate"><span class="pre">cuspy</span></code> 后端自行注入注解，会忽略此参数）。</p>
+<p><code class="docutils literal notranslate"><span class="pre">graph_lanes</span></code> 决定是否将图中的事件移到显示轨道上。<code class="docutils literal notranslate"><span class="pre">"none"</span></code>（默认值）保留跟踪记录的流布局，仅将记录的轨道报告为 <code class="docutils literal notranslate"><span class="pre">args["annotated_stream"]</span></code>，不实际移动事件。<code class="docutils literal notranslate"><span class="pre">"all"</span></code> 将图中每个事件移至其注解指定的轨道（由 <code class="xref py py-func docutils literal notranslate"><span class="pre">mark_stream()</span></code> 记录），其余事件移至 <code class="docutils literal notranslate"><span class="pre">default_stream</span></code>。这适用于重放操作分散在多个硬件流上的情形，代价是在没有注解指定流时，所有事件都会挤到同一条轨道。移动后的事件会在 <code class="docutils literal notranslate"><span class="pre">args["original_stream"]</span></code> 中保留其原本运行所在的流。<code class="docutils literal notranslate"><span class="pre">"all"</span></code> 需要 <code class="docutils literal notranslate"><span class="pre">cuda_graph_annotations</span></code>，缺少注解时会引发异常，因为单独使用此设置只会把事件合并到同一条轨道。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -6027,11 +6008,9 @@ would only do the collapsing half.</p>
 <li><p>对于包含 <code class="docutils literal notranslate"><span class="pre">[times,</span> <span class="pre">[sizes</span> <span class="pre">by</span> <span class="pre">category]]</span></code> 的绘图点，其中 <code class="docutils literal notranslate"><span class="pre">times</span></code> 是时间戳，而 <code class="docutils literal notranslate"><span class="pre">sizes</span></code> 是每个类别的内存使用量。根据后缀，内存时间线图将被保存为 JSON（<code class="docutils literal notranslate"><span class="pre">.json</span></code>）或经过 gzip 压缩的 JSON（<code class="docutils literal notranslate"><span class="pre">.json.gz</span></code>）。</p></li>
 <li><p>对于原始内存点，请使用后缀 <code class="docutils literal notranslate"><span class="pre">.raw.json.gz</span></code>。每个原始内存事件将由 <code class="docutils literal notranslate"><span class="pre">(timestamp,</span> <span class="pre">action,</span> <span class="pre">numbytes,</span> <span class="pre">category)</span></code> 组成，其中 <code class="docutils literal notranslate"><span class="pre">action</span></code> 是 <code class="docutils literal notranslate"><span class="pre">[PREEXISTING,</span> <span class="pre">CREATE,</span> <span class="pre">INCREMENT_VERSION,</span> <span class="pre">DESTROY]</span></code> 之一，而 <code class="docutils literal notranslate"><span class="pre">category</span></code> 是来自 <code class="docutils literal notranslate"><span class="pre">torch.profiler._memory_profiler.Category</span></code> 的枚举之一。</p></li>
 </ul>
-<p>输出：写入为经过 gzip 压缩 of JSON、JSON 或 HTML 的内存时间线。</p>
+<p>输出：以 gzip 压缩的 JSON、JSON 或 HTML 格式写出的内存时间线。</p>
 <div class="deprecated">
-<p><span class="versionmodified deprecated">自 ``export_memory_timeline`` 版本起弃用：</span>is deprecated and will be removed in a future version.
-Please use <code class="docutils literal notranslate"><span class="pre">torch.cuda.memory._record_memory_history</span></code> and
-<code class="docutils literal notranslate"><span class="pre">torch.cuda.memory._export_memory_snapshot</span></code> instead.</p>
+<p><span class="versionmodified deprecated">自 ``export_memory_timeline`` 版本起弃用：</span>已弃用，将在未来版本中移除。请改用 <code class="docutils literal notranslate"><span class="pre">torch.cuda.memory._record_memory_history</span></code> 和 <code class="docutils literal notranslate"><span class="pre">torch.cuda.memory._export_memory_snapshot</span></code>。</p>
 </div>
 <dl class="field-list simple">
 </dl>
@@ -6097,9 +6076,7 @@ Please use <code class="docutils literal notranslate"><span class="pre">torch.cu
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.profiler.profile.take_pending_cuspy_export">
 <span class="sig-name descname"><span class="pre">take_pending_cuspy_export</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/profiler/profiler.py#L787"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.profiler.profile.take_pending_cuspy_export" title="Link to this definition">#</a></dt>
-<dd><p>Detach this cycle’s cuspy ProfilerObserver (with its unwritten window) so
-the deferred export can be finalized OFF the training thread (call
-<code class="docutils literal notranslate"><span class="pre">obs.join(force=False)</span></code> on a worker). None for non-cuspy backends.</p>
+<dd><p>分离本周期的 cuspy ProfilerObserver（包括尚未写入的时间窗口），以便在训练线程之外完成延迟导出（在工作线程上调用 <code class="docutils literal notranslate"><span class="pre">obs.join(force=False)</span></code>）。对于非 cuspy 后端，返回 None。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a></p>
@@ -6113,8 +6090,7 @@ the deferred export can be finalized OFF the training thread (call
 <dd><p>在收集过程中的任何时间点切换活动的收集开关。当前支持切换 Torch Ops (CPU) 以及 Kineto 中支持的 CUDA 活动</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>activities</strong> (<em>可迭代对象</em>) – list of activity groups to use in profiling, supported values:
-<code class="docutils literal notranslate"><span class="pre">torch.profiler.ProfilerActivity.CPU</span></code>, <code class="docutils literal notranslate"><span class="pre">torch.profiler.ProfilerActivity.CUDA</span></code></p>
+<dd class="field-odd"><p><strong>activities</strong>（<em>可迭代对象</em>）– 性能分析时使用的活动组列表，支持的值为 <code class="docutils literal notranslate"><span class="pre">torch.profiler.ProfilerActivity.CPU</span></code>、<code class="docutils literal notranslate"><span class="pre">torch.profiler.ProfilerActivity.CUDA</span></code>。</p>
 </dd>
 </dl>
 <p>示例：</p>
@@ -6143,9 +6119,7 @@ the deferred export can be finalized OFF the training thread (call
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.profiler.profile.wait_for_exports">
 <span class="sig-name descname"><span class="pre">wait_for_exports</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/profiler/profiler.py#L778"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.profiler.profile.wait_for_exports" title="Link to this definition">#</a></dt>
-<dd><p>Block until every deferred cuspy export is written, then unregister.
-No-op unless the cuspy backend is active. Call on the training thread when
-you need the file(s) on disk; the finalize force-flushes CUPTI (safe here).</p>
+<dd><p>阻塞直到所有延迟导出的 cuspy 数据都写入文件，然后取消注册。仅在启用 cuspy 后端时生效。需要将文件写入磁盘时，请在训练线程上调用此方法；完成导出时会强制刷新 CUPTI 缓冲区（此时可以安全地执行此操作）。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -6156,11 +6130,7 @@ you need the file(s) on disk; the finalize force-flushes CUPTI (safe here).</p>
 <dt class="sig sig-object py" id="torch.profiler.ProfilerAction">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.profiler.</span></span><span class="sig-name descname"><span class="pre">ProfilerAction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">module</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qualname</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">boundary</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/profiler/profiler.py#L1020"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.profiler.ProfilerAction" title="Link to this definition">#</a></dt>
 <dd><p>可以在指定间隔执行的分析器操作。</p>
-<p>NONE, WARMUP, RECORD, and RECORD_AND_SAVE are user-facing values that may
-be returned from a user-provided schedule. The profiler sets the others
-internally, and a user-provided schedule must not return them:
-DEVICE_STOPPED when device collection stops early due to errors, and
-PENDING_FINALIZE from <code class="docutils literal notranslate"><span class="pre">_stop_collection()</span></code> until the trace is processed.</p>
+<p>用户提供的调度函数可以返回 NONE、WARMUP、RECORD 和 RECORD_AND_SAVE。其他值由性能分析器在内部设置，用户提供的调度函数不得返回这些值：因错误而提前停止采集设备数据时使用 DEVICE_STOPPED；从调用 <code class="docutils literal notranslate"><span class="pre">_stop_collection()</span></code> 到处理完跟踪记录期间使用 PENDING_FINALIZE。</p>
 </dd></dl>
 
 <dl class="py class">
@@ -6170,9 +6140,9 @@ PENDING_FINALIZE from <code class="docutils literal notranslate"><span class="pr
 <p>成员</p>
 <blockquote>
 <div><p>CPU : CPU 事件（算子、运行时、……）。</p>
-<p>XPU : Intel XPU 设备活动。在细粒度的活动字典（<code class="docutils literal notranslate"><span class="pre">{ProfilerActivity.XPU:</span> <span class="pre">[...]}</span></code>）中，不属于 XPU 活动类型的名称会被解释为 Intel XPU 硬件指标名称，并启用按内核作用域分析器，例如 <code class="docutils literal notranslate"><span class="pre">{ProfilerActivity.XPU:</span> <span class="pre">["GpuTime",</span> <span class="pre">"GpuCoreClocks"]}</span></code>。指标值会作为 Perfetto 计数器附加到每个内核。收集硬件指标需要设置 <code class="docutils literal notranslate"><span class="pre">ZET_ENABLE_METRICS=1</span></code> 并且可以访问 GPU 性能计数器（将 <code class="docutils literal notranslate"><span class="pre">perf_stream_paranoid</span></code>/<code class="docutils literal notranslate"><span class="pre">observation_paranoid</span></code> 设置为 <code class="docutils literal notranslate"><span class="pre">0</span></code>）。指标名称是特定于设备的，并由驱动程序定义，而非由 PyTorch 定义。因为字典条目只收集它精确列出的内容，所以仅请求指标（例如 <code class="docutils literal notranslate"><span class="pre">{ProfilerActivity.XPU:</span> <span class="pre">["GpuTime"]}</span></code>）并不会收集默认的 XPU 活动；请将所需的 activity 类型名称与指标放在一起列出，以保持对它们的跟踪，例如 <code class="docutils literal notranslate"><span class="pre">{ProfilerActivity.XPU:</span> <span class="pre">["CONCURRENT_KERNEL",</span> <span class="pre">"XPU_RUNTIME",</span> <span class="pre">"GpuTime"]}</span></code>。</p>
+<p>XPU : Intel XPU 设备活动。在细粒度的活动字典（<code class="docutils literal notranslate"><span class="pre">{ProfilerActivity.XPU:</span> <span class="pre">[...]}</span></code>）中，不属于 XPU 活动类型的名称会被解释为 Intel XPU 硬件指标名称，并启用按内核作用域分析器，例如 <code class="docutils literal notranslate"><span class="pre">{ProfilerActivity.XPU:</span> <span class="pre">["GpuTime",</span> <span class="pre">"GpuCoreClocks"]}</span></code>。指标值会作为 Perfetto 计数器附加到每个内核。收集硬件指标需要设置 <code class="docutils literal notranslate"><span class="pre">ZET_ENABLE_METRICS=1</span></code> 并且可以访问 GPU 性能计数器（将 <code class="docutils literal notranslate"><span class="pre">perf_stream_paranoid</span></code>/<code class="docutils literal notranslate"><span class="pre">observation_paranoid</span></code> 设置为 <code class="docutils literal notranslate"><span class="pre">0</span></code>）。指标名称是特定于设备的，并由驱动程序定义，而非由 PyTorch 定义。因为字典条目只收集它精确列出的内容，所以仅请求指标（例如 <code class="docutils literal notranslate"><span class="pre">{ProfilerActivity.XPU:</span> <span class="pre">["GpuTime"]}</span></code>）并不会收集默认的 XPU 活动；请将所需的 活动类型名称与指标放在一起列出，以保持对它们的跟踪，例如 <code class="docutils literal notranslate"><span class="pre">{ProfilerActivity.XPU:</span> <span class="pre">["CONCURRENT_KERNEL",</span> <span class="pre">"XPU_RUNTIME",</span> <span class="pre">"GpuTime"]}</span></code>。</p>
 <p>MTIA : MTIA 设备活动。</p>
-<p>CUDA : CUDA kernels and runtime. To sample CUDA hardware performance counters, use <code class="docutils literal notranslate"><span class="pre">ProfilerActivityConfig</span></code> with a <code class="docutils literal notranslate"><span class="pre">PerformanceMetricsConfig</span></code> in the activity dict, e.g. <code class="docutils literal notranslate"><span class="pre">{ProfilerActivity.CUDA:</span> <span class="pre">ProfilerActivityConfig(profiler_configs=[PerformanceMetricsConfig(metric_names=["sm__cycles_active.avg"])])}</span></code>. Metric names are CUPTI PM sampling metrics supported by the current CUDA device. Hardware counter collection requires a Kineto build with CUPTI PM sampling support.</p>
+<p>CUDA：CUDA 内核和运行时。要对 CUDA 硬件性能计数器进行采样，请在活动字典中使用 <code class="docutils literal notranslate"><span class="pre">ProfilerActivityConfig</span></code> 并配合 <code class="docutils literal notranslate"><span class="pre">PerformanceMetricsConfig</span></code>，例如 <code class="docutils literal notranslate"><span class="pre">{ProfilerActivity.CUDA:</span> <span class="pre">ProfilerActivityConfig(profiler_configs=[PerformanceMetricsConfig(metric_names=["sm__cycles_active.avg"])])}</span></code>。指标名称应为当前 CUDA 设备支持的 CUPTI PM 采样指标。采集硬件计数器数据需要使用支持 CUPTI PM 采样的 Kineto 构建版本。</p>
 <p>HPU : HPU 设备活动。</p>
 <p>PrivateUse1 : PrivateUse1 后端活动。</p>
 </div></blockquote>
@@ -6186,23 +6156,17 @@ PENDING_FINALIZE from <code class="docutils literal notranslate"><span class="pr
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.profiler.CuspyConfig">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.profiler.</span></span><span class="sig-name descname"><span class="pre">CuspyConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">enable_cuda_sync_events</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enable_environment_counters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enable_graph_dependencies</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/profiler/profiler.py#L140"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.profiler.CuspyConfig" title="Link to this definition">#</a></dt>
-<dd><p>Configure Cuspy CUDA activity collection.</p>
-<p>CPU activity is currently required because Cuspy merges its trace with the
-CPU trace.</p>
+<dd><p>配置 Cuspy 的 CUDA 活动采集。</p>
+<p>由于 Cuspy 会将其跟踪记录与 CPU 跟踪记录合并，因此目前必须采集 CPU 活动。</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in version 2.16: </span>Graph event-node spans use <code class="docutils literal notranslate"><span class="pre">enable_cuda_sync_events</span></code>; the separate
-<code class="docutils literal notranslate"><span class="pre">enable_event_node_ids</span></code> option has been removed.</p>
+<p><span class="versionmodified changed">2.16 版本变更：</span>图中事件节点的时间跨度改由 <code class="docutils literal notranslate"><span class="pre">enable_cuda_sync_events</span></code> 控制，独立的 <code class="docutils literal notranslate"><span class="pre">enable_event_node_ids</span></code> 选项已移除。</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>enable_cuda_sync_events</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – Collect CUDA synchronization
-activities and graph event-record node spans. Graph-event spans and
-annotations require CUDA driver support for 13.5; older drivers omit them.</p></li>
-<li><p><strong>enable_environment_counters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – Collect GPU environment
-counters.</p></li>
-<li><p><strong>enable_graph_dependencies</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – Record CUDA graph
-dependency edges.</p></li>
+<li><p><strong>enable_cuda_sync_events</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>）– 采集 CUDA 同步活动及图中事件记录节点的时间跨度。图事件的时间跨度和注解需要支持 13.5 的 CUDA 驱动；较旧的驱动会省略这些数据。</p></li>
+<li><p><strong>enable_environment_counters</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>）– 采集 GPU 环境计数器数据。</p></li>
+<li><p><strong>enable_graph_dependencies</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>）– 记录 CUDA 图中的依赖边。</p></li>
 </ul>
 </dd>
 </dl>
@@ -6211,16 +6175,12 @@ dependency edges.</p></li>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.profiler.ProfilerActivityConfig">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.profiler.</span></span><span class="sig-name descname"><span class="pre">ProfilerActivityConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">activity_types=None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">profiler_configs=&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/profiler/profiler.py#L204"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.profiler.ProfilerActivityConfig" title="Link to this definition">#</a></dt>
-<dd><p>Configure collection for an activity group.</p>
+<dd><p>配置活动组的数据采集。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>activity_types</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>可选</em>) – Fine-grained activity types to
-collect. <code class="docutils literal notranslate"><span class="pre">None</span></code> collects the group’s default activity types,
-while an empty list collects none.</p></li>
-<li><p><strong>profiler_configs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>) – Additional profiler configurations associated
-with this activity group, such as <a class="reference internal" href="#torch.profiler.PerformanceMetricsConfig" title="torch.profiler.PerformanceMetricsConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">PerformanceMetricsConfig</span></code></a>
-and <a class="reference internal" href="#torch.profiler.CuspyConfig" title="torch.profiler.CuspyConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">CuspyConfig</span></code></a>.</p></li>
+<li><p><strong>activity_types</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>, </em><em>可选</em>）– 要采集的细粒度活动类型。<code class="docutils literal notranslate"><span class="pre">None</span></code> 表示采集该组默认的活动类型，空列表表示不采集任何活动。</p></li>
+<li><p><strong>profiler_configs</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>）– 与此活动组关联的其他性能分析器配置，例如 <a class="reference internal" href="#torch.profiler.PerformanceMetricsConfig" title="torch.profiler.PerformanceMetricsConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">PerformanceMetricsConfig</span></code></a> 和 <a class="reference internal" href="#torch.profiler.CuspyConfig" title="torch.profiler.CuspyConfig"><code class="xref py py-class docutils literal notranslate"><span class="pre">CuspyConfig</span></code></a>。</p></li>
 </ul>
 </dd>
 </dl>
@@ -6229,22 +6189,18 @@ and <a class="reference internal" href="#torch.profiler.CuspyConfig" title="torc
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.profiler.PerformanceMetricsConfig">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.profiler.</span></span><span class="sig-name descname"><span class="pre">PerformanceMetricsConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">metric_names</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sampling_interval_ms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lookback_window_ms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/profiler/profiler.py#L169"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.profiler.PerformanceMetricsConfig" title="Link to this definition">#</a></dt>
-<dd><p>Configure hardware performance-counter metric collection.</p>
-<p>This configuration collects hardware counters.</p>
+<dd><p>配置硬件性能计数器指标的采集。</p>
+<p>此配置用于采集硬件计数器数据。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>metric_names</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>) – Backend-specific hardware metric names to collect.</p></li>
-<li><p><strong>sampling_interval_ms</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>可选</em>) – CUDA PM-sampling interval in
-milliseconds. Defaults to 1 millisecond.</p></li>
-<li><p><strong>lookback_window_ms</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>可选</em>) – CUDA PM-sampling look-back window
-in milliseconds. This bounds the recent sample history retained for
-decoding; the capacity is the look-back window divided by the
-sampling interval. Defaults to 10 seconds.</p></li>
+<li><p><strong>metric_names</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em>）– 要采集的特定后端硬件指标名称。</p></li>
+<li><p><strong>sampling_interval_ms</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>可选</em>）– CUDA PM 采样间隔，以毫秒为单位。默认为 1 毫秒。</p></li>
+<li><p><strong>lookback_window_ms</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em>, </em><em>可选</em>）– CUDA PM 采样回溯窗口，以毫秒为单位。此窗口限制为解码而保留的近期历史样本数，容量为回溯窗口长度除以采样间隔。默认为 10 秒。</p></li>
 </ul>
 </dd>
 </dl>
-<p>CUDA PM sampling uses the current CUDA device.</p>
+<p>CUDA PM 采样使用当前 CUDA 设备。</p>
 </dd></dl>
 
 </section>

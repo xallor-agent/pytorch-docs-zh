@@ -2196,21 +2196,17 @@ document.write(`
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.utils.flop_counter.register_flop_formula">
 <span class="sig-prename descclassname"><span class="pre">torch.utils.flop_counter.</span></span><span class="sig-name descname"><span class="pre">register_flop_formula</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">targets</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">get_raw</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/utils/flop_counter.py#L134"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.utils.flop_counter.register_flop_formula" title="Link to this definition">#</a></dt>
-<dd><p>Register a FLOP counting formula for custom operations.</p>
-<p>This allows FlopCounterMode to count FLOPs for custom operations by providing
-a function that calculates FLOPs based on input tensor shapes.</p>
+<dd><p>为自定义操作注册 FLOP 计数公式。</p>
+<p>提供一个根据输入张量形状计算 FLOP 数的函数，即可让 FlopCounterMode 统计自定义操作的 FLOP 数。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>targets</strong> – OpOverloadPacket(s) (e.g., torch.ops.mylib.my_op), Triton JITFunction(s),
-or HigherOrderOperator(s) to register the formula for. Can be a single
-target or a list of targets.</p></li>
-<li><p><strong>get_raw</strong> – If False (default), the formula receives tensor shapes.
-If True, the formula receives actual tensors.</p></li>
+<li><p><strong>targets</strong> – 要注册公式的 OpOverloadPacket（例如 torch.ops.mylib.my_op）、Triton JITFunction 或 HigherOrderOperator。可以是单个目标或目标列表。</p></li>
+<li><p><strong>get_raw</strong> – 如果为 False（默认值），公式接收张量形状；如果为 True，公式接收实际张量。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
-<dd class="field-even"><p>Decorator that registers the FLOP counting formula.</p>
+<dd class="field-even"><p>用于注册 FLOP 计数公式的装饰器。</p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>Callable</em></a>[[<a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>Callable</em></a>[[~_P], <em>_T</em>]], <a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>Callable</em></a>[[~_P], <em>_T</em>]]</p>
@@ -2250,9 +2246,7 @@ If True, the formula receives actual tensors.</p></li>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>This decorator also works for Higher Order Operators (HOPs) like flex_attention.
-For HOPs without a registered formula, use skip_unsupported=True to execute
-them without counting FLOPs (they will be tracked via get_unsupported_ops()).</p>
+<p>此装饰器也适用于 flex_attention 等高阶算子（HOP）。对于尚未注册公式的高阶算子，可设置 skip_unsupported=True 来执行算子而不统计 FLOP 数（可通过 get_unsupported_ops() 跟踪这些算子）。</p>
 </div>
 </dd></dl>
 

@@ -2259,12 +2259,7 @@ document.write(`
 <dt class="sig sig-object py" id="torch.autograd.graph.increment_version">
 <span class="sig-prename descclassname"><span class="pre">torch.autograd.graph.</span></span><span class="sig-name descname"><span class="pre">increment_version</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tensor</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/autograd/graph.py#L253"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.autograd.graph.increment_version" title="Link to this definition">#</a></dt>
 <dd><p>更新用于追踪给定 Tensor 是否被就地（inplace）修改的 autograd 元数据。</p>
-<p>This is to enable more accurate error checking within the autograd engine.
-It is already done automatically by PyTorch functions and within custom Function
-when mark_dirty() is called appropriately so you only need to call this explicitly
-if you are doing inplace operation on the Tensor data in a way that PyTorch doesn’t
-know about. For example a custom kernel that reads the Tensor data_ptr and modifies
-the memory inplace based on this pointer. Can accept either a tensor, or a list of tensors.</p>
+<p>这样做是为了让自动求导引擎更准确地检查错误。PyTorch 函数会自动执行此操作，正确调用 mark_dirty() 的自定义 Function 也会自动执行。因此，只有在以 PyTorch 无法感知的方式原地修改张量数据时，才需要显式调用此函数。例如，自定义内核读取张量的 data_ptr，并通过该指针原地修改内存。此函数接受单个张量或张量列表。</p>
 <p>请注意，对于单个就地操作多次递增版本计数器并不会产生问题。</p>
 <p>请注意，如果您传入在 torch.inference_mode() 下构建的 Tensor，我们将不会递增其版本计数器（因为您的 Tensor 没有版本计数器）。</p>
 <dl class="field-list simple">

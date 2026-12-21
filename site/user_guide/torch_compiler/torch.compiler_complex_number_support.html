@@ -2348,7 +2348,7 @@ document.write(`
   <section class="tex2jax_ignore mathjax_ignore" id="complex-number-support-in-torch-compile">
 <span id="torch-compiler-complex-number-support"></span><h1><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 中的复数支持<a class="headerlink" href="#complex-number-support-in-torch-compile" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Jul 08, 2026 | 更新日期： Jul 08, 2026</p>
-<p>从 2.14 版本开始，PyTorch 提供了对复数值张量编译的实验性选择性支持（opt-in support）。以下代码展示了如何使用该复数支持的示例。</p>
+<p>从 2.14 版本开始，PyTorch 实验性地支持编译复数张量，需显式启用此功能。以下代码演示了如何使用这项功能。</p>
 <div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch._functorch.config</span>
 
@@ -2367,12 +2367,9 @@ document.write(`
     <span class="n">out</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">some_function</span><span class="p">)(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>这是通过 <code class="docutils literal notranslate"><span class="pre">torch._subclasses.complex_tensor.ComplexTensor</span></code> 子类实现的，该子类将复数值操作分解为实数值操作。具体做法是为实部和虚部分别存储两个独立且连续的张量，而不是存储为一个交错实部和虚部的张量。</p>
+<p>此功能通过 <code class="docutils literal notranslate"><span class="pre">torch._subclasses.complex_tensor.ComplexTensor</span></code> 子类实现，该子类将复数运算分解为实数运算。具体来说，实部和虚部各用一个独立的连续张量存储，而不是交错存储在同一个张量中。</p>
 <p>这样做的好处是，这种布局可以轻松利用现有的已优化硬件内核，而这些内核对于持有复数的张量是不可用的（特别是在矩阵乘法中）。缺点是在进入或退出 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 块时，需要付出一次性开销来将张量转换为双分量格式或转换回来。</p>
-<p>Not all operations are supported for
-compilation. If there are some operations you’d like supported, check the list of known issues in
-<a class="reference external" href="https://github.com/pytorch/pytorch/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22module%3A%20complex%22%20label%3A%22module%3A%20functorch%22">此列表</a>.
-If there’s no existing issue open for your proposed operation, open an issue.</p>
+<p>并非所有操作都支持编译。如果您希望某项操作获得支持，请查看<a class="reference external" href="https://github.com/pytorch/pytorch/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22module%3A%20complex%22%20label%3A%22module%3A%20functorch%22">此列表</a>中的已知问题。若尚无关于该操作的未解决问题，请新建一个 issue。</p>
 <section id="limitations">
 <h2>限制<a class="headerlink" href="#limitations" title="Link to this heading">#</a></h2>
 <p>这种方法带来的最大限制是，某些操作无法保持别名（aliasing）语义；尤其是那些需要交错布局的操作。</p>

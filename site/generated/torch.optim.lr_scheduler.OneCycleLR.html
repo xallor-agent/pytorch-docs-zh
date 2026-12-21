@@ -2263,35 +2263,19 @@ Very Fast Training of Neural Networks Using Large Learning Rates</a> 中进行�
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>optimizer</strong> (<a class="reference internal" href="../optim.html#torch.optim.Optimizer" title="torch.optim.Optimizer"><em>Optimizer</em></a>) – 被包装的优化器。</p></li>
-<li><p><strong>max_lr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>) – Upper learning rate boundaries in the cycle
-for each parameter group.</p></li>
+<li><p><strong>max_lr</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>）– 各参数组在周期内的学习率上限。</p></li>
 <li><p><strong>total_steps</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – 周期中的总步数。注意，如果此处未提供值，则必须通过提供 epochs 和 steps_per_epoch 的值来推断。默认值：None</p></li>
 <li><p><strong>epochs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – 要训练的轮数。如果在未提供 total_steps 值的情况下，将与 steps_per_epoch 结合使用以推断周期中的总步数。默认值：None</p></li>
 <li><p><strong>steps_per_epoch</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – 每轮要训练的步数。如果在未提供 total_steps 值的情况下，将与 epochs 结合使用以推断周期中的总步数。默认值：None</p></li>
 <li><p><strong>pct_start</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – 用于提高学习率的步骤在周期中所占的百分比（以步数计）。默认值：0.3</p></li>
 <li><p><strong>anneal_strategy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – {‘cos’, ‘linear’} 指定退火策略：“cos” 表示余弦退火，“linear” 表示线性退火。默认值：‘cos’</p></li>
 <li><p><strong>cycle_momentum</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，则动量在 ‘base_momentum’ 和 ‘max_momentum’ 之间与学习率反向循环。默认值：True</p></li>
-<li><p><strong>base_momentum</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>) – Lower momentum boundaries in the cycle
-for each parameter group. Note that momentum is cycled inversely
-to learning rate; at the peak of a cycle, momentum is
-‘base_momentum’ and learning rate is ‘max_lr’.
-Default: 0.85</p></li>
-<li><p><strong>max_momentum</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>) – Upper momentum boundaries in the cycle
-for each parameter group. Functionally,
-it defines the cycle amplitude (max_momentum - base_momentum).
-Note that momentum is cycled inversely
-to learning rate; at the start of a cycle, momentum is ‘max_momentum’
-and learning rate is ‘base_lr’
-Default: 0.95</p></li>
+<li><p><strong>base_momentum</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>）– 各参数组在周期内的动量下限。动量与学习率反向变化：在周期峰值处，动量为 base_momentum，学习率为 max_lr。默认值：0.85</p></li>
+<li><p><strong>max_momentum</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>）– 各参数组在周期内的动量上限。该参数决定周期振幅 (max_momentum - base_momentum)。动量与学习率反向变化：在周期开始时，动量为 max_momentum，学习率为 base_lr。默认值：0.95</p></li>
 <li><p><strong>div_factor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – 通过 initial_lr = max_lr/div_factor 决定初始学习率。默认值：25</p></li>
 <li><p><strong>final_div_factor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a>) – 通过 min_lr = initial_lr/final_div_factor 决定最小学习率。默认值：1e4</p></li>
 <li><p><strong>three_phase</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，则使用调度器的第三个阶段根据 ‘final_div_factor’ 来衰减学习率，而不是修改第二个阶段（前两个阶段将关于由 ‘pct_start’ 指示的步骤对称）。</p></li>
-<li><p><strong>last_epoch</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The index of the last batch. This parameter is used when
-resuming a training job. Since <cite>step()</cite> should be invoked after each
-batch instead of after each epoch, this number represents the total
-number of <em>batches</em> computed, not the total number of epochs computed.
-When last_epoch=-1, the schedule is started from the beginning.
-Default: -1</p></li>
+<li><p><strong>last_epoch</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 上一个批次的索引，用于恢复训练。由于 <cite>step()</cite> 应在每个批次而非每轮训练结束后调用，该值表示已处理的<em>批次</em>总数，而非已完成的训练轮数。当 last_epoch=-1 时，调度从头开始。默认值：-1。</p></li>
 </ul>
 </dd>
 </dl>
@@ -2323,7 +2307,7 @@ Default: -1</p></li>
 </dl>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 是副本，并且从不别名优化器的 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code>。</p>
+<p>返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 是副本，不与优化器的 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code> 共享存储空间。</p>
 </div>
 </dd></dl>
 
@@ -2331,9 +2315,7 @@ Default: -1</p></li>
 <dt class="sig sig-object py" id="torch.optim.lr_scheduler.OneCycleLR.get_lr">
 <span class="sig-name descname"><span class="pre">get_lr</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/optim/lr_scheduler.py#L2558"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.optim.lr_scheduler.OneCycleLR.get_lr" title="Link to this definition">#</a></dt>
 <dd><p>计算优化器 <code class="xref py py-attr docutils literal notranslate"><span class="pre">param_groups</span></code> 中每个参数组的下一个学习率。</p>
-<p>Finds the appropriate <code class="xref py py-attr docutils literal notranslate"><span class="pre">_schedule_phases</span></code> entry for the current
-step and interpolates between its <code class="docutils literal notranslate"><span class="pre">start_lr</span></code> and <code class="docutils literal notranslate"><span class="pre">end_lr</span></code> using
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">_anneal_func()</span></code>.</p>
+<p>为当前步找到对应的 <code class="xref py py-attr docutils literal notranslate"><span class="pre">_schedule_phases</span></code> 条目，在其 <code class="docutils literal notranslate"><span class="pre">start_lr</span></code> 和 <code class="docutils literal notranslate"><span class="pre">end_lr</span></code> 之间使用 <code class="xref py py-meth docutils literal notranslate"><span class="pre">_anneal_func()</span></code> 进行插值。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回值<span class="colon">:</span></dt>
 <dd class="field-odd"><p>一个 <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>，其中包含优化器每个 <code class="xref py py-attr docutils literal notranslate"><span class="pre">param_groups</span></code> 的学习率，其类型与其当前 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code> 相同。</p>
@@ -2348,7 +2330,7 @@ step and interpolates between its <code class="docutils literal notranslate"><sp
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 是副本，并且从不别名优化器的 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code>。</p>
+<p>返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 是副本，不与优化器的 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code> 共享存储空间。</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>

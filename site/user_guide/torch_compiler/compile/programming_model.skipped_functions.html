@@ -2369,10 +2369,9 @@ document.write(`
 <p><strong>摘要</strong></p>
 <ul class="simple">
 <li><p>有时，<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 会完全放弃编译某个函数，转而以动态（eager）模式运行它，这可能会导致失去潜在的优化机会。</p></li>
-<li><p>有一些方法可以绕过被跳过的函数，以便针对有问题的代码重新启用追踪（tracing）。</p></li>
+<li><p>有一些方法可以绕过被跳过的函数，以便恢复对问题代码前后部分的跟踪。</p></li>
 </ul>
-<p>Sometimes, <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> with <code class="docutils literal notranslate"><span class="pre">fullgraph=False</span></code> is unable to resume tracing when encountering a graph break
-or other compiler error. In many of these cases, <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> will skip compiling the function entirely and run it eagerly.</p>
+<p>有时，<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 在设置了 <code class="docutils literal notranslate"><span class="pre">fullgraph=False</span></code> 的情况下遇到图中断或其他编译器错误后，无法恢复跟踪。这时，<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 往往会完全跳过该函数的编译，改为即时执行。</p>
 <p>请注意，跳过仅适用于当前函数，而【不】适用于任何嵌套的函数调用。<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 仍会尝试编译嵌套的调用。</p>
 <!-- TODO: fix logging for skipped functions. --><div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -2468,10 +2467,7 @@ fn(torch.randn(3))
 </div>
 </div>
 </div>
-<p>There are some context managers where Dynamo can resume after a graph break.
-Some of these can be found in <code class="docutils literal notranslate"><span class="pre">supported_ctx_manager_classes</span></code> in <code class="docutils literal notranslate"><span class="pre">torch/_dynamo/variables/torch.py</span></code>.
-In general, any context manager represented by a <code class="docutils literal notranslate"><span class="pre">ContextWrappingVariable</span></code> subclass in
-<code class="docutils literal notranslate"><span class="pre">torch/_dynamo/variables/ctx_manager.py</span></code> support resuming after a graph break. For example:</p>
+<p>在某些上下文管理器中，Dynamo 可以在图中断后恢复跟踪。部分此类管理器列在 <code class="docutils literal notranslate"><span class="pre">supported_ctx_manager_classes</span></code> 中，见 <code class="docutils literal notranslate"><span class="pre">torch/_dynamo/variables/torch.py</span></code>。通常，由 <code class="docutils literal notranslate"><span class="pre">ContextWrappingVariable</span></code> 的子类表示的上下文管理器（见 <code class="docutils literal notranslate"><span class="pre">torch/_dynamo/variables/ctx_manager.py</span></code>）都支持在图中断后恢复跟踪。例如：</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>import contextlib
@@ -2528,7 +2524,7 @@ fn(torch.randn(3))
 </section>
 <section id="hitting-a-recompilation-limit">
 <h2>达到重新编译限制<a class="headerlink" href="#hitting-a-recompilation-limit" title="Link to this heading">#</a></h2>
-<p>See <a class="reference internal" href="programming_model.recompilation.html#programming-model-recompilation-changing-cache-size-limit"><span class="std std-ref">更改缓存大小限制。</span></a></p>
+<p>请参阅<a class="reference internal" href="programming_model.recompilation.html#programming-model-recompilation-changing-cache-size-limit"><span class="std std-ref">更改缓存大小限制。</span></a></p>
 </section>
 <section id="compiler-errors">
 <h2>编译器错误<a class="headerlink" href="#compiler-errors" title="Link to this heading">#</a></h2>

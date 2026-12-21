@@ -2281,7 +2281,7 @@ document.write(`
 <dd><p>获取此调度器计算的最新学习率。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回值<span class="colon">:</span></dt>
-<dd class="field-odd"><p>一个 <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>，其中包含优化器的每个 <code class="xref py py-attr docutils literal notranslate"><span class="pre">param_groups</span></code> 的学习率条目，其类型与其 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code> 相同。</p>
+<dd class="field-odd"><p>学习率列表（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>），优化器的 <code class="xref py py-attr docutils literal notranslate"><span class="pre">param_groups</span></code> 中每个参数组对应一项，类型与该组的 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code> 相同。</p>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> | <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor">Tensor</a>]</p>
@@ -2289,7 +2289,7 @@ document.write(`
 </dl>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 是副本，并且从不别名优化器的 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code>。</p>
+<p>返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 是副本，不与优化器的 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code> 共享存储空间。</p>
 </div>
 </dd></dl>
 
@@ -2297,10 +2297,10 @@ document.write(`
 <dt class="sig sig-object py" id="torch.optim.lr_scheduler.ConstantLR.get_lr">
 <span class="sig-name descname"><span class="pre">get_lr</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/optim/lr_scheduler.py#L828"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.optim.lr_scheduler.ConstantLR.get_lr" title="Link to this definition">#</a></dt>
 <dd><p>计算优化器 <code class="xref py py-attr docutils literal notranslate"><span class="pre">param_groups</span></code> 中每个参数组的下一个学习率。</p>
-<p>当 <code class="xref py py-attr docutils literal notranslate"><span class="pre">last_epoch</span></code> 为 0 时，此方法将 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code> 按 <code class="xref py py-attr docutils literal notranslate"><span class="pre">param_groups</span></code> 中的 <code class="xref py py-attr docutils literal notranslate"><span class="pre">factor</span></code> 缩放。达到 <code class="xref py py-attr docutils literal notranslate"><span class="pre">total_iters</span></code> 后会撤销该操作，改为按 <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">factor</span></code> 缩放。撤销零因子是未定义行为，会引发 <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a>。</p>
+<p>当 <code class="xref py py-attr docutils literal notranslate"><span class="pre">last_epoch</span></code> 为 0 时，此方法将 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code>（即优化器的 <code class="xref py py-attr docutils literal notranslate"><span class="pre">param_groups</span></code> 中各组的学习率）乘以 <code class="xref py py-attr docutils literal notranslate"><span class="pre">factor</span></code>。达到 <code class="xref py py-attr docutils literal notranslate"><span class="pre">total_iters</span></code> 后，乘以 <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">/</span> <span class="pre">factor</span></code> 以撤销缩放。缩放因子为零时，撤销操作没有定义，会引发 <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回值<span class="colon">:</span></dt>
-<dd class="field-odd"><p>一个 <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>，其中包含优化器每个 <code class="xref py py-attr docutils literal notranslate"><span class="pre">param_groups</span></code> 的学习率，其类型与其当前 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code> 相同。</p>
+<dd class="field-odd"><p>学习率列表（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>），优化器的 <code class="xref py py-attr docutils literal notranslate"><span class="pre">param_groups</span></code> 中每个参数组对应一项，类型与该组的当前 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code> 相同。</p>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a> | <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor">Tensor</a>]</p>
@@ -2312,7 +2312,7 @@ document.write(`
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 是副本，并且从不别名优化器的 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code>。</p>
+<p>返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 是副本，不与优化器的 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code> 共享存储空间。</p>
 </div>
 </dd></dl>
 

@@ -2223,14 +2223,9 @@ document.write(`
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>func</strong> (<em>function</em>) – 一个 Python 函数，它接受一个或多个参数（其中至少一个必须是 Tensor），并返回一个或多个 Tensor</p></li>
-<li><p>p: <strong>argnums</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>...</em><em>]</em>) – Optional, integer or tuple of integers, saying which arguments to get the Jacobian with respect to. Default: 0. – 可选的整数或整数元组，用于指定要计算雅可比矩阵的参数。</p></li>
+<li><p><strong>argnums</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>...</em><em>]</em>）– 可选的整数或整数元组，指定对哪些参数计算雅可比矩阵。默认值：0。</p></li>
 <li><p><strong>has_aux</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 该标志指示 <code class="docutils literal notranslate"><span class="pre">func</span></code> 返回一个 <code class="docutils literal notranslate"><span class="pre">(output,</span> <span class="pre">aux)</span></code> 元组，其中第一个元素是待求导函数的输出，第二个元素是不参与求导的辅助对象。默认值：False。</p></li>
-<li><p><strong>chunk_size</strong> (<em>None</em><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – If None (default), use the maximum chunk size
-(equivalent to doing a single vmap over vjp to compute the jacobian).
-If 1, then compute the jacobian row-by-row with a for-loop.
-If not None, then compute the jacobian <code class="xref py py-attr docutils literal notranslate"><span class="pre">chunk_size</span></code> rows at a time
-(equivalent to doing multiple vmap over vjp). If you run into memory issues computing
-the jacobian, please try to specify a non-None chunk_size.</p></li>
+<li><p><strong>chunk_size</strong>（<em>None</em><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 为 None（默认值）时，使用最大分块大小（相当于对 vjp 执行一次 vmap 来计算雅可比矩阵）。为 1 时，使用 for 循环逐行计算雅可比矩阵。非 None 时，每次计算雅可比矩阵的 <code class="xref py py-attr docutils literal notranslate"><span class="pre">chunk_size</span></code> 行（相当于对 vjp 执行多次 vmap）。如果计算时遇到内存问题，请尝试将 chunk_size 设为非 None 的值。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
@@ -2314,7 +2309,7 @@ the jacobian, please try to specify a non-None chunk_size.</p></li>
 </pre></div>
 </div>
 <p>在此情况下，<code class="docutils literal notranslate"><span class="pre">jacrev(f)(x)</span></code> 将遵循内部的 <code class="docutils literal notranslate"><span class="pre">torch.no_grad</span></code>。</p>
-<p>Case 2: Using <code class="docutils literal notranslate"><span class="pre">jacrev</span></code> inside <code class="docutils literal notranslate"><span class="pre">torch.no_grad</span></code> context manager:</p>
+<p>情况 2：使用 <code class="docutils literal notranslate"><span class="pre">jacrev</span></code> 时，外层为 <code class="docutils literal notranslate"><span class="pre">torch.no_grad</span></code> 上下文管理器：</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
 <span class="gp">&gt;&gt;&gt; </span>    <span class="n">jacrev</span><span class="p">(</span><span class="n">f</span><span class="p">)(</span><span class="n">x</span><span class="p">)</span>
 </pre></div>

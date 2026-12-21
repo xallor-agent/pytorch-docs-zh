@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>AOTInductor 中间值调试打印机 — PyTorch 2.16 中文文档</title>
+    <title>AOTInductor 中间值调试打印工具 — PyTorch 2.16 中文文档</title>
   
   
   
@@ -2097,13 +2097,13 @@ document.write(`
                 <article class="bd-article">
                   
   <section class="tex2jax_ignore mathjax_ignore" id="aotinductor-intermediate-value-debug-printer">
-<h1>AOTInductor 中间值调试打印机<a class="headerlink" href="#aotinductor-intermediate-value-debug-printer" title="Link to this heading">#</a></h1>
+<h1>AOTInductor 中间值调试打印工具<a class="headerlink" href="#aotinductor-intermediate-value-debug-printer" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Sep 30, 2025 | 更新日期： Sep 30, 2025</p>
-<p>This is a user manual on how to use AOT Inductor Intermediate Value Debug Printer tool which is a utility tool that can help pinpoint CUDA IMA kernels / numerical discrepancies when uses AOT Inductor to compile a PyTorch model.</p>
+<p>本手册介绍如何使用 AOT Inductor 中间值调试打印工具。使用 AOT Inductor 编译 PyTorch 模型时，该工具可帮助定位引发 CUDA 非法内存访问（IMA）的核函数或数值差异。</p>
 <p>该工具的主要功能是在 AOTInductor 中的每次核函数启动调用之前和之后，自动打印或转储所有中间张量参数的数值信息。</p>
 <section id="how-to-use">
 <h2>如何使用<a class="headerlink" href="#how-to-use" title="Link to this heading">#</a></h2>
-<p>调试打印机可以通过环境变量进行配置。以下标志均支持在内部 fbcode buck 命令和开源（OSS）环境下运行。</p>
+<p>调试打印工具可以通过环境变量进行配置。以下标志均支持在内部 fbcode buck 命令和开源（OSS）环境下运行。</p>
 <p>所有配置均在此处定义：<a class="reference external" href="https://github.com/pytorch/pytorch/blob/768361e67f0eb36491d7b763ef38d7c928ebefe6/torch/_inductor/config.py#L1493-L1505">torch/_inductor/config.py</a></p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>    <span class="c1"># options for debug printing/saving for intermediate tensor values for aot inductor</span>
 
@@ -2114,7 +2114,7 @@ document.write(`
 </pre></div>
 </div>
 <ol class="arabic">
-<li><p>To enable <strong>默认</strong> mode debug printing:</p>
+<li><p>要启用<strong>默认</strong>模式的调试打印：</p>
 <ul class="simple">
 <li><p>添加标志 <code class="docutils literal notranslate"><span class="pre">AOT_INDUCTOR_DEBUG_INTERMEDIATE_VALUE_PRINTER=2</span></code> (PRINT_ONLY 模式)，默认打印所有受支持的核函数张量参数值。</p></li>
 <li><p>添加标志 <code class="docutils literal notranslate"><span class="pre">AOT_INDUCTOR_FILTERED_KERNELS_TO_PRINT={kernel_name_1,</span> <span class="pre">kernel_name_2,...}</span></code> 以选择性地打印与指定核函数关联的张量值。（建议先进行一次运行以生成完整的打印日志）</p></li>
@@ -2124,7 +2124,7 @@ document.write(`
 </pre></div>
 </div>
 </li>
-<li><p>To enable <strong>精准定位</strong> the problematic kernel name only: (Especially useful in CUDA IMA debugging)</p>
+<li><p>要仅打印核函数名称，以便<strong>精准定位</strong>有问题的核函数（尤其适用于调试 CUDA IMA）：</p>
 <ul class="simple">
 <li><p>添加标志 <code class="docutils literal notranslate"><span class="pre">AOT_INDUCTOR_DEBUG_INTERMEDIATE_VALUE_PRINTER=3</span></code> (PRINT_KERNEL_NAME_ONLY 模式)，将不会转储任何张量数值。</p></li>
 </ul>
@@ -2133,7 +2133,7 @@ document.write(`
 </pre></div>
 </div>
 </li>
-<li><p>To enable <strong>保存</strong> the intermediate tensor values:</p>
+<li><p>要启用<strong>保存</strong>中间张量值的功能：</p>
 <ul class="simple">
 <li><p>当您想在独立的核函数调试重现脚本中复现错误时，此功能非常有用。保存的中间张量值可用作有问题的核函数的调试输入。</p></li>
 <li><p>设置 <code class="docutils literal notranslate"><span class="pre">AOT_INDUCTOR_DEBUG_INTERMEDIATE_VALUE_PRINTER=1</span></code> (SAVE_ONLY 模式)，默认将所有受支持的核函数张量参数值保存到临时文件夹中的 <code class="docutils literal notranslate"><span class="pre">.pt</span></code> 文件中。</p></li>

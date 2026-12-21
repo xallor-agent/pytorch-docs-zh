@@ -5870,11 +5870,7 @@ document.write(`
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.monitor.</span></span><span class="sig-name descname"><span class="pre">Stat</span></span><a class="headerlink" href="#torch.monitor.Stat" title="Link to this definition">#</a></dt>
 <dd><p>Stat 用于在固定间隔内以高效的方式计算汇总统计数据。Stat 每隔 <code class="docutils literal notranslate"><span class="pre">window_size</span></code> 持续时间将统计数据记录为一个 Event。当窗口关闭时，统计数据会通过事件处理器记录为 <code class="docutils literal notranslate"><span class="pre">torch.monitor.Stat</span></code> 事件。</p>
 <p><code class="docutils literal notranslate"><span class="pre">window_size</span></code> 应该设置为相对较高的值，以避免记录海量事件。例如：60秒。Stat 使用毫秒级精度。</p>
-<p>If <code class="docutils literal notranslate"><span class="pre">max_samples</span></code> is set, the stat will cap the number of samples per
-window by discarding <cite>add</cite> calls once <code class="docutils literal notranslate"><span class="pre">max_samples</span></code> adds have
-occurred. If it’s not set, all <code class="docutils literal notranslate"><span class="pre">add</span></code> calls during the window will be
-included. This is an optional field to make aggregations more directly
-comparable across windows when the number of samples might vary.</p>
+<p>如果设置了 <code class="docutils literal notranslate"><span class="pre">max_samples</span></code>，统计器会限制每个窗口的样本数：对于 <cite>add</cite> 调用，一旦添加次数达到 <code class="docutils literal notranslate"><span class="pre">max_samples</span></code>，就会丢弃后续调用。若未设置，则计入窗口内的所有 <code class="docutils literal notranslate"><span class="pre">add</span></code> 调用。此字段可选，用于在不同窗口的样本数可能有差异时，让聚合结果更便于直接比较。</p>
 <p>当 Stat 被析构时，即使窗口尚未结束，它也会记录任何剩余的数据。</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.monitor.Stat.__init__">
@@ -5967,9 +5963,7 @@ comparable across windows when the number of samples might vary.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.monitor.unregister_event_handler">
 <span class="sig-prename descclassname"><span class="pre">torch.monitor.</span></span><span class="sig-name descname"><span class="pre">unregister_event_handler</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">handler</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.monitor.EventHandlerHandle" title="torch._C._monitor.EventHandlerHandle"><span class="pre">torch._C._monitor.EventHandlerHandle</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="headerlink" href="#torch.monitor.unregister_event_handler" title="Link to this definition">#</a></dt>
-<dd><p>unregister_event_handler unregisters the <code class="docutils literal notranslate"><span class="pre">EventHandlerHandle</span></code> returned
-after calling <code class="docutils literal notranslate"><span class="pre">register_event_handler</span></code>. After this returns the event
-handler will no longer receive events.</p>
+<dd><p>unregister_event_handler 注销 <code class="docutils literal notranslate"><span class="pre">EventHandlerHandle</span></code>，即调用 <code class="docutils literal notranslate"><span class="pre">register_event_handler</span></code> 后返回的句柄。注销函数返回后，该处理器将不再接收事件。</p>
 </dd></dl>
 
 <dl class="py class">

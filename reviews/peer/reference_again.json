@@ -1,0 +1,50 @@
+{
+  "func.html": {
+    "decision": "pass",
+    "comment": "复核首段，torch.func 已明确为主语，原名 functorch 和与 JAX 相似的可组合变换均已表达。beta 提示补全了团队持续开发、根据用户反馈调整 API 及未覆盖所有操作的限制。逐样本梯度和其他逐样本的量已与 vmap(grad(f)) 的示例对应。",
+    "source_sha256": "e07086d3c99404ca1b218bf4d52cd4bb15c06fa2a16aec1e7b9baf8b1234686d",
+    "target_sha256": "62f424e0b53a0b0faa1e776ef15c98bfddfd42b05119ab660123288019e8062c"
+  },
+  "func.migrating.html": {
+    "decision": "pass",
+    "comment": "复核迁移后的 API 对照表和示例：首段正确介绍 torch.func；Gist 说明列明了两种 make_functional 接口，且未将 functional_call 说成可直接等价替换。参数副本段已补全字典中非原地更新会产生两份参数及通过 model.to('meta') 释放模型参数存储的说明，堆叠参数与缓冲区的用途对应。",
+    "source_sha256": "abdbd7cec4ebc156eccf9bf4963ea3f6625952d08673ddec9fe515099331b527",
+    "target_sha256": "59e0afdd6da2a857d07d7eadaa80935cf031eeb80e166a9287dd2da388aad594"
+  },
+  "mtia/mtia_graph.html": {
+    "decision": "pass",
+    "comment": "已核对 MTIA 后端在树外实现、当前设备无上下文时直接返回 False 且不初始化的条件。graph_pool_handle 与 pool 对内存池标识的说明对应，捕获、实例化、重放和 reset 销毁图并重置状态的语义完整。",
+    "source_sha256": "920f0a5bfc34ebc422a54bf1fec942b200c1866a522d8e6ed58b049d81014f50",
+    "target_sha256": "b9f96ec0500ba39a377e81704f3e9ef0ecf8c74c7bbbc8dd2c01c39ec1f3160d"
+  },
+  "nn.attention.html": {
+    "decision": "pass",
+    "comment": "复核 SDPBackend 已准确表述为包含各后端的类似枚举的类，与 sdpa_kernel 用于选择后端的上下文管理器区分清楚。Flash Attention 注册可调用对象、在调度器中激活、恢复默认 FA2 的行为以及三个 cuDNN 接口的 beta 警告均与原文对应。",
+    "source_sha256": "6214e38ca53faabbae7b1a041d54fb424c6b2358b95e83b546d9313be27b3c9a",
+    "target_sha256": "006fdc496f7d93c6ddc875c251d1e1aef45bb292bdf8fdc1d66357fc9f17c1fd"
+  },
+  "nn.functional.html": {
+    "decision": "pass",
+    "comment": "复核 embedding 的固定大小字典和 embedding_bag 分组求和、均值或最大值的区别。排序、多标签、软间隔及三元组等损失现均以“间隔”表达 margin，保留了间隔大于 0、可选加权和自定义距离的适用条件。池化步长、one_hot 输出形状、像素重排方向及双向量化返回值对应。",
+    "source_sha256": "275435747989c81a24a8305f072c652407cfc1d9be574edd039030c247e9070a",
+    "target_sha256": "7faa02245088409ff8c4a9be5a23cb8bfe52188234703a13c0c1a399f81055cb"
+  },
+  "notes/broadcasting.html": {
+    "decision": "pass",
+    "comment": "末维对齐时相等、为 1 或缺少该维的三个条件，以及在前面补 1、逐维取较大值、就地操作不能改变形状的限制均对应。译文区分了元素数相同但不可广播的警告与可广播时的兼容性变化，保留了 [4,1] 到 [4,4] 的对比及警告开关。",
+    "source_sha256": "e3668eed2d9248629701953770b9099c56fe8dca9d81a075e53cd5b5a48187e4",
+    "target_sha256": "e6390cd66aa293144cd8bc3a10a74f354a65ac7b1266947cbf2690600bd01ee8"
+  },
+  "quantization-support.html": {
+    "decision": "pass",
+    "comment": "复核 qconfig_equals 已正确表达 q1 等于 q2 时返回 True，否则返回 False；backend_config 已补明算子在后端的量化方式。最小值和最大值的移动平均、缩放因子和零点两处连接词已译出。逐通道量化限制和排除 -128 的范围准确；view 的 shape 是指向 torch.Tensor.shape 的行内代码，按原文保留。",
+    "source_sha256": "fd40a8331ef44813bffb521cc2df68cb81908118a103c8046b75c55373c742b1",
+    "target_sha256": "41073823d3bbea692209e1e93712b0a5e7a69c95db9ec7304918e3c66ede33de"
+  },
+  "user_guide/torch_compiler/compile/programming_model.compiler_disable.html": {
+    "decision": "pass",
+    "comment": "对照 inner1、inner2 两组示例，译文准确表达遇到禁用函数时中断图、跳过跟踪、调用后恢复跟踪，以及默认递归禁用与 recursive=False 的区别。稀疏架构、预处理和日志示例完整，suppress_errors 的稍后重试行为和优先手动标注 disable 的建议均保留。",
+    "source_sha256": "42b646a42e09a4e1a8682cbde5667dce5efb63542281d52d85d342441d418315",
+    "target_sha256": "a475208247a90b633539e1c3995759ed18d03cd2b9e7e8ba485eb9bd67c2d11b"
+  }
+}

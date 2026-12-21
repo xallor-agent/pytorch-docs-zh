@@ -5927,9 +5927,7 @@ document.write(`
 <span class="gp">&gt;&gt;&gt; </span><span class="n">real_optim</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">optim</span><span class="o">.</span><span class="n">AdamW</span><span class="p">(</span><span class="n">real_params</span><span class="p">)</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">real_optim</span></code> and <code class="docutils literal notranslate"><span class="pre">complex_optim</span></code> will compute the same updates on the parameters, though there may be slight numerical
-discrepancies between the two optimizers, similar to numerical discrepancies between foreach vs forloop optimizers
-and capturable vs default optimizers. For more details, see <a class="reference external" href="https://pytorch.org/docs/stable/notes/numerical_accuracy.html">数值精度</a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">real_optim</span></code> 和 <code class="docutils literal notranslate"><span class="pre">complex_optim</span></code> 对参数执行相同的更新，但数值上可能略有差异，类似于 foreach 和 forloop 优化器之间、可捕获和默认优化器之间的数值差异。详见<a class="reference external" href="https://pytorch.org/docs/stable/notes/numerical_accuracy.html">数值精度</a>。</p>
 <p>具体来说，虽然您可以认为我们的优化器对复数张量的处理与分别对其 <code class="docutils literal notranslate"><span class="pre">p.real</span></code> 和 <code class="docutils literal notranslate"><span class="pre">p.imag</span></code> 部分进行优化相同，但实现细节并非完全如此。请注意，等价的 <a class="reference internal" href="generated/torch.view_as_real.html#torch.view_as_real" title="torch.view_as_real"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.view_as_real()</span></code></a> 会将复数张量转换为形状为 <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi mathvariant="normal">.</mi><mi mathvariant="normal">.</mi><mi mathvariant="normal">.</mi><mo separator="true">,</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(..., 2)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">...</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span></span></span></span></span> 的实数张量，而将一个复数张量拆分为两个张量则是 2 个尺寸为 <span class="math"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi mathvariant="normal">.</mi><mi mathvariant="normal">.</mi><mi mathvariant="normal">.</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(...)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">...</span><span class="mclose">)</span></span></span></span></span> 的张量。这种区别对逐元素（pointwise）优化器（如 AdamW）没有影响，但会导致在进行全局规约（global reduction）的优化器（如 LBFGS）中出现轻微差异。我们目前没有执行逐张量规约的优化器，因此尚未定义此行为。如果您有需要精确定义此行为的用例，请提交议题。</p>
 <p>我们尚未完全支持以下子系统</p>
 <ul class="simple">
@@ -5938,8 +5936,7 @@ and capturable vs default optimizers. For more details, see <a class="reference 
 <li><p>稀疏张量</p></li>
 <li><p>分布式</p></li>
 </ul>
-<p>If any of these would help your use case, please <a class="reference external" href="https://github.com/pytorch/pytorch/issues?q=is%3Aissue+is%3Aopen+complex">搜索</a>
-if an issue has already been filed and if not, <a class="reference external" href="https://github.com/pytorch/pytorch/issues/new/choose">提交一个</a>.</p>
+<p>如果其中任何一项对你的使用场景有帮助，请先<a class="reference external" href="https://github.com/pytorch/pytorch/issues?q=is%3Aissue+is%3Aopen+complex">搜索</a>是否已有相关议题；如果没有，请<a class="reference external" href="https://github.com/pytorch/pytorch/issues/new/choose">提交一个</a>。</p>
 </section>
 </section>
 

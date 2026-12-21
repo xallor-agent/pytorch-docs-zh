@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Backed 与 Unbacked Symints — PyTorch 2.16 中文文档</title>
+    <title>有具体值和无具体值的 SymInt — PyTorch 2.16 中文文档</title>
   
   
   
@@ -2358,20 +2358,16 @@ document.write(`
                 <article class="bd-article">
                   
   <section class="tex2jax_ignore mathjax_ignore" id="backed-vs-unbacked-symints">
-<span id="id1"></span><h1>Backed 与 Unbacked Symints<a class="headerlink" href="#backed-vs-unbacked-symints" title="Link to this heading">#</a></h1>
+<span id="id1"></span><h1>有具体值和无具体值的 SymInt<a class="headerlink" href="#backed-vs-unbacked-symints" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Sep 22, 2025 | 更新日期： Dec 03, 2025</p>
 <p>Backed <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> 是有关联具体值或“提示（hint）”的符号整数。这意味着 torch 可以使用这些值来做出关于控制流的决策，例如确定执行哪个代码分支。它们通常派生自大小或值已知或可推导的操作。</p>
 <p>Unbacked <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> 是没有关联具体值或提示的符号整数。它们通常源于依赖数据的操作，例如 <code class="docutils literal notranslate"><span class="pre">.nonzero()</span></code> 或 <code class="docutils literal notranslate"><span class="pre">.item()</span></code>，在编译时无法确定其大小或值。由于它们缺少具体值，因此不能用于控制流决策，尝试这样做将需要图中断（graph break）。</p>
-<p>Unbacked <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> use <em>不经意大小推理 (oblivious-size reasoning)</em> which is particularly
-useful when you are dealing with
-<a class="reference internal" href="dynamic_shapes_zero_one_specialization.html#zero-one-specialization"><span class="std std-ref">0/1 特化重新编译问题</span></a>.</p>
+<p>无具体值的 <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> 使用<em>与大小无关的推理 (oblivious-size reasoning)</em>，这在处理<a class="reference internal" href="dynamic_shapes_zero_one_specialization.html#zero-one-specialization"><span class="std std-ref">0/1 特化重新编译问题</span></a>时尤其有用。</p>
 <p>总之，backed <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> 具有已知的值，可用于决策，而 unbacked <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> 则没有，需要进行特殊处理以避免图中断。</p>
 <p>Unbacked 符号整数限制可能过于严格，导致大多数 PyTorch 程序失败。为了解决这个问题，你可以使用以下方法和 API 作为规避方案</p>
 <ul class="simple">
-<li><p>使用像 <code class="docutils literal notranslate"><span class="pre">empty</span></code> 这样更高阶的 API 来代替 <code class="docutils literal notranslate"><span class="pre">empty_strided</span></code> 来创建张量。这可以确保张量是非重叠且稠密的，从而避免不必要的步长排序和守护条件（guard）创建，以避免对这些属性进行不必要的重新计算。</p></li>
-<li><p>Modify your code to make precomputed properties <em>惰性 (lazy)</em>. This ensures that
-guards on unbacked symbolic integers are only applied when necessary,
-reducing computational overhead.</p></li>
+<li><p>使用像 <code class="docutils literal notranslate"><span class="pre">empty</span></code> 这样更高阶的 API 来代替 <code class="docutils literal notranslate"><span class="pre">empty_strided</span></code> 来创建张量。这可以确保张量是非重叠且稠密的，从而避免不必要的步长排序和守卫条件（guard）创建，以避免对这些属性进行不必要的重新计算。</p></li>
+<li><p>修改代码，让预先计算的属性改为<em>惰性 (lazy)</em>。这样就只会在必要时对无具体值的符号整数应用守卫，从而减少计算开销。</p></li>
 </ul>
 <section id="how-to-use-unbacked">
 <h2>如何使用 unbacked<a class="headerlink" href="#how-to-use-unbacked" title="Link to this heading">#</a></h2>

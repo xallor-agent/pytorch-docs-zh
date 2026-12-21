@@ -2259,17 +2259,17 @@ document.write(`
 <dt class="sig sig-object py" id="torch.optim.sparse_adam.SparseAdam">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.optim.sparse_adam.</span></span><span class="sig-name descname"><span class="pre">SparseAdam</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">betas</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(0.9,</span> <span class="pre">0.999)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-08</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maximize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/optim/sparse_adam.py#L13"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.optim.sparse_adam.SparseAdam" title="Link to this definition">#</a></dt>
 <dd><p>SparseAdam 实现了适用于稀疏梯度的 Adam 算法的掩码（masked）版本。目前，由于实现限制（如下所述），SparseAdam 仅适用于少数特定的用例，具体来说，就是具有稠密布局（dense layout）参数和稀疏布局（sparse layout）梯度的场景。这发生在模块的反向传播（backwards）产生已处于稀疏布局的梯度的特殊情况下。一个具有此类行为的神经网络（NN）模块示例是 <code class="docutils literal notranslate"><span class="pre">nn.Embedding(sparse=True)</span></code>。</p>
-<p>SparseAdam 通过屏蔽与梯度中的零值相对应的参数和动量更新来近似 Adam 算法。虽然 Adam 算法会根据梯度的所有值来更新一阶动量、二阶动量和参数，但 SparseAdam 仅更新与梯度的非零值相对应的动量和参数。</p>
-<p>可以这样简单理解 <cite>intended</cite> 的实现：</p>
+<p>SparseAdam 通过屏蔽梯度中零值所对应的参数更新和矩更新来近似 Adam 算法。Adam 会根据梯度的所有值更新一阶矩、二阶矩和参数，而 SparseAdam 仅更新梯度中非零值所对应的矩和参数。</p>
+<p>可以这样简单理解其<cite>预期</cite>实现：</p>
 <ol class="arabic simple">
 <li><p>在稀疏梯度中创建非零值的掩码。例如，如果你的梯度看起来像 [0, 5, 0, 0, 9]，则掩码将是 [0, 1, 0, 0, 1]。</p></li>
-<li><p>将此掩码应用于运行动量，并仅对非零值进行计算。</p></li>
+<li><p>将此掩码应用于持续更新的矩估计值，并且仅对非零值进行计算。</p></li>
 <li><p>将此掩码应用于参数，并仅对非零值应用更新。</p></li>
 </ol>
-<p>实际上，我们使用稀疏布局张量来优化这一近似；未实体化而被掩码的梯度越多，优化性能越好。由于依赖稀疏布局张量，我们假定其中任何已实体化的值都非零，并不会实际验证所有值是否非零！不要将语义稀疏张量（许多值为零的张量）与稀疏布局张量混淆，后者会使 <code class="docutils literal notranslate"><span class="pre">.is_sparse</span></code> 返回 <code class="docutils literal notranslate"><span class="pre">True</span></code>。SparseAdam 近似针对 <cite>semantically</cite> 稀疏张量，稀疏布局只是实现细节。更清晰的实现方式是使用 MaskedTensors，但它们仍处于实验阶段。</p>
+<p>实际上，我们使用稀疏布局张量来优化这一近似；未实体化而被掩码的梯度越多，优化性能越好。由于依赖稀疏布局张量，我们假定其中任何已实体化的值都非零，并不会实际验证所有值是否非零！不要将语义稀疏张量（许多值为零的张量）与稀疏布局张量混淆，后者会使 <code class="docutils literal notranslate"><span class="pre">.is_sparse</span></code> 返回 <code class="docutils literal notranslate"><span class="pre">True</span></code>。SparseAdam 的近似算法适用于<cite>语义上</cite>稀疏的张量，稀疏布局只是实现细节。更清晰的实现方式是使用 MaskedTensors，但它们仍处于实验阶段。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>如果怀疑梯度在语义上是稀疏的（但没有稀疏布局），此变体可能不适合。理想情况下，应避免首先实体化疑似稀疏的内容，因为将所有梯度从稠密布局转换为稀疏布局的成本可能超过性能收益。此时，使用 Adam 可能是更好的选择，除非能让模块输出类似 <code class="docutils literal notranslate"><span class="pre">nn.Embedding(sparse=True)</span></code> 的稀疏梯度。如果坚持转换梯度，可手动替换参数的 <code class="docutils literal notranslate"><span class="pre">.grad</span></code> 字段，然后调用 <code class="docutils literal notranslate"><span class="pre">.step()</span></code>。</p>
+<p>如果梯度在语义上是稀疏的，但没有采用稀疏布局，这种变体可能并不适合你。最好从一开始就避免将可能稀疏的数据完整地存储下来，因为把所有梯度从稠密布局转换为稀疏布局的开销可能超过性能收益。此时，除非能方便地让模块像 <code class="docutils literal notranslate"><span class="pre">nn.Embedding(sparse=True)</span></code> 那样输出稀疏梯度，否则使用 Adam 可能是最佳选择。如果仍要转换梯度，可以先手动将参数的 <code class="docutils literal notranslate"><span class="pre">.grad</span></code> 字段替换为对应的稀疏梯度，再调用 <code class="docutils literal notranslate"><span class="pre">.step()</span></code>。</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
@@ -2509,7 +2509,7 @@ document.write(`
 </dl>
 </li>
 </ul>
-<p>注意：参数 ID 可能看起来像索引，但它们只是将状态与 param_group 关联的 ID。从 state_dict 加载时，优化器会按顺序匹配 param_group 的 <code class="docutils literal notranslate"><span class="pre">params</span></code>（int ID）和优化器的 <code class="docutils literal notranslate"><span class="pre">param_groups</span></code>（实际的 <code class="docutils literal notranslate"><span class="pre">nn.Parameter</span></code>），以匹配状态，而无需额外验证。</p>
+<p>注意：参数 ID 可能看起来像索引，但它们只是将状态与 param_group 关联的 ID。从 state_dict 加载时，优化器会按顺序匹配 param_group 的 <code class="docutils literal notranslate"><span class="pre">params</span></code>（int ID）和优化器的 <code class="docutils literal notranslate"><span class="pre">param_groups</span></code>（实际的 <code class="docutils literal notranslate"><span class="pre">nn.Parameter</span></code>），以匹配状态，不会进行额外验证。</p>
 <p>返回的状态字典可能看起来像下面这样</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>{
     'state': {
@@ -2566,7 +2566,7 @@ document.write(`
 <ol class="arabic simple">
 <li><p>用户访问梯度并手动对其执行操作时，属性值为 None 与属性值为全 0 的 Tensor 这两种情况的行为不同。</p></li>
 <li><p>如果用户请求 <code class="docutils literal notranslate"><span class="pre">zero_grad(set_to_none=True)</span></code> 然后执行 backward，对于未收到梯度的参数，其 <code class="docutils literal notranslate"><span class="pre">.grad</span></code> 保证为 None。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">torch.optim</span></code> 优化器在梯度为 0 或 None 时行为不同（一种情况是以 0 梯度执行步长，另一种情况是跳过该步长）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">torch.optim</span></code> 优化器在梯度为 0 或 None 时行为不同（前者以 0 梯度执行优化步骤，后者则完全跳过该步骤）。</p></li>
 </ol>
 
 </dd>

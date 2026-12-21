@@ -6017,20 +6017,8 @@ graph(
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>X</strong> (<a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>) – 表示 token 嵌入的输入张量。形状为 <cite>(batch_size, num_heads, sequence_length, head_size)</cite> 的 4D 张量，或形状为 <cite>(batch_size, sequence_length, hidden_size)</cite> 的 3D 张量。对于具有 4D 输入张量的情况，<cite>head_size</cite> 必须为偶数。对于具有 3D 输入张量的情况，必须提供 <cite>num_heads</cite> 属性，且 <cite>hidden_size</cite> 必须是 <cite>num_heads</cite> 的偶数倍，其中 <cite>hidden_size = num_heads * head_size</cite></p></li>
-<li><p><strong>cos_cache</strong> (<a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>) – The cosine values for the rotation. 2D tensor with shape <cite>(max_position_id_plus_1, head_size / 2)</cite>
-for full rotation or <cite>(max_position_id_plus_1, rotary_embedding_dim / 2)</cite>
-for partial rotation when <cite>position_ids</cite> are provided. 3D tensor with shape
-<cite>(batch_size, sequence_length, head_size / 2)</cite> for full rotation or
-<cite>(batch_size, sequence_length, rotary_embedding_dim / 2)</cite> for partial
-rotation when <cite>position_ids</cite> are not provided. <cite>max_position_id_plus_1</cite>
-is a parameter to the model.</p></li>
-<li><p><strong>sin_cache</strong> (<a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>) – The sine values for the rotation. 2D tensor with shape <cite>(max_position_id_plus_1, head_size / 2)</cite>
-for full rotation or <cite>(max_position_id_plus_1, rotary_embedding_dim / 2)</cite>
-for partial rotation when <cite>position_ids</cite> are provided. 3D tensor with shape
-<cite>(batch_size, sequence_length, head_size / 2)</cite> for full rotation or
-<cite>(batch_size, sequence_length, rotary_embedding_dim / 2)</cite> for partial rotation
-when <cite>position_ids</cite> are not provided. <cite>max_position_id_plus_1</cite> is a parameter
-to the model.</p></li>
+<li><p><strong>cos_cache</strong> (<a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>) – 旋转所用的余弦值。若为 2D 张量，完整旋转时形状为 <cite>(max_position_id_plus_1, head_size / 2)</cite>，部分旋转时为 <cite>(max_position_id_plus_1, rotary_embedding_dim / 2)</cite>，适用于提供了 <cite>position_ids</cite> 的情况。若为 3D 张量，完整旋转时形状为 <cite>(batch_size, sequence_length, head_size / 2)</cite>，部分旋转时为 <cite>(batch_size, sequence_length, rotary_embedding_dim / 2)</cite>，适用于未提供 <cite>position_ids</cite> 的情况。<cite>max_position_id_plus_1</cite> 是模型参数。</p></li>
+<li><p><strong>sin_cache</strong> (<a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>) – 旋转所用的正弦值。若为 2D 张量，完整旋转时形状为 <cite>(max_position_id_plus_1, head_size / 2)</cite>，部分旋转时为 <cite>(max_position_id_plus_1, rotary_embedding_dim / 2)</cite>，适用于提供了 <cite>position_ids</cite> 的情况。若为 3D 张量，完整旋转时形状为 <cite>(batch_size, sequence_length, head_size / 2)</cite>，部分旋转时为 <cite>(batch_size, sequence_length, rotary_embedding_dim / 2)</cite>，适用于未提供 <cite>position_ids</cite> 的情况。<cite>max_position_id_plus_1</cite> 是模型参数。</p></li>
 <li><p><strong>position_ids</strong> (<a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em> | </em><em>None</em>) – token 的位置索引。形状为 <cite>(batch_size, sequence_length)</cite> 的 2D 张量。</p></li>
 <li><p><strong>interleaved</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 使用交错模式进行旋转。默认值为 0 (False)。</p></li>
 <li><p><strong>num_heads</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – 注意力头数。当输入为 3D 张量时必须提供。</p></li>
@@ -6061,7 +6049,7 @@ to the model.</p></li>
 <li><p>分组查询注意力（GQA）：在论文 <a class="reference external" href="https://arxiv.org/pdf/2305.13245">https://arxiv.org/pdf/2305.13245</a> 中有描述，<cite>q_num_heads &gt; kv_num_heads</cite>，且 <cite>q_num_heads % kv_num_heads == 0</cite>。</p></li>
 <li><p>多查询注意力（MQA）：在论文 <a class="reference external" href="https://arxiv.org/pdf/1911.02150">https://arxiv.org/pdf/1911.02150</a> 中有描述，<cite>q_num_heads &gt; kv_num_heads</cite>，且 <cite>kv_num_heads=1</cite>。</p></li>
 </ol>
-<p>Attention bias to be added is calculated based on <code class="docutils literal notranslate"><span class="pre">attn_mask</span></code> input and <code class="docutils literal notranslate"><span class="pre">is_causal`</span> <span class="pre">`attribute</span></code>, only one of which can be provided.</p>
+<p>要添加的注意力偏置根据输入 <code class="docutils literal notranslate"><span class="pre">attn_mask</span></code> 和 <code class="docutils literal notranslate"><span class="pre">is_causal`</span> <span class="pre">`attribute</span></code> 计算，两者只能提供其一。</p>
 <ol class="arabic simple">
 <li><p>如果 <code class="docutils literal notranslate"><span class="pre">is_causal</span></code> 设置为 <cite>1</cite>，则当掩码为方阵时，注意力掩码为下三角矩阵。由于对齐，注意力掩码具有左上因果偏置的形式。</p></li>
 <li><p><cite>attn_mask</cite>：布尔型掩码，其中值为 <cite>True</cite> 表示该元素应参与注意力计算；或者是与 query、key、value 类型相同的浮点型掩码，该掩码会被加到注意力分数上。</p></li>
@@ -6115,7 +6103,7 @@ to the model.</p></li>
 
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p>一个包含的元组</p>
+<dd class="field-odd"><p>包含上述各项的元组</p>
 </dd>
 </dl>
 </dd></dl>

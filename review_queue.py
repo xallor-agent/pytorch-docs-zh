@@ -9,23 +9,24 @@ REV = ROOT / "reviews"
 
 def records():
     results = {}
-    # Later peer files are authoritative: they were created after repairs and
-    # carry the newest source/target hash pair.
+    # Filenames do not tell us which revision was reviewed.
+    with (REV / 'pages.jsonl').open(encoding='utf8') as reports:
+        hashes = {r['page']: (r['source']['sha256'], r['target']['sha256'])
+                  for r in map(json.loads, reports)}
     for path in sorted((REV / 'peer').glob('*.json')):
         for page, record in json.loads(path.read_text(encoding='utf8')).items():
-            if record.get("superseded"):
-                continue
-            if not record.get("comment"):
+            if page not in hashes or record.get("superseded") or not record.get("comment"):
                 continue
             candidate = dict(record, reviewer="AI："+path.stem)
             previous = results.get(page)
-            if previous is None or (
-                candidate.get("target_sha256") and
-                candidate.get("target_sha256") != previous.get("target_sha256")
-            ) or (previous.get("decision") == "pass" and candidate.get("decision") == "revise"):
+            if previous is None or (current(candidate, *hashes[page]) and (
+                not current(previous, *hashes[page]) or candidate['decision'] == 'revise'
+            )):
                 results[page] = candidate
     for item in map(json.loads,(REV / "human_decisions.jsonl").open(encoding='utf8')):
-        results[item["page"]] = item
+        page = item["page"]
+        if page in hashes and (page not in results or current(item, *hashes[page])):
+            results[page] = item
     return results
 
 def current(record, source, target):

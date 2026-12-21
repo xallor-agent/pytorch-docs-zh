@@ -2339,8 +2339,8 @@ document.write(`
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Jul 16, 2025 | 更新日期： Dec 03, 2025</p>
 <p>以下规范定义了可以通过以下方法生成的归档格式</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="../export.html#torch-export"><span class="std std-ref">torch.export</span></a> through calling <a class="reference internal" href="api_reference.html#torch.export.save" title="torch.export.save"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.save()</span></code></a></p></li>
-<li><p><a class="reference internal" href="../torch.compiler_aot_inductor.html#torch-compiler-aot-inductor"><span class="std std-ref">AOTInductor</span></a> through calling <a class="reference internal" href="../torch.compiler_aot_inductor.html#torch._inductor.aoti_compile_and_package" title="torch._inductor.aoti_compile_and_package"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch._inductor.aoti_compile_and_package()</span></code></a></p></li>
+<li><p><a class="reference internal" href="../export.html#torch-export"><span class="std std-ref">torch.export</span></a>：调用 <a class="reference internal" href="api_reference.html#torch.export.save" title="torch.export.save"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.save()</span></code></a></p></li>
+<li><p><a class="reference internal" href="../torch.compiler_aot_inductor.html#torch-compiler-aot-inductor"><span class="std std-ref">AOTInductor</span></a>：调用 <a class="reference internal" href="../torch.compiler_aot_inductor.html#torch._inductor.aoti_compile_and_package" title="torch._inductor.aoti_compile_and_package"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch._inductor.aoti_compile_and_package()</span></code></a></p></li>
 </ul>
 <p>该归档是一个 zip 文件，可以使用标准的 zipfile API 进行操作。</p>
 <p>以下是一个示例归档。我们将逐个文件夹对该归档进行介绍。</p>
@@ -2400,7 +2400,7 @@ document.write(`
 <p>为每个模型-后端对（model-backend pair）保存 AOTInductor 编译产物。例如，在 A100 和 H100 上对 <code class="docutils literal notranslate"><span class="pre">model1</span></code> 模型的编译产物将分别保存在 <code class="docutils literal notranslate"><span class="pre">model1-a100</span></code> 和 <code class="docutils literal notranslate"><span class="pre">model1-h100</span></code> 文件夹中。</p>
 <p>该文件夹通常包含</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">&lt;uuid&gt;.wrapper.so</span></code>: Dynamic library compiled from <uuid>.cpp.</uuid></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&lt;uuid&gt;.wrapper.so</span></code>：编译自 <uuid>.cpp.</uuid> 的动态库</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&lt;uuid&gt;.wrapper.cpp</span></code>：AOTInductor 生成的 cpp 包装器文件。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">&lt;uuid&gt;.kernel.cpp</span></code>：AOTInductor 生成的 cpp 内核文件。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">*.cubin</span></code>：从 triton codegen 内核编译而来的 Triton 内核</p></li>
@@ -2421,9 +2421,7 @@ document.write(`
 <section id="sample-inputs">
 <h3>示例输入<a class="headerlink" href="#sample-inputs" title="Link to this heading">#</a></h3>
 <p>路径：<code class="docutils literal notranslate"><span class="pre">/data/sample_inputs/&lt;model_name&gt;.pt</span></code></p>
-<p>The <code class="docutils literal notranslate"><span class="pre">sample_input</span></code> used by <code class="docutils literal notranslate"><span class="pre">torch.export</span></code> could be included in the archive for
-downstream use. Typically, it’s a flattened list of Tensors, combining both args
-and kwargs of the forward() function.</p>
+<p>可以将 <code class="docutils literal notranslate"><span class="pre">sample_input</span></code>（由 <code class="docutils literal notranslate"><span class="pre">torch.export</span></code> 使用）放入归档文件，供下游使用。它通常是将 forward() 的位置参数和关键字参数合并并展平后得到的张量列表。</p>
 <p>该 .pt 文件由 <code class="docutils literal notranslate"><span class="pre">torch.save(sample_input)</span></code> 生成，并且在 Python 中可以通过 <code class="docutils literal notranslate"><span class="pre">torch.load()</span></code> 加载，在 C++ 中可以通过 <code class="docutils literal notranslate"><span class="pre">torch::pickle_load()</span></code> 加载。</p>
 <p>当模型有多个示例输入副本时，它将被打包为 <code class="docutils literal notranslate"><span class="pre">&lt;model_name&gt;_&lt;index&gt;.pt</span></code>。</p>
 </section>

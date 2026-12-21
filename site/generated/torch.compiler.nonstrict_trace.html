@@ -2188,17 +2188,11 @@ document.write(`
 <dl class="simple">
 <dt>危险模式（可能导致静默错误）</dt><dd><ul class="simple">
 <li><p>nonstrict_trace 函数与编译区域之间的副作用：该函数不应依赖于编译函数内部其他代码所修改的变量，且调用该函数之后的代码不应依赖于它所做出的修改。</p></li>
-<li><p>隐式输入（闭包/全局变量）：从外层作用域捕获的张量会被视为常量。梯度将**不会**回流到它们。如果需要梯度，请将张量作为显式参数传递。</p></li>
+<li><p>隐式输入（闭包/全局变量）：从外层作用域捕获的张量会被视为常量。梯度不会回传到这些张量。如果需要梯度，请将张量作为显式参数传递。</p></li>
 </ul>
 </dd>
 <dt>限制</dt><dd><ul class="simple">
-<li><p>Both inputs and outputs must use pytree-compatible types. User-defined classes
-must be registered via <code class="xref py py-func docutils literal notranslate"><span class="pre">torch.utils._pytree.register_pytree_node()</span></code>,
-<code class="xref py py-func docutils literal notranslate"><span class="pre">torch.utils._pytree.register_dataclass()</span></code>, or
-<code class="xref py py-func docutils literal notranslate"><span class="pre">torch.utils._pytree.register_constant()</span></code>. Tensors, <code class="docutils literal notranslate"><span class="pre">None</span></code>,
-Python primitives (int, float, bool, str), symbolic types (SymInt,
-SymFloat, SymBool), and built-in containers (list, tuple, dict) are
-already handled by default.</p></li>
+<li><p>输入和输出都必须使用与 pytree 兼容的类型。用户定义的类必须通过 <code class="xref py py-func docutils literal notranslate"><span class="pre">torch.utils._pytree.register_pytree_node()</span></code>、<code class="xref py py-func docutils literal notranslate"><span class="pre">torch.utils._pytree.register_dataclass()</span></code> 或 <code class="xref py py-func docutils literal notranslate"><span class="pre">torch.utils._pytree.register_constant()</span></code> 注册。默认已支持张量、<code class="docutils literal notranslate"><span class="pre">None</span></code>、Python 基本类型（int、float、bool、str）、符号类型（SymInt、SymFloat、SymBool）和内置容器（list、tuple、dict）。</p></li>
 <li><p>原生值和容器结构在每个调用点都是特化的：每个调用点在每次执行时都期望具有相同的原生值和结构。</p></li>
 </ul>
 </dd>

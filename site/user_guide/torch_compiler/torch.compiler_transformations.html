@@ -2361,11 +2361,7 @@ document.write(`
             <span class="n">node</span><span class="o">.</span><span class="n">target</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ops</span><span class="o">.</span><span class="n">aten</span><span class="o">.</span><span class="n">mul</span><span class="o">.</span><span class="n">Tensor</span>
 </pre></div>
 </div>
-<p>We can also delete and append new nodes through FX utility functions
-that can be found in the
-<a class="reference external" href="https://pytorch.org/docs/stable/fx.html#torch.fx.Graph">Graph</a>
-documentation. For example, if we want to insert a
-<code class="docutils literal notranslate"><span class="pre">torch.ops.aten.relu.default()</span></code> after the <code class="docutils literal notranslate"><span class="pre">add</span></code> call:</p>
+<p>还可以使用 FX 实用函数删除和追加节点，相关说明见 <a class="reference external" href="https://pytorch.org/docs/stable/fx.html#torch.fx.Graph">Graph</a> 文档。例如，要插入一个 <code class="docutils literal notranslate"><span class="pre">torch.ops.aten.relu.default()</span></code> 调用，位置在 <code class="docutils literal notranslate"><span class="pre">add</span></code> 调用之后：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">insert_relu_after_add</span><span class="p">(</span><span class="n">gm</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">fx</span><span class="o">.</span><span class="n">GraphModule</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">torch</span><span class="o">.</span><span class="n">fx</span><span class="o">.</span><span class="n">GraphModule</span><span class="p">:</span>
@@ -2386,7 +2382,7 @@ documentation. For example, if we want to insert a
 <p>维度 B：1. 进行前向迭代（例如形状传播） 2. 进行后向迭代（例如死代码消除）</p>
 <p>维度 C：1. 依赖局部节点信息（例如 out 变体转换） 2. 依赖全局图信息（例如内存规划）</p>
 <p>我们对这些用例使用频率的预测为：1. A.1, B.1, C.1 2. A.2 3. B.2, C.2</p>
-<p>虽然我们可以通过直接操作图来进行所有的图变换，但我们也为级别 1 和 级别 2 的用例一些易于使用的助手工具。</p>
+<p>虽然我们可以通过直接操作图来进行所有的图变换，但我们也为级别 1 和级别 2 的用例提供了一些易用的辅助工具。</p>
 <section id="transformer">
 <h3>Transformer<a class="headerlink" href="#transformer" title="Link to this heading">#</a></h3>
 <p>对于级别 1 用例（创建一对多映射、进行前向迭代以及查看局部节点信息），我们可以利用 <a class="reference external" href="https://pytorch.org/docs/stable/fx.html#torch.fx.Transformer">Transformer</a> 类来执行每个节点并重新创建一张图，但应用了指定的变换。</p>
@@ -2407,10 +2403,7 @@ documentation. For example, if we want to insert a
 </section>
 <section id="one-to-x-pass">
 <h4>一对多 Pass<a class="headerlink" href="#one-to-x-pass" title="Link to this heading">#</a></h4>
-<p>If we wanted to do one-to-X mappings, like replacing op A with 2 other
-ops B and C, we would then make 2 calls to <code class="docutils literal notranslate"><span class="pre">super().call_function</span></code> to
-create 2 FX nodes, one with op B and another with op C, and return the
-result of running op C.</p>
+<p>要实现一对多映射，例如用 B 和 C 这 2 个算子替换算子 A，可以调用 2 次 <code class="docutils literal notranslate"><span class="pre">super().call_function</span></code> 来创建 2 个 FX 节点，分别对应算子 B 和 C，然后返回运行算子 C 的结果。</p>
 <p>例如</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">ReplaceAddWithMulSub</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">fx</span><span class="o">.</span><span class="n">Transformer</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""</span>
@@ -2496,10 +2489,7 @@ result of running op C.</p>
 </section>
 <section id="subgraph-rewriter">
 <h3>子图重写器<a class="headerlink" href="#subgraph-rewriter" title="Link to this heading">#</a></h3>
-<p>For creating many-to-one mappings, we can utilize FX’s <a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/torch/fx/subgraph_rewriter.py">子图重写器 (subgraph rewriter)</a>.
-Given a <code class="docutils literal notranslate"><span class="pre">pattern</span></code>, it creates a subgraph of operators matching to the
-pattern, and then replaces each matched subgraph with the
-<code class="docutils literal notranslate"><span class="pre">replacement</span></code>.</p>
+<p>要实现多对一映射，可以使用 FX 的<a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/torch/fx/subgraph_rewriter.py">子图重写器 (subgraph rewriter)</a>。给定 <code class="docutils literal notranslate"><span class="pre">pattern</span></code> 后，它会创建与模式匹配的算子子图，然后用 <code class="docutils literal notranslate"><span class="pre">replacement</span></code> 替换每个匹配的子图。</p>
 <p>注意</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">This</span> <span class="ow">is</span> <span class="n">an</span> <span class="n">inplace</span> <span class="n">operation</span><span class="o">.</span>
 </pre></div>
@@ -2573,7 +2563,7 @@ were replaced in the transformed graph.
 </div>
 </section>
 <section id="partitioner">
-<h2>Partitioner<a class="headerlink" href="#partitioner" title="Link to this heading">#</a></h2>
+<h2>分区器<a class="headerlink" href="#partitioner" title="Link to this heading">#</a></h2>
 <p>我们可以使用几种常见的基于 FX 图的分区器（partitioner）来对图进行分区。</p>
 <section id="subgraph-matcher">
 <h3>子图匹配器<a class="headerlink" href="#subgraph-matcher" title="Link to this heading">#</a></h3>
@@ -2640,16 +2630,7 @@ were replaced in the transformed graph.
 <li><p><code class="docutils literal notranslate"><span class="pre">non_compute_ops</span> <span class="pre">(Optional[Sequence[str]])</span></code>：一组被视为“非计算”的算子（例如 <code class="docutils literal notranslate"><span class="pre">torch.ops.aten.view</span></code> 和 <code class="docutils literal notranslate"><span class="pre">_operator.getitem</span></code>），以防止分区器创建仅包含这些非计算算子的图</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">allowed_single_node_partition_ops</span> <span class="pre">(Optional[Sequence[str]])</span></code>：允许出现在单节点分区中的一组算子。</p></li>
 </ul>
-<p>The
-<a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/torch/fx/passes/operator_support.py#LL28C1-L28C1"><code class="docutils literal notranslate"><span class="pre">OperatorSupportBase</span></code></a>
-class is used by the partitioner to determine if a specific node in the
-graph belongs in the partition. This is done by overriding the
-<code class="docutils literal notranslate"><span class="pre">is_node_supported</span></code> function. You can chain multiple
-<code class="docutils literal notranslate"><span class="pre">OperatorSupportBase</span></code> by using
-<a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/torch/fx/passes/operator_support.py#L150"><code class="docutils literal notranslate"><span class="pre">chain</span></code></a> (which
-returns False if any of the OperatorSupportBase return False) and
-<a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/torch/fx/passes/operator_support.py#L164"><code class="docutils literal notranslate"><span class="pre">any_chain</span></code></a>
-(which returns True if any of the OperatorSupportBase returns True).</p>
+<p>分区器使用 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/torch/fx/passes/operator_support.py#LL28C1-L28C1"><code class="docutils literal notranslate"><span class="pre">OperatorSupportBase</span></code></a> 类来判断图中的特定节点是否属于某个分区。为此，需要重写 <code class="docutils literal notranslate"><span class="pre">is_node_supported</span></code> 函数。可将多个 <code class="docutils literal notranslate"><span class="pre">OperatorSupportBase</span></code> 串联起来，使用 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/torch/fx/passes/operator_support.py#L150"><code class="docutils literal notranslate"><span class="pre">chain</span></code></a>（只要有一个 OperatorSupportBase 返回 False，就返回 False）或 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/torch/fx/passes/operator_support.py#L164"><code class="docutils literal notranslate"><span class="pre">any_chain</span></code></a>（只要有一个 OperatorSupportBase 返回 True，就返回 True）。</p>
 <p>一个示例如下</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch.fx.passes.infra.partitioner</span><span class="w"> </span><span class="kn">import</span> <span class="n">CapabilityBasedPartitioner</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch.fx.passes.operator_support</span><span class="w"> </span><span class="kn">import</span> <span class="n">any_chain</span><span class="p">,</span> <span class="n">OperatorSupportBase</span>

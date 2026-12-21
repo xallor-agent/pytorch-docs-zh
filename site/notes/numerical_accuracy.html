@@ -2337,19 +2337,7 @@ document.write(`
   <section class="tex2jax_ignore mathjax_ignore" id="numerical-accuracy">
 <span id="id1"></span><h1>数值精度<a class="headerlink" href="#numerical-accuracy" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： May 13, 2026 | 更新日期： Sep 02, 2026</p>
-<p>In modern computers, floating point numbers are represented using IEEE 754 standard.
-For more details on floating point arithmetic and IEEE 754 standard, please see
-<a class="reference external" href="https://en.wikipedia.org/wiki/Floating-point_arithmetic">浮点运算</a>.
-In particular, note that floating point provides limited accuracy (about 7 decimal digits
-for single precision floating point numbers, about 16 decimal digits for double precision
-floating point numbers) and that floating point addition and multiplication are not
-associative, so the order of the operations affects the results.
-Because of this, PyTorch is not guaranteed
-to produce bitwise identical results for floating point computations that are
-mathematically identical. Similarly, bitwise identical results are not guaranteed across
-PyTorch releases, individual commits, or different platforms. In particular, CPU and GPU
-results can be different even for bitwise-identical inputs and even after controlling for
-the sources of randomness.</p>
+<p>现代计算机采用 IEEE 754 标准表示浮点数。关于浮点运算和 IEEE 754 标准的更多信息，请参阅<a class="reference external" href="https://en.wikipedia.org/wiki/Floating-point_arithmetic">浮点运算</a>。特别要注意，浮点数的精度有限（单精度约有 7 位十进制有效数字，双精度约有 16 位），且浮点加法和乘法不满足结合律，因此运算顺序会影响结果。正因如此，PyTorch 无法保证数学上等价的浮点运算产生逐位相同的结果。同样，在不同的 PyTorch 发行版、不同的代码提交或不同平台上，也不保证结果逐位相同。具体来说，即使输入逐位相同，且已控制随机性来源，CPU 和 GPU 的计算结果也可能不同。</p>
 <section id="batched-computations-or-slice-computations">
 <span id="id2"></span><h2>批处理计算或切片计算<a class="headerlink" href="#batched-computations-or-slice-computations" title="Link to this heading">#</a></h2>
 <p>PyTorch 中的许多操作都支持批处理计算，即对输入批次的每个元素执行相同的操作。例如 <a class="reference internal" href="../generated/torch.mm.html#torch.mm" title="torch.mm"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.mm()</span></code></a> 和 <a class="reference internal" href="../generated/torch.bmm.html#torch.bmm" title="torch.bmm"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.bmm()</span></code></a>。尽管可以通过对批次元素进行循环并对单个批次元素应用必要的数学运算来实现批处理计算，但出于效率原因，我们不这样做，而是通常对整个批次进行计算。在这种情况下，我们调用的数学库以及 PyTorch 内部的操作实现可能会产生与非批处理计算略有不同的结果。特别地，设 <code class="docutils literal notranslate"><span class="pre">A</span></code> 和 <code class="docutils literal notranslate"><span class="pre">B</span></code> 是维度适合批处理矩阵乘法的 3D 张量。那么，即便在数学上是完全相同的计算，也无法保证 <code class="docutils literal notranslate"><span class="pre">(A@B)[0]</span></code>（批处理结果的第一个元素）与 <code class="docutils literal notranslate"><span class="pre">A[0]@B[0]</span></code>（输入批次第一个元素的矩阵乘积）按位完全相同。</p>
@@ -2375,43 +2363,15 @@ the sources of randomness.</p>
 </section>
 <section id="extremal-values-in-linalg">
 <span id="id5"></span><h3>线性代数中的极值<a class="headerlink" href="#extremal-values-in-linalg" title="Link to this heading">#</a></h3>
-<p>Functions within <code class="docutils literal notranslate"><span class="pre">torch.linalg</span></code> have more <a class="reference internal" href="#extremal-values"><span class="std std-ref">极值</span></a> than
-other PyTorch functions.</p>
-<p><a class="reference internal" href="../linalg.html#linalg-solvers"><span class="std std-ref">线性代数求解器（linalg solvers）</span></a> and <a class="reference internal" href="../linalg.html#linalg-inverses"><span class="std std-ref">线性代数求逆（linalg inverses）</span></a> assume
-that the input matrix <code class="docutils literal notranslate"><span class="pre">A</span></code> is invertible. If it is close to being non-invertible (for
-example, if it has a very small singular value), then these algorithms may silently return
-incorrect results. These matrices are said to be
-<a class="reference external" href="https://nhigham.com/2020/03/19/what-is-a-condition-number/">病态矩阵（ill-conditioned）</a>.
-If provided with ill-conditioned inputs, the result of these functions they may vary when
-using the same inputs on different devices or when using different backends via the keyword
-<code class="docutils literal notranslate"><span class="pre">driver</span></code>.</p>
+<p>与其他 PyTorch 函数相比，<code class="docutils literal notranslate"><span class="pre">torch.linalg</span></code> 中的函数涉及更多<a class="reference internal" href="#extremal-values"><span class="std std-ref">极值</span></a>。</p>
+<p><a class="reference internal" href="../linalg.html#linalg-solvers"><span class="std std-ref">线性代数求解器（linalg solvers）</span></a>和<a class="reference internal" href="../linalg.html#linalg-inverses"><span class="std std-ref">线性代数求逆（linalg inverses）</span></a>都假定输入矩阵 <code class="docutils literal notranslate"><span class="pre">A</span></code> 可逆。如果矩阵接近不可逆（例如，存在非常小的奇异值），这些算法可能不报错却返回错误结果。这类矩阵称为<a class="reference external" href="https://nhigham.com/2020/03/19/what-is-a-condition-number/">病态矩阵（ill-conditioned）</a>。对于同一病态输入，在不同设备上运行这些函数，或通过关键字参数 <code class="docutils literal notranslate"><span class="pre">driver</span></code> 指定不同后端时，得到的结果可能不同。</p>
 <p>当输入中包含彼此非常接近的奇异值时，诸如 <code class="docutils literal notranslate"><span class="pre">svd</span></code>、 <code class="docutils literal notranslate"><span class="pre">eig</span></code> 和 <code class="docutils literal notranslate"><span class="pre">eigh</span></code> 等谱操作也可能返回不正确的结果（并且它们的梯度可能是无穷大）。这是因为用于计算这些分解的算法在处理此类输入时难以收敛。</p>
-<p>在 <code class="docutils literal notranslate"><span class="pre">float64</span></code> 下运行计算（如 NumPy 的默认行为）通常会有所帮助，但并不能解决所有情况下的这些问题。通过 <a class="reference internal" href="../generated/torch.linalg.svdvals.html#torch.linalg.svdvals" title="torch.linalg.svdvals"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.linalg.svdvals()</span></code></a> 分析输入的频谱，或通过 <a class="reference internal" href="../generated/torch.linalg.cond.html#torch.linalg.cond" title="torch.linalg.cond"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.linalg.cond()</span></code></a> 分析其条件数，可能有助于检测这些问题。</p>
+<p>在 <code class="docutils literal notranslate"><span class="pre">float64</span></code> 下运行计算（如 NumPy 的默认行为）通常会有所帮助，但并不能解决所有情况下的这些问题。通过 <a class="reference internal" href="../generated/torch.linalg.svdvals.html#torch.linalg.svdvals" title="torch.linalg.svdvals"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.linalg.svdvals()</span></code></a> 分析输入的谱，或通过 <a class="reference internal" href="../generated/torch.linalg.cond.html#torch.linalg.cond" title="torch.linalg.cond"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.linalg.cond()</span></code></a> 分析其条件数，可能有助于检测这些问题。</p>
 </section>
 </section>
 <section id="tensorfloat-32-tf32-on-nvidia-ampere-and-later-devices">
 <span id="tf32-on-ampere"></span><h2>NVIDIA Ampere（及更高版本）设备上的 TensorFloat-32 (TF32)<a class="headerlink" href="#tensorfloat-32-tf32-on-nvidia-ampere-and-later-devices" title="Link to this heading">#</a></h2>
-<p>On Ampere (and later) Nvidia GPUs, PyTorch can use TensorFloat32 (TF32) to speed up
-mathematically intensive operations, in particular matrix multiplications and convolutions.
-When an operation is performed using TF32 tensor cores, only the first 10 bits of the input
-mantissa are read. This may reduce accuracy and produce surprising results (e.g., multiplying
-a matrix by the identity matrix may produce results that are different from the input).
-By default, TF32 tensor cores are disabled for matrix multiplications and enabled for
-convolutions, although most neural network workloads have the same convergence behavior when
-using TF32 as they have with fp32.
-We recommend enabling TF32 tensor cores for matrix multiplications with
-<code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.matmul.fp32_precision</span> <span class="pre">=</span> <span class="pre">"tf32"</span></code> (<code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.matmul.allow_tf32</span> <span class="pre">=</span> <span class="pre">True</span></code>
-is going to be deprecated) if your network does not need full float32 precision.
-With a CUDA 12.9 or newer build,
-<code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.matmul.fp32_precision</span> <span class="pre">=</span> <span class="pre">"bfx9"</span></code> allows cuBLAS to use BF16x9
-emulation on supported NVIDIA GPUs. BF16x9 keeps FP32 inputs and outputs and
-retains all FP32 input bits through its decomposition, but its arithmetic is not
-IEEE-754 compliant and its relative accuracy is workload-dependent. On GPUs
-without a BF16x9 implementation, cuBLAS uses native FP32 instead.
-If your network needs full float32 precision for both matrix multiplications and convolutions,
-then TF32 tensor cores can also be disabled for convolutions with
-<code class="docutils literal notranslate"><span class="pre">torch.backends.cudnn.conv.fp32_precision</span> <span class="pre">=</span> <span class="pre">"ieee"</span></code> (<code class="docutils literal notranslate"><span class="pre">torch.backends.cudnn.allow_tf32</span> <span class="pre">=</span> <span class="pre">False</span></code>
-is going to be deprecated).</p>
+<p>在采用 Ampere 或更新架构的 NVIDIA GPU 上，PyTorch 可以使用 TensorFloat32（TF32）加速计算密集型运算，尤其是矩阵乘法和卷积。使用 TF32 张量核心执行运算时，只读取输入尾数的前 10 位。这可能降低精度并产生意外的结果（例如，矩阵与单位矩阵相乘后，结果可能与输入不同）。尽管大多数神经网络工作负载使用 TF32 和 fp32 时的收敛行为相同，但默认情况下，矩阵乘法禁用 TF32 张量核心，而卷积启用它们。如果网络不需要完整的 float32 精度，建议使用 <code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.matmul.fp32_precision</span> <span class="pre">=</span> <span class="pre">"tf32"</span></code> 为矩阵乘法启用 TF32 张量核心（<code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.matmul.allow_tf32</span> <span class="pre">=</span> <span class="pre">True</span></code> 即将弃用）。对于使用 CUDA 12.9 或更高版本构建的 PyTorch，<code class="docutils literal notranslate"><span class="pre">torch.backends.cuda.matmul.fp32_precision</span> <span class="pre">=</span> <span class="pre">"bfx9"</span></code> 允许 cuBLAS 在支持的 NVIDIA GPU 上使用 BF16x9 模拟。BF16x9 保持 FP32 输入和输出，并在分解时保留所有 FP32 输入位，但其运算不符合 IEEE-754 标准，相对精度取决于工作负载。在没有 BF16x9 实现的 GPU 上，cuBLAS 改用原生 FP32。如果网络的矩阵乘法和卷积都需要完整的 float32 精度，还可以通过 <code class="docutils literal notranslate"><span class="pre">torch.backends.cudnn.conv.fp32_precision</span> <span class="pre">=</span> <span class="pre">"ieee"</span></code> 为卷积禁用 TF32 张量核心（<code class="docutils literal notranslate"><span class="pre">torch.backends.cudnn.allow_tf32</span> <span class="pre">=</span> <span class="pre">False</span></code> 即将弃用）。</p>
 <p>欲了解更多信息，请参见 <a class="reference internal" href="cuda.html#tf32-on-ampere"><span class="std std-ref">TensorFloat32</span></a>。</p>
 </section>
 <section id="reduced-precision-reduction-for-fp16-and-bf16-gemms">
@@ -2427,13 +2387,13 @@ is going to be deprecated).</p>
 </section>
 <section id="reduced-precision-fp16-and-bf16-gemms-and-convolutions-on-amd-instinct-mi200-devices">
 <span id="fp16-on-mi200"></span><h2>AMD Instinct MI200 设备上的低精度 FP16 和 BF16 GEMM 及卷积<a class="headerlink" href="#reduced-precision-fp16-and-bf16-gemms-and-convolutions-on-amd-instinct-mi200-devices" title="Link to this heading">#</a></h2>
-<p>在 AMD Instinct MI200 GPU 上，FP16 和 BF16 的 V_DOT2 及 MFMA 矩阵指令会将输入和输出的渐近式下溢（denormal）值刷新为零。FP32 和 FP64 MFMA 矩阵指令则不会将输入和输出的渐近式下溢值刷新为零。受影响的指令仅由 rocBLAS (GEMM) 和 MIOpen (卷积) 内核使用；所有其他 PyTorch 操作均不会遇到此行为。所有其他受支持的 AMD GPU 也不会遇到此行为。</p>
-<p>rocBLAS 和 MIOpen 为受影响的 FP16 操作提供了替代实现。不提供 BF16 操作的替代实现；BF16 数字比 FP16 数字具有更大的动态范围，因此遇到渐近式下溢值的可能性较小。对于 FP16 替代实现，在累加 FP32 操作之后，FP16 输入值将被转换为中间 BF16 值，然后转换回 FP16 输出。通过这种方式，输入和输出类型保持不变。</p>
-<p>在使用 FP16 精度进行训练时，由于 FP16 渐近式下溢值被刷新为零，一些模型可能无法收敛。渐近式下溢值在训练的反向传播过程中进行梯度计算时更频繁地发生。PyTorch 在反向传播过程中默认会使用 rocBLAS 和 MIOpen 的替代实现。默认行为可以使用环境变量 <code class="docutils literal notranslate"><span class="pre">ROCBLAS_INTERNAL_FP16_ALT_IMPL</span></code> 和 <code class="docutils literal notranslate"><span class="pre">MIOPEN_DEBUG_CONVOLUTION_ATTRIB_FP16_ALT_IMPL</span></code> 进行覆盖。这些环境变量的行为如下：</p>
+<p>在 AMD Instinct MI200 GPU 上，FP16 和 BF16 的 V_DOT2 及 MFMA 矩阵指令会将输入和输出的次正规数（denormal）置零。FP32 和 FP64 MFMA 矩阵指令则不会将输入和输出的次正规数置零。受影响的指令仅由 rocBLAS (GEMM) 和 MIOpen (卷积) 内核使用；所有其他 PyTorch 操作均不会遇到此行为。所有其他受支持的 AMD GPU 也不会遇到此行为。</p>
+<p>rocBLAS 和 MIOpen 为受影响的 FP16 操作提供了替代实现。它们未为 BF16 操作提供替代实现，因为 BF16 的动态范围比 FP16 更大，出现次正规数的可能性更低。FP16 替代实现先将 FP16 输入转换为 BF16 中间值，用 FP32 进行累加，再将结果转回 FP16 输出。因此，输入和输出的数据类型保持不变。</p>
+<p>在使用 FP16 精度进行训练时，由于 FP16 次正规数被置零，一些模型可能无法收敛。次正规数在训练的反向传播过程中进行梯度计算时更频繁地发生。PyTorch 在反向传播过程中默认会使用 rocBLAS 和 MIOpen 的替代实现。默认行为可以使用环境变量 <code class="docutils literal notranslate"><span class="pre">ROCBLAS_INTERNAL_FP16_ALT_IMPL</span></code> 和 <code class="docutils literal notranslate"><span class="pre">MIOPEN_DEBUG_CONVOLUTION_ATTRIB_FP16_ALT_IMPL</span></code> 进行覆盖。这些环境变量的行为如下：</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p></p></th>
-<th class="head"><p>forward</p></th>
+<th class="head"><p>前向传播</p></th>
 <th class="head"><p>反向传播</p></th>
 </tr>
 </thead>
@@ -2487,7 +2447,7 @@ is going to be deprecated).</p>
 </section>
 <section id="tensorfloat-32-tf32-on-amd-instinct-mi300-devices">
 <span id="tf32-on-mi300"></span><h2>AMD Instinct MI300 设备上的 TensorFloat-32 (TF32)<a class="headerlink" href="#tensorfloat-32-tf32-on-amd-instinct-mi300-devices" title="Link to this heading">#</a></h2>
-<p>在 AMD Instinct MI300 GPU（gfx942，CDNA3）上，hipBLASLt 的 TF32 路径使用的 <code class="docutils literal notranslate"><span class="pre">v_mfma_f32_*_xf32</span></code> 矩阵指令会进行向后舍入（round-down）累加。这是 CDNA3 硬件已记录的特性。NVIDIA 的 TF32 实现是向最近舍入（rounds to nearest），因此在 MI300 上的 TF32 GEMM 会表现出一个在 NVIDIA 上不存在的小的负偏置误差。偏置规模正比于 <code class="docutils literal notranslate"><span class="pre">sqrt(K)</span> <span class="pre">*</span> <span class="pre">2^-10</span> <span class="pre">*</span> <span class="pre">|A|_inf</span></code>，对于典型的随机输入，它达到个位数毫单位级别；在 NVIDIA TF32 上的相应误差大约是该值的三分之一到二分之一。</p>
+<p>在 AMD Instinct MI300 GPU（gfx942，CDNA3）上，hipBLASLt 的 TF32 路径使用的 <code class="docutils literal notranslate"><span class="pre">v_mfma_f32_*_xf32</span></code> 矩阵指令会进行向下舍入（round-down）累加。这是 CDNA3 硬件已记录的特性。NVIDIA 的 TF32 实现是舍入到最近值（rounds to nearest），因此在 MI300 上的 TF32 GEMM 会表现出一个在 NVIDIA 上不存在的小的负偏置误差。偏置规模正比于 <code class="docutils literal notranslate"><span class="pre">sqrt(K)</span> <span class="pre">*</span> <span class="pre">2^-10</span> <span class="pre">*</span> <span class="pre">|A|_inf</span></code>，对于典型的随机输入，它达到个位数毫单位级别；在 NVIDIA TF32 上的相应误差大约是该值的三分之一到二分之一。</p>
 <p>只有通过启用了 TF32 的 hipBLASLt 调度的操作才会受到影响。要在完整的 IEEE FP32 中运行代码块</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">torch</span><span class="o">.</span><span class="n">backends</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">matmul</span><span class="o">.</span><span class="n">fp32_precision</span> <span class="o">=</span> <span class="s2">"ieee"</span>
 </pre></div>

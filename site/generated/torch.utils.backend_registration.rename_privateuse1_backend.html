@@ -2206,7 +2206,7 @@ document.write(`
 <p>注意：此 API 每个进程只能调用一次。在已设置外部后端后尝试对其进行更改将导致错误。</p>
 <p>注意 (AMP)：如果您希望在设备上支持 AMP，可以注册一个自定义后端模块。该后端必须使用 <code class="docutils literal notranslate"><span class="pre">torch._register_device_module("foo",</span> <span class="pre">BackendModule)</span></code> 注册一个自定义后端模块。BackendModule 需要具备以下 API</p>
 <ol class="arabic simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">get_amp_supported_dtype()</span> <span class="pre">-&gt;</span> <span class="pre">List[torch.dtype]</span></code> 获取您的 “foo” 设备在 AMP 中支持的 dtype，也许 “foo” 设备支持一个以上的 dtype。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">get_amp_supported_dtype()</span> <span class="pre">-&gt;</span> <span class="pre">List[torch.dtype]</span></code> 获取 “foo” 设备在 AMP 下支持的数据类型。该设备还可能额外支持一种 dtype。</p></li>
 </ol>
 <p>注意 (random)：如果您想支持为您的设备设置种子，BackendModule 需要具备以下 API</p>
 <ol class="arabic simple">
@@ -2216,19 +2216,13 @@ document.write(`
 <li><p><code class="docutils literal notranslate"><span class="pre">get_rng_state(device:</span> <span class="pre">Union[int,</span> <span class="pre">str,</span> <span class="pre">torch.device]</span> <span class="pre">=</span> <span class="pre">'foo')</span> <span class="pre">-&gt;</span> <span class="pre">Tensor</span></code> 返回表示所有设备随机数状态的 ByteTensor 列表。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">set_rng_state(new_state:</span> <span class="pre">Tensor,</span> <span class="pre">device:</span> <span class="pre">Union[int,</span> <span class="pre">str,</span> <span class="pre">torch.device]</span> <span class="pre">=</span> <span class="pre">'foo')</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code> 设置指定 “foo” 设备的随机数生成器状态。</p></li>
 </ol>
-<p>Note(inductor): To defer the Inductor integration of the device out of import
-time, BackendModule may define an optional <code class="docutils literal notranslate"><span class="pre">_inductor_backend_init</span></code> no-arg
-callable. Inductor invokes it on each torch.compile / <code class="docutils literal notranslate"><span class="pre">compile_fx()</span></code> /
-AOTInductor compilation until the device is registered; it must call
-<code class="docutils literal notranslate"><span class="pre">torch._inductor.codegen.common.register_backend_for_device</span></code> itself. See
-<code class="docutils literal notranslate"><span class="pre">docs/source/accelerator/autoload.md</span></code> for details.</p>
+<p>注意（Inductor）：为了将设备与 Inductor 的集成推迟到导入之后，BackendModule 可以定义一个可选的无参可调用对象 <code class="docutils literal notranslate"><span class="pre">_inductor_backend_init</span></code>。在设备完成注册之前，每次使用 torch.compile、<code class="docutils literal notranslate"><span class="pre">compile_fx()</span></code> 或 AOTInductor 编译时，Inductor 都会调用它。该对象必须自行调用 <code class="docutils literal notranslate"><span class="pre">torch._inductor.codegen.common.register_backend_for_device</span></code>。详见 <code class="docutils literal notranslate"><span class="pre">docs/source/accelerator/autoload.md</span></code>。</p>
 <p>此外还有一些常用函数</p>
 <ol class="arabic simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">is_available()</span> <span class="pre">-&gt;</span> <span class="pre">bool</span></code> 返回一个布尔值，表示 “foo” 当前是否可用。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">current_device()</span> <span class="pre">-&gt;</span> <span class="pre">int</span></code> 返回当前选定设备的索引。</p></li>
 </ol>
-<p>For more details, see <a class="reference external" href="https://pytorch.org/tutorials/advanced/extend_dispatcher.html#get-a-dispatch-key-for-your-backend">https://pytorch.org/tutorials/advanced/extend_dispatcher.html#get-a-dispatch-key-for-your-backend</a>
-For an existing example, see <a class="github reference external" href="https://github.com/bdhirsh/pytorch_open_registration_example">bdhirsh/pytorch_open_registration_example</a></p>
+<p>详情请参阅 <a class="reference external" href="https://pytorch.org/tutorials/advanced/extend_dispatcher.html#get-a-dispatch-key-for-your-backend">https://pytorch.org/tutorials/advanced/extend_dispatcher.html#get-a-dispatch-key-for-your-backend</a>。现有示例见 <a class="github reference external" href="https://github.com/bdhirsh/pytorch_open_registration_example">bdhirsh/pytorch_open_registration_example</a>。</p>
 <p>示例：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">torch</span><span class="o">.</span><span class="n">utils</span><span class="o">.</span><span class="n">rename_privateuse1_backend</span><span class="p">(</span><span class="s2">"foo"</span><span class="p">)</span>
 <span class="go"># This will work, assuming that you've implemented the right C++ kernels</span>

@@ -162,28 +162,10 @@ def translate(page, root):
             counts['direct']+=1
             continue
         s=template(n)
-        # The 2.16 BasePruningMethod page contains four malformed inline
-        # fragments in the official source.  Translate each fragment as one
-        # coherent sentence and clear only those natural-language inline
-        # fragments; API names and technical markup remain untouched.
-        if page == 'generated/torch.nn.utils.prune.BasePruningMethod.html' and n.tag == 'p':
-            malformed = {
-                'parameter to': '需要剪枝的参数。',
-                'iterations': '之前的剪枝迭代。',
-                'that need to be respected after the new mask': '应用新掩码后必须保留的掩码。',
-                'applied. Same dims as': '与 t 维度相同，并应用于 t。',
-            }
-            source_key = segment_key(n)
-            replacement = next((v for marker, v in malformed.items() if marker in source_key), None)
-            if replacement:
-                n.text = replacement
-                for child in n:
-                    child.text = None
-                    child.tail = None
-                used.add(n)
-                counts['draft'] += 1
-                continue
-        if not re.search('[A-Za-z]',s):
+        # Some paragraphs contain only inline elements and punctuation.
+        # An exact paragraph key can translate that punctuation too.
+        has_words = re.search('[A-Za-z]',s)
+        if not has_words and n.tag != 'p':
             continue
         if n.tag == 'strong' and (n.tail or '').lstrip().startswith('(') and s in ('to','backend'):
             continue
@@ -194,6 +176,8 @@ def translate(page, root):
         if draft and (text:=draft.get(segment_key(n))):
             put(n,text)
             counts['draft']+=1
+            continue
+        if not has_words:
             continue
         if s in phrases() and n.tag not in ('cite','sup','sub'):
             put(n,phrases()[s])

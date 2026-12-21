@@ -2253,8 +2253,7 @@ document.write(`
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>optimizer</strong> (<a class="reference internal" href="../optim.html#torch.optim.Optimizer" title="torch.optim.Optimizer"><em>torch.optim.Optimizer</em></a>) – 被包装的优化器</p></li>
-<li><p><strong>swa_lrs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>) – the learning rate value for all param groups
-together or separately for each group.</p></li>
+<li><p><strong>swa_lrs</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>）– 所有参数组共用的学习率，或分别为每个参数组指定的学习率。</p></li>
 <li><p><strong>annealing_epochs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – 退火阶段的 epoch 数量（默认值：10）</p></li>
 <li><p><strong>annealing_strategy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – “cos” 或 “linear”；指定退火策略：“cos” 表示余弦退火，“linear” 表示线性退火（默认值：“cos”）</p></li>
 <li><p><strong>last_epoch</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – 最后一个 epoch 的索引（默认值：-1）</p></li>
@@ -2295,7 +2294,7 @@ together or separately for each group.</p></li>
 </dl>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 是副本，并且从不别名优化器的 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code>。</p>
+<p>返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 是副本，不与优化器的 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code> 共享存储空间。</p>
 </div>
 </dd></dl>
 
@@ -2303,10 +2302,7 @@ together or separately for each group.</p></li>
 <dt class="sig sig-object py" id="torch.optim.swa_utils.SWALR.get_lr">
 <span class="sig-name descname"><span class="pre">get_lr</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/optim/swa_utils.py#L523"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.optim.swa_utils.SWALR.get_lr" title="Link to this definition">#</a></dt>
 <dd><p>计算优化器 <code class="xref py py-attr docutils literal notranslate"><span class="pre">param_groups</span></code> 中每个参数组的下一个学习率。</p>
-<p>Uses <code class="xref py py-attr docutils literal notranslate"><span class="pre">anneal_func</span></code> to interpolate between each group’s
-<code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code> and <code class="docutils literal notranslate"><span class="pre">group["swa_lr"]</span></code> over <code class="xref py py-attr docutils literal notranslate"><span class="pre">anneal_epochs</span></code>
-epochs. Once <code class="xref py py-attr docutils literal notranslate"><span class="pre">anneal_epochs</span></code> is reached, keeps the learning rate
-fixed at <code class="docutils literal notranslate"><span class="pre">group["swa_lr"]</span></code>.</p>
+<p>使用 <code class="xref py py-attr docutils literal notranslate"><span class="pre">anneal_func</span></code> 在每个参数组的 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code> 和 <code class="docutils literal notranslate"><span class="pre">group["swa_lr"]</span></code> 之间进行插值，持续 <code class="xref py py-attr docutils literal notranslate"><span class="pre">anneal_epochs</span></code> 轮训练。达到 <code class="xref py py-attr docutils literal notranslate"><span class="pre">anneal_epochs</span></code> 后，学习率固定为 <code class="docutils literal notranslate"><span class="pre">group["swa_lr"]</span></code>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回值<span class="colon">:</span></dt>
 <dd class="field-odd"><p>一个 <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>，其中包含优化器每个 <code class="xref py py-attr docutils literal notranslate"><span class="pre">param_groups</span></code> 的学习率，其类型与其当前 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code> 相同。</p>
@@ -2321,7 +2317,7 @@ fixed at <code class="docutils literal notranslate"><span class="pre">group["swa
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 是副本，并且从不别名优化器的 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code>。</p>
+<p>返回的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 是副本，不与优化器的 <code class="docutils literal notranslate"><span class="pre">group["lr"]</span></code> 共享存储空间。</p>
 </div>
 </dd></dl>
 
