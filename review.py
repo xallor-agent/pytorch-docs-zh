@@ -160,13 +160,15 @@ def machine_review(page: str, en: bytes, zh: bytes, en_path: str, zh_path: str) 
     # serialize differently after localization, so node-count parity is the
     # reliable structural check here.
     checks["math"] = {"status": "pass" if len(en_math) == len(zh_math) else "warn", "source_count": len(en_math), "target_count": len(zh_math), "missing": math_missing}
+    target_only_broken = (zh_links - zh_ids) - (en_links - en_ids)
     checks["anchors"] = {
         # Do not turn an already-broken official source fragment into a
         # translation failure. The target must retain official IDs and its own
         # links must resolve; source-only broken fragments remain evidence.
-        "status": "pass" if not (en_ids - zh_ids or zh_links - zh_ids) else "warn",
+        "status": "pass" if not (en_ids - zh_ids or target_only_broken) else "warn",
         "missing_ids": sorted(en_ids - zh_ids), "broken_source_links_in_target": sorted(en_links - zh_ids),
         "target_links_missing_ids": sorted(zh_links - zh_ids),
+        "target_only_broken_links": sorted(target_only_broken),
     }
     checks["numbers"] = {"status": "pass" if not missing_counter(en_nums, zh_nums) else "warn", "missing": missing_counter(en_nums, zh_nums), "source": dict(en_nums), "target": dict(zh_nums)}
     checks["version"] = {"status": "pass" if set(en_versions).issubset(set(zh_versions)) else "warn", "source": en_versions, "target": zh_versions}
