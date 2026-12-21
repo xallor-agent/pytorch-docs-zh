@@ -2262,14 +2262,10 @@ document.write(`
 <p>梯度布局约定确保累积梯度的步长（strides）与其对应的参数相匹配（对于非重叠的稠密参数），或者是行优先连续的（否则）。这有助于提高优化器和分布式归约器（reducer）的性能。</p>
 <p>当 <code class="docutils literal notranslate"><span class="pre">enable=False</span></code> 时，自动求导引擎会放宽这一强制约束。</p>
 <ul class="simple">
-<li><p>Stealable gradients whose layout does <em>不</em> match the parameter can
-still be stolen directly (avoiding an extra copy).</p></li>
-<li><p>The “grad and param do not obey the gradient layout contract” warning
-is suppressed.</p></li>
+<li><p>即使梯度布局与参数布局<em>不</em>匹配，只要可以直接接管梯度，就仍可直接接管，从而避免额外复制。</p></li>
+<li><p>不再发出“grad and param do not obey the gradient layout contract”警告。</p></li>
 </ul>
-<p>The logic that <em>创建</em> a brand-new gradient (e.g., cloning into the
-correct layout when the gradient is not stealable) is <strong>不</strong> affected
-by this flag.</p>
+<p>用于<em>创建</em>新梯度的逻辑（例如，当无法直接接管梯度时，克隆梯度以获得正确的布局）<strong>不</strong>受此标志影响。</p>
 <p>这可以用作上下文管理器或函数。它是线程局部的，不会影响其他线程中的计算。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>

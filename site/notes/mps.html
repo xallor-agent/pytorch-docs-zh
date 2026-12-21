@@ -2369,18 +2369,14 @@ document.write(`
 </pre></div>
 </div>
 <section id="double-precision-types">
-<h2>Double-precision types<a class="headerlink" href="#double-precision-types" title="Link to this heading">#</a></h2>
+<h2>双精度类型<a class="headerlink" href="#double-precision-types" title="Link to this heading">#</a></h2>
 <p>MPS 后端不支持 <code class="docutils literal notranslate"><span class="pre">torch.float64</span></code>（<code class="docutils literal notranslate"><span class="pre">torch.double</span></code>）或 <code class="docutils literal notranslate"><span class="pre">torch.complex128</span></code>（<code class="docutils literal notranslate"><span class="pre">torch.cdouble</span></code>），因为 Metal Shading Language 没有 <code class="docutils literal notranslate"><span class="pre">double</span></code> 类型：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float64</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"mps"</span><span class="p">)</span>
 <span class="go">TypeError: Cannot convert a MPS Tensor to float64 dtype as the MPS framework</span>
 <span class="go">doesn't support float64. Please use float32 instead.</span>
 </pre></div>
 </div>
-<p>This is a fundamental limitation of Metal Shading Language rather than an
-unimplemented PyTorch operator. Consequently, <code class="docutils literal notranslate"><span class="pre">PYTORCH_ENABLE_MPS_FALLBACK=1</span></code>
-does not apply: tensors with double-precision types cannot be allocated or
-copied to MPS in the first place. <code class="docutils literal notranslate"><span class="pre">Tensor.to("mps")</span></code> on a float64 tensor raises
-for the same reason, rather than downcasting implicitly.</p>
+<p>这是 Metal Shading Language 的根本限制，而不是 PyTorch 算子尚未实现。因此，<code class="docutils literal notranslate"><span class="pre">PYTORCH_ENABLE_MPS_FALLBACK=1</span></code> 不适用：双精度类型的张量根本无法在 MPS 上分配或复制。对 float64 张量执行 <code class="docutils literal notranslate"><span class="pre">Tensor.to("mps")</span></code> 也会因同样原因报错，而不是隐式降精度。</p>
 <p>A computation that genuinely requires double precision has to run on the CPU.</p>
 </section>
 </section>

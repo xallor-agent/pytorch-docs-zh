@@ -2364,12 +2364,8 @@ document.write(`
 <p>使用 <code class="docutils literal notranslate"><span class="pre">torch.compile(fullgraph=False)</span></code> 的策略如下</p>
 <ol class="arabic simple">
 <li><p><a class="reference internal" href="programming_model.where_to_apply_compile.html"><span class="doc std std-doc">确定放置 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的理想位置</span></a>。通常，应将 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 放在不会造成过多图中断的最高层函数上。大量预处理或 I/O 操作的函数会产生许多图中断，无法从编译中显著受益。您可以先编译单个函数或模块，再编译整个模型，以便隔离问题。</p></li>
-<li><p><a class="reference internal" href="programming_model.compiler_disable.html"><span class="doc std std-doc">对已编译区域中会导致大量图中断且无法从编译中受益的函数应用 <code class="docutils literal notranslate"><span class="pre">torch.compiler.disable</span></code></span></a>. In this case, one graph break is better than potentially tens or hundreds.</p></li>
-<li><p><a class="reference internal" href="programming_model.observability.html"><span class="doc std std-doc">使用 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS="graph_breaks"</span></code> 或 tlparse 来排查剩余的图中断。</span></a>
-Work around these graph breaks using the same approaches as working around graph breaks under
-the <code class="docutils literal notranslate"><span class="pre">fullgraph=True</span></code> programming model. Not all graph breaks need to be removed - some may
-impact performance more than others. The general rule is to focus on graph breaks that are happening during model computation.
-a. We recommend using <code class="docutils literal notranslate"><span class="pre">torch.compile(backend='eager')</span></code> when debugging graph breaks, for faster debugging iteration times</p></li>
+<li><p><a class="reference internal" href="programming_model.compiler_disable.html"><span class="doc std std-doc">对已编译区域中会导致大量图中断且无法从编译中受益的函数应用 <code class="docutils literal notranslate"><span class="pre">torch.compiler.disable</span></code></span></a>。在这种情况下，一次图中断优于可能出现几十或几百次图中断。</p></li>
+<li><p><a class="reference internal" href="programming_model.observability.html"><span class="doc std std-doc">使用 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS="graph_breaks"</span></code> 或 tlparse 来排查剩余的图中断。</span></a> 可以使用与 <code class="docutils literal notranslate"><span class="pre">fullgraph=True</span></code> 编程模型下相同的方法处理这些图中断。并非所有图中断都需要消除，有些图中断对性能的影响可能大于其他图中断。通常应优先处理模型计算期间发生的图中断。调试图中断时，建议使用 <code class="docutils literal notranslate"><span class="pre">torch.compile(backend='eager')</span></code>，以缩短调试迭代时间。</p></li>
 </ol>
 <div class="toctree-wrapper compound">
 <ul>

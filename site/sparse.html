@@ -5919,9 +5919,9 @@ tensor([[0., 3.],
 <p class="admonition-title">警告</p>
 <p>稀疏半结构化张量目前是一项原型功能，可能会有所变动。如果您有任何反馈或想报告 Bug，请随时提交 issue。</p>
 </div>
-<p>Semi-Structured sparsity is a sparse data layout that was first introduced in NVIDIA’s Ampere architecture. It is also referred to as <strong>细粒度结构化稀疏</strong> or <strong>2:4 结构化稀疏</strong>.</p>
+<p>半结构化稀疏是一种稀疏数据布局，最初由 NVIDIA Ampere 架构引入，也称为<strong>细粒度结构化稀疏</strong>或<strong>2:4 结构化稀疏</strong>。</p>
 <p>此稀疏布局存储 <code class="docutils literal notranslate"><span class="pre">n</span></code> 个元素（每 <code class="docutils literal notranslate"><span class="pre">2n</span></code> 个元素），其中 <code class="docutils literal notranslate"><span class="pre">n</span></code> 由 Tensor 数据类型（dtype）的位宽决定。最常用的 dtype 是 float16，此时 <code class="docutils literal notranslate"><span class="pre">n=2</span></code>，因此称为 2:4 结构化稀疏。</p>
-<p>Semi-structured sparsity is explained in greater detail in <a class="reference external" href="https://developer.nvidia.com/blog/exploiting-ampere-structured-sparsity-with-cusparselt">这篇 NVIDIA 博客文章</a>.</p>
+<p>有关半结构化稀疏的更多信息，请参阅<a class="reference external" href="https://developer.nvidia.com/blog/exploiting-ampere-structured-sparsity-with-cusparselt">这篇 NVIDIA 博客文章</a>。</p>
 <p>在 PyTorch 中，半结构化稀疏是通过 Tensor 子类实现的。通过划分子类，我们可以重写 <code class="docutils literal notranslate"><span class="pre">__torch_dispatch__</span></code>，从而允许我们在执行矩阵乘法时使用更快的稀疏内核。我们还可以在子类内部以压缩形式存储张量，以减少内存开销。</p>
 <p>在这种压缩形式中，稀疏张量只保留 <em>specified</em> 元素以及编码掩码的元数据。</p>
 <div class="admonition note">
@@ -5983,7 +5983,7 @@ M_{sparse} = M_{specified} + M_{metadata} = r \times \frac{c}{2} \times e + r \t
 <td><p>2:4</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">torch.int8</span></code></p></td>
-<td><p>Tensor must be 2D and (r, c) must both be a positive multiple of 128</p></td>
+<td><p>Tensor 必须为 2D，且 (r, c) 都必须是 128 的正整数倍。</p></td>
 <td><p>10/16</p></td>
 <td><p>2:4</p></td>
 </tr>
@@ -6052,10 +6052,7 @@ True
 <dt class="sig sig-object py" id="torch.sparse.semi_structured.to_sparse_semi_structured">
 <span class="sig-prename descclassname"><span class="pre">torch.sparse.semi_structured.</span></span><span class="sig-name descname"><span class="pre">to_sparse_semi_structured</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">original_tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">transposed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">alg_id</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/sparse/semi_structured.py#L310"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.sparse.semi_structured.to_sparse_semi_structured" title="Link to this definition">#</a></dt>
 <dd><p>此函数将稠密张量转换为稀疏半结构化张量。它将返回一个 SparseSemiStructuredTensor，这是 torch.Tensor 的子类。</p>
-<p>This function will check to ensure the dense tensor has the right dtype, size, dims, and device.
-We currently only support semi-structured sparse tensors for 2d CUDA tensors.
-Additionally, your tensor must be a positive multiple of the minimum sparse block size, given in
-<cite>_DTYPE_TO_SHAPE_CONSTRAINTS</cite> for each dtype (float32, float16, bfloat16, int8).</p>
+<p>此函数会检查稠密张量的 dtype、大小、维度和设备是否正确。目前仅支持 2D CUDA 张量的半结构化稀疏格式。此外，对于每种 dtype（float32、float16、bfloat16、int8），张量大小必须是 <cite>_DTYPE_TO_SHAPE_CONSTRAINTS</cite> 中给出的最小稀疏块大小的正整数倍。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -6122,21 +6119,14 @@ Additionally, your tensor must be a positive multiple of the minimum sparse bloc
 <span id="sparse-coo-docs"></span><h2>稀疏 COO 张量<a class="headerlink" href="#sparse-coo-tensors" title="Link to this heading">#</a></h2>
 <p>PyTorch 实现了所谓的坐标格式（Coordinate format，或 COO 格式），作为实现稀疏张量的存储格式之一。在 COO 格式中，指定的元素存储为元素索引和对应值的元组。具体而言，</p>
 <ul class="simple">
-<li><p>the indices of specified elements are collected in <code class="docutils literal notranslate"><span class="pre">indices</span></code>
-tensor of size <code class="docutils literal notranslate"><span class="pre">(ndim,</span> <span class="pre">nse)</span></code> and with element type
-<code class="docutils literal notranslate"><span class="pre">torch.int64</span></code>,</p></li>
-<li><p>the corresponding values are collected in <code class="docutils literal notranslate"><span class="pre">values</span></code> tensor of
-size <code class="docutils literal notranslate"><span class="pre">(nse,)</span></code> and with an arbitrary integer or floating point
-number element type,</p></li>
+<li><p>指定元素的索引收集在 <code class="docutils literal notranslate"><span class="pre">indices</span></code> 张量中，其大小为 <code class="docutils literal notranslate"><span class="pre">(ndim,</span> <span class="pre">nse)</span></code>，元素类型为 <code class="docutils literal notranslate"><span class="pre">torch.int64</span></code>。</p></li>
+<li><p>相应的值收集在 <code class="docutils literal notranslate"><span class="pre">values</span></code> 张量中，其大小为 <code class="docutils literal notranslate"><span class="pre">(nse,)</span></code>，元素类型可以是任意整数或浮点数。</p></li>
 </ul>
 <p>其中 <code class="docutils literal notranslate"><span class="pre">ndim</span></code> 是张量的维度，而 <code class="docutils literal notranslate"><span class="pre">nse</span></code> 是指定元素的数量。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>The memory consumption of a sparse COO tensor is at least
-<code class="docutils literal notranslate"><span class="pre">(ndim</span> <span class="pre">*</span> <span class="pre">8</span> <span class="pre">+</span> <span class="pre">&lt;size</span> <span class="pre">of</span> <span class="pre">element</span> <span class="pre">type</span> <span class="pre">in</span> <span class="pre">bytes&gt;)</span> <span class="pre">*</span> <span class="pre">nse</span></code> bytes (plus a constant
-overhead from storing other tensor data).</p>
-<p>The memory consumption of a strided tensor is at least
-<code class="docutils literal notranslate"><span class="pre">product(&lt;tensor</span> <span class="pre">shape&gt;)</span> <span class="pre">*</span> <span class="pre">&lt;size</span> <span class="pre">of</span> <span class="pre">element</span> <span class="pre">type</span> <span class="pre">in</span> <span class="pre">bytes&gt;</span></code>.</p>
+<p>稀疏 COO 张量的内存占用至少为 <code class="docutils literal notranslate"><span class="pre">(ndim</span> <span class="pre">*</span> <span class="pre">8</span> <span class="pre">+</span> <span class="pre">&lt;size</span> <span class="pre">of</span> <span class="pre">element</span> <span class="pre">type</span> <span class="pre">in</span> <span class="pre">bytes&gt;)</span> <span class="pre">*</span> <span class="pre">nse</span></code> 字节（另加存储其他张量数据的固定开销）。</p>
+<p>带步幅张量的内存占用至少为 <code class="docutils literal notranslate"><span class="pre">product(&lt;tensor</span> <span class="pre">shape&gt;)</span> <span class="pre">*</span> <span class="pre">&lt;size</span> <span class="pre">of</span> <span class="pre">element</span> <span class="pre">type</span> <span class="pre">in</span> <span class="pre">bytes&gt;</span></code>。</p>
 <p>例如，一个包含 100 000 个非零 32 位浮点数的 10 000 x 10 000 张量，当使用 COO 张量布局时，其内存消耗至少为 <code class="docutils literal notranslate"><span class="pre">(2</span> <span class="pre">*</span> <span class="pre">8</span> <span class="pre">+</span> <span class="pre">4)</span> <span class="pre">*</span> <span class="pre">100</span> <span class="pre">000</span> <span class="pre">=</span> <span class="pre">2</span> <span class="pre">000</span> <span class="pre">000</span></code> 字节；而使用默认的带步长张量布局时，内存消耗为 <code class="docutils literal notranslate"><span class="pre">10</span> <span class="pre">000</span> <span class="pre">*</span> <span class="pre">10</span> <span class="pre">000</span> <span class="pre">*</span> <span class="pre">4</span> <span class="pre">=</span> <span class="pre">400</span> <span class="pre">000</span> <span class="pre">000</span></code> 字节。可见使用 COO 存储格式可以节省 200 倍的内存。</p>
 </div>
 <section id="construction">

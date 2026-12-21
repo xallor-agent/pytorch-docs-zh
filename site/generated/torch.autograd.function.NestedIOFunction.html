@@ -2302,12 +2302,8 @@ document.write(`
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">input_grad_buffers</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><span class="pre">tuple</span></a><span class="p"><span class="pre">[</span></span><a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><span class="pre">Tensor</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#torch.autograd.function.NestedIOFunction.input_grad_buffers" title="Link to this definition">#</a></dt>
 <dd><p>返回用于累积此 Function 输入梯度的现有缓冲区。</p>
 <p>每个条目按相同顺序对应传递给 <code class="xref py py-meth docutils literal notranslate"><span class="pre">forward()</span></code> 的一个参数。每个条目要么是 <code class="docutils literal notranslate"><span class="pre">None</span></code>，要么是自动求导引擎为该输入提供的当前 <code class="docutils literal notranslate"><span class="pre">InputBuffer</span></code>。非 <code class="docutils literal notranslate"><span class="pre">None</span></code> 缓冲区包含当前反向传播期间已经产生的梯度贡献。自定义 backward 可以直接将贡献累积到该缓冲区，并为该输入返回 <code class="docutils literal notranslate"><span class="pre">None</span></code>，从而将梯度计算与累积合并，避免创建单独的梯度张量。</p>
-<p>Availability follows backward execution order and is independent for each
-input. An entry is <code class="docutils literal notranslate"><span class="pre">None</span></code> when no earlier producer has contributed to
-that input, or when the existing buffer is aliased or cannot safely be
-updated in place.</p>
-<p>For example, <code class="docutils literal notranslate"><span class="pre">x</span></code> has another forward use while <code class="docutils literal notranslate"><span class="pre">weight</span></code> does not. The
-custom backward conditionally fuses accumulation only for <code class="docutils literal notranslate"><span class="pre">grad_x</span></code>:</p>
+<p>缓冲区是否可用取决于反向传播的执行顺序，各输入相互独立。如果此前尚无算子为该输入贡献梯度，或现有缓冲区有别名或无法安全地原地更新，则对应条目为 <code class="docutils literal notranslate"><span class="pre">None</span></code>。</p>
+<p>例如，前向传播中还有其他操作使用 <code class="docutils literal notranslate"><span class="pre">x</span></code>，而 <code class="docutils literal notranslate"><span class="pre">weight</span></code> 则没有。自定义反向传播只对 <code class="docutils literal notranslate"><span class="pre">grad_x</span></code> 有条件地融合梯度累加操作：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">Matmul</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">autograd</span><span class="o">.</span><span class="n">Function</span><span class="p">):</span>
 <span class="gp">&gt;&gt;&gt; </span>    <span class="nd">@staticmethod</span>
 <span class="gp">&gt;&gt;&gt; </span>    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">weight</span><span class="p">):</span>
@@ -2332,40 +2328,18 @@ custom backward conditionally fuses accumulation only for <code class="docutils 
 <span class="gp">&gt;&gt;&gt; </span><span class="n">loss</span> <span class="o">=</span> <span class="n">Matmul</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">weight</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">+</span> <span class="n">other_op</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>If <code class="docutils literal notranslate"><span class="pre">other_op</span></code> produces its contribution first, <code class="docutils literal notranslate"><span class="pre">x_buffer</span></code> can expose
-that partial sum. If <code class="docutils literal notranslate"><span class="pre">Matmul</span></code> runs first, <code class="docutils literal notranslate"><span class="pre">x_buffer</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code> and it
-returns a separate tensor instead. The fallback lets the function work
-under either ordering.</p>
+<p>如果 <code class="docutils literal notranslate"><span class="pre">other_op</span></code> 先计算出它贡献的梯度，<code class="docutils literal notranslate"><span class="pre">x_buffer</span></code> 就可以提供这一部分的累加结果。如果 <code class="docutils literal notranslate"><span class="pre">Matmul</span></code> 先运行，则 <code class="docutils literal notranslate"><span class="pre">x_buffer</span></code> 为 <code class="docutils literal notranslate"><span class="pre">None</span></code>，此时改为返回单独的张量。有了这种后备方案，函数在两种执行顺序下都能正常工作。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>A returned buffer is valid only while the current custom <code class="docutils literal notranslate"><span class="pre">backward</span></code>
-invocation is running. Mutate it synchronously and do not retain it.
-A later producer may replace the engine’s buffer, making a retained
-tensor stale.</p>
-<p>After receiving a non-<code class="docutils literal notranslate"><span class="pre">None</span></code> buffer, calling <code class="docutils literal notranslate"><span class="pre">backward</span></code> or
-<code class="docutils literal notranslate"><span class="pre">grad</span></code> before the custom backward returns raises an error.</p>
-<p>All engine-scheduled producers that use or subsequently update an
-exposed buffer must execute on the same device, autograd engine thread,
-and stream.</p>
+<p>返回的缓冲区仅在本次自定义 <code class="docutils literal notranslate"><span class="pre">backward</span></code> 调用执行期间有效。请同步修改它，不要保留它。后续产生梯度的算子可能替换引擎的缓冲区，导致保留的张量过时。</p>
+<p>收到非 <code class="docutils literal notranslate"><span class="pre">None</span></code> 缓冲区后，在自定义 backward 返回前调用 <code class="docutils literal notranslate"><span class="pre">backward</span></code> 或 <code class="docutils literal notranslate"><span class="pre">grad</span></code> 会引发错误。</p>
+<p>由引擎调度且使用或随后更新同一个已公开缓冲区的所有梯度生成操作，都必须在同一设备、同一自动求导引擎线程和同一流上执行。</p>
 </div>
-<p>This property is available only while a Python custom <code class="docutils literal notranslate"><span class="pre">backward</span></code> is
-executing during an eager, first-order <a class="reference internal" href="torch.Tensor.backward.html#torch.Tensor.backward" title="torch.Tensor.backward"><code class="xref py py-meth docutils literal notranslate"><span class="pre">backward()</span></code></a>,
-<a class="reference internal" href="torch.autograd.backward.html#torch.autograd.backward" title="torch.autograd.backward"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.autograd.backward()</span></code></a>, or <a class="reference internal" href="torch.autograd.grad.html#torch.autograd.grad" title="torch.autograd.grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.autograd.grad()</span></code></a> call. It is
-unavailable with <code class="docutils literal notranslate"><span class="pre">create_graph=True</span></code>, anomaly detection, a post-hook on
-the producing autograd node, or stale capture stream overrides.</p>
+<p>只有在即时执行模式下调用一阶求导的 Python 自定义 <code class="docutils literal notranslate"><span class="pre">backward</span></code> 时，才能使用此属性。调用可来自 <a class="reference internal" href="torch.Tensor.backward.html#torch.Tensor.backward" title="torch.Tensor.backward"><code class="xref py py-meth docutils literal notranslate"><span class="pre">backward()</span></code></a>、<a class="reference internal" href="torch.autograd.backward.html#torch.autograd.backward" title="torch.autograd.backward"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.autograd.backward()</span></code></a> 或 <a class="reference internal" href="torch.autograd.grad.html#torch.autograd.grad" title="torch.autograd.grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.autograd.grad()</span></code></a>。如果设置了 <code class="docutils literal notranslate"><span class="pre">create_graph=True</span></code>、启用了异常检测、在生成梯度的自动求导节点上注册了后置钩子，或捕获流的覆盖设置已失效，则此属性不可用。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>For a leaf input, a non-<code class="docutils literal notranslate"><span class="pre">None</span></code> entry exposes its execution-local
-<code class="docutils literal notranslate"><span class="pre">InputBuffer</span></code>, not its existing <code class="docutils literal notranslate"><span class="pre">.grad</span></code>. All contributions are
-first combined in that buffer. During <code class="docutils literal notranslate"><span class="pre">backward</span></code>, <code class="docutils literal notranslate"><span class="pre">AccumulateGrad</span></code>
-then runs once with the completed buffer to update <code class="docutils literal notranslate"><span class="pre">.grad</span></code> and run
-its usual hooks. <a class="reference internal" href="torch.autograd.grad.html#torch.autograd.grad" title="torch.autograd.grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.autograd.grad()</span></code></a> instead returns the
-completed buffer without updating <code class="docutils literal notranslate"><span class="pre">.grad</span></code>.</p>
-<p>During <code class="docutils literal notranslate"><span class="pre">backward</span></code>, a custom backward that instead accumulates
-directly into a leaf <code class="docutils literal notranslate"><span class="pre">.grad</span></code> and returns <code class="docutils literal notranslate"><span class="pre">None</span></code> does not use this
-interface. It is responsible for managing <code class="docutils literal notranslate"><span class="pre">.grad</span></code> state, including
-initialization and lifetime, synchronization with all other producers,
-and any <code class="docutils literal notranslate"><span class="pre">AccumulateGrad</span></code> hook behavior bypassed by the direct write.</p>
+<p>对于叶输入，非 <code class="docutils literal notranslate"><span class="pre">None</span></code> 条目提供的是本次执行专用的 <code class="docutils literal notranslate"><span class="pre">InputBuffer</span></code>，而非已有的 <code class="docutils literal notranslate"><span class="pre">.grad</span></code>。各部分梯度先在这个缓冲区内合并。在 <code class="docutils literal notranslate"><span class="pre">backward</span></code> 期间，<code class="docutils literal notranslate"><span class="pre">AccumulateGrad</span></code> 随后使用已完成累加的缓冲区运行一次，更新 <code class="docutils literal notranslate"><span class="pre">.grad</span></code> 并照常执行钩子。<a class="reference internal" href="torch.autograd.grad.html#torch.autograd.grad" title="torch.autograd.grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.autograd.grad()</span></code></a> 则直接返回累加完成的缓冲区，不更新 <code class="docutils literal notranslate"><span class="pre">.grad</span></code>。</p>
+<p>在 <code class="docutils literal notranslate"><span class="pre">backward</span></code> 期间，如果自定义反向传播直接将梯度累加到叶张量的 <code class="docutils literal notranslate"><span class="pre">.grad</span></code> 中并返回 <code class="docutils literal notranslate"><span class="pre">None</span></code>，则不会使用此接口。它必须自行管理 <code class="docutils literal notranslate"><span class="pre">.grad</span></code> 的状态，包括初始化和生命周期、与所有其他梯度生成操作的同步，以及直接写入时绕过的所有 <code class="docutils literal notranslate"><span class="pre">AccumulateGrad</span></code> 钩子行为。</p>
 </div>
 </dd></dl>
 
@@ -2520,10 +2494,7 @@ and any <code class="docutils literal notranslate"><span class="pre">AccumulateG
 <span class="gp">&gt;&gt;&gt; </span>    <span class="k">return</span> <span class="n">t1</span><span class="p">,</span> <span class="n">t2</span><span class="p">,</span> <span class="n">t3</span><span class="p">,</span> <span class="s2">"not a tensor"</span>
 </pre></div>
 </div>
-<p>This ensures that backward receives <code class="docutils literal notranslate"><span class="pre">t1</span></code>’s gradient in <code class="docutils literal notranslate"><span class="pre">float32</span></code>,
-keeps the default behavior for <code class="docutils literal notranslate"><span class="pre">t2</span></code>’s gradient via <code class="docutils literal notranslate"><span class="pre">t2.dtype</span></code>,
-passes <code class="docutils literal notranslate"><span class="pre">t3</span></code>’s gradient through uncast with <code class="docutils literal notranslate"><span class="pre">None</span></code>, and uses <code class="docutils literal notranslate"><span class="pre">None</span></code>
-as the placeholder for the trailing non-Tensor output.</p>
+<p>这样，backward 就会以指定类型接收 <code class="docutils literal notranslate"><span class="pre">t1</span></code> 的梯度（类型为 <code class="docutils literal notranslate"><span class="pre">float32</span></code>），对 <code class="docutils literal notranslate"><span class="pre">t2</span></code> 的梯度通过 <code class="docutils literal notranslate"><span class="pre">t2.dtype</span></code> 保持默认行为，对 <code class="docutils literal notranslate"><span class="pre">t3</span></code> 的梯度则通过 <code class="docutils literal notranslate"><span class="pre">None</span></code> 原样传递而不做类型转换，并用 <code class="docutils literal notranslate"><span class="pre">None</span></code> 作为末尾非张量输出的占位符。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -2537,7 +2508,7 @@ as the placeholder for the trailing non-Tensor output.</p>
 <li><p>使用签名 <code class="docutils literal notranslate"><span class="pre">forward(ctx,</span> <span class="pre">*args,</span> <span class="pre">**kwargs)</span></code> 重写 forward。不重写 <code class="docutils literal notranslate"><span class="pre">setup_context</span></code>。用于反向传播的 ctx 设置发生在 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 内部。</p></li>
 <li><p>使用签名 <code class="docutils literal notranslate"><span class="pre">forward(*args,</span> <span class="pre">**kwargs)</span></code> 重写 forward 并且重写 <code class="docutils literal notranslate"><span class="pre">setup_context</span></code>。用于反向传播的 ctx 设置发生在 <code class="docutils literal notranslate"><span class="pre">setup_context</span></code> 内部（而不是在 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 内部）。</p></li>
 </ol>
-<p>See <a class="reference internal" href="torch.autograd.Function.forward.html#torch.autograd.Function.forward" title="torch.autograd.Function.forward"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.autograd.Function.forward()</span></code></a> and <a class="reference internal" href="../notes/extending.html#extending-autograd"><span class="std std-ref">扩展 torch.autograd</span></a> for more details.</p>
+<p>更多详情请参阅 <a class="reference internal" href="torch.autograd.Function.forward.html#torch.autograd.Function.forward" title="torch.autograd.Function.forward"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.autograd.Function.forward()</span></code></a> 和 <a class="reference internal" href="../notes/extending.html#extending-autograd"><span class="std std-ref">扩展 torch.autograd</span></a>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a></p>

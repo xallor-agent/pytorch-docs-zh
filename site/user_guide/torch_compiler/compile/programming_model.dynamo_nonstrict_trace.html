@@ -2394,13 +2394,13 @@ except Exception as e:
 </ol>
 <p>除了所有这些选择之外，如果引起图中断的函数调用满足某些要求，PyTorch 确实提供了一个替代方案 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.nonstrict_trace</span></code></p>
 <ul class="simple">
-<li><p>The requirements of <a class="reference internal" href="programming_model.non_strict_tracing_model.html"><span class="doc std std-doc">通用非严格跟踪</span></a>.</p></li>
+<li><p><a class="reference internal" href="programming_model.non_strict_tracing_model.html"><span class="doc std std-doc">通用非严格跟踪</span></a> 的要求。</p></li>
 <li><p>输入和输出必须包含基本类型（例如 <code class="docutils literal notranslate"><span class="pre">int</span></code>、<code class="docutils literal notranslate"><span class="pre">float</span></code>、<code class="docutils literal notranslate"><span class="pre">list</span></code>、<code class="docutils literal notranslate"><span class="pre">dict</span></code>、<code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code>），或者注册到 <code class="docutils literal notranslate"><span class="pre">torch.utils._pytree</span></code> 的用户自定义类型。</p></li>
 <li><p>该函数必须定义在 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 区域之外。</p></li>
 <li><p>该函数读取的任何非输入值都将被视为常量（例如，全局张量），并且不会对其进行保护（guard）。</p></li>
 </ul>
 <p>当跟踪调用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.nonstrict_trace</span></code> 函数时，<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 会切换到 <a class="reference internal" href="programming_model.non_strict_tracing_model.html"><span class="doc std std-doc">非严格跟踪</span></a>，最终 FX 图将包含该函数内部发生的所有相关张量操作。</p>
-<p>For the example above, we can use <code class="docutils literal notranslate"><span class="pre">torch._dynamo.nonstrict_trace</span> <span class="pre">to</span> <span class="pre">eliminate</span></code> the graph break:</p>
+<p>对于上面的示例，我们可以使用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.nonstrict_trace</span> <span class="pre">to</span> <span class="pre">eliminate</span></code> 消除图中断：</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>@torch._dynamo.nonstrict_trace
