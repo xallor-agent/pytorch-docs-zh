@@ -2895,12 +2895,7 @@ document.write(`
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.searchsorted">
 <span class="sig-prename descclassname"><span class="pre">torch.</span></span><span class="sig-name descname"><span class="pre">searchsorted</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sorted_sequence</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_int32</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">right</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">side</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sorter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><span class="pre">Tensor</span></a></span></span><a class="headerlink" href="#torch.searchsorted" title="Link to this definition">#</a></dt>
-<dd><p>从 <em></em> 的<code class="xref py py-attr docutils literal notranslate"><span class="pre">sorted_sequence</span></code> such that, if the
-corresponding values in <code class="xref py py-attr docutils literal notranslate"><span class="pre">values</span></code> were inserted before the indices, when sorted, the order
-of the corresponding <em></em> 对应<code class="xref py py-attr docutils literal notranslate"><span class="pre">sorted_sequence</span></code> would be preserved.
-Return a new tensor with the same size as <code class="xref py py-attr docutils literal notranslate"><span class="pre">values</span></code>. More formally,
-the returned index satisfies the following rules:</p>
-<div class="pst-scrollable-table-container"><table class="table">
+<dd><p>返回每个 values 元素应插入 sorted_sequence 的索引，使插入后序列仍保持有序。返回张量的大小与 values 相同。</p><div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 12.0%">
 <col style="width: 10.0%">
@@ -2935,24 +2930,16 @@ the returned index satisfies the following rules:</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>sorted_sequence</strong> (<a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>) – 多维或一维张量，在<em>最内层</em>维度上包含单调递增序列，除非提供了 <code class="xref py py-attr docutils literal notranslate"><span class="pre">sorter</span></code> is provided, in which case the sequence does not
-need to be sorted. PyTorch does not validate this condition when <code class="xref py py-attr docutils literal notranslate"><span class="pre">sorter</span></code> is
-not provided, and the behavior is undefined if the sequence is not sorted.</p></li>
+<li><p>sorted_sequence：在最内层维度上包含单调递增序列的张量；如果提供 sorter，则该序列无需排序。未提供 sorter 时 PyTorch 不会验证排序条件，序列未排序时行为未定义。</p></li>
 <li><p><strong>values</strong> (<a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em> 或 </em><em>Scalar</em>) – 多维张量或标量，包含要搜索的值。</p></li>
 </ul>
 </dd>
 <dt class="field-even">关键字参数<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
 <li><p><strong>out_int32</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 指示输出数据类型。如果为 True，则为 torch.int32，否则为 torch.int64。默认值为 False，即默认输出数据类型为 torch.int64。</p></li>
-<li><p><strong>right</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 如果为 False，则返回找到的第一个合适位置。如果为 True，则返回最后一个这样的索引。如果未找到合适的索引，则对于非数值（例如 nan、inf）返回 0，或者返回 <em></em> 中<code class="xref py py-attr docutils literal notranslate"><span class="pre">sorted_sequence</span></code>
-(one pass the last index of the <em></em> 中的每个值在 <code class="xref py py-attr docutils literal notranslate"><span class="pre">values</span></code> on the corresponding
-<em>最内层</em>维度上的下界索引；如果为 True，则获取上界索引。默认值为 False。<code class="xref py py-attr docutils literal notranslate"><span class="pre">sorted_sequence</span></code>. If True, gets the upper
-bound index instead. Default value is False. <code class="xref py py-attr docutils literal notranslate"><span class="pre">side</span></code> does the same and is
-preferred. It will error if <code class="xref py py-attr docutils literal notranslate"><span class="pre">side</span></code> is set to “left” while this is True.</p></li>
-<li><p><strong>side</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>可选</em>) – 与 <code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span></code> but preferred. “left” corresponds to False for <code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span></code>
-and “right” corresponds to True for <code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span></code>. It will error if this is set to
-“left” while <code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span></code> is True. Default value is None.</p></li>
-<li><p><strong>out</strong> (<a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em>, </em><em>可选</em>) – 输出张量，如果提供，大小必须与 <code class="xref py py-attr docutils literal notranslate"><span class="pre">values</span></code> if provided.</p></li>
+<li><p>right：为 False 时返回第一个合适位置；为 True 时返回最后一个合适位置。side 参数具有相同作用且更推荐使用。</p></li>
+<li><p>side：与 right 作用相同但更推荐使用。“left”对应 right=False，“right”对应 right=True；如果 right=True 时设置为“left”，将引发错误。默认值为 None。</p></li>
+<li><p>out：输出张量（如果提供）。</p></li>
 <li><p><strong>sorter</strong> (<em>LongTensor</em><em>, </em><em>可选</em>) – 如果提供，这是一个形状与未排序的 <code class="xref py py-attr docutils literal notranslate"><span class="pre">sorted_sequence</span></code> containing a sequence of indices that sort it in the
 ascending order on the innermost dimension</p></li>
 </ul>

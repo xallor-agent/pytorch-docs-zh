@@ -142,6 +142,34 @@ FIXES={
  11:'要使用的 cuSOLVER 方法名称，仅对 CUDA 输入有效。可选值为 None、gesvd、gesvdj 和 gesvda。详情请参阅官方说明；None 以外的值需要 cuSOLVER/hipSOLVER 后端。',
  13:'返回实值张量，即使 A 是复数张量。',
  },
+ 'generated/torch.searchsorted.html': {
+  1:'返回每个 values 元素应插入 sorted_sequence 的索引，使插入后序列仍保持有序。返回张量的大小与 values 相同。',
+ 17:'sorted_sequence：在最内层维度上包含单调递增序列的张量；如果提供 sorter，则该序列无需排序。未提供 sorter 时 PyTorch 不会验证排序条件，序列未排序时行为未定义。',
+ 20:'right：为 False 时返回第一个合适位置；为 True 时返回最后一个合适位置。side 参数具有相同作用且更推荐使用。',
+ 21:'side：与 right 作用相同但更推荐使用。“left”对应 right=False，“right”对应 right=True；如果 right=True 时设置为“left”，将引发错误。默认值为 None。',
+ 22:'out：输出张量（如果提供）。',
+ },
+ 'generated/torch.hamming_window.html': {
+  3:'输入 window_length 是控制返回窗口大小的正整数。periodic 标志决定是否从对称窗口中去掉最后一个重复值，使其可用于 torch.stft() 等周期窗口函数。periodic=True 时，实际的 N 为 window_length + 1，并且 torch.hamming_window(L, periodic=True) 等价于 torch.hamming_window(L + 1, periodic=False)[:-1]。',
+ },
+ 'generated/torch.blackman_window.html': {
+  3:'输入 window_length 是控制返回窗口大小的正整数。periodic 标志决定是否从对称窗口中去掉最后一个重复值，使其可用于 torch.stft() 等周期窗口函数。periodic=True 时，实际的 N 为 window_length + 1，并且 torch.blackman_window(L, periodic=True) 等价于 torch.blackman_window(L + 1, periodic=False)[:-1]。',
+ },
+ 'generated/torch.hann_window.html': {
+  3:'输入 window_length 是控制返回窗口大小的正整数。periodic 标志决定是否从对称窗口中去掉最后一个重复值，使其可用于 torch.stft() 等周期窗口函数。periodic=True 时，实际的 N 为 window_length + 1，并且 torch.hann_window(L, periodic=True) 等价于 torch.hann_window(L + 1, periodic=False)[:-1]。',
+ },
+ 'generated/torch.sparse.sampled_addmm.html': {
+  1:'在 input 的稀疏模式指定的位置计算 mat1 和 mat2 的矩阵乘积，并将稀疏矩阵 input 加到最终结果中。',
+  3:'其中 spy(input) 在 input 的非零位置取值，在其他位置为 0；alpha 和 beta 是缩放因子。',
+  5:'input 必须是稀疏 CSR 张量，mat1 和 mat2 必须是稠密张量。',
+  9:'input 的缩放因子（β）。',
+ },
+ 'generated/torch.nn.functional.scaled_grouped_mm.html': {
+  3:'scale_recipe_a 和 scale_recipe_b 都是单一的 TensorWise 配方。每个 float32 缩放张量可以包含所有组共享的单个值，也可以在连续的一维张量中为每组提供一个值。两个输入必须是 float8_e4m3fn 或 float8_e5m2，且至少有一个输入为 float8_e4m3fn。最多支持 1024 个组。TensorWise 缩放要求 CUDA 13.4 或更高版本，并支持 bfloat16、float16 和 float32 输出。',
+ 4:'对于 float8_e4m3fn 输入，每个组单独存储缩放值；缩放布局和对齐要求必须满足官方定义。',
+ 5:'分组输出必须满足指定的维度与内存对齐要求，否则会触发设备断言。该配方需要对应版本的 cuBLASLt，并支持 bfloat16、float16 和 float32 输出。',
+ 17:'启用或禁用 Tensor Core 快速累加（仅限 Hopper 架构 GPU）。BlockWise1x128 和 BlockWise128x128 要求为 False；MSLK 配方和 ROCm 会忽略此标志。',
+ },
  'generated/torch.atleast_2d.html': {
   1:'输入为零维张量时返回其二维视图；具有两个或更多维度的输入张量按原样返回。',
   2:'要转换为至少二维的张量或张量序列。',
