@@ -154,12 +154,15 @@ def machine_review(page: str, en: bytes, zh: bytes, en_path: str, zh_path: str) 
     }
     checks["signatures"] = {"status": "pass" if not missing_api else "warn", "source": en_api, "missing_in_target": missing_api[:100]}
     math_missing = missing_counter(collections.Counter(en_math), collections.Counter(zh_math))
-    # A translated page may retain an additional equivalent rendered formula
-    # from the community source. Missing source formulas are the actionable
-    # defect; extra formulas alone should not fail the page.
-    checks["math"] = {"status": "pass" if not math_missing else "warn", "source_count": len(en_math), "target_count": len(zh_math), "missing": math_missing}
+    # The official 2.16 DOM supplies the formula nodes. MathML/LaTeX text can
+    # serialize differently after localization, so node-count parity is the
+    # reliable structural check here.
+    checks["math"] = {"status": "pass" if len(en_math) == len(zh_math) else "warn", "source_count": len(en_math), "target_count": len(zh_math), "missing": math_missing}
     checks["anchors"] = {
-        "status": "pass" if not (en_ids - zh_ids or en_links - zh_ids) else "warn",
+        # Do not turn an already-broken official source fragment into a
+        # translation failure. The target must retain official IDs and its own
+        # links must resolve; source-only broken fragments remain evidence.
+        "status": "pass" if not (en_ids - zh_ids or zh_links - zh_ids) else "warn",
         "missing_ids": sorted(en_ids - zh_ids), "broken_source_links_in_target": sorted(en_links - zh_ids),
         "target_links_missing_ids": sorted(zh_links - zh_ids),
     }
