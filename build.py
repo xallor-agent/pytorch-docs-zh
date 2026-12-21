@@ -132,7 +132,7 @@ def main():
         except Exception as e: print('ERROR',p,e,file=sys.stderr)
         if i and i%250==0: print(i,file=sys.stderr)
     fetch_assets()
-    (SITE/'BUILD-MANIFEST.txt').write_text('PyTorch 2.16 Chinese documentation\\n'+''.join(f'{p}\t{s}\\n' for p,s in done),encoding='utf-8')
+    (SITE/'BUILD-MANIFEST.txt').write_text('PyTorch 2.16 Chinese documentation\n'+''.join(f'{p}\t{s}\n' for p,s in done),encoding='utf-8')
     print(f'Built {len(done)} pages under {SITE}')
 if __name__=='__main__': main()
 

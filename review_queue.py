@@ -5,7 +5,7 @@ import json
 root=Path(__file__).parent
 rows=[json.loads(x) for x in (root/'reviews/pages.jsonl').read_text(encoding='utf8').splitlines() if x]
 manifest={}
-for line in (root/'site/BUILD-MANIFEST.txt').read_text(encoding='utf8').split('\\n'):
+for line in (root/'site/BUILD-MANIFEST.txt').read_text(encoding='utf8').splitlines():
     if '\t' in line:
         p,status=line.split('\t',1)
         manifest[p]=status
