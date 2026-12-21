@@ -142,6 +142,20 @@ FIXES={
  11:'要使用的 cuSOLVER 方法名称，仅对 CUDA 输入有效。可选值为 None、gesvd、gesvdj 和 gesvda。详情请参阅官方说明；None 以外的值需要 cuSOLVER/hipSOLVER 后端。',
  13:'返回实值张量，即使 A 是复数张量。',
  },
+ 'generated/torch.Tensor.index_add_.html': {
+  1:'按照 index 给出的顺序，将 alpha * source 累加到 self 的对应位置。例如，当 dim == 0、index[i] == j 且 alpha=-1 时，source 的第 i 行会从 self 的第 j 行中减去。',
+  2:'source 的第 dim 维大小必须与 index 的长度相同（index 必须是一维向量），其余维度必须与 self 匹配，否则会引发错误。',
+  9:'用于从中选择要累加到的 self 的索引张量，dtype 必须为 torch.int64 或 torch.int32。',
+  },
+ 'generated/torch.Tensor.index_copy_.html': {
+  1:'按照 index 给出的顺序，将 tensor 中的值复制到 self。比如当 dim == 0 且 index[i] == j 时，tensor 的第 i 行会复制到 self 的第 j 行。',
+  2:'tensor 的第 dim 维大小必须与 index 的长度相同（index 必须是一维向量），其余维度必须与 self 匹配，否则会引发错误。',
+  4:'如果 index 含有重复项，tensor 中的多个元素会被复制到 self。由于最后发生的复制操作决定结果，因此结果具有非确定性。',
+  },
+ 'generated/torch.Tensor.index_fill_.html': {
+  1:'按照 index 给出的顺序，将 self 中对应位置的元素填充为 value。',
+  3:'要填充的 self 的索引张量。',
+  },
  'generated/torch.addmv.html': {
   1:'计算矩阵 mat 与向量 vec 的矩阵-向量乘积，并将向量 input 加到最终结果中。',
   2:'如果 mat 是形状为 (n × m) 的张量、vec 是大小为 m 的一维张量，则 input 必须可广播为大小为 n 的一维张量，out 也将是大小为 n 的一维张量。',
