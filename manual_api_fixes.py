@@ -48,6 +48,10 @@ FIXES={
  'generated/torch.take.html': {
   1:'返回一个新张量，其中的元素取自输入张量 input 在给定索引处的值。输入张量会被视为一维张量，结果的形状与 index 相同。',
  },
+ 'generated/torch.matmul.html': {
+  9:'例如，如果 input 是形状为 (j × 1 × n × m) 的张量，而 other 是形状为 (k × m × p) 的张量，则批次维度分别为 (j × 1) 和 (k)，矩阵维度分别为 (n × m) 和 (m × p)，输出 out 的形状为 (j × k × n × p)。',
+ 16:'此函数的一维点积版本不支持 out 参数。',
+ },
  'generated/torch.addmv.html': {
   1:'计算矩阵 mat 与向量 vec 的矩阵-向量乘积，并将向量 input 加到最终结果中。',
   2:'如果 mat 是形状为 (n × m) 的张量、vec 是大小为 m 的一维张量，则 input 必须可广播为大小为 n 的一维张量，out 也将是大小为 n 的一维张量。',
