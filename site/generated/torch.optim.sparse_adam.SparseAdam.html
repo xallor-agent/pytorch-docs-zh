@@ -2260,32 +2260,16 @@ document.write(`
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.optim.sparse_adam.</span></span><span class="sig-name descname"><span class="pre">SparseAdam</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">betas</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(0.9,</span> <span class="pre">0.999)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">eps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1e-08</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">maximize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/optim/sparse_adam.py#L13"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.optim.sparse_adam.SparseAdam" title="Link to this definition">#</a></dt>
 <dd><p>SparseAdam 实现了适用于稀疏梯度的 Adam 算法的掩码（masked）版本。目前，由于实现限制（如下所述），SparseAdam 仅适用于少数特定的用例，具体来说，就是具有稠密布局（dense layout）参数和稀疏布局（sparse layout）梯度的场景。这发生在模块的反向传播（backwards）产生已处于稀疏布局的梯度的特殊情况下。一个具有此类行为的神经网络（NN）模块示例是 <code class="docutils literal notranslate"><span class="pre">nn.Embedding(sparse=True)</span></code>。</p>
 <p>SparseAdam 通过屏蔽与梯度中的零值相对应的参数和动量更新来近似 Adam 算法。虽然 Adam 算法会根据梯度的所有值来更新一阶动量、二阶动量和参数，但 SparseAdam 仅更新与梯度的非零值相对应的动量和参数。</p>
-<p>A simplified way of thinking about the <cite>intended</cite> implementation is as such:</p>
+<p>可以这样简单理解 <cite>intended</cite> 的实现：</p>
 <ol class="arabic simple">
 <li><p>在稀疏梯度中创建非零值的掩码。例如，如果你的梯度看起来像 [0, 5, 0, 0, 9]，则掩码将是 [0, 1, 0, 0, 1]。</p></li>
 <li><p>将此掩码应用于运行动量，并仅对非零值进行计算。</p></li>
 <li><p>将此掩码应用于参数，并仅对非零值应用更新。</p></li>
 </ol>
-<p>In actuality, we use sparse layout Tensors to optimize this approximation, which means the
-more gradients that are masked by not being materialized, the more performant the optimization.
-Since we rely on using sparse layout tensors, we infer that any materialized value in the
-sparse layout is non-zero and we do NOT actually verify that all values are not zero!
-It is important to not conflate a semantically sparse tensor (a tensor where many
-of its values are zeros) with a sparse layout tensor (a tensor where <code class="docutils literal notranslate"><span class="pre">.is_sparse</span></code>
-returns <code class="docutils literal notranslate"><span class="pre">True</span></code>). The SparseAdam approximation is intended for <cite>semantically</cite> sparse
-tensors and the sparse layout is only an implementation detail. A clearer implementation
-would be to use MaskedTensors, but those are experimental.</p>
+<p>实际上，我们使用稀疏布局张量来优化这一近似；未实体化而被掩码的梯度越多，优化性能越好。由于依赖稀疏布局张量，我们假定其中任何已实体化的值都非零，并不会实际验证所有值是否非零！不要将语义稀疏张量（许多值为零的张量）与稀疏布局张量混淆，后者会使 <code class="docutils literal notranslate"><span class="pre">.is_sparse</span></code> 返回 <code class="docutils literal notranslate"><span class="pre">True</span></code>。SparseAdam 近似针对 <cite>semantically</cite> 稀疏张量，稀疏布局只是实现细节。更清晰的实现方式是使用 MaskedTensors，但它们仍处于实验阶段。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>If you suspect your gradients are semantically sparse (but do not have sparse
-layout), this variant may not be the best for you. Ideally, you want to avoid
-materializing anything that is suspected to be sparse in the first place, since
-needing to convert all your grads from dense layout to sparse layout may outweigh
-the performance gain. Here, using Adam may be the best alternative, unless you
-can easily rig up your module to output sparse grads similar to
-<code class="docutils literal notranslate"><span class="pre">nn.Embedding(sparse=True)</span></code>. If you insist on converting your grads, you can do
-so by manually overriding your parameters’ <code class="docutils literal notranslate"><span class="pre">.grad</span></code> fields with their sparse
-equivalents before calling <code class="docutils literal notranslate"><span class="pre">.step()</span></code>.</p>
+<p>如果怀疑梯度在语义上是稀疏的（但没有稀疏布局），此变体可能不适合。理想情况下，应避免首先实体化疑似稀疏的内容，因为将所有梯度从稠密布局转换为稀疏布局的成本可能超过性能收益。此时，使用 Adam 可能是更好的选择，除非能让模块输出类似 <code class="docutils literal notranslate"><span class="pre">nn.Embedding(sparse=True)</span></code> 的稀疏梯度。如果坚持转换梯度，可手动替换参数的 <code class="docutils literal notranslate"><span class="pre">.grad</span></code> 字段，然后调用 <code class="docutils literal notranslate"><span class="pre">.step()</span></code>。</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>

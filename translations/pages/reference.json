@@ -443,7 +443,10 @@
     "p: Specifically, while you can think of our optimizer’s handling of complex tensors as the same as optimizing over their {0} and {1} pieces separately, the implementation details are not precisely that. Note that the {2} equivalent will convert a complex tensor to a real tensor with shape {3}, whereas splitting a complex tensor into two tensors is 2 tensors of size {4}. This distinction has no impact on pointwise optimizers (like AdamW) but will cause slight discrepancy in optimizers that do global reductions (like LBFGS). We currently do not have optimizers that do per-Tensor reductions and thus do not yet define this behavior. Open an issue if you have a use case that requires precisely defining this behavior. | p.real | p.imag | torch.view_as_real() | (..., 2) | (...)": "具体来说，虽然您可以认为我们的优化器对复数张量的处理与分别对其 {0} 和 {1} 部分进行优化相同，但实现细节并非完全如此。请注意，等价的 {2} 会将复数张量转换为形状为 {3} 的实数张量，而将一个复数张量拆分为两个张量则是 2 个尺寸为 {4} 的张量。这种区别对逐元素（pointwise）优化器（如 AdamW）没有影响，但会导致在进行全局规约（global reduction）的优化器（如 LBFGS）中出现轻微差异。我们目前没有执行逐张量规约的优化器，因此尚未定义此行为。如果您有需要精确定义此行为的用例，请提交议题。",
     "p: We do not fully support the following subsystems:": "我们尚未完全支持以下子系统",
     "p: Sparse Tensors": "稀疏张量",
-    "p: Distributed": "分布式"
+    "p: Distributed": "分布式",
+    "p: Spectral operations in the {0} support native complex tensors. | torch.fft module": "{0} 中的频谱运算支持原生复数张量。",
+    "p: Many linear algebra operations, like {0}, {1}, {2} etc., support complex numbers. If you’d like to request an operation we don’t currently support, please {3} if an issue has already been filed and if not, {4}. | torch.matmul() | torch.linalg.svd() | torch.linalg.solve() | search | file one": "许多线性代数运算（如 {0}、{1}、{2} 等）支持复数。如果希望请求尚不支持的运算，请先 {3} 查看是否已有 issue；如果没有，请 {4}。",
+    "p: PyTorch supports autograd for complex tensors. The gradient computed is the Conjugate Wirtinger derivative, the negative of which is precisely the direction of steepest descent used in Gradient Descent algorithm. Thus, all the existing optimizers can be implemented to work out of the box with complex parameters. For more details, check out the note {0}. | Autograd for Complex Numbers": "PyTorch 支持复数张量的 autograd。计算得到的梯度是共轭 Wirtinger 导数，其负方向是梯度下降使用的最陡下降方向。因此现有优化器都可用于复数参数。更多详情请参阅 {0}。"
   },
   "config_mod.html": {
     "p: Return a human-readable string with descriptions of the configuration of PyTorch.": "返回描述 PyTorch 配置的可读字符串。",
@@ -1833,7 +1836,10 @@
     "a: Randomness": "随机性",
     "a: Migrating from functorch to torch.func": "从 functorch 迁移到 torch.func",
     "a: function transforms": "函数变换",
-    "a: NN module utilities": "神经网络模块（NN module）工具"
+    "a: NN module utilities": "神经网络模块（NN module）工具",
+    "p: torch.func, previously known as “functorch”, is {0} composable function transforms for PyTorch. | JAX-like": "{0} 是 PyTorch 的可组合函数变换库，之前称为 functorch。",
+    "p: This library is currently in {0}. What this means is that the features generally work (unless otherwise documented) and we (the PyTorch team) are committed to bringing this library forward. However, the APIs may change under user feedback and we don’t have full coverage over PyTorch operations. | beta": "该库目前处于 {0} 阶段。除非另有说明，这些功能通常可以使用；但 API 可能变化，且尚未覆盖所有 PyTorch 操作。",
+    "p: Composing {0}, {1}, and {2} transforms allows us to express the above without designing a separate subsystem for each. This idea of composable function transforms comes from the {3}. | vmap() | grad() | vjp() | JAX framework": "组合 {0}、{1} 和 {2} 变换，可以表达上述功能，而无需为每种功能分别设计子系统；这种可组合变换的思想来自 {3}。"
   },
   "func.migrating.html": {
     "h1: Migrating from functorch to torch.func{0} | #": "从 functorch 迁移到 torch.func{0}",
@@ -1856,7 +1862,10 @@
     "p: Note that it is important for memory consumption that you should only carry around a single copy of your parameters. {0} does not copy the parameters. If in your model training you update the parameters of the model in-place, then the {1} that is your model has the single copy of the parameters and everything is OK. | model.named_parameters() | nn.Module": "请注意，从内存消耗的角度来看，只保留一份参数副本非常重要。{0} 不会复制参数。如果在模型训练中就地（in-place）更新模型参数，那么作为您模型的 {1} 只持有一份参数副本，一切正常。",
     "p: Please use {0} instead of {1} {2} returns two dictionaries, one of stacked parameters, and one of stacked buffers, that can then be used with {3} and {4} for ensembling. | torch.func.stack_module_state() | functorch.combine_state_for_ensemble | torch.func.stack_module_state() | torch.vmap() | torch.func.functional_call()": "请使用 {0} 代替 {1}。{2} 返回两个字典（一个是堆叠后的参数，另一个是堆叠后的缓存区），它们可以与 {3} 和 {4} 配合使用来进行模型集成（ensembling）。",
     "p: For example, here is an example of how to ensemble over a very simple model:": "例如，这里展示了如何在一个非常简单的模型上进行集成的示例",
-    "p: We are no longer supporting functorch.compile (also known as AOTAutograd) as a frontend for compilation in PyTorch; we have integrated AOTAutograd into PyTorch’s compilation story. If you are a user, please use {0} instead. | torch.compile()": "我们不再支持 functorch.compile（也称为 AOTAutograd）作为 PyTorch 编译的前端；我们已将 AOTAutograd 整合到 PyTorch 的编译方案中。如果您是用户，请改为使用 {0}。"
+    "p: We are no longer supporting functorch.compile (also known as AOTAutograd) as a frontend for compilation in PyTorch; we have integrated AOTAutograd into PyTorch’s compilation story. If you are a user, please use {0} instead. | torch.compile()": "我们不再支持 functorch.compile（也称为 AOTAutograd）作为 PyTorch 编译的前端；我们已将 AOTAutograd 整合到 PyTorch 的编译方案中。如果您是用户，请改为使用 {0}。",
+    "p: torch.func, previously known as “functorch”, is {0} composable function transforms for PyTorch. | JAX-like": "{0} 是 PyTorch 的可组合函数变换库，之前称为 functorch。",
+    "p: The following APIs are a drop-in replacement for the following {0}. They are fully backwards compatible. | functorch APIs": "以下 API 可直接替代以下 {0}，并且完全向后兼容。",
+    "p: If you’re in a hurry, you can use {0} that emulate the behavior of functorch.make_functional and functorch.make_functional_with_buffers. We recommend using {1} directly because it is a more explicit and flexible API. | helper functions in this gist | torch.func.functional_call()": "如果时间紧迫，可以使用 {0} 模拟相关行为；我们建议直接使用 {1}，因为它更明确、更灵活。"
   },
   "func.ux_limitations.html": {
     "h1: UX Limitations{0} | #": "UX 限制{0}",
@@ -5634,7 +5643,7 @@
     "h3: Sparse BSR Tensor{0} | #": "稀疏 BSR 张量{0}",
     "p: The sparse BSR (Block compressed Sparse Row) tensor format implements the BSR format for storage of two-dimensional tensors with an extension to supporting batches of sparse BSR tensors and values being blocks of multi-dimensional tensors.": "稀疏 BSR（Block compressed Sparse Row，块压缩稀疏行）张量格式实现了用于存储二维张量的 BSR 格式，并扩展为支持稀疏 BSR 张量批处理，其值是多维张量的块。",
     "p: A sparse BSR tensor consists of three tensors: {0}, {1} and {2}: | crow_indices | col_indices | values": "一个稀疏 BSR 张量由三个张量组成：{0}、{1} 和 {2}",
-    "p: The {0} tensor consists of compressed row indices. This is a (B + 1)-D tensor of shape {1}. The last element is the number of specified blocks, {2}. This tensor encodes the index in {3} and {4} depending on where the given column block starts. Each successive number in the tensor subtracted by the number before it denotes the number of blocks in a given row. | crow_indices | (*batchsize, nrowblocks + 1) | nse | values | col_indices": "{0} 张量由压缩的行索引组成。这是一个形状为 {1} 的 (B + 1) 维张量。最后一个元素是指定块的数量 {2}。该张量编码了 {3} 和 {4} 中的索引，具体取决于给定列块的起始位置。张量中每个连续的数减去它前面的数，即表示给定行中的块数量。",
+    "p: The {0} tensor consists of compressed row indices. This is a (B + 1)-D tensor of shape {1}. The last element is the number of specified blocks, {2}. This tensor encodes the index in {3} and {4} depending on where the given column block starts. Each successive number in the tensor subtracted by the number before it denotes the number of blocks in a given row. | crow_indices | (*batchsize, nrowblocks + 1) | nse | values | col_indices": "{0} 张量由压缩行索引组成，是大小为 {1} 的（B+1）维张量。最后一个元素是指定块的数量 {2}。该张量根据给定列块的起始位置，在 {3} 和 {4} 中编码索引。张量中每个连续元素减去前一个元素所得的值，表示对应行中的块数量。",
     "p: The {0} tensor contains the column block indices of each element. This is a (B + 1)-D tensor of shape {1}. | col_indices | (*batchsize, nse)": "{0} 张量包含每个元素的列块索引。这是一个形状为 {1} 的 (B + 1) 维张量。",
     "p: The {0} tensor contains the values of the sparse BSR tensor elements collected into two-dimensional blocks. This is a (1 + 2 + K)-D tensor of shape {1}. | values | (nse, nrowblocks, ncolblocks, *densesize)": "{0} 张量包含收集到二维块中的稀疏 BSR 张量元素的值。这是一个形状为 {1} 的 (1 + 2 + K) 维张量。",
     "h4: Construction of BSR tensors{0} | #": "构建 BSR 张量{0}",
@@ -7286,7 +7295,8 @@
     "p: This decorator may reduce the performance of your code. Generally, it’s enough to express your code as a series of functions that, themselves, support __torch_function__. If you find yourself in the rare situation where this is not the case, e.g. if you’re wrapping a low-level library and you also need it to work for Tensor-likes, then this function is available.": "此装饰器可能会降低代码的性能。通常，将代码表示为一系列其本身就支持 __torch_function__ 的函数就足够了。如果您发现自己处于极少数不属于这种情况的情况中（例如，如果您正在包装一个低级库，并且还需要它能够适用于类张量），则此函数可用。",
     "p: Skip one level of {0} dispatch and call the function. | __torch_function__": "跳过一级 {0} 分发并调用该函数。",
     "strong: Tensor subclasses": "Tensor 子类",
-    "p: Example with Tensor subclass. Only ops whose inputs include a {0} are intercepted; once {1} returns a plain {2}, subsequent ops (here {3}) are not logged. | LoggingTensor | redispatch_function | torch.Tensor | + 1": "使用 Tensor 子类的示例。仅截获其输入包含 {0} 的操作；一旦 {1} 返回普通的 {2}，后续的操作（此处为 {3}）将不会被记录。"
+    "p: Example with Tensor subclass. Only ops whose inputs include a {0} are intercepted; once {1} returns a plain {2}, subsequent ops (here {3}) are not logged. | LoggingTensor | redispatch_function | torch.Tensor | + 1": "使用 Tensor 子类的示例。仅截获其输入包含 {0} 的操作；一旦 {1} 返回普通的 {2}，后续的操作（此处为 {3}）将不会被记录。",
+    "p: This module exposes various helper functions for the {0} protocol. See {1} for more details on the {2} protocol. | __torch_function__ | Extending torch Python API | __torch_function__": "此模块提供用于 {0} 协议的辅助函数。有关更多详情，请参阅 {1}，其中介绍 {2} 协议。"
   },
   "torch_cuda_memory.html": {
     "p: To debug CUDA memory use, PyTorch provides a way to generate memory snapshots that record the state of allocated CUDA memory at any point in time, and optionally record the history of allocation events that led up to that snapshot.": "为了调试 CUDA 内存使用，PyTorch 提供了一种生成内存快照的方法，这些快照记录了任何时间点已分配的 CUDA 内存状态，并可选择性地记录导致该快照的分配事件的历史。",

@@ -5834,15 +5834,12 @@ document.write(`
   <section class="tex2jax_ignore mathjax_ignore" id="migrating-from-functorch-to-torch-func">
 <h1>从 functorch 迁移到 torch.func<a class="headerlink" href="#migrating-from-functorch-to-torch-func" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Jun 11, 2025 | 更新日期： Jun 11, 2025</p>
-<p>torch.func, previously known as “functorch”, is
-<a class="reference external" href="https://github.com/google/jax">JAX-like</a> composable function transforms for PyTorch.</p>
+<p><a class="reference external" href="https://github.com/google/jax">JAX-like</a> 是 PyTorch 的可组合函数变换库，之前称为 functorch。</p>
 <p>functorch 最初是 <a class="reference external" href="https://github.com/pytorch/functorch">pytorch/functorch</a> 仓库中的一个树外（out-of-tree）库。我们的目标一直是将 functorch 直接集成到 PyTorch 的主分支中，并将其作为 PyTorch 的核心库提供。</p>
 <p>作为集成到主分支的最后一步，我们决定将 functorch 从顶级包（<code class="docutils literal notranslate"><span class="pre">functorch</span></code>）迁移为 PyTorch 的一部分，以体现函数变换是如何直接整合进 PyTorch 核心的。自 PyTorch 2.0 起，我们已弃用 <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">functorch</span></code>，并要求用户迁移到我们未来将继续维护的新版 API。为了保持向后兼容性，在接下来的几个版本中仍将保留 <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">functorch</span></code>。</p>
 <section id="function-transforms">
 <h2>函数变换<a class="headerlink" href="#function-transforms" title="Link to this heading">#</a></h2>
-<p>The following APIs are a drop-in replacement for the following
-<a class="reference external" href="https://pytorch.org/functorch/1.13/functorch.html">functorch APIs</a>.
-They are fully backwards compatible.</p>
+<p>以下 API 可直接替代以下 <a class="reference external" href="https://pytorch.org/functorch/1.13/functorch.html">functorch APIs</a>，并且完全向后兼容。</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>functorch API</p></th>
@@ -5907,11 +5904,7 @@ They are fully backwards compatible.</p>
 <section id="functorch-make-functional">
 <h3>functorch.make_functional<a class="headerlink" href="#functorch-make-functional" title="Link to this heading">#</a></h3>
 <p><a class="reference internal" href="generated/torch.func.functional_call.html#torch.func.functional_call" title="torch.func.functional_call"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.func.functional_call()</span></code></a> 是对 <a class="reference external" href="https://pytorch.org/functorch/1.13/generated/functorch.make_functional.html#functorch.make_functional">functorch.make_functional</a> 和 <a class="reference external" href="https://pytorch.org/functorch/1.13/generated/functorch.make_functional_with_buffers.html#functorch.make_functional_with_buffers">functorch.make_functional_with_buffers</a> 的替代。但是，它并不是直接的等价替换。</p>
-<p>If you’re in a hurry, you can use
-<a class="reference external" href="https://gist.github.com/zou3519/7769506acc899d83ef1464e28f22e6cf">此 Gist 中的辅助函数</a>
-that emulate the behavior of functorch.make_functional and functorch.make_functional_with_buffers.
-We recommend using <a class="reference internal" href="generated/torch.func.functional_call.html#torch.func.functional_call" title="torch.func.functional_call"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.func.functional_call()</span></code></a> directly because it is a more explicit
-and flexible API.</p>
+<p>如果时间紧迫，可以使用 <a class="reference external" href="https://gist.github.com/zou3519/7769506acc899d83ef1464e28f22e6cf">此 Gist 中的辅助函数</a> 模拟相关行为；我们建议直接使用 <a class="reference internal" href="generated/torch.func.functional_call.html#torch.func.functional_call" title="torch.func.functional_call"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.func.functional_call()</span></code></a>，因为它更明确、更灵活。</p>
 <p>具体而言，functorch.make_functional 会返回一个函数式模块和参数。该函数式模块接受参数和模型输入作为参数。而 <a class="reference internal" href="generated/torch.func.functional_call.html#torch.func.functional_call" title="torch.func.functional_call"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.func.functional_call()</span></code></a> 则允许使用新参数、新缓存区（buffers）和输入来调用现有模块的前向传播。</p>
 <p>下面是使用 functorch 与使用 <a class="reference internal" href="func.api.html#module-torch.func" title="torch.func"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch.func</span></code></a> 计算模型参数梯度的示例</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># ---------------</span>
