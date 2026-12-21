@@ -104,6 +104,14 @@ FIXES={
  29:'如果指定 dtype，则在累加前将 x 转换为该数据类型。默认值为 None。',
  30:'返回实值张量，即使 A 是复数张量。',
  },
+ 'generated/torch.linalg.matrix_power.html': {
+  1:'计算方阵的整数 n 次幂。',
+  2:'支持 float、double、cfloat 和 cdouble 数据类型。也支持矩阵批次；如果 A 是矩阵批次，输出具有相同的批次维度。',
+  3:'如果 n = 0，则返回与 A 形状相同的单位矩阵。如果 n 为负数，则返回每个矩阵的逆矩阵（如果可逆）并提升到 abs(n) 次幂。',
+  5:'对于负指数，建议使用 torch.linalg.solve()。',
+  8:'torch.linalg.solve() 使用数值稳定的算法计算 A^{-1} @ B。',
+ 12:'如果 n < 0 且矩阵 A 或批量矩阵中的任一矩阵不可逆，则引发 RuntimeError。',
+ },
  'generated/torch.addmv.html': {
   1:'计算矩阵 mat 与向量 vec 的矩阵-向量乘积，并将向量 input 加到最终结果中。',
   2:'如果 mat 是形状为 (n × m) 的张量、vec 是大小为 m 的一维张量，则 input 必须可广播为大小为 n 的一维张量，out 也将是大小为 n 的一维张量。',
