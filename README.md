@@ -12,9 +12,11 @@ python -m http.server 8216 --bind 127.0.0.1 --directory site
 
 [官方 2.16](https://docs.pytorch.org/docs/2.16/index.html) 决定页面清单、正文和结构。每次构建都从它的 HTML 开始，只翻译自然语言。页内签名、示例、数学公式和行内代码原样保留。翻译状态、审查意见不写入正文。
 
-1. 优先采用 `translations/*.json` 中直接根据 2.16 编写的页面译文。这些页面不读取旧译文。数组对应原文段落或标题，`{0}`、`{1}` 等依次保留原有的行内元素，`null` 表示保留原文或采用通用标签。
-2. 通用术语及 `translations/phrases/` 的整句译文优先于旧参考。
-3. 其余页面只在 2.14 英文和 2.16 英文的段落模板完全相同、内联项匹配且旧译数字一致时参考旧中文。找不到对应项时保留原文待译，不按新旧页面段落序号互相覆盖。旧地址映射仅用于定位参考资料。
+1. 优先采用 `translations/*.json` 中直接根据当前官方版本编写的页面译文。数组对应原文段落或标题，`{0}`、`{1}` 等依次保留原有的行内元素，`null` 表示保留原文或采用通用标签。
+2. 通用术语及 `translations/phrases/` 的整句译文优先于任何旧版本参考。
+3. 版本之间只复用经过逐段匹配的自然语言译文；页面结构、API、代码、公式、数字和链接始终来自当前官方版本。
+
+从零开始翻译和跟进新版本的完整流程见 [`docs/TRANSLATION_BOOTSTRAP.md`](docs/TRANSLATION_BOOTSTRAP.md) 和 [`docs/VERSION_UPDATE_WORKFLOW.md`](docs/VERSION_UPDATE_WORKFLOW.md)。
 
 ## 重建
 
