@@ -2895,12 +2895,7 @@ document.write(`
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.bucketize">
 <span class="sig-prename descclassname"><span class="pre">torch.</span></span><span class="sig-name descname"><span class="pre">bucketize</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">boundaries</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out_int32</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">right</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">out</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><span class="pre">Tensor</span></a></span></span><a class="headerlink" href="#torch.bucketize" title="Link to this definition">#</a></dt>
-<dd><p>返回 <code class="xref py py-attr docutils literal notranslate"><span class="pre">input</span></code> belongs, where the
-boundaries of the buckets are set by <code class="xref py py-attr docutils literal notranslate"><span class="pre">boundaries</span></code>. Return a new tensor with the same size
-as <code class="xref py py-attr docutils literal notranslate"><span class="pre">input</span></code>. If <code class="xref py py-attr docutils literal notranslate"><span class="pre">right</span></code> is False (default), then the left boundary is open. Note that
-this behavior is opposite the behavior of
-<a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.digitize.html">numpy.digitize</a> 的行为相反。更正式地，返回的索引满足以下规则</p>
-<div class="pst-scrollable-table-container"><table class="table">
+<dd><p>返回 input 所属的分箱索引，分箱边界由 boundaries 给出。返回张量与 input 形状相同。当 right=False（默认）时，左边界开区间；该行为与 numpy.digitize 相反。</p><div class="pst-scrollable-table-container"><table class="table">
 <colgroup>
 <col style="width: 15.0%">
 <col style="width: 85.0%">
@@ -2915,7 +2910,7 @@ this behavior is opposite the behavior of
 <td><p><code class="docutils literal notranslate"><span class="pre">boundaries[i-1]</span> <span class="pre">&lt;</span> <span class="pre">input[m][n]...[l][x]</span> <span class="pre">&lt;=</span> <span class="pre">boundaries[i]</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>True</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">boundaries[i-1]</span> <span class="pre">&lt;=</span> <span class="pre">input[m][n]...[l][x]</span> <span class="pre">&lt;</span> <span class="pre">boundaries[i]</span></code></p></td>
+<td><p>决定 boundaries 的比较方式，详见上表。</p></td>
 </tr>
 </tbody>
 </table>
@@ -2923,7 +2918,7 @@ this behavior is opposite the behavior of
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>input</strong> (<a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em> 或 </em><em>Scalar</em>) – N维张量或包含检索值的标量（Scalar）。</p></li>
+<li><p>如果提供 out，其大小必须与 input 相同。</p></li>
 <li><p><strong>boundaries</strong> (<a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>) – 一维张量，必须包含严格递增的序列，否则返回值未定义。</p></li>
 </ul>
 </dd>

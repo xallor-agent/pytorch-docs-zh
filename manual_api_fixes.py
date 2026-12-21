@@ -142,6 +142,26 @@ FIXES={
  11:'要使用的 cuSOLVER 方法名称，仅对 CUDA 输入有效。可选值为 None、gesvd、gesvdj 和 gesvda。详情请参阅官方说明；None 以外的值需要 cuSOLVER/hipSOLVER 后端。',
  13:'返回实值张量，即使 A 是复数张量。',
  },
+ 'generated/torch.atleast_2d.html': {
+  1:'输入为零维张量时返回其二维视图；具有两个或更多维度的输入张量按原样返回。',
+  2:'要转换为至少二维的张量或张量序列。',
+ },
+ 'generated/torch.bartlett_window.html': {
+  1:'window_length 是控制返回窗口大小的正整数。periodic 标志决定是否从对称窗口中去掉最后一个重复值，使其可作为 torch.stft() 等函数的周期窗口使用。因此，当 periodic=True 时，公式中的 N 实际为 window_length + 1。',
+ },
+ 'generated/torch.bincount.html': {
+  1:'分箱数量为 max(input) + 1（除非 input 为空，此时结果大小为 0）。如果指定 minlength，分箱数量至少为 minlength；当 input 为空时，返回大小为 minlength、元素全为 0 的张量。若 n 是位置 i 处的值，则 weights 已指定时 out[n] += weights[i]，否则 out[n] += 1。',
+  4:'如果 input 非空，返回大小为 max(input) + 1 的张量；否则返回大小为 0 的张量。',
+ },
+ 'generated/torch.bucketize.html': {
+  1:'返回 input 所属的分箱索引，分箱边界由 boundaries 给出。返回张量与 input 形状相同。当 right=False（默认）时，左边界开区间；该行为与 numpy.digitize 相反。',
+  7:'决定 boundaries 的比较方式，详见上表。',
+  8:'如果提供 out，其大小必须与 input 相同。',
+ },
+ 'generated/torch.eye.html': {
+  6:'返回张量的期望数据类型。默认值：如果为 None，则使用全局默认数据类型（参见 torch.set_default_dtype()）。',
+  8:'返回张量的目标设备。默认值：如果为 None，则使用默认张量类型的当前设备（参见 torch.set_default_device()）。对于 CPU 张量类型，device 为 CPU；对于 CUDA 张量类型，device 为 CUDA 设备。',
+ },
  'generated/torch.Tensor.index_add_.html': {
   1:'按照 index 给出的顺序，将 alpha * source 累加到 self 的对应位置。例如，当 dim == 0、index[i] == j 且 alpha=-1 时，source 的第 i 行会从 self 的第 j 行中减去。',
   2:'source 的第 dim 维大小必须与 index 的长度相同（index 必须是一维向量），其余维度必须与 self 匹配，否则会引发错误。',
