@@ -320,7 +320,8 @@
     "h1: Disabling and Suppressing Errors{0} | #": "禁用和抑制错误{0}",
     "p: For some model architectures, there are portions of the model which are particularly difficult to compile - either there are many graph breaks, or there are crashes. You may want to explicitly disable these portions of the model which are problematic so that you can apply {0} to the parts that work. You can do this by using the {1} decorator. When {2} attempts to call a disabled function, it breaks the graph and skips tracing the disabled function, resuming tracing after the call. By default, all recursive calls made from a disabled function are also disabled. Use the {3} option to allow compilation for recursive calls. | torch.compile | @torch.compiler.disable | torch.compile | recursive=False": "对于某些模型架构，模型中有些部分特别难以编译——要么是有大量的图中断（graph break），要么是有崩溃。您可能希望显式禁用模型中这些有问题的部分，以便您可以将 {0} 应用于可以正常工作的其余部分。您可以通过使用 {1} 装饰器来实现这一点。当 {2} 尝试调用被禁用的函数时，它会中断图的构建并跳过对该禁用函数的跟踪，并在调用结束后恢复跟踪。默认情况下，从禁用函数发出的所有递归调用也会被禁用。使用 {3} 选项可以允许对递归调用进行编译。",
     "p: For example, one can use {0} to disable {1} on sparse architecture in recommendation models, as the sparse arch is difficult to compile. Preprocessing and logging functions are other examples of functions that typically cause a lot of graph breaks and do not get value from being compiled. | torch.compiler.disable | torch.compile": "例如，您可以使用 {0} 来禁用推荐模型中稀疏架构上的 {1}，因为稀疏架构很难编译。预处理和日志记录函数也是典型的会导致大量图中断且无法从编译中获益的函数。",
-    "strong: This is not best practice": "这不是最佳实践"
+    "strong: This is not best practice": "这不是最佳实践",
+    "p: If you are experiencing compiler crashes and you want to continue regardless, you can set {0}. When the compiler crashes, we will just skip tracing the function and try again later. {1} - it is better to eventually manually add {2} annotations as necessary. | torch._dynamo.config.suppress_errors = True | This is not best practice | disable": "如果编译器崩溃但您仍希望继续运行，可以设置 {0}。编译器崩溃时，我们会跳过对该函数的跟踪，稍后再试。{1}——更好的做法是最终根据需要手动添加 {2} 注解。"
   },
   "user_guide/torch_compiler/compile/programming_model.custom_ops.html": {
     "strong: Summary:": "摘要",
@@ -329,7 +330,8 @@
     "p: Your code calls some C/C++/CUDA code. Dynamo is a Python bytecode interpreter and generally does not know how to handle calls to C/C++/CUDA functions that are bound to Python.": "您的代码调用了某些 C/C++/CUDA 代码。Dynamo 是一个 Python 字节码解释器，通常不知道如何处理对绑定到 Python 的 C/C++/CUDA 函数的调用。",
     "p: Dynamo and non-strict tracing have trouble tracing through a function and you want it to be ignored by {0}. | torch.compile": "Dynamo 和非严格跟踪（non-strict tracing）在跟踪某个函数时遇到问题，而您希望它被 {0} 忽略。",
     "a: the Python custom ops tutorial": "Python 自定义运算符教程",
-    "p: For more advanced use cases, you may wish to use our C++ Custom Operator API; please see {0} for more information. | here": "对于更高级的使用场景，您可能希望使用我们的 C++ 自定义运算符 API；请参见{0}了解更多信息。"
+    "p: For more advanced use cases, you may wish to use our C++ Custom Operator API; please see {0} for more information. | here": "对于更高级的使用场景，您可能希望使用我们的 C++ 自定义运算符 API；请参见{0}了解更多信息。",
+    "p: Please see {0}for more details on how to wrap a Python function into a {1}-understood custom operator. | the Python custom ops tutorial | torch.compile": "有关如何将 Python 函数包装为 {0} 可识别的 {1} 自定义运算符的更多详情，请参阅该教程。"
   },
   "user_guide/torch_compiler/compile/programming_model.dynamo_core_concepts.html": {
     "h1: Dynamo Core Concepts{0} | #": "Dynamo 核心概念{0}",
@@ -380,7 +382,8 @@
     "p: The function must be defined outside the {0}’d region. | torch.compile": "该函数必须定义在 {0} 区域之外。",
     "p: Any non-input values read by the function will be treated as a constant (e.g., a global tensor), and will not be guarded on.": "该函数读取的任何非输入值都将被视为常量（例如，全局张量），并且不会对其进行保护（guard）。",
     "span: non-strict tracing": "非严格跟踪",
-    "p: Note that one can use it inside a {0}’d region as well: | torch.compile": "请注意，您也可以在 {0} 区域内部使用它"
+    "p: Note that one can use it inside a {0}’d region as well: | torch.compile": "请注意，您也可以在 {0} 区域内部使用它",
+    "p: When tracing through a call to a {0}’d function, {1} switches to {2}, and the FX graph will eventually contain all the relevant tensor operations which happened inside that function. | torch._dynamo.nonstrict_trace | torch.compile | non-strict tracing": "当跟踪调用 {0} 函数时，{1} 会切换到 {2}，最终 FX 图将包含该函数内部发生的所有相关张量操作。"
   },
   "user_guide/torch_compiler/compile/programming_model.error_on_graph_break.html": {
     "h1: Toggling {0}{1} | error_on_graph_break | #": "切换 {0}{1}",
@@ -432,7 +435,8 @@
     "a: Graph Break in a Try Block": "Try 块中的图中断",
     "a: Hitting a Recompilation Limit": "达到重新编译限制",
     "a: Compiler Errors": "编译器错误",
-    "a: Dealing with Skipped Functions": "处理跳过的函数"
+    "a: Dealing with Skipped Functions": "处理跳过的函数",
+    "p: {0}. Normally, it is the highest-level function that doesn’t result in excessive graph breaks. Functions that do a lot of preprocessing or I/O operations are examples of functions that result in many graph breaks and do not significantly benefit from {1}. a. You can isolate issues by first compiling individual functions/modules before compiling entire models. | Determine the ideal location to place torch.compile | torch.compile": "{0}。通常，应将 {1} 放在不会造成过多图中断的最高层函数上。大量预处理或 I/O 操作的函数会产生许多图中断，无法从编译中显著受益。您可以先编译单个函数或模块，再编译整个模型，以便隔离问题。"
   },
   "user_guide/torch_compiler/compile/programming_model.fullgraph_true.html": {
     "h1: Use {0} to Identify and Eliminate Graph Breaks{1} | fullgraph=True | #": "使用 {0} 识别并消除图中断{1}",
@@ -596,7 +600,8 @@
     "p: Compiling the PyTorch ops tracked so far and running the compiled graph": "编译目前为止追踪到的 PyTorch 操作，并运行编译后的图",
     "p: Calling the second-level function, which gets automatically compiled as a top-level function": "调用二级函数，该函数会被自动编译为顶级函数",
     "p: Resuming tracing after the second-level function call": "在二级函数调用后恢复跟踪",
-    "p: Note that the runtime of handling this graph break is {0}, where {1} is the nesting depth, and {2} is the number of instructions from the top-level function to the graph break. We end up tracing {3} frames, and we trace the same graph break {4} times. | \\mathcal O(NK) | N | K | \\mathcal O(N^2) | \\mathcal O(N)": "请注意，处理此图中断的运行时间为 {0}，其中 {1} 是嵌套深度，而 {2} 是从顶级函数到该图中断的指令数。我们最终会跟踪 {3} 个帧，并对同一个图中断跟踪 {4} 次。"
+    "p: Note that the runtime of handling this graph break is {0}, where {1} is the nesting depth, and {2} is the number of instructions from the top-level function to the graph break. We end up tracing {3} frames, and we trace the same graph break {4} times. | \\mathcal O(NK) | N | K | \\mathcal O(N^2) | \\mathcal O(N)": "请注意，处理此图中断的运行时间为 {0}，其中 {1} 是嵌套深度，而 {2} 是从顶级函数到该图中断的指令数。我们最终会跟踪 {3} 个帧，并对同一个图中断跟踪 {4} 次。",
+    "p: Recall that when {0} is applied to a function, any nested function calls are also traced. A {1} refers to any graph break that happens in a nested function call. | torch.compile | nested graph break": "请记住，将 {0} 应用于函数时，嵌套函数调用也会被跟踪。{1} 指发生在嵌套函数调用中的图中断。"
   },
   "user_guide/torch_compiler/compile/programming_model.non_strict_tracing_model.html": {
     "h1: Non-strict Tracing Programming Model{0} | #": "非严格追踪编程模型{0}",
@@ -722,7 +727,8 @@
     "p: If you know that the number of recompilations has a reasonable constant upper bound, you can raise the cache size limit. If the cost of recompilation outweighs the benefit of compilation, then you can consider lowering the cache size limit.": "如果您知道重新编译的次数有一个合理的常数上限，您可以提高缓存大小限制。如果重新编译的成本超过了编译带来的收益，那么您可以考虑降低缓存大小限制。",
     "span: Reducing Compile Time": "缩短编译时间",
     "h2: Graph Breaking to Reduce Recompilation Costs{0} | #": "通过图中断（Graph Breaking）降低重新编译成本{0}",
-    "p: If a large graph is recompiling and causing high compile time, you can intentionally introduce a graph break in order to reduce recompilation costs, at the expense of introducing a performance hit.": "如果一个大型图正在进行重新编译并导致编译时间过长，您可以特意引入图中断（graph break）来降低重新编译成本，代价是会带来性能上的损失。"
+    "p: If a large graph is recompiling and causing high compile time, you can intentionally introduce a graph break in order to reduce recompilation costs, at the expense of introducing a performance hit.": "如果一个大型图正在进行重新编译并导致编译时间过长，您可以特意引入图中断（graph break）来降低重新编译成本，代价是会带来性能上的损失。",
+    "p: For more information on dynamic shapes, including dealing with errors/recompilations due to dynamic shapes, see {0}. | the dynamic shapes manual": "有关动态形状的更多信息（包括处理动态形状导致的错误或重新编译），请参阅 {0}。"
   },
   "user_guide/torch_compiler/compile/programming_model.reducing_compile_time.html": {
     "h1: Reducing Compile Time{0} | #": "减少编译时间{0}",
@@ -851,7 +857,8 @@
     "p: or some sub-{0}s. | nn.Module": "或者某些子 {0}。",
     "p: {0} specifically doesn’t handle distributed wrapper modules like DDP or FSDP very well, so consider applying {1} to the inner module passed to the wrapper. | torch.compile | torch.compile": "{0} 特别不适合处理像 DDP 或 FSDP 这样的分布式包装器模块，因此请考虑将 {1} 应用于传递给包装器的内部模块。",
     "h2: {0} vs {1}{2} | compile(model) | model.compile() | #": "{0} 与 {1}{2}",
-    "span: Reducing Compile Time": "减少编译时间"
+    "span: Reducing Compile Time": "减少编译时间",
+    "p: Due to nuances to how {0} interacts with {1} instances, we advise using the {2} method of {3} instances if you wish to compile them as top-level functions. Nested module calls will be traced correctly - there is no need to call {4} in that case. | torch.compile | nn.Module | .compile() | nn.Module | .compile()": "由于 {0} 与 {1} 实例交互时存在一些细节，如果希望将模块作为顶层函数编译，我们建议使用 {2} 方法处理 {3} 实例。嵌套模块调用会被正确跟踪，此时无需调用 {4}。"
   },
   "user_guide/torch_compiler/core_concepts.html": {
     "h1: Core Concepts{0} | #": "核心概念{0}",
@@ -1792,7 +1799,8 @@
     "p: Let’s take a look at one more example with control flow:": "让我们再来看一个带有控制流的示例",
     "p: Running this example produces the following output:": "运行该示例将产生以下输出",
     "h3: Composable Backends{0} | #": "可组合后端{0}",
-    "p: TorchDynamo includes many backends, which can be listed with {0}. You can combine these backends together with the following code: | torch._dynamo.list_backends()": "TorchDynamo 包含许多后端，可以使用 {0} 列出。您可以使用以下代码将这些后端组合在一起"
+    "p: TorchDynamo includes many backends, which can be listed with {0}. You can combine these backends together with the following code: | torch._dynamo.list_backends()": "TorchDynamo 包含许多后端，可以使用 {0} 列出。您可以使用以下代码将这些后端组合在一起",
+    "p: In order for TorchDynamo to call your backend, pass your backend function as the {0} kwarg in {1}. For example, | backend | torch.compile": "要让 TorchDynamo 调用您的后端，请将后端函数作为 {0} 关键字参数传入 {1}。例如："
   },
   "user_guide/torch_compiler/torch.compiler_dynamic_shapes.html": {
     "h1: Dynamic Shapes{0} | #": "动态形状{0}",
