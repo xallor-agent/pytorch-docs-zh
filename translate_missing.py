@@ -148,13 +148,13 @@ def main():
     TM_PATH.write_text(json.dumps(TM,ensure_ascii=False),encoding='utf8')
     manifest=ROOT/'site'/'BUILD-MANIFEST.txt'
     if manifest.exists():
-        rows=manifest.read_text(encoding='utf8').split('\\n')
+        rows=manifest.read_text(encoding='utf8').splitlines()
         for i,line in enumerate(rows):
             if '\t' not in line: continue
             page,status=line.split('\t',1)
             target=SITE/page
             if target.exists() and '重新翻译' in target.read_text(encoding='utf8',errors='ignore'):
                 rows[i]=page+'\tofficial-2.16-machine-review-queue'
-        manifest.write_text('\\n'.join(rows),encoding='utf8')
+        manifest.write_text('\n'.join(rows)+'\n',encoding='utf8')
     print('done',len(todo))
 if __name__=='__main__': main()
