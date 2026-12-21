@@ -152,7 +152,9 @@ def machine_review(page: str, en: bytes, zh: bytes, en_path: str, zh_path: str) 
         "missing_inline": missing_counter(collections.Counter(en_codes), collections.Counter(zh_codes)),
         "missing_blocks": missing_counter(collections.Counter(en_pre), collections.Counter(zh_pre)),
     }
-    checks["signatures"] = {"status": "pass" if not missing_api else "warn", "source": en_api, "missing_in_target": missing_api[:100]}
+    en_sig_ids = {x.get("id") for x in en_article.find_all("dt", class_=lambda v: v and "sig" in v) if x.get("id")}
+    zh_sig_ids = {x.get("id") for x in zh_article.find_all("dt", class_=lambda v: v and "sig" in v) if x.get("id")}
+    checks["signatures"] = {"status": "pass" if not (en_sig_ids - zh_sig_ids) else "warn", "source": en_api, "missing_in_target": missing_api[:100], "missing_signature_ids": sorted(en_sig_ids - zh_sig_ids)}
     math_missing = missing_counter(collections.Counter(en_math), collections.Counter(zh_math))
     # The official 2.16 DOM supplies the formula nodes. MathML/LaTeX text can
     # serialize differently after localization, so node-count parity is the
