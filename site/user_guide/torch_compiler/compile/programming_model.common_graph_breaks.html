@@ -2363,7 +2363,7 @@ document.write(`
 <p>下面是一些常见的图中断以及一些解决方法。</p>
 <section id="incorrect-code">
 <h2>错误的代码<a class="headerlink" href="#incorrect-code" title="Link to this heading">#</a></h2>
-<p>Your code might contain errors (meaning it doesn’t execute even without <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>). In the example below, there’s a typo in the <code class="docutils literal notranslate"><span class="pre">torch.sin</span></code> call due to an extra argument. <strong>请始终禁用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 来检查代码是否能正常运行。</strong></p>
+<p>您的代码可能包含错误（即使不使用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 也无法执行）。下面的示例中，<code class="docutils literal notranslate"><span class="pre">torch.sin</span></code> 调用因多余参数而存在拼写错误。<strong>请始终禁用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 来检查代码是否能正常运行。</strong></p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>@torch.compile
@@ -2397,7 +2397,7 @@ except Exception as e:
 </div>
 </div>
 </div>
-<p>有关使用 <code class="docutils literal notranslate"><span class="pre">set_stance</span></code> 进行调试的更多示例，请参阅 https://docs.pytorch.ac.cn/tutorials/recipes/torch_compiler_set_stance_tutorial.html#crashing-sooner。</p>
+<p>有关使用 <code class="docutils literal notranslate"><span class="pre">set_stance</span></code> 进行调试的更多示例，请参阅 https://docs.pytorch.org/tutorials/recipes/torch_compiler_set_stance_tutorial.html#crashing-sooner。</p>
 </section>
 <section id="data-dependent-operations">
 <h2>依赖数据的操作<a class="headerlink" href="#data-dependent-operations" title="Link to this heading">#</a></h2>
@@ -2454,7 +2454,7 @@ print(fn(torch.ones(3, 3)))
 </div>
 </div>
 <ul class="simple">
-<li><p>Use higher-order ops like <a class="reference internal" href="../../../higher_order_ops/cond.html#cond"><span class="std std-ref">控制流 - Cond</span></a> in place of data-dependent control flow</p></li>
+<li><p>使用高阶算子（如 <a class="reference internal" href="../../../higher_order_ops/cond.html#cond"><span class="std std-ref">控制流 - Cond</span></a>）替代依赖数据的控制流</p></li>
 </ul>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -2496,9 +2496,7 @@ print(fn(torch.ones(3, 3)))
 <h2>打印和日志记录<a class="headerlink" href="#printing-and-logging" title="Link to this heading">#</a></h2>
 <p>打印、记录日志或发出警告都会导致图中断。您可以尝试通过使用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.reorderable_logging_functions</span></code> 来解决此问题。此配置用于重新对日志记录函数进行排序，以便在追踪函数结束时调用它们，从而避免图中断。然而，如果发生了就地修改（mutation）等情况，记录的内容可能会有所不同。</p>
 <p>注意：<code class="docutils literal notranslate"><span class="pre">reorderable_logging_functions</span></code> 有一些限制，这些函数必须返回 <code class="docutils literal notranslate"><span class="pre">None</span></code>，且其参数必须限制在张量、常量或格式化字符串。</p>
-<p>If you do not need to run the printing or logging function, then consider using
-<code class="docutils literal notranslate"><span class="pre">torch.compiler.is_compiling()</span></code> or <code class="docutils literal notranslate"><span class="pre">torch._dyanmo.config.ignore_logging_functions</span></code> to skip the function
-entirely. See <a class="reference internal" href="programming_model.fullgraph_true.html#programming-model-fullgraph-true-skipping-functions"><span class="std std-ref">此页面</span></a>.</p>
+<p>如果不需要运行打印或日志函数，可以使用 <code class="docutils literal notranslate"><span class="pre">torch.compiler.is_compiling()</span></code> 或 <code class="docutils literal notranslate"><span class="pre">torch._dyanmo.config.ignore_logging_functions</span></code> 完全跳过该函数。请参阅 <a class="reference internal" href="programming_model.fullgraph_true.html#programming-model-fullgraph-true-skipping-functions"><span class="std std-ref">此页面</span></a>。</p>
 </section>
 </section>
 

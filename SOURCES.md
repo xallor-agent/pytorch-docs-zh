@@ -1,5 +1,5 @@
 # 来源与许可
 
 - 页面结构、API、示例和公式：PyTorch 2.16 官方文档，<https://docs.pytorch.org/docs/2.16/>。
-- 中文译文复用：PyTorch 中文社区 2.14 文档，<https://docs.pytorch.ac.cn/docs/2.14/>。
+- 本地中文正文：本仓库 `translations/` 中的 2.16 译稿。构建只读取这些仓库内译稿，不访问其他版本或外部中文站。
 - 本仓库只包含文档构建脚本、审查记录和生成的静态页面，不包含 PyTorch 源代码。使用或再发布前请遵守 PyTorch 项目的许可和上述文档站点的条款。

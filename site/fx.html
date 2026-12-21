@@ -5827,10 +5827,7 @@ document.write(`
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Dec 15, 2020 | 更新日期： May 08, 2026</p>
 <section id="module-torch.fx">
 <span id="overview"></span><h2>概述<a class="headerlink" href="#module-torch.fx" title="Link to this heading">#</a></h2>
-<p>FX is a toolkit for developers to use to transform <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>
-instances. FX consists of three main components: a <strong>符号追踪器（symbolic tracer）</strong>
-an <strong>intermediate representation</strong>, and <strong>Python code generation</strong>. A
-demonstration of these components in action:</p>
+<p>FX 是一个供开发者对 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 实例进行变换的工具包。FX 主要由三部分组成：<strong>符号追踪器（symbolic tracer）</strong><strong>中间表示</strong>和<strong>Python 代码生成</strong>。下面演示这些组件如何协同工作：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 
@@ -5876,23 +5873,9 @@ demonstration of these components in action:</p>
 <span class="sd">"""</span>
 </pre></div>
 </div>
-<p>The <strong>符号追踪器</strong> performs “symbolic execution” of the Python
-code. It feeds fake values, called Proxies, through the code. Operations
-on these Proxies are recorded. More information about symbolic tracing
-can be found in the <a class="reference internal" href="#torch.fx.symbolic_trace" title="torch.fx.symbolic_trace"><code class="xref py py-func docutils literal notranslate"><span class="pre">symbolic_trace()</span></code></a> and <a class="reference internal" href="#torch.fx.Tracer" title="torch.fx.Tracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tracer</span></code></a>
-documentation.</p>
-<p>The <strong>intermediate representation</strong> is the container for the operations
-that were recorded during symbolic tracing. It consists of a list of
-Nodes that represent function inputs, callsites (to functions, methods,
-or <a class="reference internal" href="generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a> instances), and return values. More information
-about the IR can be found in the documentation for <a class="reference internal" href="#torch.fx.Graph" title="torch.fx.Graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">Graph</span></code></a>. The
-IR is the format on which transformations are applied.</p>
-<p><strong>Python code generation</strong> is what makes FX a Python-to-Python (or
-Module-to-Module) transformation toolkit. For each Graph IR, we can
-create valid Python code matching the Graph’s semantics. This
-functionality is wrapped up in <a class="reference internal" href="#torch.fx.GraphModule" title="torch.fx.GraphModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">GraphModule</span></code></a>, which is a
-<a class="reference internal" href="generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a> instance that holds a <a class="reference internal" href="#torch.fx.Graph" title="torch.fx.Graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">Graph</span></code></a> as well as a
-<code class="docutils literal notranslate"><span class="pre">forward</span></code> method generated from the Graph.</p>
+<p><strong>符号追踪器</strong>对 Python 代码进行“符号执行”。它将称为 Proxy 的虚拟值传入代码，并记录对这些 Proxy 的操作。有关符号追踪的更多信息，请参阅 <a class="reference internal" href="#torch.fx.symbolic_trace" title="torch.fx.symbolic_trace"><code class="xref py py-func docutils literal notranslate"><span class="pre">symbolic_trace()</span></code></a> 和 <a class="reference internal" href="#torch.fx.Tracer" title="torch.fx.Tracer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tracer</span></code></a> 的文档。</p>
+<p><strong>中间表示</strong>用于存放符号追踪期间记录的操作。它由一个节点列表组成，其中的节点表示函数输入、调用点（对函数、方法或 <a class="reference internal" href="generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a> 实例的调用）以及返回值。有关中间表示（IR）的更多信息，请参阅 <a class="reference internal" href="#torch.fx.Graph" title="torch.fx.Graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">Graph</span></code></a> 的文档。变换直接作用于 IR。</p>
+<p><strong>Python 代码生成</strong>让 FX 成为一个能将 Python 转换为 Python（或将 Module 转换为 Module）的工具包。对于每个 Graph IR，我们都能生成与该图语义一致的有效 Python 代码。这项功能封装在 <a class="reference internal" href="#torch.fx.GraphModule" title="torch.fx.GraphModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">GraphModule</span></code></a> 中。它是一个 <a class="reference internal" href="generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a> 实例，包含一个 <a class="reference internal" href="#torch.fx.Graph" title="torch.fx.Graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">Graph</span></code></a> 以及由该图生成的 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 方法。</p>
 <p>综合起来，由这些组件构成的流水线（符号追踪 -&gt; 中间表示 -&gt; 变换 -&gt; Python 代码生成）构成了 FX 的 Python 到 Python 变换流水线。此外，这些组件也可以单独使用。例如，可以仅使用符号追踪来捕获某种形式的代码以用于分析（而非变换）目的。代码生成可以用于以编程方式生成模型，例如从配置文件生成。FX 的用途非常广泛！</p>
 <p>在 <a class="reference external" href="https://github.com/pytorch/examples/tree/master/fx">examples</a> 仓库中可以找到几个变换的示例。</p>
 </section>
@@ -5940,11 +5923,8 @@ functionality is wrapped up in <a class="reference internal" href="#torch.fx.Gra
 </pre></div>
 </div>
 </div>
-<p>Note that you MUST call <a class="reference internal" href="#torch.fx.GraphModule.recompile" title="torch.fx.GraphModule.recompile"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GraphModule.recompile()</span></code></a> to bring the generated
-<code class="docutils literal notranslate"><span class="pre">forward()</span></code> method on the <code class="docutils literal notranslate"><span class="pre">GraphModule</span></code> in sync with the modified <a class="reference internal" href="#torch.fx.Graph" title="torch.fx.Graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">Graph</span></code></a>.</p>
-<p>Given that you’ve passed in a <a class="reference internal" href="generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a> that has been traced into a
-<a class="reference internal" href="#torch.fx.Graph" title="torch.fx.Graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">Graph</span></code></a>, there are now two primary approaches you can take to building a new
-<a class="reference internal" href="#torch.fx.Graph" title="torch.fx.Graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">Graph</span></code></a>.</p>
+<p>注意，必须调用 <a class="reference internal" href="#torch.fx.GraphModule.recompile" title="torch.fx.GraphModule.recompile"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GraphModule.recompile()</span></code></a>，才能让自动生成的 <code class="docutils literal notranslate"><span class="pre">forward()</span></code> 方法（位于 <code class="docutils literal notranslate"><span class="pre">GraphModule</span></code> 上）与修改后的 <a class="reference internal" href="#torch.fx.Graph" title="torch.fx.Graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">Graph</span></code></a> 保持同步。</p>
+<p>假设传入的 <a class="reference internal" href="generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a> 已通过追踪转换为 <a class="reference internal" href="#torch.fx.Graph" title="torch.fx.Graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">Graph</span></code></a>，现在主要有两种方式可以构建新的 <a class="reference internal" href="#torch.fx.Graph" title="torch.fx.Graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">Graph</span></code></a>。</p>
 <section id="a-quick-primer-on-graphs">
 <h3>Graph（图）速成指南<a class="headerlink" href="#a-quick-primer-on-graphs" title="Link to this heading">#</a></h3>
 <p>在 <a class="reference internal" href="#torch.fx.Graph" title="torch.fx.Graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">Graph</span></code></a> 文档中可以找到关于图语义的完整论述，但在本节中，我们将介绍基础知识。一个 <a class="reference internal" href="#torch.fx.Graph" title="torch.fx.Graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">Graph</span></code></a> 是表示 <a class="reference internal" href="#torch.fx.GraphModule" title="torch.fx.GraphModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">GraphModule</span></code></a> 上的一个方法的数据结构。它所需的信息包括：</p>
@@ -6093,8 +6073,7 @@ functionality is wrapped up in <a class="reference internal" href="#torch.fx.Gra
     <span class="n">node</span><span class="o">.</span><span class="n">replace_all_uses_with</span><span class="p">(</span><span class="n">new_node</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>For simple transformations that only consist of substitutions, you can also
-make use of the <a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/torch/fx/subgraph_rewriter.py">子图重写器（subgraph rewriter）</a></p>
+<p>对于只涉及替换的简单变换，也可以使用<a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/torch/fx/subgraph_rewriter.py">子图重写器（subgraph rewriter）</a></p>
 </section>
 <section id="subgraph-rewriting-with-replace-pattern">
 <h4>使用 replace_pattern() 进行子图重写<a class="headerlink" href="#subgraph-rewriting-with-replace-pattern" title="Link to this heading">#</a></h4>
@@ -6163,12 +6142,7 @@ make use of the <a class="reference external" href="https://github.com/pytorch/p
 </section>
 <section id="the-interpreter-pattern">
 <h3>解释器模式（Interpreter Pattern）<a class="headerlink" href="#the-interpreter-pattern" title="Link to this heading">#</a></h3>
-<p>A useful code organizational pattern in FX is to loop over all the <a class="reference internal" href="#torch.fx.Node" title="torch.fx.Node"><code class="xref py py-class docutils literal notranslate"><span class="pre">Node</span></code></a>\s
-in a <a class="reference internal" href="#torch.fx.Graph" title="torch.fx.Graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">Graph</span></code></a> and execute them. This can be used for several things including
-runtime analysis of values flowing through the graph or transformation of the code
-via retracing with <a class="reference internal" href="#torch.fx.Proxy" title="torch.fx.Proxy"><code class="xref py py-class docutils literal notranslate"><span class="pre">Proxy</span></code></a>\s. For example, suppose we want to run a
-<a class="reference internal" href="#torch.fx.GraphModule" title="torch.fx.GraphModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">GraphModule</span></code></a> and record the <a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a> shape and dtype
-properties on the nodes as we see them at runtime. That might look like:</p>
+<p>在 FX 中，一种实用的代码组织方式是逐个执行所有 <a class="reference internal" href="#torch.fx.Node" title="torch.fx.Node"><code class="xref py py-class docutils literal notranslate"><span class="pre">Node</span></code></a>（它们位于同一个 <a class="reference internal" href="#torch.fx.Graph" title="torch.fx.Graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">Graph</span></code></a> 中）。这种方式用途广泛，例如在运行时分析流经图的值，或使用 <a class="reference internal" href="#torch.fx.Proxy" title="torch.fx.Proxy"><code class="xref py py-class docutils literal notranslate"><span class="pre">Proxy</span></code></a> 重新追踪以变换代码。假设我们要运行一个 <a class="reference internal" href="#torch.fx.GraphModule" title="torch.fx.GraphModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">GraphModule</span></code></a>，并在相应节点上记录运行时观察到的 <a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a> 的形状和数据类型（dtype）。代码可以这样写：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch.fx</span>
@@ -6235,15 +6209,7 @@ properties on the nodes as we see them at runtime. That might look like:</p>
 </pre></div>
 </div>
 <p>如您所见，FX 的完整解释器并不那么复杂，但它可以非常有用。为了方便使用该模式，我们提供了 <a class="reference internal" href="#torch.fx.Interpreter" title="torch.fx.Interpreter"><code class="xref py py-class docutils literal notranslate"><span class="pre">Interpreter</span></code></a> 类，它封装了上述逻辑，并允许通过方法重写来覆盖解释器执行的某些方面。</p>
-<p>In addition to executing operations, we can also generate a new
-<code class="docutils literal notranslate"><span class="pre">Graph</span></code> by feeding <a class="reference internal" href="#torch.fx.Proxy" title="torch.fx.Proxy"><code class="xref py py-class docutils literal notranslate"><span class="pre">Proxy</span></code></a> values through an interpreter.
-Similarly, we provide the <a class="reference internal" href="#torch.fx.Transformer" title="torch.fx.Transformer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Transformer</span></code></a> class to encompass
-this pattern. <a class="reference internal" href="#torch.fx.Transformer" title="torch.fx.Transformer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Transformer</span></code></a> behaves similarly to
-<a class="reference internal" href="#torch.fx.Interpreter" title="torch.fx.Interpreter"><code class="xref py py-class docutils literal notranslate"><span class="pre">Interpreter</span></code></a>, but instead of calling the <code class="docutils literal notranslate"><span class="pre">run</span></code> method to
-get a concrete output value from the Module, you would call the
-<a class="reference internal" href="#torch.fx.Transformer.transform" title="torch.fx.Transformer.transform"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Transformer.transform()</span></code></a> method to return a new
-<a class="reference internal" href="#torch.fx.GraphModule" title="torch.fx.GraphModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">GraphModule</span></code></a> which was subject to any transformation rules
-you installed as overridden methods.</p>
+<p>除了执行操作外，我们还可以生成新的 <code class="docutils literal notranslate"><span class="pre">Graph</span></code>，方法是让解释器处理 <a class="reference internal" href="#torch.fx.Proxy" title="torch.fx.Proxy"><code class="xref py py-class docutils literal notranslate"><span class="pre">Proxy</span></code></a> 值。我们也提供了 <a class="reference internal" href="#torch.fx.Transformer" title="torch.fx.Transformer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Transformer</span></code></a> 类来封装这种模式。<a class="reference internal" href="#torch.fx.Transformer" title="torch.fx.Transformer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Transformer</span></code></a> 与 <a class="reference internal" href="#torch.fx.Interpreter" title="torch.fx.Interpreter"><code class="xref py py-class docutils literal notranslate"><span class="pre">Interpreter</span></code></a> 的行为类似，但此时无需调用 <code class="docutils literal notranslate"><span class="pre">run</span></code> 方法来获取模块的具体输出值，而是调用 <a class="reference internal" href="#torch.fx.Transformer.transform" title="torch.fx.Transformer.transform"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Transformer.transform()</span></code></a> 方法来返回新的 <a class="reference internal" href="#torch.fx.GraphModule" title="torch.fx.GraphModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">GraphModule</span></code></a>，其中已应用通过重写方法定义的所有变换规则。</p>
 <section id="examples-of-the-interpreter-pattern">
 <h4>解释器模式的示例<a class="headerlink" href="#examples-of-the-interpreter-pattern" title="Link to this heading">#</a></h4>
 <ul class="simple">
@@ -6258,21 +6224,12 @@ you installed as overridden methods.</p>
 <section id="introduction">
 <h3>介绍<a class="headerlink" href="#introduction" title="Link to this heading">#</a></h3>
 <p>在编写转换的过程中，我们的代码经常会出现一些不正确。在这种情况下，我们可能需要进行调试。关键在于逆向分析：首先检查调用所生成模块的结果，以验证或否定其正确性。接着，检查并调试生成的代码。最后，调试导致生成该代码的转换过程本身。</p>
-<p>如果您对调试器不熟悉，请参见辅助章节 <a class="reference internal" href="#available-debuggers"><span class="std std-ref">Available Debuggers</span></a>。</p>
+<p>如果您对调试器不熟悉，请参见辅助章节 <a class="reference internal" href="#available-debuggers"><span class="std std-ref">可用的调试器</span></a>。</p>
 </section>
 <section id="common-pitfalls-in-transform-authoring">
 <h3>编写变换时的常见陷阱<a class="headerlink" href="#common-pitfalls-in-transform-authoring" title="Link to this heading">#</a></h3>
 <ul class="simple">
-<li><p>Nondeterministic <code class="docutils literal notranslate"><span class="pre">set</span></code> iteration order. In Python, the <code class="docutils literal notranslate"><span class="pre">set</span></code> datatype is
-unordered. Using <code class="docutils literal notranslate"><span class="pre">set</span></code> to contain collections of objects like <code class="docutils literal notranslate"><span class="pre">Node</span></code>\ s,
-for example, can cause unexpected nondeterminism. An example is iterating
-over a set of <code class="docutils literal notranslate"><span class="pre">Node</span></code> s to insert them into a <code class="docutils literal notranslate"><span class="pre">Graph</span></code>. Because the
-<code class="docutils literal notranslate"><span class="pre">set</span></code> data type is unordered, the ordering of the operations in the output
-program will be nondeterministic and can change across program invocations.
-The recommended alternative is to use a <code class="docutils literal notranslate"><span class="pre">dict</span></code> data type, which is
-<a class="reference external" href="https://mail.python.org/pipermail/python-dev/2017-December/151283.html">按插入顺序排列</a>
-as of Python 3.7 (and as of cPython 3.6). A <code class="docutils literal notranslate"><span class="pre">dict</span></code> can be used equivalently
-to a set by storing values to be deduplicated in the keys of the <code class="docutils literal notranslate"><span class="pre">dict</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">set</span></code> 的迭代顺序不确定。Python 中的 <code class="docutils literal notranslate"><span class="pre">set</span></code> 数据类型是无序的。例如，如果用 <code class="docutils literal notranslate"><span class="pre">set</span></code> 存放一组 <code class="docutils literal notranslate"><span class="pre">Node</span></code> 等对象，就可能引入意料之外的不确定性。假设我们遍历一组 <code class="docutils literal notranslate"><span class="pre">Node</span></code>，将它们插入 <code class="docutils literal notranslate"><span class="pre">Graph</span></code> 中。由于 <code class="docutils literal notranslate"><span class="pre">set</span></code> 是无序的，输出程序中操作的顺序也就不确定，每次运行程序时都可能发生变化。建议改用 <code class="docutils literal notranslate"><span class="pre">dict</span></code>，从 Python 3.7（CPython 3.6）开始，该类型<a class="reference external" href="https://mail.python.org/pipermail/python-dev/2017-December/151283.html">按插入顺序排列</a>。要将 <code class="docutils literal notranslate"><span class="pre">dict</span></code> 当作集合使用，只需把需要去重的值作为 <code class="docutils literal notranslate"><span class="pre">dict</span></code> 的键。</p></li>
 </ul>
 </section>
 <section id="checking-correctness-of-modules">
@@ -6312,10 +6269,7 @@ to a set by storing values to be deduplicated in the keys of the <code class="do
 </section>
 <section id="debugging-the-generated-code">
 <h3>调试生成的代码<a class="headerlink" href="#debugging-the-generated-code" title="Link to this heading">#</a></h3>
-<p>Because FX generates the <code class="docutils literal notranslate"><span class="pre">forward()</span></code> function on <a class="reference internal" href="#torch.fx.GraphModule" title="torch.fx.GraphModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">GraphModule</span></code></a>\s, using
-traditional debugging techniques like <code class="docutils literal notranslate"><span class="pre">print</span></code> statements or <code class="docutils literal notranslate"><span class="pre">pdb</span></code> is
-not as straightforward. Luckily, we have several techniques we can use
-for debugging the generated code.</p>
+<p>由于 FX 自动生成的 <code class="docutils literal notranslate"><span class="pre">forward()</span></code> 函数位于 <a class="reference internal" href="#torch.fx.GraphModule" title="torch.fx.GraphModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">GraphModule</span></code></a> 上，使用 <code class="docutils literal notranslate"><span class="pre">print</span></code> 语句或 <code class="docutils literal notranslate"><span class="pre">pdb</span></code> 等传统调试手段就不那么直接了。好在我们有几种方法可以调试生成的代码。</p>
 <section id="use-pdb">
 <h4>使用 <code class="docutils literal notranslate"><span class="pre">pdb</span></code><a class="headerlink" href="#use-pdb" title="Link to this heading">#</a></h4>
 <p>调用 <code class="docutils literal notranslate"><span class="pre">pdb</span></code> 以单步进入运行中的程序。尽管代表该 <a class="reference internal" href="#torch.fx.Graph" title="torch.fx.Graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">Graph</span></code></a> 的代码不存在于任何源文件中，但在调用前向传播（forward pass）时，我们仍然可以使用 <code class="docutils literal notranslate"><span class="pre">pdb</span></code> 手动步入其中。</p>
@@ -6384,11 +6338,8 @@ for debugging the generated code.</p>
 </div>
 </section>
 <section id="use-the-to-folder-function-from-graphmodule">
-<h4>Use the <code class="docutils literal notranslate"><span class="pre">to_folder</span></code> Function From <code class="docutils literal notranslate"><span class="pre">GraphModule</span></code><a class="headerlink" href="#use-the-to-folder-function-from-graphmodule" title="Link to this heading">#</a></h4>
-<p><a class="reference internal" href="#torch.fx.GraphModule.to_folder" title="torch.fx.GraphModule.to_folder"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GraphModule.to_folder()</span></code></a> is a method in <code class="docutils literal notranslate"><span class="pre">GraphModule</span></code> that allows
-you to dump out the generated FX code to a folder. Although copying the
-forward pass into the code often suffices as in <a class="reference internal" href="#print-the-generated-code"><span class="std std-ref">打印生成的代码</span></a>,
-it may be easier to examine modules and parameters using <code class="docutils literal notranslate"><span class="pre">to_folder</span></code>.</p>
+<h4>使用 <code class="docutils literal notranslate"><span class="pre">to_folder</span></code> 函数（来自 <code class="docutils literal notranslate"><span class="pre">GraphModule</span></code>）<a class="headerlink" href="#use-the-to-folder-function-from-graphmodule" title="Link to this heading">#</a></h4>
+<p><a class="reference internal" href="#torch.fx.GraphModule.to_folder" title="torch.fx.GraphModule.to_folder"><code class="xref py py-meth docutils literal notranslate"><span class="pre">GraphModule.to_folder()</span></code></a> 是 <code class="docutils literal notranslate"><span class="pre">GraphModule</span></code> 的一个方法，可将生成的 FX 代码导出到文件夹。虽然像<a class="reference internal" href="#print-the-generated-code"><span class="std std-ref">打印生成的代码</span></a>中那样将前向传播部分复制到代码里通常就够了，但使用 <code class="docutils literal notranslate"><span class="pre">to_folder</span></code> 查看模块和参数可能更方便。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span>
 <span class="n">m</span> <span class="o">=</span> <span class="n">symbolic_trace</span><span class="p">(</span><span class="n">M</span><span class="p">())</span>
 <span class="n">m</span><span class="o">.</span><span class="n">to_folder</span><span class="p">(</span><span class="s2">"foo"</span><span class="p">,</span> <span class="s2">"Bar"</span><span class="p">)</span>
@@ -6401,14 +6352,7 @@ it may be easier to examine modules and parameters using <code class="docutils l
 </section>
 <section id="debugging-the-transformation">
 <h3>调试转换过程<a class="headerlink" href="#debugging-the-transformation" title="Link to this heading">#</a></h3>
-<p>Now that we’ve identified that a transformation is creating incorrect
-code, it’s time to debug the transformation itself. First, we’ll check
-the <a class="reference internal" href="#limitations-of-symbolic-tracing"><span class="std std-ref">符号追踪的局限性</span></a> section in the documentation.
-Once we verify that tracing is working as expected, the goal
-becomes figuring out what went wrong during our <code class="docutils literal notranslate"><span class="pre">GraphModule</span></code>
-transformation. There may be a quick answer in
-<a class="reference internal" href="#writing-transformations"><span class="std std-ref">编写变换</span></a>, but, if not, there are several ways to
-examine our traced module:</p>
+<p>现在我们已确定某个变换生成了错误的代码，接下来就要调试变换本身。首先查看文档中的<a class="reference internal" href="#limitations-of-symbolic-tracing"><span class="std std-ref">符号追踪的局限性</span></a>一节。确认追踪按预期工作后，就要找出 <code class="docutils literal notranslate"><span class="pre">GraphModule</span></code> 变换过程中出了什么问题。在<a class="reference internal" href="#writing-transformations"><span class="std std-ref">编写变换</span></a>一节中也许能很快找到答案。否则，可以用以下几种方法检查追踪得到的模块：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span>
 <span class="c1"># Sample Module</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">M</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
@@ -6484,43 +6428,17 @@ examine our traced module:</p>
 </section>
 <section id="available-debuggers">
 <span id="id3"></span><h3>可用调试器<a class="headerlink" href="#available-debuggers" title="Link to this heading">#</a></h3>
-<p>The most common Python debugger is
-<a class="reference external" href="https://docs.python.org/3/library/pdb.html">pdb</a>. You can start
-your program in “debug mode” with <code class="docutils literal notranslate"><span class="pre">pdb</span></code> by typing
-<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pdb</span> <span class="pre">FILENAME.py</span></code> into the command line, where <code class="docutils literal notranslate"><span class="pre">FILENAME</span></code>
-is the name of the file you want to debug. After that, you can use the
-<code class="docutils literal notranslate"><span class="pre">pdb</span></code> <a class="reference external" href="https://docs.python.org/3/library/pdb.html#debugger-commands">调试器命令</a>
-to move through your running program stepwise. It’s common to set a
-breakpoint (<code class="docutils literal notranslate"><span class="pre">b</span> <span class="pre">LINE-NUMBER</span></code>) when you start <code class="docutils literal notranslate"><span class="pre">pdb</span></code>, then call <code class="docutils literal notranslate"><span class="pre">c</span></code> to
-run the program until that point. This prevents you from having to step
-through each line of execution (using <code class="docutils literal notranslate"><span class="pre">s</span></code> or <code class="docutils literal notranslate"><span class="pre">n</span></code>) to get to the part
-of the code you want to examine. Alternatively, you can write
-<code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">pdb;</span> <span class="pre">pdb.set_trace()</span></code> before the line you want to break at.
-If you add <code class="docutils literal notranslate"><span class="pre">pdb.set_trace()</span></code>, your program will automatically start
-in debug mode when you run it. (In other words, you can just type
-<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">FILENAME.py</span></code> into the command line instead of
-<code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pdb</span> <span class="pre">FILENAME.py</span></code>.) Once you’re running your file in
-debug mode, you can step through the code and examine your program’s
-internal state using certain commands. There are many excellent
-tutorials on <code class="docutils literal notranslate"><span class="pre">pdb</span></code> online, including RealPython’s
-<a class="reference external" href="https://realpython.com/python-debugging-pdb/">“Python Debugging With Pdb”</a>.</p>
+<p>最常用的 Python 调试器是 <a class="reference external" href="https://docs.python.org/3/library/pdb.html">pdb</a>。要使用 <code class="docutils literal notranslate"><span class="pre">pdb</span></code> 以调试模式启动程序，请在命令行中输入 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pdb</span> <span class="pre">FILENAME.py</span></code>，其中 <code class="docutils literal notranslate"><span class="pre">FILENAME</span></code> 是要调试的文件名。随后即可使用 <code class="docutils literal notranslate"><span class="pre">pdb</span></code> 的<a class="reference external" href="https://docs.python.org/3/library/pdb.html#debugger-commands">调试器命令</a>逐步执行程序。常见做法是先设置断点（<code class="docutils literal notranslate"><span class="pre">b</span> <span class="pre">LINE-NUMBER</span></code>），即在启动 <code class="docutils literal notranslate"><span class="pre">pdb</span></code> 时设置，然后调用 <code class="docutils literal notranslate"><span class="pre">c</span></code> 让程序运行到断点处。这样就不必使用 <code class="docutils literal notranslate"><span class="pre">s</span></code> 或 <code class="docutils literal notranslate"><span class="pre">n</span></code> 逐行执行，才能到达要检查的代码位置。也可以在想要暂停的那一行之前写入 <code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">pdb;</span> <span class="pre">pdb.set_trace()</span></code>。添加 <code class="docutils literal notranslate"><span class="pre">pdb.set_trace()</span></code> 后，运行程序时就会自动进入调试模式（也就是说，只需在命令行中输入 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">FILENAME.py</span></code>，无需输入 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pdb</span> <span class="pre">FILENAME.py</span></code>）。以调试模式运行文件后，就可以使用特定命令逐步执行代码并检查程序的内部状态。网上有许多关于 <code class="docutils literal notranslate"><span class="pre">pdb</span></code> 的优秀教程，例如 Real Python 的<a class="reference external" href="https://realpython.com/python-debugging-pdb/">《使用 Pdb 调试 Python》</a>。</p>
 <p>像 PyCharm 或 VSCode 这样的 IDE 通常都有内置的调试器。在您的 IDE 中，您可以选择：a) 在 IDE 中拉起一个终端窗口并使用 <code class="docutils literal notranslate"><span class="pre">pdb</span></code>（例如，VSCode 中的“视图”→“终端”），或者 b) 使用内置调试器（通常是围绕 <code class="docutils literal notranslate"><span class="pre">pdb</span></code> 的图形化包装）。</p>
 </section>
 </section>
 <section id="limitations-of-symbolic-tracing">
 <span id="id4"></span><h2>符号追踪的局限性<a class="headerlink" href="#limitations-of-symbolic-tracing" title="Link to this heading">#</a></h2>
-<p>FX uses a system of <strong>symbolic tracing</strong> (a.k.a <a class="reference external" href="https://en.wikipedia.org/wiki/Symbolic_execution">符号化执行</a>)
-to capture the semantics of programs in a transformable/analyzable form.
-The system is <strong>tracing</strong> in that it executes the program (really a
-<a class="reference internal" href="generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a> or function) to record operations. It is
-<strong>symbolic</strong> in that the data flowing through the program during this
-execution is not real data, but rather symbols (<a class="reference internal" href="#torch.fx.Proxy" title="torch.fx.Proxy"><code class="xref py py-class docutils literal notranslate"><span class="pre">Proxy</span></code></a> in FX parlance).</p>
+<p>FX 使用<strong>符号追踪</strong>（也称为<a class="reference external" href="https://en.wikipedia.org/wiki/Symbolic_execution">符号化执行</a>）系统，以可以变换和分析的形式捕获程序的语义。之所以称为“<strong>tracing</strong>”，是因为该系统通过执行程序（实际上是 <a class="reference internal" href="generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a> 或函数）来记录操作。之所以称为“<strong>symbolic</strong>”，是因为执行期间流经程序的并非真实数据，而是符号（在 FX 中称为 <a class="reference internal" href="#torch.fx.Proxy" title="torch.fx.Proxy"><code class="xref py py-class docutils literal notranslate"><span class="pre">Proxy</span></code></a>）。</p>
 <p>尽管符号追踪适用于大多数神经网络代码，但它也有一些局限性。</p>
 <section id="dynamic-control-flow">
 <h3>动态控制流<a class="headerlink" href="#dynamic-control-flow" title="Link to this heading">#</a></h3>
-<p>The main limitation of symbolic tracing is it does not currently support
-<em>动态控制流</em>. That is, loops or <code class="docutils literal notranslate"><span class="pre">if</span></code> statements where the
-condition may depend on the input values of the program.</p>
+<p>符号追踪的主要局限在于目前不支持<em>动态控制流</em>，即条件可能取决于程序输入值的循环或 <code class="docutils literal notranslate"><span class="pre">if</span></code> 语句。</p>
 <p>例如，让我们看一看以下程序：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span>
 <span class="k">def</span><span class="w"> </span><span class="nf">func_to_trace</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
@@ -6543,19 +6461,11 @@ condition may depend on the input values of the program.</p>
 <span class="sd">"""</span>
 </pre></div>
 </div>
-<p>The condition to the <code class="docutils literal notranslate"><span class="pre">if</span></code> statement relies on the value of <code class="docutils literal notranslate"><span class="pre">x.sum()</span></code>,
-which relies on the value of <code class="docutils literal notranslate"><span class="pre">x</span></code>, a function input. Since
-<code class="docutils literal notranslate"><span class="pre">x</span></code> can change (i.e. if you pass a new input tensor to the traced
-function), this is <em>动态控制流</em>. The traceback walks back up
-through your code to show you where this situation happens.</p>
+<p><code class="docutils literal notranslate"><span class="pre">if</span></code> 语句的条件取决于 <code class="docutils literal notranslate"><span class="pre">x.sum()</span></code> 的值，而后者又取决于函数输入 <code class="docutils literal notranslate"><span class="pre">x</span></code> 的值。由于 <code class="docutils literal notranslate"><span class="pre">x</span></code> 可以变化（例如，向追踪得到的函数传入新的输入张量时），这就属于<em>动态控制流</em>。回溯信息会沿着代码向上追溯，显示发生这种情况的位置。</p>
 </section>
 <section id="static-control-flow">
 <h3>静态控制流<a class="headerlink" href="#static-control-flow" title="Link to this heading">#</a></h3>
-<p>On the other hand, so-called <em>静态控制流</em> is supported. Static
-control flow is loops or <code class="docutils literal notranslate"><span class="pre">if</span></code> statements whose value cannot change
-across invocations. Typically, in PyTorch programs, this control flow
-arises for code making decisions about a model’s architecture based on
-hyper-parameters. As a concrete example:</p>
+<p>另一方面，符号追踪支持所谓的<em>静态控制流</em>。静态控制流是指条件的值在多次调用之间不会改变的循环或 <code class="docutils literal notranslate"><span class="pre">if</span></code> 语句。在 PyTorch 程序中，这类控制流通常出现在根据超参数决定模型架构的代码中。例如：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch.fx</span>
@@ -6608,19 +6518,11 @@ hyper-parameters. As a concrete example:</p>
 <span class="n">fx</span><span class="o">.</span><span class="n">symbolic_trace</span><span class="p">(</span><span class="n">f</span><span class="p">,</span> <span class="n">concrete_args</span><span class="o">=</span><span class="p">{</span><span class="s1">'flag'</span><span class="p">:</span> <span class="kc">True</span><span class="p">})</span>
 </pre></div>
 </div>
-<p>In the case of truly dynamic control flow, the sections of the program
-that contain this code can be traced as calls to the Method (see
-<a class="reference internal" href="#customizing-tracing"><span class="std std-ref">使用 Tracer 类自定义追踪</span></a>) or function (see
-<a class="reference internal" href="#torch.fx.wrap" title="torch.fx.wrap"><code class="xref py py-func docutils literal notranslate"><span class="pre">wrap()</span></code></a>) rather than tracing through them.</p>
+<p>对于真正的动态控制流，可以将包含此类代码的程序片段追踪为一次方法调用（参阅<a class="reference internal" href="#customizing-tracing"><span class="std std-ref">使用 Tracer 类自定义追踪</span></a>）或函数调用（参阅 <a class="reference internal" href="#torch.fx.wrap" title="torch.fx.wrap"><code class="xref py py-func docutils literal notranslate"><span class="pre">wrap()</span></code></a>），而不追踪其内部操作。</p>
 </section>
 <section id="non-torch-functions">
 <h3>非 <code class="docutils literal notranslate"><span class="pre">torch</span></code> 函数<a class="headerlink" href="#non-torch-functions" title="Link to this heading">#</a></h3>
-<p>FX uses <code class="docutils literal notranslate"><span class="pre">__torch_function__</span></code> as the mechanism by which it intercepts
-calls (see the <a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/torch/fx/README.md#technical-details">技术概述</a>
-for more information about this). Some functions, such as builtin Python
-functions or those in the <code class="docutils literal notranslate"><span class="pre">math</span></code> module, are not covered by
-<code class="docutils literal notranslate"><span class="pre">__torch_function__</span></code>, but we would still like to capture them in
-symbolic tracing. For example:</p>
+<p>FX 使用 <code class="docutils literal notranslate"><span class="pre">__torch_function__</span></code> 拦截调用（详见<a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/torch/fx/README.md#technical-details">技术概述</a>）。某些函数，例如 Python 内置函数或 <code class="docutils literal notranslate"><span class="pre">math</span></code> 模块中的函数，不在 <code class="docutils literal notranslate"><span class="pre">__torch_function__</span></code> 的覆盖范围内，但我们仍希望在符号追踪中捕获它们。例如：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch.fx</span>
@@ -6823,8 +6725,7 @@ symbolic tracing. For example:</p>
 <dt class="sig sig-object py" id="torch.fx.symbolic_trace">
 <span class="sig-prename descclassname"><span class="pre">torch.fx.</span></span><span class="sig-name descname"><span class="pre">symbolic_trace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">root</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">concrete_args</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/_symbolic_trace.py#L1598"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.symbolic_trace" title="Link to this definition">#</a></dt>
 <dd><p>符号追踪 API</p>
-<p>Given an <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> or function instance <code class="docutils literal notranslate"><span class="pre">root</span></code>, this function will return a <code class="docutils literal notranslate"><span class="pre">GraphModule</span></code>
-constructed by recording operations seen while tracing through <code class="docutils literal notranslate"><span class="pre">root</span></code>.</p>
+<p>给定 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 或函数实例 <code class="docutils literal notranslate"><span class="pre">root</span></code>，此函数返回一个 <code class="docutils literal notranslate"><span class="pre">GraphModule</span></code>，它由追踪 <code class="docutils literal notranslate"><span class="pre">root</span></code> 时记录的操作构建而成。</p>
 <p><code class="docutils literal notranslate"><span class="pre">concrete_args</span></code> 允许您对函数进行局部特化（partial specialization），以此来移除控制流或数据结构。</p>
 <p>例如</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">f</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
@@ -6902,25 +6803,8 @@ constructed by recording operations seen while tracing through <code class="docu
 </pre></div>
 </div>
 <p>被包装的函数可以被视作一个“叶子函数”，这类似于“叶子模块”的概念。也就是说，它们是那些在 FX 追踪中保留为调用、而不是被深入追踪的函数。</p>
-<p>The function is a leaf only under the name it was registered under, in the
-module that registered it: by default, another module’s
-<code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">foo.bar.baz</span> <span class="pre">import</span> <span class="pre">my_custom_function</span></code> binding is traced through. To
-also leaf it under its other names, set <a class="reference internal" href="#torch.fx.Tracer.wrap_aliases" title="torch.fx.Tracer.wrap_aliases"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Tracer.wrap_aliases</span></code></a> to True on a
-<code class="docutils literal notranslate"><span class="pre">Tracer</span></code> subclass or instance, or on <code class="docutils literal notranslate"><span class="pre">torch.fx.Tracer</span></code> for the whole process.</p>
-<p>With <code class="docutils literal notranslate"><span class="pre">wrap_aliases</span></code>, a function wrapped in the module that defines it is also a
-leaf under any other global name bound to it in a scope the trace scans: an alias
-in its own module, or a from-import under any name elsewhere. The trace scans the
-traced function’s globals and the tracer’s <code class="docutils literal notranslate"><span class="pre">autowrap_modules</span></code> when it starts,
-and a submodule’s <code class="docutils literal notranslate"><span class="pre">forward</span></code> globals when that submodule is first called, so a
-call made from those globals before then is traced through. “Defines” looks
-through decorators that set <code class="docutils literal notranslate"><span class="pre">__wrapped__</span></code> (<code class="docutils literal notranslate"><span class="pre">functools.wraps</span></code>, so
-<code class="docutils literal notranslate"><span class="pre">torch.no_grad()</span></code> and <code class="docutils literal notranslate"><span class="pre">functools.cache</span></code> too). If only modules that imported a
-function wrap it, it is a leaf only under the names they registered. During such
-a trace, the names leafed for a function registered in its defining module all
-hold one wrapper, so those names stay identical (<code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">is</span> <span class="pre">b</span></code>), except in a trace
-nested in one without <code class="docutils literal notranslate"><span class="pre">wrap_aliases</span></code>: it keeps that trace’s wrappers. A
-reference taken another way (an attribute set in <code class="docutils literal notranslate"><span class="pre">__init__</span></code>, a dict key, a
-default argument or a closure) still holds the original function.</p>
+<p>只有在注册该函数的模块中以注册时的名称调用它，才会将它视为叶函数。默认情况下，其他模块通过 <code class="docutils literal notranslate"><span class="pre">from</span> <span class="pre">foo.bar.baz</span> <span class="pre">import</span> <span class="pre">my_custom_function</span></code> 绑定的函数仍会被追踪到内部。要让它以其他名称被调用时也作为叶函数，请将 <a class="reference internal" href="#torch.fx.Tracer.wrap_aliases" title="torch.fx.Tracer.wrap_aliases"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Tracer.wrap_aliases</span></code></a> 设为 True。可以在 <code class="docutils literal notranslate"><span class="pre">Tracer</span></code> 子类或实例上设置，也可直接在 <code class="docutils literal notranslate"><span class="pre">torch.fx.Tracer</span></code> 上设置以对整个进程生效。</p>
+<p>启用 <code class="docutils literal notranslate"><span class="pre">wrap_aliases</span></code> 后，在定义该函数的模块中包装的函数，在追踪所扫描的作用域中以绑定到它的其他全局名称调用时，也被视为叶函数。这些名称包括本模块中的别名，以及其他位置通过 from 导入时使用的任意名称。追踪开始时会扫描被追踪函数的全局命名空间和追踪器的 <code class="docutils literal notranslate"><span class="pre">autowrap_modules</span></code>，首次调用某个子模块时才扫描该子模块的 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 的全局命名空间。因此，在此之前通过这些全局名称发起的调用会被追踪到内部。判断函数的定义位置时会穿透设置了 <code class="docutils literal notranslate"><span class="pre">__wrapped__</span></code> 的装饰器（如 <code class="docutils literal notranslate"><span class="pre">functools.wraps</span></code>，因此也包括 <code class="docutils literal notranslate"><span class="pre">torch.no_grad()</span></code> 和 <code class="docutils literal notranslate"><span class="pre">functools.cache</span></code>）。如果只有导入函数的模块包装了它，那么只有这些模块注册的名称会被视为叶函数。对于在定义模块中注册的函数，这类追踪期间被视为叶函数的所有名称都指向同一个包装器，因此它们仍指向同一对象（<code class="docutils literal notranslate"><span class="pre">a</span> <span class="pre">is</span> <span class="pre">b</span></code>）。例外是嵌套在未启用 <code class="docutils literal notranslate"><span class="pre">wrap_aliases</span></code> 的追踪中的追踪，它会沿用外层追踪的包装器。通过其他方式获取的引用（在 <code class="docutils literal notranslate"><span class="pre">__init__</span></code> 中设置的属性、字典键、默认实参或闭包）仍指向原函数。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>fn_or_name</strong> (<em>Union</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>Callable</em><em>]</em>) – 当其被调用时要插入到图中的函数或全局函数的名称</p>
@@ -7355,7 +7239,7 @@ to the called method. Note that this should <em>不</em> include a <code class="
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>is_impure_node</strong> (<em>Optional</em><em>[</em><em>Callable</em><em>[</em><em>[</em><a class="reference internal" href="#torch.fx.Node" title="torch.fx.Node"><em>Node</em></a><em>]</em><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>]</em><em>]</em>) – 一个返回</p></li>
 <li><p><strong>None</strong> (<em>whether a node is impure. If this is</em>) – </p></li>
-<li><p><strong>到</strong> (<em>then the default behavior is</em>) – </p></li>
+<li><p><strong>to</strong> (<em>then the default behavior is</em>) – </p></li>
 <li><p><strong>Node.is_impure.</strong> (<em>use</em>) – </p></li>
 </ul>
 </dd>
@@ -9020,10 +8904,7 @@ entirely symbolically.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.fx.replace_pattern">
 <span class="sig-prename descclassname"><span class="pre">torch.fx.</span></span><span class="sig-name descname"><span class="pre">replace_pattern</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gm</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pattern</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">replacement</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/subgraph_rewriter.py#L95"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.replace_pattern" title="Link to this definition">#</a></dt>
-<dd><p>Matches all possible non-overlapping sets of operators and their
-data dependencies (<code class="docutils literal notranslate"><span class="pre">pattern</span></code>) in the Graph of a GraphModule
-(<code class="docutils literal notranslate"><span class="pre">gm</span></code>), then replaces each of these matched subgraphs with another
-subgraph (<code class="docutils literal notranslate"><span class="pre">replacement</span></code>).</p>
+<dd><p>根据算子及其数据依赖关系（<code class="docutils literal notranslate"><span class="pre">pattern</span></code>），在 GraphModule（<code class="docutils literal notranslate"><span class="pre">gm</span></code>）的 Graph 中找出所有互不重叠的匹配子图，然后用另一个子图（<code class="docutils literal notranslate"><span class="pre">replacement</span></code>）替换每个匹配到的子图。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -9077,16 +8958,8 @@ is empty if there are no matches. <code class="docutils literal notranslate"><sp
 <span class="n">subgraph_rewriter</span><span class="o">.</span><span class="n">replace_pattern</span><span class="p">(</span><span class="n">traced_module</span><span class="p">,</span> <span class="n">pattern</span><span class="p">,</span> <span class="n">replacement</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>The above code will first match <code class="docutils literal notranslate"><span class="pre">pattern</span></code> in the <code class="docutils literal notranslate"><span class="pre">forward</span></code>
-method of <code class="docutils literal notranslate"><span class="pre">traced_module</span></code>. Pattern-matching is done based on
-use-def relationships, not node names. For example, if you had
-<code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">=</span> <span class="pre">torch.cat([a,</span> <span class="pre">b])</span></code> in <code class="docutils literal notranslate"><span class="pre">pattern</span></code>, you could match
-<code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">=</span> <span class="pre">torch.cat([a,</span> <span class="pre">b])</span></code> in the original <code class="docutils literal notranslate"><span class="pre">forward</span></code> function,
-despite the variable names being different (<code class="docutils literal notranslate"><span class="pre">p</span></code> vs <code class="docutils literal notranslate"><span class="pre">m</span></code>).</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">return</span></code> statement in <code class="docutils literal notranslate"><span class="pre">pattern</span></code> is matched based on its
-value only; it may or may not match to the <code class="docutils literal notranslate"><span class="pre">return</span></code> statement in
-the larger graph. In other words, the pattern doesn’t have to extend
-to the end of the larger graph.</p>
+<p>上述代码会先匹配 <code class="docutils literal notranslate"><span class="pre">pattern</span></code>，匹配位置是 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 方法，该方法属于 <code class="docutils literal notranslate"><span class="pre">traced_module</span></code>。模式匹配依据的是使用与定义之间的关系（use-def），而非节点名称。例如，假设 <code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">=</span> <span class="pre">torch.cat([a,</span> <span class="pre">b])</span></code> 出现在 <code class="docutils literal notranslate"><span class="pre">pattern</span></code> 中，它就能匹配到 <code class="docutils literal notranslate"><span class="pre">m</span> <span class="pre">=</span> <span class="pre">torch.cat([a,</span> <span class="pre">b])</span></code>，后者位于原始的 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 函数中，即使二者的变量名不同（<code class="docutils literal notranslate"><span class="pre">p</span></code> 和 <code class="docutils literal notranslate"><span class="pre">m</span></code>）也能匹配。</p>
+<p>匹配 <code class="docutils literal notranslate"><span class="pre">return</span></code> 语句时，只考虑它在 <code class="docutils literal notranslate"><span class="pre">pattern</span></code> 中返回的值，因此它不一定匹配到大图中的 <code class="docutils literal notranslate"><span class="pre">return</span></code> 语句。换句话说，模式无须延伸到大图的末尾。</p>
 <p>当匹配到该模式时，它将从更大的函数中删除，并替换为 <code class="docutils literal notranslate"><span class="pre">replacement</span></code>。如果在更大的函数中多次匹配到 <code class="docutils literal notranslate"><span class="pre">pattern</span></code>，则每次非重叠的匹配都将被替换。在发生匹配重叠的情况下，将替换重叠匹配集合中找到的第一条匹配。（此处的“第一条”定义为节点“使用-定义”关系的拓扑排序中的第一条。在大多数情况下，第一个节点是紧跟在 <code class="docutils literal notranslate"><span class="pre">self</span></code> 后面出现的参数，而最后一个节点是该函数返回的任何值。）</p>
 <p>需要注意的一个要点是，<code class="docutils literal notranslate"><span class="pre">pattern</span></code> 可调用对象的参数必须在可调用对象本身中使用，并且 <code class="docutils literal notranslate"><span class="pre">replacement</span></code> 可调用对象的参数必须与 pattern 的参数相匹配。第一条规则解释了为什么在上述代码块中，<code class="docutils literal notranslate"><span class="pre">forward</span></code> 函数有参数 <code class="docutils literal notranslate"><span class="pre">x,</span> <span class="pre">w1,</span> <span class="pre">w2</span></code>，而 <code class="docutils literal notranslate"><span class="pre">pattern</span></code> 函数只有参数 <code class="docutils literal notranslate"><span class="pre">w1,</span> <span class="pre">w2</span></code>。<code class="docutils literal notranslate"><span class="pre">pattern</span></code> 没有使用 <code class="docutils literal notranslate"><span class="pre">x</span></code>，所以它不应该将 <code class="docutils literal notranslate"><span class="pre">x</span></code> 指定为参数。作为第二条规则的一个例子，考虑用以下内容替换</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">pattern</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
@@ -9256,7 +9129,7 @@ to the end of the larger graph.</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
 <tr class="row-odd"><td><p></p><p id="torch.fx.subgraph_rewriter.replace_pattern"></p><p id="torch.fx.subgraph_rewriter.replace_pattern"></p><a class="reference internal" href="generated/torch.fx.subgraph_rewriter.replace_pattern.html#torch.fx.subgraph_rewriter.replace_pattern" title="torch.fx.subgraph_rewriter.replace_pattern"><code class="xref py py-obj docutils literal notranslate"><span class="pre">replace_pattern</span></code></a></td>
-<td><p>Matches all possible non-overlapping sets of operators and their data dependencies (<code class="docutils literal notranslate"><span class="pre">pattern</span></code>) in the Graph of a GraphModule (<code class="docutils literal notranslate"><span class="pre">gm</span></code>), then replaces each of these matched subgraphs with another subgraph (<code class="docutils literal notranslate"><span class="pre">replacement</span></code>).</p></td>
+<td><p>根据算子及其数据依赖关系（<code class="docutils literal notranslate"><span class="pre">pattern</span></code>），在 GraphModule（<code class="docutils literal notranslate"><span class="pre">gm</span></code>）的 Graph 中找出所有互不重叠的匹配子图，然后用另一个子图（<code class="docutils literal notranslate"><span class="pre">replacement</span></code>）替换每个匹配到的子图。</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.fx.subgraph_rewriter.replace_pattern_with_filters"></p><p id="torch.fx.subgraph_rewriter.replace_pattern_with_filters"></p><a class="reference internal" href="generated/torch.fx.subgraph_rewriter.replace_pattern_with_filters.html#torch.fx.subgraph_rewriter.replace_pattern_with_filters" title="torch.fx.subgraph_rewriter.replace_pattern_with_filters"><code class="xref py py-obj docutils literal notranslate"><span class="pre">replace_pattern_with_filters</span></code></a></td>
 <td><p>文档请参见 replace_pattern。</p></td>

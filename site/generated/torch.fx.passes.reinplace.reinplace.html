@@ -2250,8 +2250,7 @@ document.write(`
 <dt class="sig sig-object py" id="torch.fx.passes.reinplace.reinplace">
 <span class="sig-prename descclassname"><span class="pre">torch.fx.passes.reinplace.</span></span><span class="sig-name descname"><span class="pre">reinplace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gm</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">sample_args</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/passes/reinplace.py#L307"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.passes.reinplace.reinplace" title="Link to this definition">#</a></dt>
 <dd><p>给定一个 fx.GraphModule，修改它以执行“重就地化（reinplacing）”，从而改变图中的节点。我们会寻找非就地操作（out-of-place op）的调用位置，如 <code class="docutils literal notranslate"><span class="pre">b</span> <span class="pre">=</span> <span class="pre">a.add(...)</span></code>，并在当前算子的输入（“a”）于图中后续位置没有被再次使用的前提下，将它们转换为就地操作（<code class="docutils literal notranslate"><span class="pre">b</span> <span class="pre">=</span> <span class="pre">a.add_(...)</span></code>）。</p>
-<p>This pass currently expects to operate on a <strong>函数式 ATen（functional, ATen）</strong> graph.
-This can be obtained by running <code class="docutils literal notranslate"><span class="pre">make_fx(functionalize(f))</span></code>.</p>
+<p>此 pass 目前要求输入为<strong>函数式 ATen（functional, ATen）</strong>图。运行 <code class="docutils literal notranslate"><span class="pre">make_fx(functionalize(f))</span></code> 即可得到这样的图。</p>
 <p>需要样本输入来确定输入的别名（aliasing）关系。通常情况下，如果“a”与程序的任何输入存在别名关系，我们便无法对节点 <code class="docutils literal notranslate"><span class="pre">b</span> <span class="pre">=</span> <span class="pre">a.add(...)</span></code> 进行重就地化。</p>
 <p>给定一个节点 <code class="docutils literal notranslate"><span class="pre">b</span> <span class="pre">=</span> <span class="pre">foo(a,</span> <span class="pre">args...)</span></code>，重就地化算法如下：</p>
 <p><strong>(1)</strong> 对“a”和“args…”的元数据执行一些初步检查，看它们是否不符合重就地化的条件。</p>
@@ -2313,9 +2312,7 @@ This can be obtained by running <code class="docutils literal notranslate"><span
 </div>
 <p>通常情况下，我们将无法对 fill 进行就地化，因为“b”与“a”互为别名，而“a”被 diagonal_scatter 调用所使用。</p>
 <p>如果我们对 add() 进行了重就地化，“重就地化”将负责查明是否可以完全删除昂贵的 diagonal_scatter 调用。</p>
-<p>So, for every <code class="docutils literal notranslate"><span class="pre">alias</span> <span class="pre">in</span> <span class="pre">alias_set(a)</span></code>, instead of checking
-that “alias” is not used anywhere later in the graph,
-we check that EITHER:</p>
+<p>因此，对于每个 <code class="docutils literal notranslate"><span class="pre">alias</span> <span class="pre">in</span> <span class="pre">alias_set(a)</span></code>，我们不再检查图中后续的所有位置是否都未使用“alias”，而是检查是否满足以下任一条件：</p>
 <ul>
 <li><ol class="loweralpha simple">
 <li><p>alias 在图的后续位置均未被使用，或者</p></li>

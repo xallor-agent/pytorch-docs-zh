@@ -6023,31 +6023,16 @@ document.write(`
 <td><p>包装器，用于包装 CUDA 事件。</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.cuda.execute_on_streams"></p><p id="torch.cuda.execute_on_streams"></p><a class="reference internal" href="generated/torch.cuda.execute_on_streams.html#torch.cuda.execute_on_streams" title="torch.cuda.execute_on_streams"><code class="xref py py-obj docutils literal notranslate"><span class="pre">execute_on_streams</span></code></a></td>
-<td><p>Enqueue a callback on each stream and join its work to the caller stream.</p></td>
+<td><p>在每条流上将回调加入队列，并让调用方的流等待各回调提交的工作完成。</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 <section id="fork-join-execution">
-<h3>Fork/join execution<a class="headerlink" href="#fork-join-execution" title="Link to this heading">#</a></h3>
-<p><code class="docutils literal notranslate"><span class="pre">torch.cuda.execute_on_streams(streams,</span> <span class="pre">fn,</span> <span class="pre">*inputs)</span></code> calls <code class="docutils literal notranslate"><span class="pre">fn</span></code> with corresponding
-items from each input sequence on each supplied stream, and returns a list of
-results in stream order. Each input sequence must have one item per stream.
-Ordinary streams, green-context streams, and mixtures are supported.
-Callbacks run sequentially on the host, but their CUDA work can run concurrently.
-Each stream waits for work already queued on the caller’s current stream;
-subsequent caller-stream work waits for all work queued by the callbacks.
-This also applies to a single stream and to work queued before a callback raises.</p>
-<p>On the caller’s device, the helper switches directly between streams and restores
-the caller once. Cross-device execution uses <code class="docutils literal notranslate"><span class="pre">torch.cuda.stream</span></code> to restore
-per-device stream state. Neither path synchronizes the host. After an exception,
-remaining callbacks are not invoked. Callbacks must enqueue work on the supplied
-stream or explicitly join other streams they use. The caller stream is the
-fork/join point, not every device’s current stream.</p>
-<p>Keep tensors and any owning green contexts alive until their work completes;
-the usual cross-stream tensor lifetime rules still apply.
-Callbacks can enter <code class="docutils literal notranslate"><span class="pre">torch.cuda.use_mem_pool</span></code> themselves to choose the allocator
-used for their results.</p>
+<h3>分叉与汇合执行<a class="headerlink" href="#fork-join-execution" title="Link to this heading">#</a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">torch.cuda.execute_on_streams(streams,</span> <span class="pre">fn,</span> <span class="pre">*inputs)</span></code> 在每条指定的流上调用 <code class="docutils literal notranslate"><span class="pre">fn</span></code>，传入各输入序列中与该流对应的元素，并按流的顺序返回结果列表。每个输入序列必须为每条流提供一个元素。可以使用普通流、绿色上下文流或混合使用两者。回调在主机上依次运行，但其 CUDA 工作可以并发执行。各条流会先等待调用方当前流上已排队的工作完成，调用方的流随后也会等待回调提交的所有工作完成。即使只有一条流，或某个回调抛出了异常，这些规则也适用于已提交的工作。</p>
+<p>在调用方所在设备上，此辅助函数直接在各条流之间切换，最后只恢复一次调用方的流。跨设备执行时，使用 <code class="docutils literal notranslate"><span class="pre">torch.cuda.stream</span></code> 恢复每台设备的流状态。两种方式均不会同步主机。出现异常后，不再调用剩余的回调。回调必须在指定的流上提交工作，或者显式等待它用到的其他流完成。分叉和汇合点是调用方的流，并非每台设备的当前流。</p>
+<p>在张量及其所属绿色上下文的工作完成之前，须保持它们存活。通常的跨流张量生命周期规则仍然适用。回调可以自行进入 <code class="docutils literal notranslate"><span class="pre">torch.cuda.use_mem_pool</span></code> 上下文，选择为结果分配内存的分配器。</p>
 </section>
 </section>
 <section id="graphs-beta">
@@ -6096,10 +6081,10 @@ used for their results.</p>
 <td><p>注册一个在每次重放开始时、在每个 CUDA 图启动之前运行的钩子。</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.cuda.graphs.register_graph_replay_end_hook"></p><p id="torch.cuda.graphs.register_graph_replay_end_hook"></p><a class="reference internal" href="generated/torch.cuda.graphs.register_graph_replay_end_hook.html#torch.cuda.graphs.register_graph_replay_end_hook" title="torch.cuda.graphs.register_graph_replay_end_hook"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_graph_replay_end_hook</span></code></a></td>
-<td><p>Register a hook run with each CUDA graph at the end of every replay, once the replay is <em>enqueued</em> (the launch is asynchronous, so the GPU work has not completed).</p></td>
+<td><p>注册一个钩子，在每个 CUDA 图每次重放结束时调用。此处的结束指重放已<em>enqueued</em>，由于启动是异步的，此时 GPU 工作尚未完成。</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.cuda.graphs.register_graph_destroy_hook"></p><p id="torch.cuda.graphs.register_graph_destroy_hook"></p><a class="reference internal" href="generated/torch.cuda.graphs.register_graph_destroy_hook.html#torch.cuda.graphs.register_graph_destroy_hook" title="torch.cuda.graphs.register_graph_destroy_hook"><code class="xref py py-obj docutils literal notranslate"><span class="pre">register_graph_destroy_hook</span></code></a></td>
-<td><p>Register <code class="docutils literal notranslate"><span class="pre">fn(graph_ids)</span></code> to run when a CUDA graph is destroyed.</p></td>
+<td><p>注册 <code class="docutils literal notranslate"><span class="pre">fn(graph_ids)</span></code>，使其在 CUDA 图销毁时运行。</p></td>
 </tr>
 </tbody>
 </table>
@@ -6108,27 +6093,14 @@ used for their results.</p>
 </section>
 <section id="graph-kernel-annotations-prototype">
 <h2>图核函数注解（原型）<a class="headerlink" href="#graph-kernel-annotations-prototype" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">torch.cuda.graph_annotations</span></code> annotates the kernels captured in a CUDA
-graph with user metadata, keyed so the annotations can be joined against
-the <code class="docutils literal notranslate"><span class="pre">graph</span> <span class="pre">node</span> <span class="pre">id</span></code> field on kernel events in profiler traces. Enable
-recording per capture with the <code class="docutils literal notranslate"><span class="pre">enable_annotations</span></code> argument of
-<a class="reference internal" href="generated/torch.cuda.graph.html#torch.cuda.graph" title="torch.cuda.graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.cuda.graph</span></code></a>, then wrap regions of the captured workload in
-<a class="reference internal" href="generated/torch.cuda.graph_annotations.mark_kernels.html#torch.cuda.graph_annotations.mark_kernels" title="torch.cuda.graph_annotations.mark_kernels"><code class="xref py py-func docutils literal notranslate"><span class="pre">mark_kernels()</span></code></a> scopes.</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.cuda.graph_annotations</span></code> 为 CUDA 图中捕获的内核添加用户元数据标注。标注的键可与性能分析轨迹中内核事件的 <code class="docutils literal notranslate"><span class="pre">graph</span> <span class="pre">node</span> <span class="pre">id</span></code> 字段关联。每次捕获时，使用 <code class="docutils literal notranslate"><span class="pre">enable_annotations</span></code> 参数启用记录，该参数属于 <a class="reference internal" href="generated/torch.cuda.graph.html#torch.cuda.graph" title="torch.cuda.graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.cuda.graph</span></code></a>。然后用 <a class="reference internal" href="generated/torch.cuda.graph_annotations.mark_kernels.html#torch.cuda.graph_annotations.mark_kernels" title="torch.cuda.graph_annotations.mark_kernels"><code class="xref py py-func docutils literal notranslate"><span class="pre">mark_kernels()</span></code></a> 作用域包裹被捕获工作负载中的相应区域。</p>
 <p>这些 API 需要 <code class="docutils literal notranslate"><span class="pre">cuda-bindings</span></code> 包以及支持 <code class="docutils literal notranslate"><span class="pre">cudaGraphNodeGetToolsId</span></code> 的 CUDA 驱动程序（CUDA 13.1 或更新版本，或等效的 cuda-compat 包）；否则记录功能会静默降级为无操作（no-op），并且在 ROCm 上不支持。使用 <a class="reference internal" href="generated/torch.cuda.graph_annotations.is_available.html#torch.cuda.graph_annotations.is_available" title="torch.cuda.graph_annotations.is_available"><code class="xref py py-func docutils literal notranslate"><span class="pre">is_available()</span></code></a> 检查支持情况。</p>
-<p>The end-to-end workflow: annotate during capture, profile the replay,
-then merge the annotations into the exported trace and view it in
-<a class="reference external" href="https://ui.perfetto.dev">Perfetto</a>.</p>
+<p>完整流程是：在捕获时添加标注，对重放进行性能分析，然后把标注合并到导出的轨迹中，在 <a class="reference external" href="https://ui.perfetto.dev">Perfetto</a> 中查看。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>Keep the graphs alive until all profiles using their annotations have been
-exported. For asynchronous Cuspy exports, also call
-<code class="docutils literal notranslate"><span class="pre">prof.wait_for_exports()</span></code> before resetting or destroying the graphs.
-Stopping the profiler or synchronizing CUDA alone does not guarantee that
-buffered profiling records have been processed. Resetting or destroying a
-graph removes its annotations, so pending profiles can lose that metadata.
-Save any Python launch stacks before graph cleanup as well.</p>
+<p>在使用相应标注的所有性能分析结果导出完毕之前，须保持图存活。如果使用 Cuspy 异步导出，还要在重置或销毁图之前调用 <code class="docutils literal notranslate"><span class="pre">prof.wait_for_exports()</span></code>。仅停止性能分析器或同步 CUDA 并不能保证已处理缓冲区中的分析记录。重置或销毁图会删除标注，因此尚未处理完的分析结果可能丢失这些元数据。清理图之前也要保存 Python 启动栈。</p>
 </div>
-<p>During capture:</p>
+<p>捕获期间：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch.cuda.graph_annotations</span><span class="w"> </span><span class="kn">import</span> <span class="n">mark_kernels</span><span class="p">,</span> <span class="n">get_kernel_annotations</span>
 
@@ -6153,9 +6125,7 @@ Save any Python launch stacks before graph cleanup as well.</p>
 <span class="n">prof</span><span class="o">.</span><span class="n">export_chrome_trace</span><span class="p">(</span><span class="s2">"trace.json"</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Each kernel event in the exported trace carries a <code class="docutils literal notranslate"><span class="pre">graph</span> <span class="pre">node</span> <span class="pre">id</span></code> in its
-<code class="docutils literal notranslate"><span class="pre">args</span></code>; the recorded annotations are keyed by the same ids, so merging
-them into the trace is a dictionary lookup:</p>
+<p>导出的轨迹中，每个内核事件都有一个 <code class="docutils literal notranslate"><span class="pre">graph</span> <span class="pre">node</span> <span class="pre">id</span></code>，位于其 <code class="docutils literal notranslate"><span class="pre">args</span></code> 中。记录的标注使用相同的 ID 作为键，因此只需查字典就能将标注合并到轨迹中：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
 <span class="n">annotations</span> <span class="o">=</span> <span class="n">get_kernel_annotations</span><span class="p">()</span>
@@ -6169,24 +6139,10 @@ them into the trace is a dictionary lookup:</p>
     <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">trace</span><span class="p">,</span> <span class="n">f</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Opening <code class="docutils literal notranslate"><span class="pre">trace_annotated.json</span></code> in <a class="reference external" href="https://ui.perfetto.dev">Perfetto</a>
-(or <code class="docutils literal notranslate"><span class="pre">chrome://tracing</span></code>) and clicking a kernel from the graph replay now
-shows the annotation fields – <code class="docutils literal notranslate"><span class="pre">name:</span> <span class="pre">attention</span></code> or <code class="docutils literal notranslate"><span class="pre">name:</span> <span class="pre">mlp</span></code>,
-<code class="docutils literal notranslate"><span class="pre">layer:</span> <span class="pre">3</span></code> – alongside the kernel’s grid and block sizes, identifying
-which region of the captured workload each kernel came from.</p>
+<p>在打开 <code class="docutils literal notranslate"><span class="pre">trace_annotated.json</span></code> 时使用 <a class="reference external" href="https://ui.perfetto.dev">Perfetto</a>（或 <code class="docutils literal notranslate"><span class="pre">chrome://tracing</span></code>），然后点击图重放中的某个内核。此时除了内核的网格和线程块大小，还能看到标注字段（<code class="docutils literal notranslate"><span class="pre">name:</span> <span class="pre">attention</span></code> 或 <code class="docutils literal notranslate"><span class="pre">name:</span> <span class="pre">mlp</span></code>，以及 <code class="docutils literal notranslate"><span class="pre">layer:</span> <span class="pre">3</span></code>），从而确定每个内核来自所捕获工作负载的哪个区域。</p>
 <p>由于注解保存在进程全局注册表中，且由与分析器相匹配的 ID 标识，因此 <code class="docutils literal notranslate"><span class="pre">dict(get_kernel_annotations())</span></code> 的序列化结果同样可以保存在跟踪文件旁并在离线状态下合并。</p>
-<p>To capture Python launch stacks as well, set
-<code class="docutils literal notranslate"><span class="pre">annotation_config={"record_py_stacks":</span> <span class="pre">True}</span></code> with <code class="docutils literal notranslate"><span class="pre">enable_annotations=True</span></code>.
-Recording uses Cuspy’s CUPTI node-creation callbacks, even when no profiler
-session is running. It requires <code class="docutils literal notranslate"><span class="pre">cupti-python</span></code>, a CUDA &gt;= 13.5 build, CUPTI &gt;= 13.5,
-and a CUPTI subscription not already held by Kineto, Nsight Systems, or another profiler.
-Use Cuspy for subsequent GPU profiling in the same process. Disable autograd
-multithreading during both warmup and capture.</p>
-<p>Stacks contain user Python frames on the launching thread for kernel, memcpy,
-memset, batch-memory, event, and host nodes. Framework and generated Inductor
-frames are omitted by default; C++ autograd nodes do not recover their forward Python
-stacks. Conditional and child-graph body stacks require <code class="docutils literal notranslate"><span class="pre">key_by="source"</span></code>
-(CUPTI and driver &gt;= 13.4); they are omitted with <code class="docutils literal notranslate"><span class="pre">key_by="exec"</span></code>.</p>
+<p>若还要捕获 Python 启动栈，请同时设置 <code class="docutils literal notranslate"><span class="pre">annotation_config={"record_py_stacks":</span> <span class="pre">True}</span></code> 和 <code class="docutils literal notranslate"><span class="pre">enable_annotations=True</span></code>。即使没有运行性能分析会话，记录也会使用 Cuspy 的 CUPTI 节点创建回调。此功能需要 <code class="docutils literal notranslate"><span class="pre">cupti-python</span></code>、使用 CUDA &gt;= 13.5 构建的版本、CUPTI &gt;= 13.5，并要求 CUPTI 订阅未被 Kineto、Nsight Systems 或其他性能分析器占用。同一进程中后续的 GPU 性能分析应使用 Cuspy。预热和捕获期间都要禁用 autograd 多线程。</p>
+<p>栈中包含启动线程上与内核、内存复制、内存填充、批量内存操作、事件和主机节点对应的用户 Python 栈帧。默认略去框架和 Inductor 生成的栈帧；C++ autograd 节点不会还原前向传播的 Python 栈。若要获取条件图和子图内部的栈，需要使用 <code class="docutils literal notranslate"><span class="pre">key_by="source"</span></code>（CUPTI 和驱动程序均须 &gt;= 13.4）；使用 <code class="docutils literal notranslate"><span class="pre">key_by="exec"</span></code> 时会略去这些栈。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch.cuda.graph_annotations</span><span class="w"> </span><span class="kn">import</span> <span class="n">dump_kernel_py_stacks</span>
 
 <span class="n">g</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">CUDAGraph</span><span class="p">()</span>
@@ -6200,19 +6156,8 @@ stacks. Conditional and child-graph body stacks require <code class="docutils li
 <span class="n">dump_kernel_py_stacks</span><span class="p">(</span><span class="s2">"graph_stacks.json.gz"</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Use <code class="docutils literal notranslate"><span class="pre">annotation_config["py_stack_filter_paths"]</span></code> to customize filtering:
-<code class="docutils literal notranslate"><span class="pre">None</span></code> keeps the defaults, a list or tuple of directory paths replaces them,
-and <code class="docutils literal notranslate"><span class="pre">[]</span></code> disables frame filtering. For example, <code class="docutils literal notranslate"><span class="pre">{"record_py_stacks":</span> <span class="pre">True,</span> <span class="pre">"py_stack_filter_paths":</span> <span class="pre">["/my_project/wrappers"]}</span></code> excludes only frames in that directory. Paths match
-on directory boundaries, and relative paths are resolved when capture begins.</p>
-<p>Read stacks with <a class="reference internal" href="generated/torch.cuda.graph_annotations.get_kernel_py_stacks.html#torch.cuda.graph_annotations.get_kernel_py_stacks" title="torch.cuda.graph_annotations.get_kernel_py_stacks"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_kernel_py_stacks()</span></code></a>
-or save them beside the trace with
-<a class="reference internal" href="generated/torch.cuda.graph_annotations.dump_kernel_py_stacks.html#torch.cuda.graph_annotations.dump_kernel_py_stacks" title="torch.cuda.graph_annotations.dump_kernel_py_stacks"><code class="xref py py-func docutils literal notranslate"><span class="pre">dump_kernel_py_stacks()</span></code></a>. The gzip-compressed
-JSON maps decimal node-id strings to newline-separated <code class="docutils literal notranslate"><span class="pre">filename:line:function</span></code>
-frames, innermost first. With the default <code class="docutils literal notranslate"><span class="pre">key_by="exec"</span></code>, look up a Cuspy
-Chrome trace event using <code class="docutils literal notranslate"><span class="pre">str((args["graph</span> <span class="pre">id"]</span> <span class="pre">&lt;&lt;</span> <span class="pre">32)</span> <span class="pre">|</span> <span class="pre">args["graph</span> <span class="pre">node</span> <span class="pre">id"])</span></code>.
-For consumers reading CUPTI’s <code class="docutils literal notranslate"><span class="pre">sourceGraphNodeId</span></code>, use <code class="docutils literal notranslate"><span class="pre">key_by="source"</span></code>
-and look up that ID directly.
-Save after instantiation and before resetting or destroying the graph.</p>
+<p>使用 <code class="docutils literal notranslate"><span class="pre">annotation_config["py_stack_filter_paths"]</span></code> 自定义过滤规则：<code class="docutils literal notranslate"><span class="pre">None</span></code> 保留默认设置，目录路径列表或元组会替换默认设置，<code class="docutils literal notranslate"><span class="pre">[]</span></code> 则禁用栈帧过滤。例如，<code class="docutils literal notranslate"><span class="pre">{"record_py_stacks":</span> <span class="pre">True,</span> <span class="pre">"py_stack_filter_paths":</span> <span class="pre">["/my_project/wrappers"]}</span></code> 只排除该目录中的栈帧。路径按目录边界匹配，相对路径在捕获开始时解析。</p>
+<p>使用 <a class="reference internal" href="generated/torch.cuda.graph_annotations.get_kernel_py_stacks.html#torch.cuda.graph_annotations.get_kernel_py_stacks" title="torch.cuda.graph_annotations.get_kernel_py_stacks"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_kernel_py_stacks()</span></code></a> 读取栈，或使用 <a class="reference internal" href="generated/torch.cuda.graph_annotations.dump_kernel_py_stacks.html#torch.cuda.graph_annotations.dump_kernel_py_stacks" title="torch.cuda.graph_annotations.dump_kernel_py_stacks"><code class="xref py py-func docutils literal notranslate"><span class="pre">dump_kernel_py_stacks()</span></code></a> 将栈保存在轨迹文件旁。用 gzip 压缩的 JSON 将十进制节点 ID 字符串映射到以换行符分隔的 <code class="docutils literal notranslate"><span class="pre">filename:line:function</span></code> 栈帧，最内层栈帧在前。使用默认的 <code class="docutils literal notranslate"><span class="pre">key_by="exec"</span></code> 时，通过 <code class="docutils literal notranslate"><span class="pre">str((args["graph</span> <span class="pre">id"]</span> <span class="pre">&lt;&lt;</span> <span class="pre">32)</span> <span class="pre">|</span> <span class="pre">args["graph</span> <span class="pre">node</span> <span class="pre">id"])</span></code> 查询 Cuspy 的 Chrome 轨迹事件。如果读取的是 CUPTI 的 <code class="docutils literal notranslate"><span class="pre">sourceGraphNodeId</span></code>，请使用 <code class="docutils literal notranslate"><span class="pre">key_by="source"</span></code> 并直接查询该 ID。应在实例化后、重置或销毁图之前保存。</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
 <tr class="row-odd"><td><p></p><p id="torch.cuda.graph_annotations.is_available"></p><p id="torch.cuda.graph_annotations.is_available"></p><a class="reference internal" href="generated/torch.cuda.graph_annotations.is_available.html#torch.cuda.graph_annotations.is_available" title="torch.cuda.graph_annotations.is_available"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_available</span></code></a></td>
@@ -6225,10 +6170,10 @@ Save after instantiation and before resetting or destroying the graph.</p>
 <td><p>返回记录的核函数注解的实时注册表。</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.cuda.graph_annotations.get_kernel_py_stacks"></p><p id="torch.cuda.graph_annotations.get_kernel_py_stacks"></p><a class="reference internal" href="generated/torch.cuda.graph_annotations.get_kernel_py_stacks.html#torch.cuda.graph_annotations.get_kernel_py_stacks" title="torch.cuda.graph_annotations.get_kernel_py_stacks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">get_kernel_py_stacks</span></code></a></td>
-<td><p>Return Python launch stacks recorded during CUDA graph capture.</p></td>
+<td><p>返回 CUDA 图捕获期间记录的 Python 启动栈。</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.cuda.graph_annotations.dump_kernel_py_stacks"></p><p id="torch.cuda.graph_annotations.dump_kernel_py_stacks"></p><a class="reference internal" href="generated/torch.cuda.graph_annotations.dump_kernel_py_stacks.html#torch.cuda.graph_annotations.dump_kernel_py_stacks" title="torch.cuda.graph_annotations.dump_kernel_py_stacks"><code class="xref py py-obj docutils literal notranslate"><span class="pre">dump_kernel_py_stacks</span></code></a></td>
-<td><p>Save recorded CUDA graph launch stacks as gzip-compressed JSON.</p></td>
+<td><p>将记录的 CUDA 图启动栈保存为 gzip 压缩的 JSON。</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.cuda.graph_annotations.clear_kernel_annotations"></p><p id="torch.cuda.graph_annotations.clear_kernel_annotations"></p><a class="reference internal" href="generated/torch.cuda.graph_annotations.clear_kernel_annotations.html#torch.cuda.graph_annotations.clear_kernel_annotations" title="torch.cuda.graph_annotations.clear_kernel_annotations"><code class="xref py py-obj docutils literal notranslate"><span class="pre">clear_kernel_annotations</span></code></a></td>
 <td><p>清除所有记录的核函数注解。</p></td>
@@ -6330,10 +6275,10 @@ Save after instantiation and before resetting or destroying the graph.</p>
 <td><p>MemPool 表示缓存分配器中的内存池。</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.cuda.memory.HostMemPool"></p><p id="torch.cuda.memory.HostMemPool"></p><a class="reference internal" href="generated/torch.cuda.memory.HostMemPool.html#torch.cuda.memory.HostMemPool" title="torch.cuda.memory.HostMemPool"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HostMemPool</span></code></a></td>
-<td><p>HostMemPool represents a pool of pinned (page-locked) host memory in the CUDA host caching allocator, with no device memory.</p></td>
+<td><p>HostMemPool 表示 CUDA 主机缓存分配器中的锁页主机内存池，不包含设备内存。</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.cuda.memory.LocalizedAllocator"></p><p id="torch.cuda.memory.LocalizedAllocator"></p><a class="reference internal" href="generated/torch.cuda.memory.LocalizedAllocator.html#torch.cuda.memory.LocalizedAllocator" title="torch.cuda.memory.LocalizedAllocator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LocalizedAllocator</span></code></a></td>
-<td><p>Allocate physical CUDA memory on one locality domain.</p></td>
+<td><p>在单个局部性域上分配 CUDA 物理内存。</p></td>
 </tr>
 </tbody>
 </table>
@@ -6356,14 +6301,8 @@ Save after instantiation and before resetting or destroying the graph.</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>pool</strong> (<em>torch.cuda.MemPool</em><em> 或 </em><em>torch.cuda.HostMemPool</em>) – the pool that the
-current thread’s allocations route to. A <code class="xref py py-class docutils literal notranslate"><span class="pre">MemPool</span></code> takes
-device allocations; a <code class="xref py py-class docutils literal notranslate"><span class="pre">HostMemPool</span></code> takes pinned host
-allocations, such as <code class="docutils literal notranslate"><span class="pre">torch.empty(n,</span> <span class="pre">pin_memory=True)</span></code>.</p></li>
-<li><p><strong>device</strong> (<a class="reference internal" href="tensor_attributes.html#torch.device" title="torch.device"><em>torch.device</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>可选</em>) – selected device. Uses MemPool on
-the current device, given by <a class="reference internal" href="generated/torch.cuda.current_device.html#torch.cuda.current_device" title="torch.cuda.current_device"><code class="xref py py-func docutils literal notranslate"><span class="pre">current_device()</span></code></a>,
-if <a class="reference internal" href="generated/torch.cuda.device.html#torch.cuda.device" title="torch.cuda.device"><code class="xref py py-attr docutils literal notranslate"><span class="pre">device</span></code></a> is <code class="docutils literal notranslate"><span class="pre">None</span></code> (default). Must be <code class="docutils literal notranslate"><span class="pre">None</span></code> for a
-HostMemPool.</p></li>
+<li><p><strong>pool</strong>（<em>torch.cuda.MemPool</em><em> 或 </em><em>torch.cuda.HostMemPool</em>）– 当前线程的内存分配请求所使用的内存池。<code class="xref py py-class docutils literal notranslate"><span class="pre">MemPool</span></code> 用于分配设备内存，<code class="xref py py-class docutils literal notranslate"><span class="pre">HostMemPool</span></code> 用于分配锁页主机内存，例如 <code class="docutils literal notranslate"><span class="pre">torch.empty(n,</span> <span class="pre">pin_memory=True)</span></code>。</p></li>
+<li><p><strong>device</strong>（<a class="reference internal" href="tensor_attributes.html#torch.device" title="torch.device"><em>torch.device</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>可选</em>）– 选择的设备。默认在 <a class="reference internal" href="generated/torch.cuda.current_device.html#torch.cuda.current_device" title="torch.cuda.current_device"><code class="xref py py-func docutils literal notranslate"><span class="pre">current_device()</span></code></a> 返回的当前设备上使用 MemPool，即 <a class="reference internal" href="generated/torch.cuda.device.html#torch.cuda.device" title="torch.cuda.device"><code class="xref py py-attr docutils literal notranslate"><span class="pre">device</span></code></a> 为 <code class="docutils literal notranslate"><span class="pre">None</span></code> 时的行为。使用 HostMemPool 时必须为 <code class="docutils literal notranslate"><span class="pre">None</span></code>。</p></li>
 </ul>
 </dd>
 </dl>
@@ -6373,17 +6312,11 @@ HostMemPool.</p></li>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>When used during <a class="reference internal" href="generated/torch.cuda.CUDAGraph.html#torch.cuda.CUDAGraph" title="torch.cuda.CUDAGraph"><code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAGraph</span></code></a> capture, the graph
-retains the pool until the graph is reset or destroyed. The newest of
-the capture and the context wins: allocations on the capturing stream
-go to the pool when the context is entered inside the capture, and to
-the graph’s pool when the capture is begun inside the context.</p>
+<p>在捕获 <a class="reference internal" href="generated/torch.cuda.CUDAGraph.html#torch.cuda.CUDAGraph" title="torch.cuda.CUDAGraph"><code class="xref py py-class docutils literal notranslate"><span class="pre">CUDAGraph</span></code></a> 期间使用时，图会持有内存池，直至图被重置或销毁。捕获与上下文两者中后开始的优先：如果在捕获期间进入上下文，捕获流上的分配使用该上下文的内存池；如果在上下文中开始捕获，则使用图的内存池。</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>Contexts that route pinned memory must be exited in reverse order, on
-the thread that entered them; otherwise exiting raises an error and
-changes nothing.</p>
+<p>指定锁页内存分配去向的上下文必须在进入它们的线程上按相反顺序退出，否则退出时会抛出错误，且不会更改任何状态。</p>
 </div>
 </dd></dl>
 
@@ -6452,37 +6385,23 @@ changes nothing.</p>
 <section id="tunableop">
 <h2>TunableOp<a class="headerlink" href="#tunableop" title="Link to this heading">#</a></h2>
 <p>某些操作可以使用多个库或多种技术来实现。例如，针对 CUDA 或 ROCm 的 GEMM 可以分别使用 cublas/cublasLt 库或 hipblas/hipblasLt 库实现。那如何知道哪种实现最快并且应该被选中呢？这正是 TunableOp 所提供的。一些算子已作为“可调节算子”（Tunable Operators）并使用多种策略进行实现。在运行时，会对所有策略进行分析，并为后续的所有操作选择最快的一种策略。</p>
-<p>See the <a class="reference internal" href="cuda.tunable.html"><span class="doc">文档</span></a> for information on how to use it.</p>
+<p>用法见<a class="reference internal" href="cuda.tunable.html"><span class="doc">文档</span></a>。</p>
 <div class="toctree-wrapper compound">
 </div>
 </section>
 <section id="stream-sanitizer-prototype">
 <h2>Stream Sanitizer（原型）<a class="headerlink" href="#stream-sanitizer-prototype" title="Link to this heading">#</a></h2>
-<p>CUDA Sanitizer is a prototype tool for detecting synchronization errors between streams in PyTorch.
-See the <a class="reference internal" href="cuda._sanitizer.html"><span class="doc">文档</span></a> for information on how to use it.</p>
+<p>CUDA Sanitizer 是一个用于检测 PyTorch 中流间同步错误的原型工具。用法见<a class="reference internal" href="cuda._sanitizer.html"><span class="doc">文档</span></a>。</p>
 <div class="toctree-wrapper compound">
 </div>
 </section>
 <section id="gpudirect-storage-prototype">
 <h2>GPUDirect Storage（原型）<a class="headerlink" href="#gpudirect-storage-prototype" title="Link to this heading">#</a></h2>
-<p>The APIs in <code class="docutils literal notranslate"><span class="pre">torch.cuda.gds</span></code> provide thin wrappers around certain cuFile APIs that allow
-direct memory access transfers between GPU memory and storage, avoiding a bounce buffer in the CPU. See the
-<a class="reference external" href="https://docs.nvidia.com/gpudirect-storage/api-reference-guide/index.html#cufile-io-api">cuFile API 文档</a>
-for more details.</p>
-<p>These APIs can be used with CUDA 12.6 or newer. In order to use these APIs, one must
-ensure that their system is appropriately configured to use GPUDirect Storage per the
-<a class="reference external" href="https://docs.nvidia.com/gpudirect-storage/troubleshooting-guide/contents.html">GPUDirect Storage 文档</a>.</p>
-<p>On ROCm, the same APIs are backed by <a class="reference external" href="https://rocm.docs.amd.com/projects/hipFile/en/latest/">hipFile</a>
-rather than cuFile and require ROCm 7.14 or newer. The hipFile entry points and the ROCm system
-configuration steps, which differ from the CUDA ones, are covered in
-<a class="reference internal" href="notes/hip.html#rocm-gds"><span class="std std-ref">hipFile（GPUDirect Storage）</span></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.cuda.gds</span></code> 中的 API 对部分 cuFile API 做了轻量封装，可在 GPU 显存与存储设备之间直接进行 DMA 传输，无需使用 CPU 中转缓冲区。详见<a class="reference external" href="https://docs.nvidia.com/gpudirect-storage/api-reference-guide/index.html#cufile-io-api">cuFile API 文档</a>。</p>
+<p>这些 API 适用于 CUDA 12.6 及更高版本。使用前请按照<a class="reference external" href="https://docs.nvidia.com/gpudirect-storage/troubleshooting-guide/contents.html">GPUDirect Storage 文档</a>配置系统，确保可以使用 GPUDirect Storage。</p>
+<p>在 ROCm 上，这些 API 由 <a class="reference external" href="https://rocm.docs.amd.com/projects/hipFile/en/latest/">hipFile</a> 而非 cuFile 提供支持，要求 ROCm 7.14 或更高版本。hipFile 入口点和 ROCm 系统配置步骤与 CUDA 不同，详见<a class="reference internal" href="notes/hip.html#rocm-gds"><span class="std std-ref">hipFile（GPUDirect Storage）</span></a>。</p>
 <p>请参阅 <a class="reference internal" href="generated/torch.cuda.gds.GdsFile.html#torch.cuda.gds.GdsFile" title="torch.cuda.gds.GdsFile"><code class="xref py py-class docutils literal notranslate"><span class="pre">GdsFile</span></code></a> 的文档以获取如何使用这些内容的示例。</p>
-<p><a class="reference internal" href="generated/torch.cuda.gds.GdsFile.html#torch.cuda.gds.GdsFile.load_storage" title="torch.cuda.gds.GdsFile.load_storage"><code class="xref py py-meth docutils literal notranslate"><span class="pre">load_storage()</span></code></a> and <a class="reference internal" href="generated/torch.cuda.gds.GdsFile.html#torch.cuda.gds.GdsFile.save_storage" title="torch.cuda.gds.GdsFile.save_storage"><code class="xref py py-meth docutils literal notranslate"><span class="pre">save_storage()</span></code></a>
-first wait for the work already enqueued on the current stream, then block the host until the
-transfer completes. <a class="reference internal" href="generated/torch.cuda.gds.GdsFile.html#torch.cuda.gds.GdsFile.load_storage_async" title="torch.cuda.gds.GdsFile.load_storage_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">load_storage_async()</span></code></a>
-and <a class="reference internal" href="generated/torch.cuda.gds.GdsFile.html#torch.cuda.gds.GdsFile.save_storage_async" title="torch.cuda.gds.GdsFile.save_storage_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">save_storage_async()</span></code></a> are instead enqueued on the current stream
-and return without waiting, and follow the usual <a class="reference internal" href="notes/cuda.html#cuda-stream-semantics"><span class="std std-ref">stream semantics</span></a>.
-All four raise an error during CUDA graph capture.</p>
+<p><a class="reference internal" href="generated/torch.cuda.gds.GdsFile.html#torch.cuda.gds.GdsFile.load_storage" title="torch.cuda.gds.GdsFile.load_storage"><code class="xref py py-meth docutils literal notranslate"><span class="pre">load_storage()</span></code></a> 和 <a class="reference internal" href="generated/torch.cuda.gds.GdsFile.html#torch.cuda.gds.GdsFile.save_storage" title="torch.cuda.gds.GdsFile.save_storage"><code class="xref py py-meth docutils literal notranslate"><span class="pre">save_storage()</span></code></a> 会先等待当前流中已排队的工作完成，再阻塞主机直至传输完成。<a class="reference internal" href="generated/torch.cuda.gds.GdsFile.html#torch.cuda.gds.GdsFile.load_storage_async" title="torch.cuda.gds.GdsFile.load_storage_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">load_storage_async()</span></code></a> 和 <a class="reference internal" href="generated/torch.cuda.gds.GdsFile.html#torch.cuda.gds.GdsFile.save_storage_async" title="torch.cuda.gds.GdsFile.save_storage_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">save_storage_async()</span></code></a> 则在当前流中排队后立即返回，不等待传输完成，并遵循通常的<a class="reference internal" href="notes/cuda.html#cuda-stream-semantics"><span class="std std-ref">流语义</span></a>。在 CUDA 图捕获期间，调用这四个函数都会抛出错误。</p>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
 <tr class="row-odd"><td><p></p><p id="torch.cuda.gds.is_available"></p><p id="torch.cuda.gds.is_available"></p><a class="reference internal" href="generated/torch.cuda.gds.is_available.html#torch.cuda.gds.is_available" title="torch.cuda.gds.is_available"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_available</span></code></a></td>

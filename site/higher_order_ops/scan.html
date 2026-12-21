@@ -2368,7 +2368,7 @@ document.write(`
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p><code class="docutils literal notranslate"><span class="pre">torch.scan</span></code> 是 PyTorch 中的一个原型（prototype）功能。您可能会遇到编译错误。请在以下网址阅读有关功能分类的更多信息：https://pytorch.ac.cn/blog/pytorch-feature-classification-changes/#prototype</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.scan</span></code> 是 PyTorch 中的一个原型（prototype）功能。您可能会遇到编译错误。请在以下网址阅读有关功能分类的更多信息：https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype</p>
 </div>
 <section id="examples">
 <h2>示例<a class="headerlink" href="#examples" title="Link to this heading">#</a></h2>
@@ -2432,33 +2432,21 @@ print(ep)
 <dd><p>使用组合函数执行包容性扫描。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p><code class="docutils literal notranslate"><span class="pre">torch.scan</span></code> is a prototype feature in PyTorch. You may run into miscompiles.
-Read more about feature classification at:
-<a class="reference external" href="https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype">https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype</a></p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.scan</span></code> 是 PyTorch 中的原型功能。编译结果可能有误。有关功能分类的更多信息，请参阅：<a class="reference external" href="https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype">https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype</a></p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>combine_fn</strong> (<em>Callable</em>) – 一个二元可调用对象，其类型为 <code class="docutils literal notranslate"><span class="pre">(Tensor,</span> <span class="pre">Tensor)</span> <span class="pre">-&gt;</span> <span class="pre">(Tensor,</span> <span class="pre">Tensor)</span></code>，或者若 xs 是 pytree，则为 <code class="docutils literal notranslate"><span class="pre">(pytree,</span> <span class="pre">pytree)</span> <span class="pre">-&gt;</span> <span class="pre">(pytree,</span> <span class="pre">pytree)</span></code>。<code class="docutils literal notranslate"><span class="pre">combine_fn</span></code> 的第一个输入是上一步或初始的扫描传递状态（carry），而 <code class="docutils literal notranslate"><span class="pre">combine_fn</span></code> 的第二个输入元素是输入沿 dim 的切片。<code class="docutils literal notranslate"><span class="pre">combine_fn</span></code> 的第一个输出元素是下一步的扫描传递状态，而 <code class="docutils literal notranslate"><span class="pre">combine_fn</span></code> 的第二个输出表示输出的切片。该函数必须是纯函数，即目前不支持提升参数（lifted arguments），且不能有任何副作用。</p></li>
-<li><p><strong>init</strong> (<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>torch.Tensor</em></a><em> 或 </em><em>带有张量叶子的 pytree</em>) – The initial scan carry, a tensor, or nested pytree of tensors.
-The <code class="docutils literal notranslate"><span class="pre">init</span></code> is expected to have the same pytree structure as the first output element (i.e. carry)
-of <code class="docutils literal notranslate"><span class="pre">combine_fn</span></code>.</p></li>
-<li><p><strong>xs</strong> (<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>torch.Tensor</em></a><em> 或 </em><em>带有张量叶子的 pytree</em><em> 或 </em><em>None</em>) – The input tensor, or nested pytree of tensors.
-May be <code class="docutils literal notranslate"><span class="pre">None</span></code> when <code class="docutils literal notranslate"><span class="pre">length</span></code> is provided, in which case <code class="docutils literal notranslate"><span class="pre">combine_fn</span></code> receives <code class="docutils literal notranslate"><span class="pre">None</span></code> as <code class="docutils literal notranslate"><span class="pre">x</span></code>
-each step (counter-loop mode).</p></li>
+<li><p><strong>init</strong>（<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>torch.Tensor</em></a><em> 或 </em><em>带有张量叶子的 pytree</em>）– 扫描的初始累积值，可以是张量或由张量组成的嵌套 pytree。<code class="docutils literal notranslate"><span class="pre">init</span></code> 的 pytree 结构应与 <code class="docutils literal notranslate"><span class="pre">combine_fn</span></code> 的第一个输出元素（即累积值）相同。</p></li>
+<li><p><strong>xs</strong>（<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>torch.Tensor</em></a><em> 或 </em><em>带有张量叶子的 pytree</em><em> 或 </em><em>None</em>）– 输入张量或由张量组成的嵌套 pytree。也可以传入 <code class="docutils literal notranslate"><span class="pre">None</span></code>，但此时必须指定 <code class="docutils literal notranslate"><span class="pre">length</span></code>。在这种情况下，<code class="docutils literal notranslate"><span class="pre">combine_fn</span></code> 每一步都会接收 <code class="docutils literal notranslate"><span class="pre">None</span></code> 作为 <code class="docutils literal notranslate"><span class="pre">x</span></code> 的值（计数循环模式）。</p></li>
 </ul>
 </dd>
 <dt class="field-even">关键字参数<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
 <li><p><strong>dim</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – 要进行扫描的维度，默认为 0。</p></li>
 <li><p><strong>reverse</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 一个布尔值，指示是否应当在 <code class="docutils literal notranslate"><span class="pre">dim</span></code> 维度上反向进行扫描，默认为 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p></li>
-<li><p><strong>length</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><em>None</em></a>) – Optional number of scan iterations, default <code class="docutils literal notranslate"><span class="pre">None</span></code>.
-When <code class="docutils literal notranslate"><span class="pre">xs</span></code> has tensor leaves, <code class="docutils literal notranslate"><span class="pre">length</span></code> is optional; if given it must equal
-<code class="docutils literal notranslate"><span class="pre">xs.shape[dim]</span></code> and serves only as a consistency check (no constraint when
-<code class="docutils literal notranslate"><span class="pre">length</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>). When <code class="docutils literal notranslate"><span class="pre">xs</span></code> has no leaves (<code class="docutils literal notranslate"><span class="pre">None</span></code> or empty pytree),
-<code class="docutils literal notranslate"><span class="pre">length</span></code> drives the number of iterations and <code class="docutils literal notranslate"><span class="pre">combine_fn</span></code> receives
-<code class="docutils literal notranslate"><span class="pre">x=None</span></code> each step. <code class="docutils literal notranslate"><span class="pre">length=0</span></code> with no xs tensors is supported in
-eager mode only; it is not supported under <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>.</p></li>
+<li><p><strong>length</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><em>None</em></a>）– 可选的扫描迭代次数，默认为 <code class="docutils literal notranslate"><span class="pre">None</span></code>。如果 <code class="docutils literal notranslate"><span class="pre">xs</span></code> 含有张量叶节点，则可以省略 <code class="docutils literal notranslate"><span class="pre">length</span></code>；若指定，其值必须等于 <code class="docutils literal notranslate"><span class="pre">xs.shape[dim]</span></code>，仅用于一致性检查（<code class="docutils literal notranslate"><span class="pre">length</span></code> 为 <code class="docutils literal notranslate"><span class="pre">None</span></code> 时没有此约束）。如果 <code class="docutils literal notranslate"><span class="pre">xs</span></code> 没有叶节点（为 <code class="docutils literal notranslate"><span class="pre">None</span></code> 或空 pytree），则由 <code class="docutils literal notranslate"><span class="pre">length</span></code> 决定迭代次数，<code class="docutils literal notranslate"><span class="pre">combine_fn</span></code> 在每一步都会收到 <code class="docutils literal notranslate"><span class="pre">x=None</span></code>。没有 xs 张量时，<code class="docutils literal notranslate"><span class="pre">length=0</span></code> 仅在即时执行模式下受支持，<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 不支持这种用法。</p></li>
 </ul>
 </dd>
 <dt class="field-odd">返回值<span class="colon">:</span></dt>
@@ -2477,8 +2465,7 @@ eager mode only; it is not supported under <code class="docutils literal notrans
 <dl class="simple">
 <dt>限制</dt><dd><ul class="simple">
 <li><dl class="simple">
-<dt>The combine_fn shouldn’t have any aliasing between input-output and output-output. E.g. return a view</dt><dd><p>or the same tensor as input is not supported. As a workaround, can clone the output to avoid aliasing.
-Inputs may share storage (e.g. views of one tensor), as long as none of them is mutated.</p>
+<dt>combine_fn 的输入与输出之间、不同输出之间都不应存在别名关系。例如，不能返回输入张量的视图</dt><dd><p>或输入张量本身。可以通过克隆输出来避免别名关系。只要不修改任何输入，各输入就可以共享存储空间（例如，同一张量的多个视图）。</p>
 </dd>
 </dl>
 </li>

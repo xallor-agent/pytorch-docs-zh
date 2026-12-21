@@ -5838,10 +5838,8 @@ document.write(`
 <h2>PyTorch FSDP2 (<code class="docutils literal notranslate"><span class="pre">fully_shard</span></code>)<a class="headerlink" href="#pytorch-fsdp2-fully-shard" title="Link to this heading">#</a></h2>
 <p>PyTorch FSDP2 (<a class="reference external" href="https://github.com/pytorch/pytorch/issues/114299">RFC</a>) 提供了一种完全分片数据并行（FSDP）的实现，旨在提供高性能的热切模式（eager-mode），同时使用逐参数分片（per-parameter sharding）以提高易用性</p>
 <ul class="simple">
-<li><p>See the <a class="reference external" href="https://pytorch.org/tutorials/intermediate/FSDP_tutorial.html">FSDP2 入门</a>
-tutorial for more information.</p></li>
-<li><p>If you are currently using FSDP1, consider migrating to FSDP2 using our
-<a class="reference external" href="https://docs.pytorch.org/tutorials/intermediate/FSDP_tutorial.html#fsdp1-to-fsdp2-migration-guide">迁移指南</a>.</p></li>
+<li><p>有关详细信息，请参阅 <a class="reference external" href="https://pytorch.org/tutorials/intermediate/FSDP_tutorial.html">FSDP2 入门</a> 教程。</p></li>
+<li><p>如果当前正在使用 FSDP1，可以使用我们的 <a class="reference external" href="https://docs.pytorch.org/tutorials/intermediate/FSDP_tutorial.html#fsdp1-to-fsdp2-migration-guide">迁移指南</a> 迁移指南迁移到 FSDP2。</p></li>
 </ul>
 <p><code class="docutils literal notranslate"><span class="pre">fully_shard(model)</span></code> 的用户协议如下</p>
 <ul class="simple">
@@ -5856,33 +5854,18 @@ tutorial for more information.</p></li>
 </ul>
 <section id="communication-grouping-and-scheduling">
 <h3>通信分组和调度<a class="headerlink" href="#communication-grouping-and-scheduling" title="Link to this heading">#</a></h3>
-<p>Each call to <code class="docutils literal notranslate"><span class="pre">fully_shard</span></code> creates one <strong>communication group</strong> containing all
-parameters in the module that are not already assigned to a group from an
-earlier call on a submodule. Each group’s parameters are all-gathered together
-in one collective before forward, and their gradients are reduce-scattered
-together in one collective after backward. Unlike DDP, FSDP2 has no
-<code class="docutils literal notranslate"><span class="pre">bucket_cap_mb</span></code> parameter — the communication boundaries are determined
-entirely by which modules you apply <code class="docutils literal notranslate"><span class="pre">fully_shard</span></code> to.</p>
+<p>每次调用 <code class="docutils literal notranslate"><span class="pre">fully_shard</span></code> 都会创建一个 <strong>通信组</strong>，其中包含模块内尚未由子模块更早调用分配到组中的所有参数。每个组的参数会在前向传播前通过一次集合通信一起执行 all-gather，梯度会在反向传播后通过一次集合通信一起执行 reduce-scatter。与 DDP 不同，FSDP2 没有 <code class="docutils literal notranslate"><span class="pre">bucket_cap_mb</span></code> 参数，通信边界完全由应用 <code class="docutils literal notranslate"><span class="pre">fully_shard</span></code> 的模块决定。</p>
 <p>考虑一个包含四个子模块的模型，其中 <code class="docutils literal notranslate"><span class="pre">a</span></code>、<code class="docutils literal notranslate"><span class="pre">b</span></code>、<code class="docutils literal notranslate"><span class="pre">c</span></code> 和 <code class="docutils literal notranslate"><span class="pre">d</span></code> 分别表示每个子模块中的参数数量</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="p">[</span> <span class="n">m1</span><span class="p">[</span><span class="n">a</span><span class="p">]</span> <span class="o">-&gt;</span> <span class="n">m2</span><span class="p">[</span><span class="n">b</span><span class="p">]</span> <span class="o">-&gt;</span> <span class="n">m3</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">-&gt;</span> <span class="n">m4</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="p">]</span>
 </pre></div>
 </div>
-<p><strong>If you only call</strong> <code class="docutils literal notranslate"><span class="pre">fully_shard(model)</span></code> <strong>(root only)</strong>, all parameters are
-in a single group. This means the entire forward and backward look like:</p>
+<p>仅调用 <strong>仅调用</strong> <code class="docutils literal notranslate"><span class="pre">fully_shard(model)</span></code> <strong>（仅根模块）</strong> 时，所有参数都位于同一组中。这意味着整个前向和反向传播如下所示：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">all</span><span class="o">-</span><span class="n">gather</span><span class="p">(</span><span class="n">a</span><span class="o">+</span><span class="n">b</span><span class="o">+</span><span class="n">c</span><span class="o">+</span><span class="n">d</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">forward</span><span class="p">(</span><span class="n">m1</span><span class="p">,</span><span class="n">m2</span><span class="p">,</span><span class="n">m3</span><span class="p">,</span><span class="n">m4</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">backward</span><span class="p">(</span><span class="n">m4</span><span class="p">,</span><span class="n">m3</span><span class="p">,</span><span class="n">m2</span><span class="p">,</span><span class="n">m1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">reduce</span><span class="o">-</span><span class="n">scatter</span><span class="p">(</span><span class="n">a</span><span class="o">+</span><span class="n">b</span><span class="o">+</span><span class="n">c</span><span class="o">+</span><span class="n">d</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>所有的通信都作为两次大型的阻塞操作进行，与计算完全没有重叠。这几乎永远不是您想要的。</p>
-<p><strong>If you apply</strong> <code class="docutils literal notranslate"><span class="pre">fully_shard</span></code> <strong>per submodule</strong> — for example, calling
-<code class="docutils literal notranslate"><span class="pre">fully_shard(m2)</span></code>, <code class="docutils literal notranslate"><span class="pre">fully_shard(m3)</span></code>, and then <code class="docutils literal notranslate"><span class="pre">fully_shard(model)</span></code> —
-the remaining parameters (<code class="docutils literal notranslate"><span class="pre">a</span></code> and <code class="docutils literal notranslate"><span class="pre">d</span></code>) form the root group, while <code class="docutils literal notranslate"><span class="pre">m2</span></code>
-and <code class="docutils literal notranslate"><span class="pre">m3</span></code> each get their own group.</p>
-<p>In <strong>forward</strong>, all-gathers run on a separate CUDA stream, so the next
-module’s all-gather can overlap with the current module’s forward compute.
-Each module’s pre-forward hook issues its own all-gather and waits for it to
-complete before running the module. Because the CPU typically runs ahead of
-the GPU, the next module’s all-gather is issued on the AG stream while the
-current module’s forward is still executing on the compute stream:</p>
+<p>如果按子模块调用 <strong>If you apply</strong> <code class="docutils literal notranslate"><span class="pre">fully_shard</span></code> <strong>per submodule</strong>，例如依次调用 <code class="docutils literal notranslate"><span class="pre">fully_shard(m2)</span></code>、<code class="docutils literal notranslate"><span class="pre">fully_shard(m3)</span></code> 和 <code class="docutils literal notranslate"><span class="pre">fully_shard(model)</span></code>，剩余参数（<code class="docutils literal notranslate"><span class="pre">a</span></code> 和 <code class="docutils literal notranslate"><span class="pre">d</span></code>）会组成根组，而 <code class="docutils literal notranslate"><span class="pre">m2</span></code> 和 <code class="docutils literal notranslate"><span class="pre">m3</span></code> 各自获得一个组。</p>
+<p>在<strong>forward</strong>中，全收集操作在单独的 CUDA 流上运行，因此下一个模块的全收集可以与当前模块的前向计算重叠。每个模块的前向钩子都会发起自己的全收集，并在运行模块前等待其完成。由于 CPU 通常领先于 GPU，当当前模块仍在计算流上执行前向时，下一个模块的全收集会在 AG 流上发起：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>              time ──────────────────────────────────────────────►
 
 compute:      [wait] [ fwd(m1)   | fwd(m2)    | fwd(m3,m4)     ]
@@ -5890,15 +5873,7 @@ AG stream:    [AG(a,d)]  [AG(b)  |    AG(c)   ]
 </pre></div>
 </div>
 <p>在 <code class="docutils literal notranslate"><span class="pre">fwd(m1)</span></code> 在计算流上运行的同时，CPU 会触发 <code class="docutils literal notranslate"><span class="pre">m2</span></code> 的前置正向钩子，从而在 AG 流上发起 <code class="docutils literal notranslate"><span class="pre">AG(b)</span></code>。为了使这种重叠更加健壮（例如当 CPU 端的开销减小了领先优势时），可以使用 <code class="docutils literal notranslate"><span class="pre">set_modules_to_forward_prefetch</span></code> 来更早地发起下一次全收集 —— 即在当前模块的前置正向钩子内发起，而不是等待下一个模块的钩子被触发。</p>
-<p>The all-gather buffers are allocated on the AG streams. The CUDA caching
-allocator does not reuse memory freed on one stream for allocations on
-another, so this can fragment memory across streams.
-<code class="docutils literal notranslate"><span class="pre">set_unshard_in_current_stream</span></code> issues the all-gathers on the current stream
-instead, normally the one the forward and backward run on, keeping their
-buffers in that stream’s memory. The copy-in and dtype cast before each
-all-gather then run on the current stream, and forward needs
-<code class="docutils literal notranslate"><span class="pre">set_modules_to_forward_prefetch</span></code> (or <code class="docutils literal notranslate"><span class="pre">unshard(async_op=True)</span></code>) for the
-all-gathers to overlap with compute.</p>
+<p>全收集缓冲区分配在 AG 流上。CUDA 缓存分配器不会将在一个流上释放的内存重新用于另一个流上的分配，因此可能造成跨流内存碎片。<code class="docutils literal notranslate"><span class="pre">set_unshard_in_current_stream</span></code> 改为在当前流上发起全收集，当前流通常是运行前向和反向的流，使缓冲区保留在该流的内存中。每次全收集前的拷贝和 dtype 转换也会在当前流上运行；前向需要 <code class="docutils literal notranslate"><span class="pre">set_modules_to_forward_prefetch</span></code>（或 <code class="docutils literal notranslate"><span class="pre">unshard(async_op=True)</span></code>）才能让全收集与计算重叠。</p>
 <p>In <strong>backward</strong>, FSDP2 additionally prefetches the next module’s all-gather
 explicitly and runs reduce-scatters on a separate CUDA stream, all without
 any additional configuration:</p>
@@ -5913,26 +5888,10 @@ RS stream:                     |[RS(c)]  [ RS(b)|     RS(a,d)   ]
 <p>要控制每个通信组的大小，请选择需要封装（wrap）的模块：封装粒度更细的模块会产生更小、更容易发生重叠的组（类似于更小的 DDP 分桶），而封装较少的模块则会产生更大的组。这里没有自动分桶机制 —— 分组是显式的，完全由模块结构决定。</p>
 <p>与 PyTorch FSDP1（<code class="docutils literal notranslate"><span class="pre">FullyShardedDataParallel</span></code>）相比</p>
 <ul class="simple">
-<li><p>FSDP2 uses <code class="docutils literal notranslate"><span class="pre">DTensor</span></code>-based dim-0 per-parameter sharding for a simpler
-sharding representation compared to FSDP1’s flat-parameter sharding, while
-preserving similar throughput performance. More specifically, FSDP2 chunks
-each parameter on dim-0 across the data parallel workers (using
-<code class="docutils literal notranslate"><span class="pre">torch.chunk(dim=0)</span></code>), whereas FSDP1 flattens, concatenates, and chunks a
-group of tensors together, making reasoning about what data is present on
-each worker and resharding to different parallelisms complex. Per-parameter
-sharding provides a more intuitive user experience, relaxes constraints
-around frozen parameters, and allows for communication-free (sharded) state
-dicts, which otherwise require all-gathers in FSDP1.</p></li>
+<li><p>FSDP2 使用基于 <code class="docutils literal notranslate"><span class="pre">DTensor</span></code> 的 dim-0 参数分片，相比 FSDP1 的扁平参数分片具有更简单的分片表示，同时保持相近的吞吐性能。具体而言，FSDP2 使用 <code class="docutils literal notranslate"><span class="pre">torch.chunk(dim=0)</span></code> 在数据并行工作进程之间沿 dim-0 切分每个参数；FSDP1 则会将一组张量展平、拼接并一起切分，使得理解每个工作进程上的数据以及重新分片到其他并行度变得复杂。按参数分片带来更直观的用户体验，放宽了对冻结参数的限制，并支持无需通信的分片 state dict；在 FSDP1 中，这些 state dict 通常需要全收集。</p></li>
 <li><p>FSDP2 实现了一种不同的内存管理方法来处理多流使用，避免了 <code class="docutils literal notranslate"><span class="pre">torch.Tensor.record_stream</span></code>。这确保了确定性且符合预期的内存使用，并且不需要像 FSDP1 中的 <code class="docutils literal notranslate"><span class="pre">limit_all_gathers=True</span></code> 那样阻塞 CPU。</p></li>
 <li><p>FSDP2 暴露了手动控制预取和集合通信调度的 API，允许高级用户进行更多自定义。详细信息请参见下方 <code class="docutils literal notranslate"><span class="pre">FSDPModule</span></code> 上的方法。</p></li>
-<li><p>FSDP2 simplifies some of the API surface: e.g. FSDP2 does not directly
-support full state dicts. Instead, users can reshard the sharded state dicts
-containing <code class="docutils literal notranslate"><span class="pre">DTensor</span></code> s to full state dicts themselves using <code class="docutils literal notranslate"><span class="pre">DTensor</span></code>
-APIs like <code class="docutils literal notranslate"><span class="pre">DTensor.full_tensor()</span></code> or by using higher-level APIs like
-<a class="reference external" href="https://pytorch.org/docs/stable/distributed.checkpoint.html">PyTorch Distributed Checkpoint</a> ‘s
-distributed state dict APIs. Also, some other args have been removed; see
-<a class="reference external" href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/distributed/FSDP.md">此处</a> for
-details.</p></li>
+<li><p>FSDP2 简化了部分 API：例如，FSDP2 不直接支持完整的 state dict。用户可以自行将包含 <code class="docutils literal notranslate"><span class="pre">DTensor</span></code> 的分片 state dict 重新分片为完整 state dict，使用 <code class="docutils literal notranslate"><span class="pre">DTensor</span></code> API（例如 <code class="docutils literal notranslate"><span class="pre">DTensor.full_tensor()</span></code>），也可以使用更高层的 <a class="reference external" href="https://pytorch.org/docs/stable/distributed.checkpoint.html">PyTorch Distributed Checkpoint</a> 分布式 state dict API。另有一些参数已被移除，详情请参阅 <a class="reference external" href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/distributed/FSDP.md">此处</a>。</p></li>
 </ul>
 <p>The frontend API is <code class="docutils literal notranslate"><span class="pre">fully_shard</span></code> that can be called on a <code class="docutils literal notranslate"><span class="pre">module</span></code>:</p>
 <dl class="py function">
@@ -5993,9 +5952,7 @@ to this: The registered parameters are the sharded parameters if
 resharded to the smaller mesh otherwise. For <code class="docutils literal notranslate"><span class="pre">False</span></code> or an
 <code class="docutils literal notranslate"><span class="pre">int</span></code>, the sharded parameters can be registered by manually
 resharding via <code class="xref py py-meth docutils literal notranslate"><span class="pre">reshard()</span></code>.</p></li>
-<li><p>Modifying the parameters between forward and backward is not
-supported: the backward all-gather is not ordered after such
-writes, so backward may see the old values.</p></li>
+<li><p>不支持在前向和反向之间修改参数：反向全收集不会排在这些写入之后，因此反向传播可能读取旧值。</p></li>
 </ul>
 </li>
 <li><p><strong>shard_placement_fn</strong> (<em>Optional</em><em>[</em><em>Callable</em><em>[</em><em>[</em><em>nn.Parameter</em><em>]</em><em>, </em><em>Optional</em><em>[</em><a class="reference internal" href="tensor.html#torch.distributed.tensor.placement_types.Shard" title="torch.distributed.tensor.placement_types.Shard"><em>Shard</em></a><em> | </em><em>ShardPlacementResult</em><em>]</em><em>]</em><em>]</em>) – </p><p>此可调用对象可用于覆盖参数的分片放置（sharding placement）和/或网格（mesh）。它可以返回：</p>
@@ -6199,8 +6156,7 @@ and buffer lifetime, and runs the optional all-reduce hook afterward.
 <p>This applies to this module’s parameter group, not child FSDP modules.</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>This API is experimental and may change without backward
-compatibility.</p>
+<p>此 API 处于实验阶段，未来可能发生不保持向后兼容的变化。</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
@@ -6520,7 +6476,7 @@ Collectives](<a class="reference external" href="https://docs.pytorch.org/docs/2
 <p>此项不能与 <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.set_custom_all_gather" title="torch.distributed.fsdp.FSDPModule.set_custom_all_gather"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_custom_all_gather()</span></code></a> 或 <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.set_custom_reduce_scatter" title="torch.distributed.fsdp.FSDPModule.set_custom_reduce_scatter"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_custom_reduce_scatter()</span></code></a> 一起使用。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>后端</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – 要使用的对称内存后端。默认为 <code class="docutils literal notranslate"><span class="pre">"NCCL"</span></code>。目前，仅支持 <code class="docutils literal notranslate"><span class="pre">"NCCL"</span></code>。</p>
+<dd class="field-odd"><p><strong>backend</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – 要使用的对称内存后端。默认为 <code class="docutils literal notranslate"><span class="pre">"NCCL"</span></code>。目前，仅支持 <code class="docutils literal notranslate"><span class="pre">"NCCL"</span></code>。</p>
 </dd>
 </dl>
 </dd></dl>

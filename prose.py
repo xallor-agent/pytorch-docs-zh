@@ -6,8 +6,8 @@ import json, re, sys
 
 ROOT = Path(__file__).resolve().parent
 
-def article(page, lang="en"):
-    source = read(lang, page).decode()
+def article(page):
+    source = read('en', page).decode()
     return html.fromstring(source[source.index("<article"):source.index("</article>")+10])
 
 def template(node):
@@ -95,8 +95,6 @@ def label(n, page):
 def curated():
     entries={}
     for path in sorted((ROOT/'translations').glob("*.json")):
-        if path.name == "moved.json":
-            continue
         group=json.loads(path.read_text(encoding="utf8"))
         if entries.keys() & group.keys():
             raise ValueError("Duplicate page: "+path.name)
@@ -122,8 +120,29 @@ def phrases():
         result.update(json.loads(f.read_text(encoding='utf8')))
     return result
 
-def translate(page, root, memory=None):
+def group_name(page):
+    return page.split('/')[0] if '/' in page else 'reference'
+
+def segment_key(node):
+    # Identify the original sentence and its inline terms, never its position.
+    children = []
+    for c in node:
+        if not isinstance(c.tag, str):
+            children.append('#')
+        elif 'math' in c.classes:
+            children.append(''.join(c.xpath('.//annotation/text()')))
+        else:
+            children.append(' '.join(c.text_content().split()))
+    return f"{node.tag}: {template(node)}" + (' | ' + ' | '.join(children) if children else '')
+
+@lru_cache(None)
+def page_text(group):
+    path = ROOT / 'translations/pages' / (group + '.json')
+    return json.loads(path.read_text(encoding='utf8')) if path.exists() else {}
+
+def translate(page, root):
     fixed=curated().get(page)
+    draft={} if fixed else page_text(group_name(page)).get(page,{})
     used=set()
     if fixed:
         for tag, texts in fixed.items():
@@ -143,11 +162,38 @@ def translate(page, root, memory=None):
             counts['direct']+=1
             continue
         s=template(n)
+        # The 2.16 BasePruningMethod page contains four malformed inline
+        # fragments in the official source.  Translate each fragment as one
+        # coherent sentence and clear only those natural-language inline
+        # fragments; API names and technical markup remain untouched.
+        if page == 'generated/torch.nn.utils.prune.BasePruningMethod.html' and n.tag == 'p':
+            malformed = {
+                'parameter to': '需要剪枝的参数。',
+                'iterations': '之前的剪枝迭代。',
+                'that need to be respected after the new mask': '应用新掩码后必须保留的掩码。',
+                'applied. Same dims as': '与 t 维度相同，并应用于 t。',
+            }
+            source_key = segment_key(n)
+            replacement = next((v for marker, v in malformed.items() if marker in source_key), None)
+            if replacement:
+                n.text = replacement
+                for child in n:
+                    child.text = None
+                    child.tail = None
+                used.add(n)
+                counts['draft'] += 1
+                continue
         if not re.search('[A-Za-z]',s):
+            continue
+        if n.tag == 'strong' and (n.tail or '').lstrip().startswith('(') and s in ('to','backend'):
             continue
         if s.startswith('Created On:'):
             n.text=n.text.replace('Created On:', '创建日期：').replace('Last Updated On:', '更新日期：')
             counts['date']+=1
+            continue
+        if draft and (text:=draft.get(segment_key(n))):
+            put(n,text)
+            counts['draft']+=1
             continue
         if s in phrases() and n.tag not in ('cite','sup','sub'):
             put(n,phrases()[s])
@@ -157,10 +203,6 @@ def translate(page, root, memory=None):
             n.text=n.text.replace(n.text.strip(),new)
             counts['label']+=1
             continue
-        if not fixed and memory and (new:=memory.get((n.tag,s,identity(n)))):
-            put(n,new)
-            counts['reference']+=1
-            continue
         if is_prose(s) and n.tag != 'cite' and not (n.tag=='em' and s=='of') and not s.startswith(('http://','https://')):
             leftovers.append(s)
     return counts,leftovers
@@ -169,60 +211,3 @@ def is_prose(s):
     text=SLOT.sub(" ",s)
     return bool(re.search(r"\b(?:[A-Za-z]+[ -]+){1,}[A-Za-z]+\b",text) or
                 re.search(r"\b(?:is|are|for|this|input tensor|of|when|returns?|in-place|and|from|into|along|using|see|alias|with|if|the|can|must|to|by|an|on|its|between)\b",text,re.I))
-
-def identity(n):
-    def child(c):
-        if not isinstance(c.tag,str):
-            return ("comment", c.text)
-        if 'math' in c.classes or c.tag=='math':
-            return ('math',tuple(c.xpath(".//annotation/text()")))
-        text=" ".join(c.text_content().split())
-        return (str(c.tag), WORDS.get(text,text))
-    return tuple(child(c) for c in n)
-
-def exact_candidates(page):
-    """Require a matching English source block AND its technical children.
-    Old English and Chinese are paired only within the same section.
-    No position in an older document ever selects a 2.16 paragraph.
-    """
-    from fetch import cache
-    oldpage=moved().get(page,page)
-    if not all(cache(lang, oldpage).exists() for lang in ('old','zh')):
-        return {}
-    old,zh=(article(oldpage, lang) for lang in ('old','zh'))
-    def blocks(root):
-        from collections import defaultdict
-        result=defaultdict(list)
-        for n in units(root):
-            if not template(n) or n.tag in ('div','dd','li','th','td') and len(n):
-                continue
-            anchor=next((a.get('id') for a in n.iterancestors() if a.get('id')),None)
-            result[anchor,n.tag].append(n)
-        return result
-    src,dst=blocks(old),blocks(zh)
-    result={}
-    for group, items in src.items():
-        refs=dst.get(group,[])
-        if len(items)!=len(refs):
-            continue
-        for n,r in zip(items,refs):
-            s,t=template(n),template(r)
-            if not CJK.search(t) or not re.search('[a-zA-Z]',s) or n.get('id')!=r.get('id'):
-                continue
-            if len(n)!=len(r) or Counter(DIGITS.findall(s))!=Counter(DIGITS.findall(t)):
-                continue
-            if identity(n)!=identity(r) or n.tag=='cite':
-                continue
-            if re.search(r'\b(?:[a-zA-Z]+\s+){4}[a-zA-Z]+\b',t) or any(k in t for k in ('火炬','火把','湿纸巾','弹性剂','�')):
-                continue
-            key=(n.tag,s,identity(n))
-            if key in result and result[key]!=t:
-                result[key]=None
-            else:
-                result[key]=t
-    return result
-
-@lru_cache(None)
-def moved():
-    return json.loads((ROOT/'translations/moved.json').read_text(encoding='utf8'))
-

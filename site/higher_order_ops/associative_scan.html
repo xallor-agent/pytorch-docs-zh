@@ -2367,7 +2367,7 @@ document.write(`
 <p>由于要求 <code class="docutils literal notranslate"><span class="pre">combine_fn</span></code> 必须具有结合性，因此可以使用树状归约（tree-reduction）算法来并行化计算，而不是按顺序执行。这使得累加和、累积积或其他结合性累积等操作能够在 GPU 上实现高效运行。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p><code class="docutils literal notranslate"><span class="pre">torch.associative_scan</span></code> 是 PyTorch 中的一个原型（prototype）功能。您可能会遇到编译错误。了解更多关于功能分类的信息请访问：https://pytorch.ac.cn/blog/pytorch-feature-classification-changes/#prototype</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.associative_scan</span></code> 是 PyTorch 中的一个原型（prototype）功能。您可能会遇到编译错误。了解更多关于功能分类的信息请访问：https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype</p>
 </div>
 <section id="examples">
 <h2>示例<a class="headerlink" href="#examples" title="Link to this heading">#</a></h2>
@@ -2466,33 +2466,17 @@ print(cumprod)
 <dd><p>使用结合（关联）组合函数执行包容性扫描。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p><code class="docutils literal notranslate"><span class="pre">torch.associative_scan</span></code> is a prototype feature in PyTorch. You may run
-into miscompiles.
-Read more about feature classification at:
-<a class="reference external" href="https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype">https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype</a></p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.associative_scan</span></code> 是 PyTorch 中的原型功能。编译结果可能有误。有关功能分类的更多信息，请参阅：<a class="reference external" href="https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype">https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype</a></p>
 </div>
 <p>在采用 <code class="docutils literal notranslate"><span class="pre">combine_mode="pointwise"</span></code> 时，高效执行需要通过 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 进行运行时代码生成，且代码生成仅在支持扫描（scan）的后端（目前为 CUDA 和 XPU）上受支持。在其他设备上，该算子仍将通过通用回退（fallback）以 Eager 模式运行。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>combine_fn</strong> (<em>Callable</em>) – A binary callable with type <code class="docutils literal notranslate"><span class="pre">(Tensor,</span> <span class="pre">Tensor)</span> <span class="pre">-&gt;</span> <span class="pre">Tensor</span></code>,
-or if input is a pytree <code class="docutils literal notranslate"><span class="pre">(pytree,</span> <span class="pre">pytree)</span> <span class="pre">-&gt;</span> <span class="pre">pytree</span></code>.
-This function must be pure, satisfy the associative property and have no
-side-effects. It may close over lifted arguments (e.g. freevars), which may
-require gradients. Without gradients, under <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> with
-<code class="docutils literal notranslate"><span class="pre">backend="inductor"</span></code> tensor freevars are rejected; only <code class="docutils literal notranslate"><span class="pre">int</span></code>/<code class="docutils literal notranslate"><span class="pre">SymInt</span></code>
-lifted arguments are supported there.</p></li>
+<li><p><strong>combine_fn</strong> (<em>Callable</em>) – 类型为 <code class="docutils literal notranslate"><span class="pre">(Tensor,</span> <span class="pre">Tensor)</span> <span class="pre">-&gt;</span> <span class="pre">Tensor</span></code> 的二元可调用对象；如果输入是 pytree，则类型为 <code class="docutils literal notranslate"><span class="pre">(pytree,</span> <span class="pre">pytree)</span> <span class="pre">-&gt;</span> <span class="pre">pytree</span></code>。该函数必须是满足结合律且无副作用的纯函数。它可以通过闭包捕获提升为参数的值（如自由变量），这些值可能需要梯度。无需梯度时，若在 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 下使用 <code class="docutils literal notranslate"><span class="pre">backend="inductor"</span></code>，则不允许使用张量自由变量，只支持类型为 <code class="docutils literal notranslate"><span class="pre">int</span></code> 或 <code class="docutils literal notranslate"><span class="pre">SymInt</span></code> 的提升参数。</p></li>
 <li><p><strong>xs</strong> (<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>torch.Tensor</em></a>) – 输入张量，或者张量的嵌套 pytree。</p></li>
 <li><p><strong>dim</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – 要执行扫描的维度</p></li>
 <li><p><strong>reverse</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 一个布尔值，指定扫描是否应相对于 <code class="docutils literal notranslate"><span class="pre">dim</span></code> 反向进行，默认为 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p></li>
-<li><p><strong>combine_mode</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – A string indicating whether the <code class="docutils literal notranslate"><span class="pre">combine_fn</span></code> is <code class="docutils literal notranslate"><span class="pre">pointwise</span></code> or <code class="docutils literal notranslate"><span class="pre">generic</span></code>, default <code class="docutils literal notranslate"><span class="pre">pointwise</span></code>.
-If <code class="docutils literal notranslate"><span class="pre">combine_mode=pointwise</span></code>, <code class="docutils literal notranslate"><span class="pre">combine_fn</span></code> must be pure and may only contain pointwise
-operations; under <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> <code class="docutils literal notranslate"><span class="pre">xs</span></code> must be on a backend with scan codegen support
-(CUDA or XPU), otherwise the generic fallback is used.
-In all other cases <code class="docutils literal notranslate"><span class="pre">combine_mode=generic</span></code> should be used.
-Note: <code class="docutils literal notranslate"><span class="pre">combine_mode=pointwise</span></code> is more efficient than <code class="docutils literal notranslate"><span class="pre">combine_mode=generic</span></code>.
-If gradients are required, <code class="docutils literal notranslate"><span class="pre">combine_mode=pointwise</span></code> uses the generic
-implementation as well.</p></li>
+<li><p><strong>combine_mode</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – 字符串，表示 <code class="docutils literal notranslate"><span class="pre">combine_fn</span></code> 是 <code class="docutils literal notranslate"><span class="pre">pointwise</span></code> 还是 <code class="docutils literal notranslate"><span class="pre">generic</span></code>，默认值为 <code class="docutils literal notranslate"><span class="pre">pointwise</span></code>。如果为 <code class="docutils literal notranslate"><span class="pre">combine_mode=pointwise</span></code>，<code class="docutils literal notranslate"><span class="pre">combine_fn</span></code> 必须是纯函数，且只能包含逐点操作；在 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 下，<code class="docutils literal notranslate"><span class="pre">xs</span></code> 必须运行在支持扫描代码生成的后端（CUDA 或 XPU）上，否则将使用通用回退实现。其他情况下应使用 <code class="docutils literal notranslate"><span class="pre">combine_mode=generic</span></code>。注意：<code class="docutils literal notranslate"><span class="pre">combine_mode=pointwise</span></code> 比 <code class="docutils literal notranslate"><span class="pre">combine_mode=generic</span></code> 更高效。如果需要梯度，<code class="docutils literal notranslate"><span class="pre">combine_mode=pointwise</span></code> 也会使用通用实现。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>

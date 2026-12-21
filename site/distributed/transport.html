@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>One-sided tensor transports (experimental) — PyTorch 2.16 中文文档</title>
+    <title>单边张量传输（实验性） — PyTorch 2.16 中文文档</title>
   
   
   
@@ -5832,46 +5832,22 @@ document.write(`
                 <article class="bd-article">
                   
   <section class="tex2jax_ignore mathjax_ignore" id="one-sided-tensor-transports-experimental">
-<h1>One-sided tensor transports (experimental)<a class="headerlink" href="#one-sided-tensor-transports-experimental" title="Link to this heading">#</a></h1>
+<h1>单边张量传输（实验性）<a class="headerlink" href="#one-sided-tensor-transports-experimental" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Oct 16, 2026 | 更新日期： Oct 30, 2026</p>
-<p><code class="docutils literal notranslate"><span class="pre">torch.distributed._transport</span></code> moves registered tensor byte ranges between
-independently managed workers. It does not require a process group, global rank
-assignment, or matching receives.</p>
-<p>An endpoint may connect to multiple peers; remote descriptors identify their
-peer. Exchange <code class="docutils literal notranslate"><span class="pre">bind()</span></code> bytes and remote memory descriptors through a trusted
-application control plane, or connect peers by rank through a trusted Store with
-<code class="docutils literal notranslate"><span class="pre">Transport.connect_rank</span></code>. Exchange descriptors only with authorized peers. A write copies from a local view to the remote base; a read
-copies from the remote base to a writable local view. Offsets and lengths are bytes;
-shape and dtype agreement is the application’s responsibility.</p>
-<p>Synchronous reads/writes return zero; <code class="docutils literal notranslate"><span class="pre">async_op=True</span></code> returns
-<a class="reference internal" href="../distributed.html#torch.distributed.Work" title="torch.distributed.Work"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.Work</span></code></a>. Successful completion means the transfer completed,
-not that the remote application consumed or acknowledged the data. Asyncio callers
-can use <code class="docutils literal notranslate"><span class="pre">read_async</span></code>, <code class="docutils literal notranslate"><span class="pre">write_async</span></code>, or <code class="docutils literal notranslate"><span class="pre">wait_all</span></code>. Registration remains valid
-until unregistration or close, and tensors must not be resized or have their storage replaced.</p>
-<p>Ordinary reads and writes are not ordered on CUDA streams. The API does not
-provide tracing or batching. Views and remote buffers support <code class="docutils literal notranslate"><span class="pre">slice(offset,</span> <span class="pre">length)</span></code>
-and step-1 <code class="docutils literal notranslate"><span class="pre">[a:b]</span></code> byte ranges. Like Python sequences, <code class="docutils literal notranslate"><span class="pre">[a:b]</span></code> counts negative
-bounds from the end and clamps out-of-range ones, while <code class="docutils literal notranslate"><span class="pre">slice</span></code> raises; a
-transfer of a clamped view copies fewer bytes. Non-slice keys raise <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>
-and steps other than 1 raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>. A remote slice does not
-restrict the peer’s access to the rest of the registration. Descriptor classes define explicit
-<code class="docutils literal notranslate"><span class="pre">serialize()</span></code>/<code class="docutils literal notranslate"><span class="pre">deserialize()</span></code> methods.
-The built-in backends declare their fields in a versioned JSON envelope; binary
-metadata is base64-encoded. Unknown fields, versions, backends, and invalid field
-types are rejected. Tensor contents and native handles are never serialized.</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.distributed._transport</span></code> 在独立管理的工作进程之间传输已注册张量的指定字节范围。无需进程组、全局 rank 分配或匹配的接收操作。</p>
+<p>一个端点可以连接多个对端；远程描述符标明其对应的对端。请通过可信的应用控制平面交换 <code class="docutils literal notranslate"><span class="pre">bind()</span></code> 返回的字节和远程内存描述符，或借助可信的 Store 使用 <code class="docutils literal notranslate"><span class="pre">Transport.connect_rank</span></code> 按 rank 连接对端。仅与获得授权的对端交换描述符。写操作将数据从本地视图复制到远程基址；读操作将数据从远程基址复制到可写的本地视图。偏移量和长度均以字节为单位；应用负责确保形状和 dtype 一致。</p>
+<p>同步读写返回零；设置 <code class="docutils literal notranslate"><span class="pre">async_op=True</span></code> 时返回 <a class="reference internal" href="../distributed.html#torch.distributed.Work" title="torch.distributed.Work"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.Work</span></code></a>。成功完成仅表示传输完成，并不表示远程应用已使用或确认收到数据。asyncio 调用方可使用 <code class="docutils literal notranslate"><span class="pre">read_async</span></code>、<code class="docutils literal notranslate"><span class="pre">write_async</span></code> 或 <code class="docutils literal notranslate"><span class="pre">wait_all</span></code>。注册在注销或关闭前一直有效，期间不得调整张量大小或替换其底层存储。</p>
+<p>普通读写不按 CUDA 流的顺序执行。此 API 不提供追踪或批处理功能。视图和远程缓冲区支持通过 <code class="docutils literal notranslate"><span class="pre">slice(offset,</span> <span class="pre">length)</span></code> 和步长为 1 的 <code class="docutils literal notranslate"><span class="pre">[a:b]</span></code> 指定字节范围。与 Python 序列一样，<code class="docutils literal notranslate"><span class="pre">[a:b]</span></code> 从末尾算起解析负边界，并将越界值截断至有效范围，而 <code class="docutils literal notranslate"><span class="pre">slice</span></code> 会抛出异常；传输截断后的视图时复制的字节数会减少。非切片键会引发 <code class="docutils literal notranslate"><span class="pre">TypeError</span></code>，步长不为 1 会引发 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>。远程切片不限制对端访问已注册区域的其余部分。描述符类显式定义了 <code class="docutils literal notranslate"><span class="pre">serialize()</span></code>/<code class="docutils literal notranslate"><span class="pre">deserialize()</span></code> 方法。内置后端在带版本号的 JSON 封装中声明字段；二进制元数据采用 base64 编码。未知字段、版本、后端以及无效的字段类型均会被拒绝。张量内容和原生句柄永远不会被序列化。</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed._transport.new_transport">
 <span class="sig-prename descclassname"><span class="pre">torch.distributed._transport.</span></span><span class="sig-name descname"><span class="pre">new_transport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">backend</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_registry.py#L72"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.new_transport" title="Link to this definition">#</a></dt>
-<dd><p>Construct a one-sided transport, optionally restricting tensor devices.</p>
+<dd><p>创建单边传输对象，可选择限制张量所在的设备。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>后端</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Name registered with <code class="docutils literal notranslate"><span class="pre">register_transport</span></code> or an installed
-<code class="docutils literal notranslate"><span class="pre">torch.distributed.transports</span></code> entry point.</p></li>
-<li><p><strong>device</strong> (<a class="reference internal" href="../tensor_attributes.html#torch.device" title="torch.device"><em>torch.device</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>) – Optional CPU/CUDA device restriction; otherwise infer each tensor’s
-device at registration.</p></li>
-<li><p><strong>**kwargs</strong> (<em>Any</em>) – Options forwarded to the selected backend’s constructor.
-Backend modules are imported only when selected.</p></li>
+<li><p><strong>backend</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – 通过 <code class="docutils literal notranslate"><span class="pre">register_transport</span></code> 注册的名称，或已安装的 <code class="docutils literal notranslate"><span class="pre">torch.distributed.transports</span></code> 入口点。</p></li>
+<li><p><strong>device</strong> (<a class="reference internal" href="../tensor_attributes.html#torch.device" title="torch.device"><em>torch.device</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>) – 可选的 CPU/CUDA 设备限制；未指定时，在注册每个张量时推断其设备。</p></li>
+<li><p><strong>**kwargs</strong> (<em>Any</em>) – 转发给所选后端构造函数的选项。仅在选中后端时才导入其模块。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
@@ -5918,57 +5894,21 @@ Backend modules are imported only when selected.</p></li>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed._transport.</span></span><span class="sig-name descname"><span class="pre">Transport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L158"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport" title="Link to this definition">#</a></dt>
-<dd><p>Base class for one-sided tensor transports.</p>
-<p><code class="docutils literal notranslate"><span class="pre">read</span></code> and <code class="docutils literal notranslate"><span class="pre">write</span></code> return zero on synchronous success. With
-<code class="docutils literal notranslate"><span class="pre">async_op=True</span></code>, they return a <a class="reference internal" href="../distributed.html#torch.distributed.Work" title="torch.distributed.Work"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.Work</span></code></a> whose
-<code class="docutils literal notranslate"><span class="pre">wait</span></code> blocks until completion and propagates transfer errors.
-<code class="docutils literal notranslate"><span class="pre">is_completed</span></code> includes failed operations. Work futures resolve to an
-empty list on success.</p>
-<p><code class="docutils literal notranslate"><span class="pre">read_async</span></code> and <code class="docutils literal notranslate"><span class="pre">write_async</span></code> are asyncio coroutines. Cancellation or
-timeout may leave transfers pending. <code class="docutils literal notranslate"><span class="pre">wait_all</span></code> awaits their completion
-futures without blocking the event loop.</p>
-<p>Operations use byte ranges, not tensor shapes or dtypes. An endpoint may
-connect to multiple peers, and remote descriptors identify their peer. No
-process group, ranks, or matching receives are needed.
-Exchange connection bytes and remote descriptors through a trusted control
-plane. Registration is valid until unregistration or close, including after bind/connect.</p>
-<p><code class="docutils literal notranslate"><span class="pre">timeout</span></code> is a nonnegative, finite number of seconds; <code class="docutils literal notranslate"><span class="pre">None</span></code> selects the
-backend default. A timeout bounds the caller’s wait, not the transfer’s
-lifetime: it does not cancel DMA. Pending work retains its local buffers.
-After a timeout, wait for the Work or successfully close the transport before
-reusing buffers. A timed-out close rejects new operations but retains resources
-until close is retried successfully.
-Independent transfers may overlap; wait before submitting dependent or
-overlapping reads/writes. There is no implicit completion ordering.</p>
-<p>Never resize, replace storage, or modify buffers while registered/exposed to
-a peer. The application must coordinate remote access and notify peers before
-unregistering memory or closing; local completion does not establish that a peer has stopped accessing
-this endpoint. Descriptors are invalid after unregistration or their owner closes.</p>
-<p><code class="docutils literal notranslate"><span class="pre">read_stream</span></code> and <code class="docutils literal notranslate"><span class="pre">write_stream</span></code> order transfers on the current CUDA
-stream: the transfer starts after prior work on the stream, and later work
-waits for it to complete. They return after enqueueing, without holding SMs
-while the transfer is in flight, and can be captured in CUDA graphs.
-Transfer failures terminate the process, since consumers may already be
-enqueued. Ordinary <code class="docutils literal notranslate"><span class="pre">read</span></code> and <code class="docutils literal notranslate"><span class="pre">write</span></code> do not interact with CUDA streams.</p>
-<p>Backends with a nonzero <code class="docutils literal notranslate"><span class="pre">max_notification_size</span></code> exchange small byte
-messages with peers. <code class="docutils literal notranslate"><span class="pre">send_notification</span></code> sends one to a connected peer;
-<code class="docutils literal notranslate"><span class="pre">notification=</span></code> on <code class="docutils literal notranslate"><span class="pre">write</span></code>/<code class="docutils literal notranslate"><span class="pre">read</span></code> sends one to the remote buffer’s
-peer once the transfer succeeds, so a written range is visible in the
-destination’s host memory when its notification arrives. Receivers see
-messages from all senders, including peers they never connected to.
-Messages are not duplicated or ordered with each other or with unrelated
-transfers. A successful send does not guarantee delivery: backends may drop
-messages a receiver leaves undrained (see each backend). Peer ids are
-asserted by the sender, not authenticated.</p>
+<dd><p>单边张量传输的基类。</p>
+<p><code class="docutils literal notranslate"><span class="pre">read</span></code> 和 <code class="docutils literal notranslate"><span class="pre">write</span></code> 在同步操作成功时返回零。设置 <code class="docutils literal notranslate"><span class="pre">async_op=True</span></code> 时返回 <a class="reference internal" href="../distributed.html#torch.distributed.Work" title="torch.distributed.Work"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.Work</span></code></a>，其 <code class="docutils literal notranslate"><span class="pre">wait</span></code> 方法会阻塞至传输完成，并传播传输错误。<code class="docutils literal notranslate"><span class="pre">is_completed</span></code> 也将失败的操作视为已完成。操作成功时，Work 的 Future 结果为空列表。</p>
+<p><code class="docutils literal notranslate"><span class="pre">read_async</span></code> 和 <code class="docutils literal notranslate"><span class="pre">write_async</span></code> 是 asyncio 协程。取消或超时后，传输可能仍未完成。<code class="docutils literal notranslate"><span class="pre">wait_all</span></code> 等待表示传输完成的 Future，不会阻塞事件循环。</p>
+<p>操作以字节范围为准，不依赖张量的形状或 dtype。一个端点可以连接多个对端，远程描述符标明其对应的对端。无需进程组、rank 或匹配的接收操作。请通过可信控制平面交换连接字节和远程描述符。注册在注销或关闭前一直有效，绑定或连接后也不例外。</p>
+<p><code class="docutils literal notranslate"><span class="pre">timeout</span></code> 为非负有限秒数；<code class="docutils literal notranslate"><span class="pre">None</span></code> 表示使用后端默认值。超时只限制调用方的等待时间，不限制传输的生命周期，也不会取消 DMA。未完成的操作会保留本地缓冲区。超时后，请等待 Work 完成或成功关闭传输对象后再复用缓冲区。关闭超时后会拒绝新操作，但会保留资源，直至重试关闭成功。独立传输可以重叠；提交存在依赖关系或访问范围重叠的读写操作前必须等待。系统不隐式保证完成顺序。</p>
+<p>缓冲区已注册或已开放给对端时，切勿调整其大小、替换底层存储或修改其内容。注销内存或关闭前，应用必须协调远程访问并通知对端；本地操作完成并不意味着对端已停止访问此端点。注销后或所有者关闭后，描述符即失效。</p>
+<p><code class="docutils literal notranslate"><span class="pre">read_stream</span></code> 和 <code class="docutils literal notranslate"><span class="pre">write_stream</span></code> 按当前 CUDA 流的顺序安排传输：流上先前的工作结束后才开始传输，后续工作则等待传输完成。两者在操作入队后即返回，传输期间不占用 SM，也可由 CUDA 图捕获。由于使用数据的操作可能已入队，传输失败会导致进程终止。普通的 <code class="docutils literal notranslate"><span class="pre">read</span></code> 和 <code class="docutils literal notranslate"><span class="pre">write</span></code> 不与 CUDA 流交互。</p>
+<p><code class="docutils literal notranslate"><span class="pre">max_notification_size</span></code> 非零的后端可以与对端交换短字节消息。<code class="docutils literal notranslate"><span class="pre">send_notification</span></code> 向已连接的对端发送一条消息；选项 <code class="docutils literal notranslate"><span class="pre">notification=</span></code> 用于 <code class="docutils literal notranslate"><span class="pre">write</span></code> 或 <code class="docutils literal notranslate"><span class="pre">read</span></code> 时，传输成功后会向远程缓冲区所属的对端发送消息，因此写入通知到达时，所写范围已在目标端的主机内存中可见。接收方可看到所有发送方的消息，包括从未主动连接的对端。消息不会重复，消息之间以及消息与无关传输之间均不保证顺序。发送成功不保证送达：后端可能丢弃接收方未及时取出的消息（详见各后端说明）。对端 ID 由发送方声明，未经身份验证。</p>
 <dl class="field-list simple">
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.bind">
 <em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">bind</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L227"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport.bind" title="Link to this definition">#</a></dt>
-<dd><p>Bind the endpoint and return its opaque connection URL.</p>
-<p>Implementations must support repeated calls on an open transport,
-returning its current connection bytes; <code class="docutils literal notranslate"><span class="pre">connect_rank</span></code> binds on each
-call.</p>
+<dd><p>绑定端点并返回不透明的连接 URL。</p>
+<p>实现必须支持在传输对象处于打开状态时重复调用，并返回当前连接字节；<code class="docutils literal notranslate"><span class="pre">connect_rank</span></code> 每次调用都会绑定。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)">bytes</a></p>
@@ -5979,7 +5919,7 @@ call.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.close">
 <em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">close</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L599"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport.close" title="Link to this definition">#</a></dt>
-<dd><p>Drain outstanding operations and release transport resources.</p>
+<dd><p>等待未完成的操作全部结束并释放传输资源。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -5987,9 +5927,8 @@ call.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.close_async">
 <em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">close_async</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L603"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport.close_async" title="Link to this definition">#</a></dt>
-<dd><p>Await cleanup when supported by the backend.</p>
-<p>Unlike <code class="docutils literal notranslate"><span class="pre">close</span></code>, this must not block the event loop while waiting for
-transfers. Blocking prototype backends do not implement this method.</p>
+<dd><p>如果后端支持，异步等待清理完成。</p>
+<p>与 <code class="docutils literal notranslate"><span class="pre">close</span></code> 不同，此方法等待传输时不得阻塞事件循环。阻塞式原型后端未实现此方法。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -5997,13 +5936,9 @@ transfers. Blocking prototype backends do not implement this method.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.connect">
 <em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">connect</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">peer_url</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L236"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport.connect" title="Link to this definition">#</a></dt>
-<dd><p>Connect to a bound peer and return zero on success.</p>
-<p>Connecting to additional peers keeps existing connections; reconnecting
-with the same connection bytes is a no-op. There is no per-peer
-disconnect; <code class="docutils literal notranslate"><span class="pre">close</span></code> releases all peers. Transfers to descriptors naming
-an unconnected peer raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
-<p>Peers are addressed by opaque connection bytes; <code class="docutils literal notranslate"><span class="pre">connect_rank</span></code>
-exchanges them through a Store by rank.</p>
+<dd><p>连接已绑定的对端，成功时返回零。</p>
+<p>连接其他对端时保留已有连接；使用相同连接字节重新连接时不执行任何操作。不支持单独断开某个对端；<code class="docutils literal notranslate"><span class="pre">close</span></code> 会释放所有对端。若传输所用的描述符指向未连接的对端，则引发 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>。</p>
+<p>使用不透明的连接字节寻址对端；<code class="docutils literal notranslate"><span class="pre">connect_rank</span></code> 通过 Store 按 rank 交换这些字节。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
@@ -6014,59 +5949,29 @@ exchanges them through a Store by rank.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.connect_rank">
 <span class="sig-name descname"><span class="pre">connect_rank</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">peer_rank</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">store</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rank</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tag</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L249"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport.connect_rank" title="Link to this definition">#</a></dt>
-<dd><p>Connect to the peer identified by <code class="docutils literal notranslate"><span class="pre">peer_rank</span></code> through a Store.</p>
-<p>Both peers call this with each other’s identity. It binds, exchanges
-connection bytes through the Store, connects, and returns zero on
-success. It blocks until the peer makes the matching call or a timeout
-expires.</p>
+<dd><p>通过 Store 连接由 <code class="docutils literal notranslate"><span class="pre">peer_rank</span></code> 标识的对端。</p>
+<p>双方分别传入对方的标识调用此方法。它先绑定，再通过 Store 交换连接字节，然后建立连接，成功时返回零。调用会阻塞，直至对端发起匹配调用或超时。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>peer_rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – Nonnegative integer identifying the peer in this Store namespace.</p></li>
-<li><p><strong>store</strong> (<a class="reference internal" href="../distributed.html#torch.distributed.Store" title="torch.distributed.distributed_c10d.Store"><em>Store</em></a><em> | </em><em>None</em>) – Trusted rendezvous Store, such as <code class="docutils literal notranslate"><span class="pre">torch.distributed.TCPStore</span></code>;
-defaults to the default process group’s Store. No collectives are
-performed. <code class="docutils literal notranslate"><span class="pre">bind()</span></code> bytes may describe registered memory, such
-as NIXL agent metadata; each peer deletes the peer bytes it reads,
-best effort. Per-pair attempt counters persist, as can endpoint
-bytes and small markers after timeouts and other failures. The
-Store must implement an atomic <code class="docutils literal notranslate"><span class="pre">compare_set</span></code>.</p></li>
-<li><p><strong>rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – Local identity; defaults to <code class="docutils literal notranslate"><span class="pre">torch.distributed.get_rank()</span></code>. An
-explicit override requires no initialized process group. Identities
-need not be contiguous, but must be distinct for the two peers.</p></li>
-<li><p><strong>tag</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – Rendezvous namespace; both peers must pass the same tag. Use
-a distinct tag for each component connecting the same rank pair.</p></li>
-<li><p><strong>timeout</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><em>timedelta</em></a><em> | </em><em>None</em>) – Timeout for each of bind, the Store wait, and connect, in
-seconds or as a <code class="docutils literal notranslate"><span class="pre">timedelta</span></code>, from 1 ms to about 24.8 days (Store
-waits use 32-bit milliseconds). <code class="docutils literal notranslate"><span class="pre">None</span></code> uses the transport’s
-default timeout, such as NIXL’s constructor <code class="docutils literal notranslate"><span class="pre">timeout</span></code>, which must
-then be in this range. Without one, the backend’s and the Store’s
-timeouts apply; with <code class="docutils literal notranslate"><span class="pre">store=None</span></code>, the wait then holds the
-default Store’s client, shared with the default process group, for
-up to the Store’s timeout.</p></li>
+<li><p><strong>peer_rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – 在此 Store 命名空间中标识对端的非负整数。</p></li>
+<li><p><strong>store</strong> (<a class="reference internal" href="../distributed.html#torch.distributed.Store" title="torch.distributed.distributed_c10d.Store"><em>Store</em></a><em> | </em><em>None</em>) – 用于会合的可信 Store，例如 <code class="docutils literal notranslate"><span class="pre">torch.distributed.TCPStore</span></code>；默认使用默认进程组的 Store。不执行集合通信操作。<code class="docutils literal notranslate"><span class="pre">bind()</span></code> 返回的字节可能描述已注册的内存，例如 NIXL 代理元数据；双方都会尽力删除各自读取的对端字节。每对端点的尝试计数器会持续保留，超时或其他失败后，端点字节和小型标记也可能保留。Store 必须实现原子操作 <code class="docutils literal notranslate"><span class="pre">compare_set</span></code>。</p></li>
+<li><p><strong>rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – 本地标识；默认为 <code class="docutils literal notranslate"><span class="pre">torch.distributed.get_rank()</span></code>。显式指定时无需初始化进程组。标识不必连续，但双方的标识必须不同。</p></li>
+<li><p><strong>tag</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – 会合命名空间；双方必须传入相同的标签。连接同一对 rank 的不同组件应使用不同的标签。</p></li>
+<li><p><strong>timeout</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>float</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><em>timedelta</em></a><em> | </em><em>None</em>) – 分别应用于绑定、等待 Store 和连接的超时时间，以秒数或 <code class="docutils literal notranslate"><span class="pre">timedelta</span></code> 表示，范围为 1 毫秒至约 24.8 天（Store 等待使用 32 位毫秒数）。<code class="docutils literal notranslate"><span class="pre">None</span></code> 表示使用传输对象的默认超时时间，例如 NIXL 构造函数的 <code class="docutils literal notranslate"><span class="pre">timeout</span></code>，此时该值必须在上述范围内。若无默认值，则分别采用后端和 Store 的超时时间；此时若设置 <code class="docutils literal notranslate"><span class="pre">store=None</span></code>，等待期间会占用默认进程组共享的默认 Store 客户端，最长可达 Store 的超时时间。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
 </dd>
 </dl>
-<p>Calls are matched in order per rank pair and tag: the Nth call on each
-peer connects to the other’s Nth call, including calls that failed after
-validating their arguments. When connecting to several peers, call in a
-consistent order on all ranks, such as ascending peer rank, or from
-separate threads if the backend’s <code class="docutils literal notranslate"><span class="pre">bind</span></code> and <code class="docutils literal notranslate"><span class="pre">connect</span></code> are
-thread-safe, as NIXL’s are. Give each thread its own Store client, such
-as <code class="docutils literal notranslate"><span class="pre">store.clone()</span></code>: a <code class="docutils literal notranslate"><span class="pre">TCPStore</span></code> client blocks other calls while it
-waits, and <code class="docutils literal notranslate"><span class="pre">store=None</span></code> shares the default Store’s client. Cyclic
-waits time out. A call whose wait fails, such as by timing out, claims
-the peer’s slot, so the peer’s matching call fails too, unless the peer
-already published and both proceed. Other failures, such as in
-<code class="docutils literal notranslate"><span class="pre">connect</span></code>, do not imply that the peer’s call failed.</p>
+<p>调用按 rank 对和标签依次匹配：双方各自的第 N 次调用相互连接，参数验证通过后失败的调用也计入其中。连接多个对端时，所有 rank 的调用顺序应一致，例如按对端 rank 升序调用；若后端的 <code class="docutils literal notranslate"><span class="pre">bind</span></code> 和 <code class="docutils literal notranslate"><span class="pre">connect</span></code> 像 NIXL 一样是线程安全的，也可分线程调用。应为每个线程提供独立的 Store 客户端，例如使用 <code class="docutils literal notranslate"><span class="pre">store.clone()</span></code>：<code class="docutils literal notranslate"><span class="pre">TCPStore</span></code> 客户端在等待时会阻塞其他调用，而 <code class="docutils literal notranslate"><span class="pre">store=None</span></code> 会共享默认 Store 的客户端。循环等待会超时。因超时等原因等待失败的调用会占用对端的匹配位置，因此对端的匹配调用也会失败，除非对端已发布连接信息，双方都能继续执行。其他失败（例如 <code class="docutils literal notranslate"><span class="pre">connect</span></code> 失败）并不意味着对端调用也已失败。</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.connected">
 <em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">connected</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L360"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport.connected" title="Link to this definition">#</a></dt>
-<dd><p>Return whether the endpoint is connected to any peer.</p>
+<dd><p>返回端点是否已连接到任一对端。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
@@ -6077,7 +5982,7 @@ already published and both proceed. Other failures, such as in
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.max_notification_size">
 <span class="sig-name descname"><span class="pre">max_notification_size</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L369"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport.max_notification_size" title="Link to this definition">#</a></dt>
-<dd><p>Return the largest notification payload in bytes; 0 if unsupported.</p>
+<dd><p>返回通知有效载荷的最大字节数；不支持通知时返回 0。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
@@ -6088,15 +5993,14 @@ already published and both proceed. Other failures, such as in
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.peer_id">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">peer_id</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></em><a class="headerlink" href="#torch.distributed._transport.Transport.peer_id" title="Link to this definition">#</a></dt>
-<dd><p>This endpoint’s id, as peers see it in notifications and descriptors.</p>
+<dd><p>此端点的 ID，即对端在通知和描述符中看到的标识。</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.read">
 <em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">local_buffer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">remote_buffer</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">async_op</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">notification</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L460"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport.read" title="Link to this definition">#</a></dt>
-<dd><p>Read into a local view; return Work for async_op=True, otherwise zero.</p>
-<p>A <code class="docutils literal notranslate"><span class="pre">notification</span></code> is sent to the source after the read succeeds; the
-transfer completes once it has been sent.</p>
+<dd><p>将数据读入本地视图；async_op=True 时返回 Work，否则返回零。</p>
+<p>读取成功后向源端发送 <code class="docutils literal notranslate"><span class="pre">notification</span></code>；发送完毕即视为传输完成。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> | <a class="reference internal" href="../distributed.html#torch.distributed.Work" title="torch.distributed.distributed_c10d.Work"><em>Work</em></a></p>
@@ -6107,7 +6011,7 @@ transfer completes once it has been sent.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.read_async">
 <em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">read_async</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">local_buffer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">remote_buffer</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">notification</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L570"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport.read_async" title="Link to this definition">#</a></dt>
-<dd><p>Read into a local view, yielding to asyncio until the transfer finishes.</p>
+<dd><p>将数据读入本地视图，在传输完成前将控制权交给 asyncio。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -6115,7 +6019,7 @@ transfer completes once it has been sent.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.read_stream">
 <span class="sig-name descname"><span class="pre">read_stream</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">local_buffer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">remote_buffer</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L497"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport.read_stream" title="Link to this definition">#</a></dt>
-<dd><p>Read into a local view in order on <code class="docutils literal notranslate"><span class="pre">stream</span></code> (default: current).</p>
+<dd><p>按 <code class="docutils literal notranslate"><span class="pre">stream</span></code> 的顺序将数据读入本地视图（默认使用当前流）。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -6123,8 +6027,8 @@ transfer completes once it has been sent.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.register_memory">
 <em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">register_memory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tensor</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L421"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport.register_memory" title="Link to this definition">#</a></dt>
-<dd><p>Register a contiguous tensor, including after bind/connect or transfers.</p>
-<p>Exchange its remote-buffer descriptor with peers before remote access.</p>
+<dd><p>注册连续张量，也可在绑定、连接或传输后注册。</p>
+<p>进行远程访问前，先与对端交换其远程缓冲区描述符。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#torch.distributed._transport.Memory" title="torch.distributed._transport._api.Memory"><em>Memory</em></a></p>
@@ -6135,9 +6039,8 @@ transfer completes once it has been sent.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.send_notification">
 <span class="sig-name descname"><span class="pre">send_notification</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">peer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">payload</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L373"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport.send_notification" title="Link to this definition">#</a></dt>
-<dd><p>Send a nonempty <code class="docutils literal notranslate"><span class="pre">payload</span></code> to the connected <code class="docutils literal notranslate"><span class="pre">peer</span></code>.</p>
-<p>The Work completes once the backend accepted the message, not when the
-peer receives it. Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> for an unconnected peer.</p>
+<dd><p>将非空的 <code class="docutils literal notranslate"><span class="pre">payload</span></code> 发送给已连接的 <code class="docutils literal notranslate"><span class="pre">peer</span></code>。</p>
+<p>后端接受消息时 Work 即完成，无需等到对端收到消息。若对端未连接，则引发 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="../distributed.html#torch.distributed.Work" title="torch.distributed.distributed_c10d.Work"><em>Work</em></a></p>
@@ -6148,7 +6051,7 @@ peer receives it. Raises <code class="docutils literal notranslate"><span class=
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.supported">
 <em class="property"><span class="pre">abstract</span><span class="w"> </span><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">supported</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L222"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport.supported" title="Link to this definition">#</a></dt>
-<dd><p>Return whether the transport can be used in this process.</p>
+<dd><p>返回当前进程是否可以使用此传输对象。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>
@@ -6159,13 +6062,8 @@ peer receives it. Raises <code class="docutils literal notranslate"><span class=
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.unregister_memory">
 <span class="sig-name descname"><span class="pre">unregister_memory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">memory</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L430"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport.unregister_memory" title="Link to this definition">#</a></dt>
-<dd><p>Unregister memory after coordinating with peers to stop remote access.</p>
-<p>Wait for locally submitted transfers using this registration first.
-Reused registrations share one lifetime: unregistering any handle
-invalidates all aliases, existing views, and exported descriptors.
-Register the tensor again and exchange fresh descriptors before reuse.
-Repeating unregistration on the same handle is a no-op while open.
-Backends without this operation raise <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code>.</p>
+<dd><p>与对端协调停止远程访问后注销内存。</p>
+<p>首先等待本地提交的使用该注册的传输完成。复用同一注册的句柄共享生命周期：注销任何一个句柄都会使所有别名、已有视图和导出的描述符失效。再次使用前，请重新注册张量并交换新的描述符。传输对象打开时，重复注销同一句柄不会执行任何操作。不支持此操作的后端会引发 <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code>。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -6173,10 +6071,8 @@ Backends without this operation raise <code class="docutils literal notranslate"
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.wait_notifications">
 <span class="sig-name descname"><span class="pre">wait_notifications</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L383"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport.wait_notifications" title="Link to this definition">#</a></dt>
-<dd><p>Return received notifications, waiting up to <code class="docutils literal notranslate"><span class="pre">timeout</span></code> for one.</p>
-<p>Each notification is returned to exactly one caller. Returns an empty
-list on timeout; <code class="docutils literal notranslate"><span class="pre">timeout=0</span></code> returns without waiting. Raises
-<code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code> if the transport closes.</p>
+<dd><p>返回收到的通知，为收到一条通知最多等待 <code class="docutils literal notranslate"><span class="pre">timeout</span></code>。</p>
+<p>每条通知只返回给一个调用方。超时时返回空列表；设置 <code class="docutils literal notranslate"><span class="pre">timeout=0</span></code> 时立即返回，不等待。若传输对象关闭，则引发 <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<em>Notification</em>]</p>
@@ -6187,8 +6083,8 @@ list on timeout; <code class="docutils literal notranslate"><span class="pre">ti
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.wait_notifications_async">
 <em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">wait_notifications_async</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L392"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport.wait_notifications_async" title="Link to this definition">#</a></dt>
-<dd><p>Like <code class="docutils literal notranslate"><span class="pre">wait_notifications</span></code>, yielding to asyncio while waiting.</p>
-<p>Cancellation loses no notifications.</p>
+<dd><p>与 <code class="docutils literal notranslate"><span class="pre">wait_notifications</span></code> 类似，但等待期间将控制权交给 asyncio。</p>
+<p>取消操作不会丢失通知。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<em>Notification</em>]</p>
@@ -6199,9 +6095,8 @@ list on timeout; <code class="docutils literal notranslate"><span class="pre">ti
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.write">
 <em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">write</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">local_buffer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">remote_buffer</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">async_op</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">notification</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L444"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport.write" title="Link to this definition">#</a></dt>
-<dd><p>Write a local view; return Work for async_op=True, otherwise zero.</p>
-<p>A <code class="docutils literal notranslate"><span class="pre">notification</span></code> is sent to the destination after the write succeeds;
-the transfer completes once it has been sent.</p>
+<dd><p>写出本地视图中的数据；async_op=True 时返回 Work，否则返回零。</p>
+<p>写入成功后向目标端发送 <code class="docutils literal notranslate"><span class="pre">notification</span></code>；发送完毕即视为传输完成。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> | <a class="reference internal" href="../distributed.html#torch.distributed.Work" title="torch.distributed.distributed_c10d.Work"><em>Work</em></a></p>
@@ -6212,7 +6107,7 @@ the transfer completes once it has been sent.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.write_async">
 <em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">write_async</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">local_buffer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">remote_buffer</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">notification</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L541"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport.write_async" title="Link to this definition">#</a></dt>
-<dd><p>Write a local view, yielding to asyncio until the transfer finishes.</p>
+<dd><p>写出本地视图中的数据，在传输完成前将控制权交给 asyncio。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -6220,8 +6115,8 @@ the transfer completes once it has been sent.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.Transport.write_stream">
 <span class="sig-name descname"><span class="pre">write_stream</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">local_buffer</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">remote_buffer</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L476"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Transport.write_stream" title="Link to this definition">#</a></dt>
-<dd><p>Write a local view in order on <code class="docutils literal notranslate"><span class="pre">stream</span></code> (default: current).</p>
-<p>Returns once enqueued. Backends with native stream support may override this.</p>
+<dd><p>按 <code class="docutils literal notranslate"><span class="pre">stream</span></code> 的顺序写出本地视图中的数据（默认使用当前流）。</p>
+<p>入队后即返回。原生支持流的后端可以重写此方法。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -6231,20 +6126,18 @@ the transfer completes once it has been sent.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed._transport.Memory">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed._transport.</span></span><span class="sig-name descname"><span class="pre">Memory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L143"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.Memory" title="Link to this definition">#</a></dt>
-<dd><p>Memory registered with a transport.</p>
+<dd><p>通过传输对象注册的内存。</p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed._transport.MemoryView">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed._transport.</span></span><span class="sig-name descname"><span class="pre">MemoryView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L70"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.MemoryView" title="Link to this definition">#</a></dt>
-<dd><p>A read-only view of registered memory.</p>
+<dd><p>已注册内存的只读视图。</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.MemoryView.slice">
 <span class="sig-name descname"><span class="pre">slice</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">offset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">length</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L76"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.MemoryView.slice" title="Link to this definition">#</a></dt>
-<dd><p>Return a view of a byte range of this one.</p>
-<p><code class="docutils literal notranslate"><span class="pre">offset</span></code> is relative to this view and defaults to 0; <code class="docutils literal notranslate"><span class="pre">length</span></code>
-defaults to the rest. Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> unless the range lies within
-this view.</p>
+<dd><p>返回当前视图中指定字节范围的视图。</p>
+<p><code class="docutils literal notranslate"><span class="pre">offset</span></code> 相对于当前视图，默认为 0；<code class="docutils literal notranslate"><span class="pre">length</span></code> 默认为剩余长度。若指定范围不完全位于当前视图内，则引发 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Self" title="(in Python v3.15)"><em>Self</em></a></p>
@@ -6257,31 +6150,25 @@ this view.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed._transport.MutableMemoryView">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed._transport.</span></span><span class="sig-name descname"><span class="pre">MutableMemoryView</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L95"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.MutableMemoryView" title="Link to this definition">#</a></dt>
-<dd><p>A view explicitly permitting writes to its registered memory.</p>
+<dd><p>显式允许写入其已注册内存的视图。</p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed._transport.RemoteBuffer">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed._transport.</span></span><span class="sig-name descname"><span class="pre">RemoteBuffer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L103"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.RemoteBuffer" title="Link to this definition">#</a></dt>
-<dd><p>A backend-defined wire descriptor, excluding tensor contents/native handles.</p>
-<p>Exchange <code class="docutils literal notranslate"><span class="pre">serialize()</span></code> bytes and reconstruct them with the matching backend
-descriptor class’s <code class="docutils literal notranslate"><span class="pre">deserialize()</span></code>. Decoders validate their schema and
-version without executing code or importing classes named by the payload.
-Descriptors grant memory access: exchange them only with authorized peers.</p>
+<dd><p>后端定义的传输描述符，不含张量内容或原生句柄。</p>
+<p>交换 <code class="docutils literal notranslate"><span class="pre">serialize()</span></code> 返回的字节，并用相应后端描述符类的 <code class="docutils literal notranslate"><span class="pre">deserialize()</span></code> 重建描述符。解码器验证数据格式和版本，不会执行代码或导入载荷中指定的类。描述符授予内存访问权限，因此仅可与已授权的对端交换。</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed._transport.RemoteBuffer.peer_id">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">peer_id</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></em><a class="headerlink" href="#torch.distributed._transport.RemoteBuffer.peer_id" title="Link to this definition">#</a></dt>
-<dd><p>The peer that registered this memory, as addressed by notifications.</p>
+<dd><p>注册此内存的对端，以通知中使用的标识表示。</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.RemoteBuffer.slice">
 <span class="sig-name descname"><span class="pre">slice</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">offset</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">length</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_api.py#L123"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.RemoteBuffer.slice" title="Link to this definition">#</a></dt>
-<dd><p>Return a descriptor for a byte range of this one.</p>
-<p><code class="docutils literal notranslate"><span class="pre">offset</span></code> is relative to this descriptor and defaults to 0; <code class="docutils literal notranslate"><span class="pre">length</span></code>
-defaults to the rest. Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> unless the range lies within
-this descriptor. The result shares this descriptor’s registration and
-lifetime, and does not restrict access to the rest of the registration.</p>
+<dd><p>返回当前描述符所指范围内指定字节区间的描述符。</p>
+<p><code class="docutils literal notranslate"><span class="pre">offset</span></code> 相对于当前描述符，默认为 0；<code class="docutils literal notranslate"><span class="pre">length</span></code> 默认为剩余长度。若指定范围不完全位于当前描述符的范围内，则引发 <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>。结果与当前描述符共享同一注册和生命周期，不限制对已注册区域其余部分的访问。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Self" title="(in Python v3.15)"><em>Self</em></a></p>
@@ -6294,13 +6181,8 @@ lifetime, and does not restrict access to the rest of the registration.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed._transport.wait_all">
 <em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed._transport.</span></span><span class="sig-name descname"><span class="pre">wait_all</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">works</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_work.py#L119"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.wait_all" title="Link to this definition">#</a></dt>
-<dd><p>Await Work futures without blocking the asyncio loop.</p>
-<p>Timeout and cancellation stop waiting, not transfers. Retain buffers and
-wait again (or close the transport) before reusing them. Transfer errors and
-iterable errors are reported after draining submitted work, unless this wait
-is timed out or cancelled first. Each Work must support <code class="docutils literal notranslate"><span class="pre">get_future</span></code>.
-This adapter does not select CUDA streams or establish consumer-stream
-ordering; callers must follow their backend’s CUDA synchronization contract.</p>
+<dd><p>等待 Work 的 Future 完成，不阻塞 asyncio 事件循环。</p>
+<p>超时或取消只会停止等待，不会停止传输。请保留缓冲区，再次等待或关闭传输对象后再复用它们。除非等待先超时或被取消，否则会在已提交的工作全部结束后报告传输错误和可迭代对象的错误。每个 Work 都必须支持 <code class="docutils literal notranslate"><span class="pre">get_future</span></code>。此适配器不选择 CUDA 流，也不规定消费数据的流的执行顺序；调用方必须遵守后端的 CUDA 同步约定。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -6308,7 +6190,7 @@ ordering; callers must follow their backend’s CUDA synchronization contract.</
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed._transport.available_transports">
 <span class="sig-prename descclassname"><span class="pre">torch.distributed._transport.</span></span><span class="sig-name descname"><span class="pre">available_transports</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_registry.py#L65"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.available_transports" title="Link to this definition">#</a></dt>
-<dd><p>Return registered and discoverable transport names.</p>
+<dd><p>返回已注册和可发现的传输名称。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, …]</p>
@@ -6319,17 +6201,14 @@ ordering; callers must follow their backend’s CUDA synchronization contract.</
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed._transport.register_transport">
 <span class="sig-prename descclassname"><span class="pre">torch.distributed._transport.</span></span><span class="sig-name descname"><span class="pre">register_transport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">factory</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">replace</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/_registry.py#L20"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.register_transport" title="Link to this definition">#</a></dt>
-<dd><p>Register a transport factory for this process.</p>
+<dd><p>为当前进程注册传输工厂。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
 
 <section id="cuda-streams">
-<h2>CUDA streams<a class="headerlink" href="#cuda-streams" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">read_stream</span></code> and <code class="docutils literal notranslate"><span class="pre">write_stream</span></code> order a transfer on <code class="docutils literal notranslate"><span class="pre">stream</span></code>, or the
-current CUDA stream if <code class="docutils literal notranslate"><span class="pre">None</span></code>. The transfer starts after prior work on the
-stream; later work waits for it to complete. Calls return after enqueueing and
-no kernel runs while the transfer is in flight.</p>
+<h2>CUDA 流<a class="headerlink" href="#cuda-streams" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">read_stream</span></code> 和 <code class="docutils literal notranslate"><span class="pre">write_stream</span></code> 将传输安排在 <code class="docutils literal notranslate"><span class="pre">stream</span></code> 上，若指定为 <code class="docutils literal notranslate"><span class="pre">None</span></code>，则使用当前 CUDA 流。流上先前的工作结束后才开始传输，后续工作等待传输完成。调用在操作入队后返回，传输期间不运行内核。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">stream</span><span class="p">(</span><span class="n">stream</span><span class="p">):</span>
     <span class="n">source</span><span class="o">.</span><span class="n">copy_</span><span class="p">(</span><span class="n">producer</span><span class="p">)</span>
     <span class="n">transport</span><span class="o">.</span><span class="n">write_stream</span><span class="p">(</span><span class="n">source_view</span><span class="p">,</span> <span class="n">remote_destination</span><span class="p">)</span>
@@ -6337,10 +6216,7 @@ no kernel runs while the transfer is in flight.</p>
     <span class="n">consume</span><span class="p">(</span><span class="n">destination</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Stream transfers can be captured with <code class="docutils literal notranslate"><span class="pre">torch.cuda.graph</span></code>; each replay submits
-a new transfer. Register buffers and warm up transfers before capture. Captured
-buffers stay registered until <code class="docutils literal notranslate"><span class="pre">close</span></code>; replaying after <code class="docutils literal notranslate"><span class="pre">close</span></code> terminates
-the process.</p>
+<p>可使用 <code class="docutils literal notranslate"><span class="pre">torch.cuda.graph</span></code> 捕获流上的传输；每次重放都会提交一次新传输。捕获前请注册缓冲区并预热传输。捕获的缓冲区在调用 <code class="docutils literal notranslate"><span class="pre">close</span></code> 前保持注册；在 <code class="docutils literal notranslate"><span class="pre">close</span></code> 后重放会导致进程终止。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">graph</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">CUDAGraph</span><span class="p">()</span>
 <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">graph</span><span class="p">(</span><span class="n">graph</span><span class="p">):</span>
     <span class="n">source</span><span class="o">.</span><span class="n">copy_</span><span class="p">(</span><span class="n">producer</span><span class="p">)</span>
@@ -6348,91 +6224,30 @@ the process.</p>
 <span class="n">graph</span><span class="o">.</span><span class="n">replay</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>The default implementation awaits <code class="docutils literal notranslate"><span class="pre">write_async</span></code>/<code class="docutils literal notranslate"><span class="pre">read_async</span></code> on a shared
-asyncio loop thread and gates the stream with a CUDA stream memory wait. It requires Linux
-and GPUDirect RDMA write ordering, and allows 64 outstanding transfers per
-stream; captured transfers hold their slot until <code class="docutils literal notranslate"><span class="pre">close</span></code>. Since consumers may
-already be enqueued, a failed transfer terminates the process. Backends with
-native stream support may override these methods.</p>
+<p>默认实现在共享的 asyncio 事件循环线程上等待 <code class="docutils literal notranslate"><span class="pre">write_async</span></code>/<code class="docutils literal notranslate"><span class="pre">read_async</span></code>，并使用 CUDA 流内存等待操作控制流的执行。它要求使用 Linux 并保证 GPUDirect RDMA 写入顺序，每条流允许有 64 个未完成的传输；捕获的传输会一直占用名额，直至调用 <code class="docutils literal notranslate"><span class="pre">close</span></code>。由于使用数据的操作可能已经入队，传输失败会导致进程终止。原生支持流的后端可以重写这些方法。</p>
 </section>
 <section id="nixl-backend">
-<h2>NIXL backend<a class="headerlink" href="#nixl-backend" title="Link to this heading">#</a></h2>
-<p>The initial backend is NIXL, installed separately with <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">nixl</span></code>.
-Its default UCX plugin supports CPU and CUDA memory, subject to the installed
-NIXL/UCX build and hardware.</p>
-<p>Peers are identified by NIXL agent name. Connecting again with the same
-<code class="docutils literal notranslate"><span class="pre">bind()</span></code> bytes is a no-op. While NIXL holds a peer, connecting a restarted peer
-under the same agent name raises the backend error. A descriptor whose
-well-formed metadata names a different connected peer is rejected without
-unloading that peer. Malformed metadata naming a connected peer, even in a
-descriptor carrying the sender’s own <code class="docutils literal notranslate"><span class="pre">agent_name</span></code>, drops that peer’s
-descriptors: its pending transfers never complete, <code class="docutils literal notranslate"><span class="pre">connected()</span></code> stays True,
-and <code class="docutils literal notranslate"><span class="pre">close</span></code> times out with memory still registered. An endpoint serving
-several peers must therefore trust every peer’s descriptor metadata; checking
-<code class="docutils literal notranslate"><span class="pre">agent_name</span></code> does not prevent this. Peer state grows with each connected peer
-and is released only by <code class="docutils literal notranslate"><span class="pre">close</span></code>, which waits for pending transfers to all
-peers. The transport does not tie a descriptor to the peer that sent it, so
-such an endpoint must also authorize each request, for example by assigning
-each client an <code class="docutils literal notranslate"><span class="pre">agent_name</span></code> and checking that the request’s
-<code class="docutils literal notranslate"><span class="pre">remote_buffer.agent_name</span></code> matches.</p>
-<p><code class="docutils literal notranslate"><span class="pre">unregister_memory(memory)</span></code> deregisters a local allocation without closing the
-transport. Wait for local transfers first and coordinate with peers to stop remote
-access; the backend cannot detect incoming DMA. All handles sharing a registration,
-including previously created views, exported descriptors, and their slices, become invalid.
-Register again and exchange fresh descriptors before resuming transfers.</p>
-<p>NIXL transfers return Work objects that retain their request handles until
-completion. <code class="docutils literal notranslate"><span class="pre">wait_all</span></code>, <code class="docutils literal notranslate"><span class="pre">read_async</span></code>, and <code class="docutils literal notranslate"><span class="pre">write_async</span></code> await Work futures.
-The NIXL adapter resolves those futures by checking native transfer status.
-Each live transfer owns a distinct request handle.
-Independent requests may overlap; explicitly wait before issuing dependent or
-overlapping reads/writes. Completion ordering is not implicit.</p>
-<p>NIXL’s default wait timeout is 30 seconds. <code class="docutils literal notranslate"><span class="pre">timeout</span></code> is in seconds; <code class="docutils literal notranslate"><span class="pre">None</span></code>
-selects the backend default and zero polls without waiting. <code class="docutils literal notranslate"><span class="pre">Work.wait</span></code> instead
-takes a <code class="docutils literal notranslate"><span class="pre">datetime.timedelta</span></code>; its zero default selects the transfer’s timeout.
-Timeout and asyncio cancellation stop waiting, not DMA. The transport retains
-pending requests and buffers, even if the caller drops its Work. Wait again or
-successfully close before reusing buffers. Coordinate with peers before closing
-exposed memory; close only drains locally submitted operations.</p>
-<p><code class="docutils literal notranslate"><span class="pre">NIXLTransport.close_async</span></code> awaits pending transfers before native cleanup.
-A timed-out or cancelled close rejects new work and retains resources; retry
-close to finish cleanup. Registrations keep the transport alive even after its last outgoing transfer,
-because peers may still access exposed memory. Forgotten registrations may retain
-resources indefinitely:
-call <code class="docutils literal notranslate"><span class="pre">unregister_memory</span></code> or <code class="docutils literal notranslate"><span class="pre">close</span></code> after coordinating with peers.
-Checking <code class="docutils literal notranslate"><span class="pre">is_completed</span></code> also releases completed requests.
-For pending NIXL work, <code class="docutils literal notranslate"><span class="pre">get_future</span></code> requires a running asyncio loop; the loop
-must remain running to drive that future. Completed work needs no event loop.</p>
-<p>Native metadata, registration, request submission, status checks, and cleanup
-calls execute synchronously on the calling thread. Their timeouts bound lock
-acquisition and transfer completion waits, not execution inside NIXL. Python
-cannot interrupt a blocked native call, even when it releases the GIL.</p>
+<h2>NIXL 后端<a class="headerlink" href="#nixl-backend" title="Link to this heading">#</a></h2>
+<p>最初提供的后端为 NIXL，需使用 <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">nixl</span></code> 单独安装。默认的 UCX 插件支持 CPU 和 CUDA 内存，具体取决于已安装的 NIXL/UCX 构建版本和硬件。</p>
+<p>对端由 NIXL 代理名称标识。使用相同的 <code class="docutils literal notranslate"><span class="pre">bind()</span></code> 字节再次连接不会执行任何操作。NIXL 仍保留某个对端时，使用同一代理名称连接重启后的对端会引发后端错误。如果描述符中的元数据格式正确但指定了另一个已连接的对端，系统会拒绝该描述符，但不会卸载该对端。如果格式错误的元数据指定了某个已连接的对端，即使描述符携带的是发送方自己的 <code class="docutils literal notranslate"><span class="pre">agent_name</span></code>，该对端的描述符也会被丢弃：其尚未完成的传输将永远无法完成，<code class="docutils literal notranslate"><span class="pre">connected()</span></code> 保持为 True，<code class="docutils literal notranslate"><span class="pre">close</span></code> 超时，内存仍处于注册状态。因此，服务多个对端的端点必须信任每个对端的描述符元数据；检查 <code class="docutils literal notranslate"><span class="pre">agent_name</span></code> 无法避免此问题。对端状态随已连接的对端数量增长，仅在调用 <code class="docutils literal notranslate"><span class="pre">close</span></code> 时释放，该调用会等待发往所有对端的未完成传输。传输对象不将描述符与发送它的对端绑定，因此此类端点还必须对每个请求进行授权，例如为每个客户端分配一个 <code class="docutils literal notranslate"><span class="pre">agent_name</span></code> 并检查请求的 <code class="docutils literal notranslate"><span class="pre">remote_buffer.agent_name</span></code> 是否与之匹配。</p>
+<p><code class="docutils literal notranslate"><span class="pre">unregister_memory(memory)</span></code> 在不关闭传输对象的情况下注销本地分配的内存。先等待本地传输完成，并与对端协调停止远程访问；后端无法检测传入的 DMA。共享该注册的所有句柄均会失效，包括此前创建的视图、导出的描述符及其切片。恢复传输前请重新注册并交换新的描述符。</p>
+<p>NIXL 传输返回 Work 对象，这些对象保留其请求句柄直至传输完成。<code class="docutils literal notranslate"><span class="pre">wait_all</span></code>、<code class="docutils literal notranslate"><span class="pre">read_async</span></code> 和 <code class="docutils literal notranslate"><span class="pre">write_async</span></code> 等待 Work 的 Future。NIXL 适配器通过检查原生传输状态来确定这些 Future 的结果。每个活动传输均有独立的请求句柄。独立请求可以重叠；发起存在依赖关系或访问范围重叠的读写操作前，请显式等待。系统不隐式保证完成顺序。</p>
+<p>NIXL 默认等待超时时间为 30 秒。<code class="docutils literal notranslate"><span class="pre">timeout</span></code> 以秒为单位；<code class="docutils literal notranslate"><span class="pre">None</span></code> 表示使用后端默认值，零表示只轮询而不等待。<code class="docutils literal notranslate"><span class="pre">Work.wait</span></code> 则接受 <code class="docutils literal notranslate"><span class="pre">datetime.timedelta</span></code>，其默认零值表示使用传输的超时时间。超时和 asyncio 取消只会停止等待，不会停止 DMA。即使调用方丢弃 Work，传输对象仍会保留未完成的请求和缓冲区。再次等待或成功关闭后才能复用缓冲区。关闭已开放的内存前请与对端协调；关闭操作只等待本地提交的操作全部结束。</p>
+<p><code class="docutils literal notranslate"><span class="pre">NIXLTransport.close_async</span></code> 在原生清理前等待未完成的传输。关闭操作超时或被取消后会拒绝新工作并保留资源；请重试关闭以完成清理。即使最后一次传出传输已完成，注册仍会使传输对象保持存活，因为对端可能仍在访问已开放的内存。遗忘的注册可能无限期占用资源：请与对端协调后调用 <code class="docutils literal notranslate"><span class="pre">unregister_memory</span></code> 或 <code class="docutils literal notranslate"><span class="pre">close</span></code>。检查 <code class="docutils literal notranslate"><span class="pre">is_completed</span></code> 也会释放已完成的请求。对于未完成的 NIXL 工作，<code class="docutils literal notranslate"><span class="pre">get_future</span></code> 需要正在运行的 asyncio 事件循环；该循环必须持续运行才能驱动相应的 Future。已完成的工作无需事件循环。</p>
+<p>原生的元数据处理、注册、请求提交、状态检查和清理调用均在调用线程上同步执行。超时限制的是获取锁和等待传输完成的时间，而非 NIXL 内部执行时间。即使阻塞的原生调用释放了 GIL，Python 也无法中断它。</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed._transport.nixl.NIXLTransport">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed._transport.nixl.</span></span><span class="sig-name descname"><span class="pre">NIXLTransport</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plugin</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'UCX'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">agent_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_threads</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">capture_telemetry</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">30.0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/nixl/_transport.py#L55"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.nixl.NIXLTransport" title="Link to this definition">#</a></dt>
-<dd><p>One-sided tensor transport backed by a NIXL plugin.</p>
-<p>Backend options accepted by <code class="xref py py-func docutils literal notranslate"><span class="pre">new_transport()</span></code> include <code class="docutils literal notranslate"><span class="pre">plugin="UCX"</span></code>,
-<code class="docutils literal notranslate"><span class="pre">agent_name=None</span></code>, <code class="docutils literal notranslate"><span class="pre">num_threads=0</span></code>, <code class="docutils literal notranslate"><span class="pre">capture_telemetry=False</span></code>,
-<code class="docutils literal notranslate"><span class="pre">backend_options=None</span></code>, and <code class="docutils literal notranslate"><span class="pre">timeout=30.0</span></code>.
-<code class="docutils literal notranslate"><span class="pre">backend_options</span></code> maps plugin parameter names to strings and is forwarded
-to NIXL’s <code class="docutils literal notranslate"><span class="pre">create_backend</span></code>. NIXL is an optional dependency, imported only
-when selected. Transfers require registered views; raw tensors are rejected
-rather than allocated or registered implicitly.</p>
-<p>Notifications use the plugin’s NIXL support; NIXL rejects them on plugins
-without it, such as storage plugins. Peer ids are agent names. A plugin may
-send a transfer’s notification only when the initiator checks the transfer,
-as UCX does through NIXL 1.5.2 (ai-dynamo/nixl#2439), and NIXL cannot signal
-arriving notifications, so a thread polls transfers that carry a
-notification, and <code class="docutils literal notranslate"><span class="pre">wait_notifications</span></code> polls for incoming ones with
-backoff.</p>
+<dd><p>由 NIXL 插件支持的单边张量传输。</p>
+<p><code class="xref py py-func docutils literal notranslate"><span class="pre">new_transport()</span></code> 接受的后端选项包括 <code class="docutils literal notranslate"><span class="pre">plugin="UCX"</span></code>、<code class="docutils literal notranslate"><span class="pre">agent_name=None</span></code>、<code class="docutils literal notranslate"><span class="pre">num_threads=0</span></code>、<code class="docutils literal notranslate"><span class="pre">capture_telemetry=False</span></code>、<code class="docutils literal notranslate"><span class="pre">backend_options=None</span></code> 和 <code class="docutils literal notranslate"><span class="pre">timeout=30.0</span></code>。<code class="docutils literal notranslate"><span class="pre">backend_options</span></code> 将插件参数名映射到字符串，并转发给 NIXL 的 <code class="docutils literal notranslate"><span class="pre">create_backend</span></code>。NIXL 是可选依赖，仅在选用时导入。传输需要已注册的视图；系统拒绝直接传入原始张量，不会隐式分配或注册。</p>
+<p>通知使用插件提供的 NIXL 支持；对于不支持通知的插件（如存储插件），NIXL 会拒绝通知。对端 ID 即代理名称。插件可能仅在发起方检查传输时才发送该传输的通知，例如截至 NIXL 1.5.2 的 UCX 就是如此（ai-dynamo/nixl#2439）。此外，NIXL 无法在通知到达时发出信号，因此有一个线程轮询附带通知的传输，而 <code class="docutils literal notranslate"><span class="pre">wait_notifications</span></code> 采用退避策略轮询到达的通知。</p>
 <dl class="field-list simple">
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed._transport.nixl.NIXLTransport.close_async">
 <em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">close_async</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/_transport/nixl/_transport.py#L649"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed._transport.nixl.NIXLTransport.close_async" title="Link to this definition">#</a></dt>
-<dd><p>Await outstanding DMA before synchronous native resource cleanup.</p>
-<p>Cancellation/timeout retains resources and rejects new submissions.
-Retry close after pending work completes. Native cleanup is not
-interruptible; peer access must already have been stopped externally.</p>
+<dd><p>在同步清理原生资源之前等待未完成的 DMA。</p>
+<p>取消或超时后会保留资源并拒绝新提交。请在未完成的工作结束后重试关闭。原生清理不可中断；此前必须已从外部停止对端访问。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>

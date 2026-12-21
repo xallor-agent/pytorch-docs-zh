@@ -7,7 +7,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from lxml import html
 from fetch import pages, read
-from prose import ROOT, translate, curated, exact_candidates
+from prose import ROOT, translate, curated
 from theme import localize
 
 SITE = ROOT / 'site'
@@ -16,7 +16,7 @@ def build_page(page):
     doc = html.fromstring(read('en', page).decode('utf8'))
     body, = doc.xpath('//article')
     direct = page in curated()
-    stats, pending = translate(page, body, None if direct else exact_candidates(page))
+    stats, pending = translate(page, body)
     localize(doc, page)
     for script in doc.xpath('//script[starts-with(@src,"/cdn-cgi/")]'):
         script.drop_tree()
@@ -42,7 +42,7 @@ def build_page(page):
     temp = out.with_suffix('.html.tmp')
     temp.write_bytes(data)
     temp.replace(out)
-    mode = "direct" if direct else "assisted" if stats["reference"] else "source"
+    mode = "direct" if direct else "draft" if stats["draft"] else "phrases" if stats["direct"] else "source"
     return page, mode, stats, pending
 
 def main():

@@ -2243,28 +2243,15 @@ document.write(`
 </dl>
 <dl>
 <dt>输入：input, h_0</dt><dd><ul class="simple">
-<li><p><strong>input</strong> of shape <cite>(seq_len, batch, input_size)</cite>: tensor containing the features
-of the input sequence. The input can also be a packed variable length
-sequence. See <a class="reference internal" href="torch.nn.utils.rnn.pack_padded_sequence.html#torch.nn.utils.rnn.pack_padded_sequence" title="torch.nn.utils.rnn.pack_padded_sequence"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.nn.utils.rnn.pack_padded_sequence()</span></code></a>
-for details.</p></li>
-<li><p><strong>h_0</strong> of shape <cite>(num_layers * num_directions, batch, hidden_size)</cite>: tensor
-containing the initial hidden state for each element in the batch.
-Defaults to zero if not provided. If the RNN is bidirectional,
-num_directions should be 2, else it should be 1.</p></li>
+<li><p><strong>input</strong>（形状为 <cite>(seq_len, batch, input_size)</cite>）：包含输入序列特征的张量。输入也可以是打包的可变长度序列。详情请参阅 <a class="reference internal" href="torch.nn.utils.rnn.pack_padded_sequence.html#torch.nn.utils.rnn.pack_padded_sequence" title="torch.nn.utils.rnn.pack_padded_sequence"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.nn.utils.rnn.pack_padded_sequence()</span></code></a>。</p></li>
+<li><p><strong>h_0</strong>（形状为 <cite>(num_layers * num_directions, batch, hidden_size)</cite>）：包含批次中每个元素初始隐藏状态的张量。如果未提供，默认为零。如果 RNN 是双向的，num_directions 应为 2，否则应为 1。</p></li>
 </ul>
 </dd>
 <dt>输出：output, h_n</dt><dd><ul>
-<li><p><strong>output</strong> of shape <cite>(seq_len, batch, num_directions * hidden_size)</cite>: tensor
-containing the output features h_t from the last layer of the GRU,
-for each <cite>t</cite>. If a <a class="reference internal" href="torch.nn.utils.rnn.PackedSequence.html#torch.nn.utils.rnn.PackedSequence" title="torch.nn.utils.rnn.PackedSequence"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.utils.rnn.PackedSequence</span></code></a> has been
-given as the input, the output will also be a packed sequence.
-For the unpacked case, the directions can be separated
-using <code class="docutils literal notranslate"><span class="pre">output.view(seq_len,</span> <span class="pre">batch,</span> <span class="pre">num_directions,</span> <span class="pre">hidden_size)</span></code>,
-with forward and backward being direction <cite>0</cite> and <cite>1</cite> respectively.</p>
+<li><p><strong>output</strong>（形状为 <cite>(seq_len, batch, num_directions * hidden_size)</cite>）：对于每个 <cite>t</cite>，包含 GRU 最后一层输出特征 h_t 的张量。如果输入是 <a class="reference internal" href="torch.nn.utils.rnn.PackedSequence.html#torch.nn.utils.rnn.PackedSequence" title="torch.nn.utils.rnn.PackedSequence"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.utils.rnn.PackedSequence</span></code></a>，输出也将是打包序列。对于未打包的情况，可以使用 <code class="docutils literal notranslate"><span class="pre">output.view(seq_len,</span> <span class="pre">batch,</span> <span class="pre">num_directions,</span> <span class="pre">hidden_size)</span></code> 分离方向，其中前向和后向分别是方向 <cite>0</cite> 和 <cite>1</cite>。</p>
 <p>类似地，对于打包的情况，也可以将各个方向分开。</p>
 </li>
-<li><p><strong>h_n</strong> of shape <cite>(num_layers * num_directions, batch, hidden_size)</cite>: tensor
-containing the hidden state for <cite>t = seq_len</cite></p>
+<li><p><strong>h_n</strong>（形状为 <cite>(num_layers * num_directions, batch, hidden_size)</cite>）：包含 <cite>t = seq_len</cite> 隐藏状态的张量。</p>
 <p>与 <em>output</em> 类似，可以使用 <code class="docutils literal notranslate"><span class="pre">h_n.view(num_layers,</span> <span class="pre">num_directions,</span> <span class="pre">batch,</span> <span class="pre">hidden_size)</span></code> 将各个层分开。</p>
 </li>
 </ul>

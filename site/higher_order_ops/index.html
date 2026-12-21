@@ -2340,7 +2340,7 @@ document.write(`
 <p>控制流算子是 PyTorch 中的结构化算子，能够以兼容 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 和 <code class="docutils literal notranslate"><span class="pre">torch.export</span></code> 的方式表达复杂的控制流模式。与常规 Python 控制流不同，这些算子在通过 torch.compile 和 torch.export 时保留其语义，从而在追踪的程序中实现依赖于数据的控制流。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>控制流算子是 PyTorch 中的原型阶段（prototype）功能。它们对某些输入/输出类型的支持可能有限，并且部分可能无法完全支持训练。欲了解更多关于功能分类的信息，请参阅：https://pytorch.ac.cn/blog/pytorch-feature-classification-changes/#prototype</p>
+<p>控制流算子是 PyTorch 中的原型阶段（prototype）功能。它们对某些输入/输出类型的支持可能有限，并且部分可能无法完全支持训练。欲了解更多关于功能分类的信息，请参阅：https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype</p>
 </div>
 <section id="why-use-control-flow-operators">
 <h2>为什么使用控制流算子？<a class="headerlink" href="#why-use-control-flow-operators" title="Link to this heading">#</a></h2>
@@ -2352,13 +2352,13 @@ document.write(`
 </pre></div>
 </div>
 <p>两个分支可能具有完全不同的操作。如果每次遇到 <code class="docutils literal notranslate"><span class="pre">if</span></code> 语句时我们都尝试编译两个分支，代码路径的数量将呈指数级爆炸，并迅速变得棘手。</p>
-<p>To deal with this, <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> uses <strong>特化（specialization）和守卫（guards）</strong>. When tracing your model, the compiler picks one code path based on the current value of the predicate (specialization), then adds a guard to check that assumption at runtime. If the guard fails, it recompiles.</p>
+<p>为处理这一问题，<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 使用 <strong>特化（specialization）和守卫（guards）</strong>。跟踪模型时，编译器根据谓词的当前值选择一条代码路径（特化），然后添加守卫，在运行时检查这一假设。如果守卫失败，编译器会重新编译。</p>
 <p>这同样适用于循环：编译器会展开循环并对迭代次数设置守卫。这将产生一个易于优化的直线式计算图。</p>
 <p>这种方法对静态控制流非常有效，但在以下几种情况下会失效</p>
 <ul class="simple">
-<li><p><strong>依赖数据的控制流</strong>: When the predicate depends on the <em>值</em> of a tensor, the compiler can’t pick a branch at compile time because the value isn’t known yet. Similarly, it can’t unroll a <code class="docutils literal notranslate"><span class="pre">while</span></code> loop if the iteration count depends on tensor values. The compiler handles this by graph breaking and falling back to Python, which also makes it impossible to run the model without a Python runtime (e.g., on edge devices).</p></li>
-<li><p><strong>依赖动态形状的控制流</strong>: When the number of loop iterations or the branch predicate depends on a dynamic tensor size, specialization means the compiled code only works for that specific size. The compiler has to recompile whenever the size changes.</p></li>
-<li><p><strong>大型计算图</strong>: Even with a static iteration count, unrolling a large loop creates a graph that grows linearly with the number of iterations, even though each iteration does the same thing. This leads to long compile times and high memory usage.</p></li>
+<li><p><strong>依赖数据的控制流</strong>：当谓词取决于张量的 <em>值</em> 时，编译器无法在编译时选择分支，因为此时尚不知道该值。同样，如果迭代次数取决于张量值，编译器也无法展开 <code class="docutils literal notranslate"><span class="pre">while</span></code> 循环。编译器会通过断图并回退到 Python 来处理，因此模型无法在没有 Python 运行时（例如边缘设备）时运行。</p></li>
+<li><p><strong>依赖动态形状的控制流</strong>：当循环迭代次数或分支谓词取决于动态张量大小时，特化意味着编译代码只适用于该特定大小。大小发生变化时，编译器必须重新编译。</p></li>
+<li><p><strong>大型计算图</strong>：即使迭代次数固定，展开大型循环也会创建一个随迭代次数线性增长的图，尽管每次迭代执行相同操作。这会导致编译时间变长并占用大量内存。</p></li>
 </ul>
 <p>控制流算子通过将控制流表示为编译器可理解的显式算子来解决这些问题。这些算子没有通过特化消除控制流，而是在编译后的计算图中保留了它。</p>
 </section>
@@ -2405,7 +2405,7 @@ document.write(`
 <td><p><code class="docutils literal notranslate"><span class="pre">associative_scan(add,</span> <span class="pre">xs,</span> <span class="pre">dim=0)</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="map.html"><span class="std std-doc">map</span></a></p></td>
-<td><p>Computes <code class="docutils literal notranslate"><span class="pre">fn</span></code> on each slice of <code class="docutils literal notranslate"><span class="pre">xs</span></code> and returns the stacked output.</p></td>
+<td><p>将 <code class="docutils literal notranslate"><span class="pre">fn</span></code> 应用于 <code class="docutils literal notranslate"><span class="pre">xs</span></code> 的每个切片，并将结果堆叠后返回。</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">map(fn,</span> <span class="pre">xs)</span></code></p></td>
 </tr>
 </tbody>

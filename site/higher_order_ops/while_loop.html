@@ -2362,7 +2362,7 @@ document.write(`
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p><code class="docutils literal notranslate"><span class="pre">torch.while_loop</span></code> 是 PyTorch 中的一个原型（prototype）功能。它对输入和输出类型的支持有限。请期待 PyTorch 未来版本中更稳定的实现。阅读更多关于功能分类的信息请访问：https://pytorch.ac.cn/blog/pytorch-feature-classification-changes/#prototype</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.while_loop</span></code> 是 PyTorch 中的一个原型（prototype）功能。它对输入和输出类型的支持有限。请期待 PyTorch 未来版本中更稳定的实现。阅读更多关于功能分类的信息请访问：https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype</p>
 </div>
 <section id="examples">
 <h2>示例<a class="headerlink" href="#examples" title="Link to this heading">#</a></h2>
@@ -2426,14 +2426,10 @@ print(ep)
 <dl class="py function">
 <dt class="sig sig-object py" id="torch._higher_order_ops.while_loop.while_loop">
 <span class="sig-prename descclassname"><span class="pre">torch._higher_order_ops.while_loop.</span></span><span class="sig-name descname"><span class="pre">while_loop</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cond_fn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">body_fn</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">carried_inputs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/_higher_order_ops/while_loop.py#L142"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch._higher_order_ops.while_loop.while_loop" title="Link to this definition">#</a></dt>
-<dd><p>Run <code class="docutils literal notranslate"><span class="pre">body_fn(*carried_inputs)</span></code> while <code class="docutils literal notranslate"><span class="pre">cond_fn(*carried_inputs)</span></code> returns
-a True scalar tensor. Returns the output of body_fn or initial
-carried_inputs.</p>
+<dd><p>循环执行 <code class="docutils literal notranslate"><span class="pre">body_fn(*carried_inputs)</span></code>，循环条件是 <code class="docutils literal notranslate"><span class="pre">cond_fn(*carried_inputs)</span></code> 返回值为 True 的标量张量。返回 body_fn 的输出或初始的 carried_inputs。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p><cite>torch.while_loop</cite> is a prototype feature in PyTorch. It has limited support for input and output types and
-doesn’t support training currently. Please look forward to a more stable implementation in a future version of PyTorch.
-Read more about feature classification at: <a class="reference external" href="https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype">https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype</a></p>
+<p><cite>torch.while_loop</cite> 是 PyTorch 中的原型功能。目前对输入和输出类型的支持有限，也不支持训练。请期待未来 PyTorch 版本中更稳定的实现。有关功能分类的更多信息，请参阅：<a class="reference external" href="https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype">https://pytorch.org/blog/pytorch-feature-classification-changes/#prototype</a></p>
 </div>
 <p><cite>while_loop</cite> 是一个结构化控制流算子。它在 torch.compile 和 torch.export 中都保留了循环语义。</p>
 <p><cite>while_loop</cite> 等价于以下内容</p>
@@ -2449,10 +2445,7 @@ Read more about feature classification at: <a class="reference external" href="h
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>cond_fn</strong> (<em>Callable</em>) – 返回布尔标量张量或 Python 布尔值的可调用函数。</p></li>
 <li><p><strong>body_fn</strong> (<em>Callable</em>) – 一个可调用函数，它接受与 <cite>cond_fn</cite> 相同的输入，并返回张量或整数的元组</p></li>
-<li><p><strong>carried_inputs</strong> (<em>Tuple</em><em> of </em><em>可以嵌套的 dict/list/tuple</em><em> of </em><em>tensors</em><em> 或 </em><em>ints</em>) – A tuple of inputs to cond_fn and body_fn.
-It’s also the initial value of states that are carried across iterations. Note that when pass an integer as carry,
-the corresponding return of while_loop will be another int with unknown values because we don’t know how many
-iterations while_loop will run.</p></li>
+<li><p><strong>carried_inputs</strong>（<em>Tuple</em> <em> of </em> <em>可以嵌套的 dict/list/tuple</em> <em> of </em> <em>tensors</em> <em> 或 </em> <em>ints</em>）– 传给 cond_fn 和 body_fn 的输入元组，也是各次迭代间传递的状态的初始值。注意，如果传入整数作为迭代状态，while_loop 对应的返回值将是另一个值未知的 int，因为无法预先确定 while_loop 的迭代次数。</p></li>
 </ul>
 </dd>
 </dl>
