@@ -4,6 +4,19 @@ from lxml import html
 
 ROOT=Path(__file__).resolve().parent
 FIXES={
+ 'generated/torch.autograd.profiler.EnforceUnique.html': {
+  1:'如果某个键被重复看到，则引发错误。',
+  4:'观察一个键；如果该键已被多次看到，则引发错误。',
+ },
+ 'generated/torch.autograd.profiler.load_nvprof.html': {
+  1:'打开 nvprof trace 文件并解析 autograd 标注。',
+ },
+ 'generated/torch.Tensor.scatter_.html': {
+  1:'将张量 src 的元素写入 self 中由 index 指定的位置。对于 src 中的每个值，其输出索引在 dim 之外的维度取自该值在 src 中的索引，在 dim 维度取自 index 中对应的值。',
+  5:'这是 gather() 所述操作的逆操作。还要求对所有维度 d 都满足 index.size(d) <= src.size(d)，并且对所有 d != dim 都满足 index.size(d) <= self.size(d)。对于 NPU，input 和 index 不会相互广播，因此它们必须具有相同维数；其他设备遵循标准广播规则。',
+  6:'此外，与 gather() 的要求一样，index 中的值必须处于 0 到 self.size(dim) - 1（含）之间。',
+  8:'当索引不唯一时，行为是不确定的（会任意选择 src 中的值），梯度也会不正确，因为它会传播到源中对应同一索引的所有位置。',
+ },
  'generated/torch.addmv.html': {
   1:'计算矩阵 mat 与向量 vec 的矩阵-向量乘积，并将向量 input 加到最终结果中。',
   2:'如果 mat 是形状为 (n × m) 的张量、vec 是大小为 m 的一维张量，则 input 必须可广播为大小为 n 的一维张量，out 也将是大小为 n 的一维张量。',
