@@ -32,6 +32,22 @@ FIXES={
   2:'返回张量不与原始张量 input 共享存储。dim 维度的大小等于 index 的长度，其他维度与原始张量相同。',
   4:'返回张量不与原始张量共享存储。如果 out 的形状与预期不同，则会静默调整为正确形状，并在必要时重新分配底层存储。',
  },
+ 'generated/torch.gather.html': {
+  1:'input 和 index 必须具有相同维数。对所有 d != dim 都必须满足 index.size(d) <= input.size(d)。out 的形状与 index 相同。注意：input 和 index 不会相互广播。index 为空时，始终返回形状相同的空输出，不再进行其他检查。',
+  6:'如果为 True，则相对于 input 的梯度将是稀疏张量。',
+ },
+ 'generated/torch.nonzero.html': {
+  2:'torch.nonzero(..., as_tuple=True) 返回一维索引张量的元组，允许进行高级索引，因此 x[x.nonzero(as_tuple=True)] 会给出张量 x 的所有非零值。返回元组中的每个索引张量对应一个维度。',
+  5:'当 input 位于 CUDA 上时，torch.nonzero() 会导致主机与设备同步。',
+  7:'返回一个包含 input 中非零元素索引的张量。结果按字典序排列，最后一个索引变化最快（C 风格）。',
+  8:'如果 input 有 n 个维度，结果索引张量 out 的大小为 (z × n)，其中 z 是 input 中非零元素的数量。',
+  10:'返回一个由一维张量组成的元组，每个张量包含 input 在相应维度上所有非零元素的索引。',
+  11:'如果 input 有 n 个维度，结果元组包含 n 个大小为 z 的张量，其中 z 是 input 中非零元素的数量。',
+  16:'如果 as_tuple 为 False，则返回包含索引的输出张量；如果 as_tuple 为 True，则每个维度返回一个一维张量，其中包含该维度上非零元素的索引。',
+ },
+ 'generated/torch.take.html': {
+  1:'返回一个新张量，其中的元素取自输入张量 input 在给定索引处的值。输入张量会被视为一维张量，结果的形状与 index 相同。',
+ },
  'generated/torch.addmv.html': {
   1:'计算矩阵 mat 与向量 vec 的矩阵-向量乘积，并将向量 input 加到最终结果中。',
   2:'如果 mat 是形状为 (n × m) 的张量、vec 是大小为 m 的一维张量，则 input 必须可广播为大小为 n 的一维张量，out 也将是大小为 n 的一维张量。',
