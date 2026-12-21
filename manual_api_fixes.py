@@ -66,6 +66,15 @@ FIXES={
  'generated/torch.linalg.cross.html': {
   2:'支持 float、double、cfloat 和 cdouble 数据类型的输入。也支持向量批次，此时沿 dim 维度计算叉积，并在批次维度上进行广播。',
  },
+ 'generated/torch.linalg.solve.html': {
+  2:'令 K 为 R 或 C。此函数计算与 X ∈ K^{n×k} 相关的线性方程组解，其中 A ∈ K^{n×n}、B ∈ K^{n×k}，方程组定义为 AX = B。',
+  7:'如果 A 的形状为 (*, n, n)，B 的形状为 (*, n)（向量批次）或 (*, n, k)（矩阵批次/多个右端项），则分别返回形状为 (*, n) 或 (*, n, k) 的 X。',
+  8:'否则，如果 A 的形状为 (*, n, n)，而 B 的形状为 (n,) 或 (n, k)，则 B 会广播为 (*, n) 或 (*, n, k)，然后返回对应批量线性方程组的解。',
+ 10:'此函数以比单独执行 X = A.inverse() @ B 更快且数值更稳定的方式计算 X。',
+ 12:'也可以传入转置后的 A 和 B，并对本函数返回的结果进行转置，以求解转置后的方程组。',
+ 14:'允许 A 为非批量的 torch.sparse_csr_tensor，但仅在 left=True 时有效。',
+ 23:'如果矩阵 A 或批量 A 中的任一矩阵不可逆，则引发 RuntimeError。',
+ },
  'generated/torch.addmv.html': {
   1:'计算矩阵 mat 与向量 vec 的矩阵-向量乘积，并将向量 input 加到最终结果中。',
   2:'如果 mat 是形状为 (n × m) 的张量、vec 是大小为 m 的一维张量，则 input 必须可广播为大小为 n 的一维张量，out 也将是大小为 n 的一维张量。',
