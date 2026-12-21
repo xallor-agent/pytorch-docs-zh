@@ -1,18 +1,9 @@
-# 逐页独立审查记录
+# 逐页评审
 
-`pages.jsonl` 固定包含官方 2.16 inventory 中的每一个页面，一行对应一个页面。`program_review` 是可重复的程序检查；`language_review` 保持 `manual_required`，记录英文残留、覆盖率和技术术语信号，并要求人工判断语义、术语和文风。
+`pages.jsonl` 是 2.16 官方清单内每页的程序检查，比较正文结构、锚点、链接、行内代码、签名、公式、示例和数字。英文片段仅作翻译线索，不代表语言结论。额外的总索引、模块索引与搜索页在 `link_check.json` 中一同做链接检查。该检查验证本地文件是否存在，不验证外站或每个片段的可达性。
 
-manual_queue.tsv 是适合分发给独立评审人的扁平队列，包含页面、程序状态、机器信号和翻译来源。
+`peer/` 是独立 AI 评审的逐页依据，按批次存放。每条评语都针对具体原文和译文。首审要求返修的记录在复核后标记为 `superseded`，不重复计数。人工工作台只写入 `human_decisions.jsonl`。旧的程序转录记录仅留在 Git 历史中。
 
-运行 python assign_reviewers.py 可生成固定的四人分工和 reviewer_batches.json。页面通过 SHA-256 稳定分配，重复运行不会改变分工。
+`review_queue.py` 汇总两类语言结论，生成 `manual_queue.tsv` 和 `language_summary.json`。源文件按解压后的 HTML、译文按输出 HTML 计算 SHA-256，并统一换行符。任一内容不匹配，旧记录自动失效。只有显式评审才能通过；没有意见的页面仍待评审。程序检查通过不能替代独立评审。
 
-`link_check.json` 和 `link_check_details.json` 是全站离线导航与资源检查结果。
-
-重新生成记录：
-
-```powershell
-python review.py
-python review_queue.py
-```
-
-页面来源由 `site/BUILD-MANIFEST.txt` 标记：`community-2.14` 表示复用中文社区页面，`auto-2.16` 表示官方 2.16 页面上的自动化预处理，`official-2.16-machine-review-queue` 表示已按官方 2.16 DOM 重新翻译并等待人工审校。
+完成 `python fetch.py` 后可运行 `python review_server.py`，打开 [中英文对照工作台](http://127.0.0.1:8766/review/)。按 P 通过、R 返修、S 跳过。更改页面后先做程序检查，再更新队列。不要仅改哈希沿用旧结论。

@@ -1,18 +1,51 @@
-"""Create a compact manual review queue from the independent JSONL report."""
+"""Publish the queue with separately recorded technical and language decisions."""
+from collections import Counter
 from pathlib import Path
 import json
+import hashlib
 
-root=Path(__file__).parent
-rows=[json.loads(x) for x in (root/'reviews/pages.jsonl').read_text(encoding='utf8').splitlines() if x]
-manifest={}
-for line in (root/'site/BUILD-MANIFEST.txt').read_text(encoding='utf8').splitlines():
-    if '\t' in line:
-        p,status=line.split('\t',1)
-        manifest[p]=status
-out=['page\tprogram_status\tsignals\ttranslation_source']
-for row in rows:
-    signals=','.join(x['kind'] for x in row.get('language_review',{}).get('signals',[])
-                     if x['kind']!='semantic_and_style_judgement')
-    out.append(f"{row['page']}\t{row['program_review']['status']}\t{signals}\t{manifest.get(row['page'],'unknown')}")
-(root/'reviews/manual_queue.tsv').write_text('\n'.join(out)+'\n',encoding='utf8')
-print(f"wrote {len(rows)} review queue entries")
+ROOT = Path(__file__).resolve().parent
+REV = ROOT / "reviews"
+
+def records():
+    results = {}
+    for path in sorted((REV / 'peer').glob('*.json')):
+        for page, record in json.loads(path.read_text(encoding='utf8')).items():
+            if record.get("superseded"):
+                continue
+            if not record.get("comment") or page in results:
+                raise ValueError(f"Missing rationale or duplicate review: {page}")
+            results[page] = dict(record, reviewer="AI："+path.stem)
+    for item in map(json.loads,(REV / "human_decisions.jsonl").open(encoding='utf8')):
+        results[item["page"]] = item
+    return results
+
+def current(record, source, target):
+    return bool(record and record.get('source_sha256') == source and record.get('target_sha256') == target)
+
+def main():
+    records_by_page = records()
+    coverage = json.loads((REV / "coverage.json").read_text(encoding="utf8"))
+    counts = Counter()
+    out = ["page\tprogram_status\tsignals\ttranslation_source\tsuggested_reviewer\tlanguage_status"]
+    for report in map(json.loads,(REV / "pages.jsonl").open(encoding='utf8')):
+        page = report["page"]
+        record = records_by_page.get(page)
+        tech = report['program_review']['status']
+        state = "pending"
+        if current(record, report['source']['sha256'], report['target']['sha256']):
+            state = record['decision']
+        elif record:
+            state = 'stale'
+        counts[state] += 1
+        batch = int(hashlib.sha256(page.encode()).hexdigest(),16)%4+1
+        signals = ",".join(s["kind"] for s in report["language_review"]["signals"])
+        if coverage[page]["possible_untranslated"]:
+            signals = (signals+",check_prose").strip(",")
+        out.append("\t".join([page,tech,signals,"official-2.16-"+coverage[page]["mode"],f"reviewer-{batch:02d}",state]))
+    (REV / "manual_queue.tsv").write_text("\n".join(out)+"\n",encoding="utf8",newline="\n")
+    (REV / "language_summary.json").write_text(json.dumps(counts,indent=2)+"\n",encoding="utf8")
+    print(counts)
+
+if __name__ == "__main__":
+    main()

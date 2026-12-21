@@ -2,14 +2,14 @@
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs, unquote
-import hashlib, json, threading, time
+import json, threading, time
+from review import digest as sha
+from review_queue import current, records
 from fetch import pages, read
 
 ROOT=Path(__file__).parent
 SITE=ROOT/"site"; REVIEWS=ROOT/"reviews"; DASHBOARD=REVIEWS/"dashboard.html"
 LOCK=threading.Lock(); VALID=set(pages())
-
-def sha(data): return hashlib.sha256(data).hexdigest()
 
 def queue_rows():
     rows=[]; path=REVIEWS/"manual_queue.tsv"
@@ -20,19 +20,14 @@ def queue_rows():
                 rows.append({"page":cols[0],"program_status":cols[1],
                              "signals":cols[2],"translation_source":cols[3],
                              "suggested_reviewer":cols[4] if len(cols)>4 else ""})
-    decisions={}; db=REVIEWS/"human_decisions.jsonl"
-    if db.exists():
-        for line in db.read_text(encoding="utf8").splitlines():
-            try:
-                item=json.loads(line); decisions[item["page"]]=item
-            except Exception: pass
+    decisions=records()
     for row in rows:
         item=decisions.get(row["page"],{})
         current_target = SITE / row["page"]
-        current_hash = sha(current_target.read_bytes()) if current_target.exists() else ""
-        row.update(decision=item.get("decision",""),comment=item.get("comment",""),
+        matches = bool(item and current_target.exists() and current(item,sha(read("en",row["page"])),sha(current_target.read_bytes())))
+        row.update(decision=item.get("decision","") if matches else "",comment=item.get("comment",""),
                    reviewer=item.get("reviewer",""),
-                   review_hash_matches=bool(item.get("target_sha256")) and item.get("target_sha256") == current_hash)
+                   review_hash_matches=matches)
     return rows
 
 class Handler(SimpleHTTPRequestHandler):

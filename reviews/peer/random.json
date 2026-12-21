@@ -1,0 +1,104 @@
+{
+  "func._random.html": {
+    "decision": "pass",
+    "comment": "核对了原型稳定性警告、模块须显式导入、随机结果由键决定的含义，以及不支持 vmap 时传批量键的替代用法。各项功能摘要与原文顺序一致。",
+    "source_sha256": "087bda34395c2356e43d30e9cf6b85f5647ee788f9fe881535436d99bc37fa7c",
+    "target_sha256": "82dcc961c2316a562639270d43421a5e093875cc00425a3a04dd91ce6d9a9f60"
+  },
+  "generated/torch.func._random.bits.html": {
+    "decision": "pass",
+    "comment": "保留按完整整数范围采样的均匀性、负数可出现及窄类型取 32 位样本低位的规则，核对了批量键广播与默认 torch.int32。",
+    "source_sha256": "7805c649caef44c9d6bb9aaeff00182acbfc14123f65580976bcc94e0419745c",
+    "target_sha256": "5156a95257d467140f2773b9b1725e2dcde310e4bbb3488bf6f03f1a991a8dd6"
+  },
+  "generated/torch.func._random.bits_.html": {
+    "decision": "pass",
+    "comment": "核对全范围采样、批量键分别填充切片及 result 的整数类型限制，明确排除 torch.bool，返回原地填充后的 result。",
+    "source_sha256": "4444f5a8840ff5b70f6709ae26bc773b3c6431f378da9b321cd310c35a127544",
+    "target_sha256": "0bfff3743e7f14fd96dc7997acb40db14d380ff9e885f178899d489f00f6c0e0"
+  },
+  "generated/torch.func._random.fold_in.html": {
+    "decision": "pass",
+    "comment": "核对了整数闭区间、负数重映射、同设备单元素 uint64 张量的要求、CUDA 图重放无需重新捕获以及 split 等价式，输出形状与键一致。",
+    "source_sha256": "4dff9a09e3af13b0737e296964214b1bae3bf5438d1b7e7ed02eb17e12aeb5a3",
+    "target_sha256": "ba061d4937ca4b64fe9054eb6d63aafca7003c73e670ba4e22104a1e95009640"
+  },
+  "generated/torch.func._random.key.html": {
+    "decision": "pass",
+    "comment": "核对了默认设备、唯一支持的算法、键张量形状及位宽。每次生成的比特数、不同类型的元素数、行优先索引、偏移量计算与不可混用派生和移位的说明均准确。",
+    "source_sha256": "12bb89d1fa377abb1b35047cca69e8634076a9081834faf953ff6f3a4007fb46",
+    "target_sha256": "38220cee4a0803fd3571eb0789bf488e7fe44237eedf3b70ba29e63667d9fa2f"
+  },
+  "generated/torch.func._random.normal.html": {
+    "decision": "pass",
+    "comment": "保留均值 0.0、标准差 1.0 和默认 torch.float32，正确交代输出与键设备一致、形状前导维度广播和同键复现。",
+    "source_sha256": "7eb3fafe2a29590c42f47623369713b70bb6ba94416e303d7ef40904dcc34641",
+    "target_sha256": "9d6f19c53baf75defcf1a2cc52f58befdaa6958336596d9a1249eab00d387be1"
+  },
+  "generated/torch.func._random.normal_.html": {
+    "decision": "pass",
+    "comment": "原地填充 result，核对了批量键与结果前导维度的广播关系、每个键对应的切片和正态分布参数默认值。",
+    "source_sha256": "a4da015156a827750136c77288b073f3e874437cb6fffb63af4ed2d1d7d69665",
+    "target_sha256": "ff0468120d551840c3aec0e362ac3b6c392b12f225183e5abd4b26f98a05155c"
+  },
+  "generated/torch.func._random.randint.html": {
+    "decision": "pass",
+    "comment": "核对关键字边界、半开区间、位宽与取模偏差、表格及 32 位范围限制的例外。原文末段称省略上下界可覆盖全范围，与前文 low 默认 0 对有符号类型存在出入；译文保留原文，两处无误译。",
+    "source_sha256": "9eaad56845a0f39afac9637b3d0dae4d74bf291bcfb382ff50693384efdec617",
+    "target_sha256": "b3ae70cd334005c2fdb2de534d97b3ae63479e0205cbce93e6790b5c2b903a45"
+  },
+  "generated/torch.func._random.randint_.html": {
+    "decision": "pass",
+    "comment": "核对 keyword-only 上下界、与 torch.randint(out=...) 和 Tensor.random_ 的不同，保留指定下界才可生成负数、None 语义、类型与采样范围限制。",
+    "source_sha256": "ed5ab0a0cc54a87c8d2f6348657ad7b414e1008710a5031a98578caead481409",
+    "target_sha256": "c692281e77393608895a87168b5d5281249283b1312ad203303a4a341966b02d"
+  },
+  "generated/torch.func._random.split.html": {
+    "decision": "pass",
+    "comment": "核对了独立且确定的派生序列、父键状态不变、默认拆分数量 2 及结果形状 (num, *batch, K) 中新增维度的位置。",
+    "source_sha256": "3446988323692f1a530492f4428b6d6d86eca7250e58fb2d4eb3d56f82c523a2",
+    "target_sha256": "6485b370f9d57f4a21f42f83de466f168fc79974b2e13dfe2156fd2009ee66d0"
+  },
+  "generated/torch.func._random.uniform.html": {
+    "decision": "pass",
+    "comment": "核对左闭右开区间、输出设备与类型、批量键和逐元素边界的广播。保留了梯度可传播到张量上下界的重参数化采样语义。",
+    "source_sha256": "529cfab39f770989cdc37a6ba446b1f44738930a487632d24085c8ab9c10c19d",
+    "target_sha256": "906f3147487c7af9b4d90f2449603063f6f8d69447473daa55a7907ba8e09a12"
+  },
+  "generated/torch.func._random.uniform_.html": {
+    "decision": "pass",
+    "comment": "核对原地填充 result、张量边界广播到 result 的形状、上下界默认值和梯度传播，均与原文相符。",
+    "source_sha256": "16ef301586c9fbfe6da02e8fbae4511d3996b28265dc26a736671c23ba5670c3",
+    "target_sha256": "265d43bc4dbc4e32e2d04e681d8bc684c895784b1262880ea009affb225e368f"
+  },
+  "generated/torch.mps.Stream_class.html": {
+    "decision": "pass",
+    "comment": "核对流之间的独立性、设备为 None 或负整数时的当前设备行为，以及检查是否完成与等待全部内核完成的区别。",
+    "source_sha256": "ca6f9eeaee0c0477aba59eca774a3ccb57e42965922d9ac792d9e7258f508c81",
+    "target_sha256": "badeb4343bb721399be45bf8373eaaf4365baa06abdd7ae5ca798be8fb76ba34"
+  },
+  "generated/torch.mps.current_stream.html": {
+    "decision": "pass",
+    "comment": "核对该函数返回当前选定的 Stream，未与默认流混淆。",
+    "source_sha256": "8781993374117c222a6d23264748b25f8969339d9c8db99808aca7391a091025",
+    "target_sha256": "b208d79dd6a0254c7079361261969438de15c51cca16c883841d8e578c1a53fb"
+  },
+  "generated/torch.mps.default_stream.html": {
+    "decision": "pass",
+    "comment": "核对了返回默认 Stream 的语义，与当前选中流的接口区分清楚。",
+    "source_sha256": "1c5e3dfd507d742ff3758101e4a57366b6e20cb17656b5a4e1e7c2105eacadfa",
+    "target_sha256": "1436314326d7af4bd059e25ada38e6780183d22b41bd33d2dd66c917359f7503"
+  },
+  "generated/torch.mps.set_stream.html": {
+    "decision": "pass",
+    "comment": "原文建议使用上下文管理器的说明已保留，stream 为 None 时不执行操作。",
+    "source_sha256": "3c29b46a5ea6fa045f5114d4c6f2bd3da73c0e8693415b185cf52cbce438e8fb",
+    "target_sha256": "b9c3aa5756ce83fe1047b213768512577eaf5158fa6bbd72c807fc307179423d"
+  },
+  "generated/torch.mps.stream_function.html": {
+    "decision": "pass",
+    "comment": "核对上下文内调用的 MPS 算子入队到选定流，以及 stream 为 None 时管理器不执行任何操作。",
+    "source_sha256": "907be6dc519b5feb5ee2197977ef29e1c452b613cee991351dd9e9ac616befd5",
+    "target_sha256": "f448786fe5231d57e4c3e9d1351b4b09c509d741b63f4558bf2e9ead9aca8481"
+  }
+}

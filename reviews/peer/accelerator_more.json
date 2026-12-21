@@ -1,0 +1,44 @@
+{
+  "accelerator.html": {
+    "decision": "pass",
+    "comment": "核对运行时延迟初始化、后端能力查询与 fork 安全性的区别，保留未提供 _lazy_call 时立即执行回调的说明。缓存占用与张量占用、峰值与当前值、指定设备与全部设备的 RNG 状态均已区分。",
+    "source_sha256": "e526c8cf56eec1a25f79978763aa2f709151707685673933ae60741704447eb8",
+    "target_sha256": "a7411c7c9f63f06d6673cd616dbbc795415f715931549ff7f29198b8e2f37b6e"
+  },
+  "accelerator/amp.html": {
+    "decision": "pass",
+    "comment": "核对梯度缩放防止下溢及 CastPolicy 各策略，确认输出类型由用户指定的例外、参数追加后重新分派、类型提升规则和 AutocastPrivateUse1 回退路径均与原文一致。",
+    "source_sha256": "1dabb7327d610c8fb235ade17c9442b425fc4e4d66652fc63480f4f5c4c2732c",
+    "target_sha256": "6475bb24c409508044a71338a5cd62d06d0f09aa29ea098192144543a94c768b"
+  },
+  "accelerator/device.html": {
+    "decision": "pass",
+    "comment": "核对调用线程的活动设备、原子交换返回旧设备和条件交换允许 −1。C++ 运行时到 Python 接口的对应关系，以及守卫构造时切换和析构时恢复的行为均正确。",
+    "source_sha256": "833647a151eed13a31413217610f88972fb03af5d6a72c7924c0eb025e825aee",
+    "target_sha256": "61211827fa239f05af516ed8ab762d2c683cdadd7b37b6ee3e64ed2f5277577a"
+  },
+  "accelerator/guard.html": {
+    "decision": "pass",
+    "comment": "核对 RAII 恢复原设备、设备计数出错返回 0 而非抛出异常，以及流之间等待事件与检查事件完成的区别。流守卫和事件守卫仍标为即将推出。",
+    "source_sha256": "1b3d995af8bdae3a6bf517352d3b6852b3274a92ce06a0cead541f995c6ac567",
+    "target_sha256": "30b63c1fd52b09b116e7f487103fadc13e6f6baf7e7931d3915b1e29af5cd797"
+  },
+  "accelerator/distributed.html": {
+    "decision": "pass",
+    "comment": "核对仅覆盖 ProcessGroup 后端集成的范围、标准与扩展工厂调用、设备映射、最小与扩展集合通信、同步和异步 Work 生命周期。保留 pybind11 持有者类型、条件编译和多进程测试要求。",
+    "source_sha256": "afc37579e22fee4fe4b13bb28a7d5d6b4dda75ba9dc2e3da5a08d95b00d54408",
+    "target_sha256": "434b18eb21a28d9d16428b5b4407742a4c5a30414712651f51b9ebd0f6f13bec"
+  },
+  "accelerator/operators.html": {
+    "decision": "pass",
+    "comment": "核对基础算子表与 PrivateUse1 注册路径，区分 m.impl 和 m.fallback、选择性 CPU 回退与 STUB 调度。仅前向注册遇到反向计算时报错、图模式需要元数据及分派键的优先级方向均保留。",
+    "source_sha256": "d2ad0664bbda790b4247254b59d943bdcacb289d266fd9659c3af6dae2ad3270",
+    "target_sha256": "6a919996ba86abe4ee6aea722c522913d785d69ae57d57e657aa1387873e92ad"
+  },
+  "accelerator/profiler.html": {
+    "decision": "pass",
+    "comment": "核对传统桩实现与 Kineto 插件的构建条件，毫秒到微秒的换算、关联 ID 栈、两种 configure 重载和仅 CPU 会话关闭设备跟踪的要求。明确参考实现不生成内核记录，需厂商扩展。",
+    "source_sha256": "b73dc330838ed1f3a548336c23967c52e86f513d19208b8de574d3633059a185",
+    "target_sha256": "cb502dd227aae3eb728a2d21c8fdf12c780bd9fdb41e13e6931bf5c9b17b3be3"
+  }
+}

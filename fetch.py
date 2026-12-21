@@ -5,8 +5,16 @@ from urllib.parse import quote
 local=threading.local()
 base={'en':'https://docs.pytorch.org/docs/2.16/', 'zh':'https://docs.pytorch.ac.cn/docs/2.14/', 'old':'https://docs.pytorch.org/docs/2.14/'}
 def pages():
-    b=Path('objects.inv').read_bytes()
-    assert b'# Version: 2.16\n' in b[:100]
+    inventory=Path('objects.inv')
+    if not inventory.is_file():
+        r=requests.get(base['en']+'objects.inv',timeout=30)
+        r.raise_for_status()
+        if b'# Version: 2.16\n' not in r.content[:100]:
+            raise ValueError("Expected PyTorch 2.16 inventory")
+        inventory.write_bytes(r.content)
+    b=inventory.read_bytes()
+    if b'# Version: 2.16\n' not in b[:100]:
+        raise ValueError("Expected PyTorch 2.16 inventory")
     text=zlib.decompress(b.split(b'\n',4)[-1]).decode()
     return sorted(set(re.findall(r' std:doc -1 (\S+\.html) ',text)))
 def cache(lang,p):
@@ -33,7 +41,10 @@ def fetch(item):
             if i==2: return (item,str(e))
             time.sleep(2+i)
 if __name__=='__main__':
-    jobs=[(lang,p) for p in sorted(pages(),key=lambda p:(p!='index.html',p.startswith('generated/'),p)) for lang in sys.argv[1:]]
+    import json
+    moved=json.loads(Path('translations/moved.json').read_text(encoding='utf8'))
+    jobs=[(lang,p if lang=='en' else moved.get(p,p)) for p in pages() for lang in (sys.argv[1:] or ['en','old','zh'])]
+    jobs.extend([('en','genindex.html'),('en','py-modindex.html')])
     print(len(jobs),flush=True)
     with cf.ThreadPoolExecutor(12) as pool:
         for i,res in enumerate(pool.map(fetch,jobs)):

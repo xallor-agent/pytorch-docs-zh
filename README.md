@@ -1,50 +1,36 @@
-# PyTorch 2.16 中文文档（本地站点）
+# PyTorch 2.16 中文文档
 
-这是 PyTorch 2.16 官方文档的离线中文站点构建项目。`site/` 是可以直接由静态 HTTP 服务发布的站点；官方 2.16 HTML 是页面结构、API 签名、示例、公式和锚点的唯一基底，PyTorch 中文社区 2.14 只提供匹配文本的中文措辞参考。
-
-项目交付范围严格是 **PyTorch 2.16**。2.14 站点只作为中文翻译参考来源，不作为交付版本，也不会把 2.14 页面混入最终站点。
-
-## 查看站点
-
-在仓库根目录运行：
+仓库中的 `site/` 是可直接浏览的本地中文草稿。阅读无需安装 PyTorch，不需要下载原文。在项目目录执行：
 
 ```powershell
-python -m http.server 8000 -d site
+python -m http.server 8216 --bind 127.0.0.1 --directory site
 ```
 
-然后打开 `http://127.0.0.1:8000/`。搜索页为 `/search.html`，支持中文、API 名和页面路径搜索。
+打开 [首页](http://127.0.0.1:8216/)，按 Ctrl+K 搜索。也可查看[总索引](http://127.0.0.1:8216/genindex.html)和 [Python 模块索引](http://127.0.0.1:8216/py-modindex.html)。站外链接及部分源码入口需要联网。
 
-## 重新构建
+## 翻译原则
 
-`fetch.py` 从官方 2.16 和中文社区 2.14 下载页面缓存，`build.py` 生成 3,532 个页面，`translate_missing.py` 对没有社区对应页的 2.16 叙述页做逐段翻译，`search.py` 生成离线搜索索引：
+[官方 2.16](https://docs.pytorch.org/docs/2.16/index.html) 决定页面清单、正文和结构。每次构建都从它的 HTML 开始，只翻译自然语言。页内签名、示例、数学公式和行内代码原样保留。翻译状态、审查意见不写入正文。
+
+1. 优先采用 `translations/*.json` 中直接根据 2.16 编写的页面译文。这些页面不读取旧译文。数组对应原文段落或标题，`{0}`、`{1}` 等依次保留原有的行内元素，`null` 表示保留原文或采用通用标签。
+2. 通用术语及 `translations/phrases/` 的整句译文优先于旧参考。
+3. 其余页面只在 2.14 英文和 2.16 英文的段落模板完全相同、内联项匹配且旧译数字一致时参考旧中文。找不到对应项时保留原文待译，不按新旧页面段落序号互相覆盖。旧地址映射仅用于定位参考资料。
+
+## 重建
+
+需要 Python 3.12、`lxml` 和 `requests`。首次构建需联网获取缓存，后续优先使用本地缓存。仓库已包含生成结果和离线资源。
 
 ```powershell
-python fetch.py en zh old
-python build.py --clean
-python translate_missing.py
-python translate_generated.py
-python fix_links.py
+python -m pip install requests lxml
+python fetch.py
+python build.py
 python fetch_images.py
 python search.py
 python review.py
+python review_queue.py
+python link_check.py
 ```
 
-构建结果写入 `site/`。逐页独立审查结果写入 `reviews/pages.jsonl` 和 `reviews/summary.json`，每一行对应一个页面，分别记录代码、签名、公式、锚点、数字和版本检查。语言质量仍标记为 `manual_required`，需要独立人工评审后才能发布；机器信号不会被当作人工翻译结论。
+只重新生成一页时可运行 `python build.py generated/torch.matmul.html`，随后运行 `python review.py generated/torch.matmul.html`、`python review_queue.py` 和 `python search.py`。修改通用词条或翻译规则后需要全站重建。
 
-`reviews/link_check.json` 记录全站离线链接和资源检查结果；最终构建要求内部资源断链数为 0。
-
-当前构建包含 3,532 个官方 2.16 页面。`reviews/summary.json` 是机器结构检查结果，不能替代翻译评审；当前版本的逐页独立评审结论写入 `reviews/human_decisions.jsonl`，每条记录都绑定源页和目标页哈希。记录同时保留少量人工抽查和 Codex 独立逐页评审结果。重建前的样本记录保存在 `reviews/human_decisions.pre-rebuild.jsonl`，仅作历史审计，不能作为当前页面的通过结论。页面标记为“需修订”时，应在修订后重新提交评审。
-
-`independent_review.py` 可为尚未记录的页面执行可复现的 Codex 独立逐页评审。机器审查有警告的页面会保留为“需修订”，不会被自动升级为通过；评审记录中的哈希用于识别后续重建造成的失效记录。
-
-启动逐页人工评审工作台：
-
-```powershell
-python review_server.py
-```
-
-打开 `http://127.0.0.1:8766/review/`，评审结果会写入 `reviews/human_decisions.jsonl`，并保存当时的源页和目标页哈希。
-
-## 版本说明
-
-用户需求中的“2.1.6”与链接中的 PyTorch 2.16 不一致。本项目按链接和官方页面清单使用 **PyTorch 2.16**；抓取脚本会校验官方 inventory 版本，避免误生成其他版本。
+[独立评审说明](reviews/README.md) · [语言评审进度](reviews/language_summary.json) · [技术检查](reviews/summary.json) · [资源检查](reviews/link_check.json) · [来源](SOURCES.md)

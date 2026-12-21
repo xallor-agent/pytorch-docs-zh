@@ -1,0 +1,320 @@
+{
+  "generated/torch.ao.nn.intrinsic.modules.fused.ConvAdd2d.html": {
+    "decision": "pass",
+    "comment": "顺序容器先卷积后相加，forward 明确对 x1 卷积再加 x2；保留量化时换成融合模块的条件。",
+    "source_sha256": "22b79395feea55cef27ba8a8cf742ca7cce046e7614acf854620aae5fc353932",
+    "target_sha256": "5b6b8a298fec2b1567b1dc90c84dd724630433661cd86c7f9e2a48469fa2c111"
+  },
+  "generated/torch.ao.nn.quantized.dynamic.LSTM.html": {
+    "decision": "pass",
+    "comment": "动态量化 LSTM 的输入输出均为浮点张量，接口及文档引用对应 torch.nn.LSTM，示例不变。",
+    "source_sha256": "2d5298611c37c2076d3dd7f899f9b4e91d9387e0bf90b0bbef1934cc391355c3",
+    "target_sha256": "16e8d4f64ed5c7712bef2da8267787e739499210d559de3b14dde17e2f511dbf"
+  },
+  "generated/torch.ao.nn.quantized.dynamic.RNNCell.html": {
+    "decision": "pass",
+    "comment": "Elman 单元的 tanh 或 ReLU、8 位权重与浮点输入输出均准确，引用指向 torch.nn.RNNCell。",
+    "source_sha256": "145d4aa54479bd709b181151722d6e4ab57f9d7a46d7bbfbb9d75f971d880e88",
+    "target_sha256": "9f416fdbe741c7effc312ad4577be3c483e076bbd4a1748dcc229796992cc6f8"
+  },
+  "generated/torch.ao.nn.quantized.dynamic.modules.rnn.LSTM.html": {
+    "decision": "pass",
+    "comment": "核对 modules.rnn.LSTM 的动态量化描述、浮点输入输出及与 torch.nn.LSTM 接口相同的说明。",
+    "source_sha256": "6c2c73efae61feef12147bae8d14795877f729a85debd88ce386713bfeb6f2b4",
+    "target_sha256": "a206b9bad5b5cf0511e25aa6a98a03a12fd1245ef844535637b2736d624cbcdd"
+  },
+  "generated/torch.ao.nn.quantized.dynamic.modules.rnn.RNNCell.html": {
+    "decision": "pass",
+    "comment": "modules.rnn.RNNCell 的激活选项与 8 位权重量化条件未混淆，保留浮点输入输出、接口及示例。",
+    "source_sha256": "5ffa6ab4ad7238159074969ba1310a551f6a55879cd39e95ba21c697f396fb8a",
+    "target_sha256": "e7f3f31a942d9140e8e1ffc2a8214249a0a06196303b5bfdf8cff98ff9931562"
+  },
+  "generated/torch.ao.quantization.DeQuantStub.html": {
+    "decision": "pass",
+    "comment": "校准前等价于恒等映射，convert 时替换为 nnq.DeQuantize；未传 qconfig 时从父模块取得。",
+    "source_sha256": "90cad3c64f5979670a54980b2df22ebc6c0e0b495e3abc391a48aea3c4457efd",
+    "target_sha256": "d174dd632e6acfe3c7608fd326a7e22a800ea85e94a58b287b801596006f7182"
+  },
+  "generated/torch.ao.quantization.QuantStub.html": {
+    "decision": "pass",
+    "comment": "校准前作为观察器，convert 时替换为 nnq.Quantize，qconfig 类型和从父模块获取的条件明确。",
+    "source_sha256": "b49172eb1ab6a2caa18d8b6bf876353ac65dbf1873e87079ed8255a940feda3e",
+    "target_sha256": "b18f5475faf155d313c35ddd5b6285f5690e48d194344e1d41c203c03aa074d4"
+  },
+  "generated/torch.ao.quantization.QuantWrapper.html": {
+    "decision": "pass",
+    "comment": "保留量化、调用被包装模块、反量化的先后顺序，区分 convert 前的观察和替换后的实际量化。",
+    "source_sha256": "5c50210a2d7a21e26259056c51693625b38c53103fb4e6d78f7915ea999981c0",
+    "target_sha256": "5ddb131516c4c42189d3ca91cc89bcd9a4e03a69611984ffd2e1af3eb549fc84"
+  },
+  "generated/torch.ao.quantization.observer.PerBlock.html": {
+    "decision": "pass",
+    "comment": "正确说明按块量化，block_size 表示每个量化组的大小，相关文档指向 quantize_affine()。",
+    "source_sha256": "b94582b4dc6de6ad44f42c6309b3013ef3fec281e3359a96f8497a749664d432",
+    "target_sha256": "b8f1b91c21f8250650c289b67bd5bcfd68a86c2105ac749c73deda4786293dbd"
+  },
+  "generated/torch.autograd.profiler.parse_nvprof_trace.html": {
+    "decision": "pass",
+    "comment": "从 nvprof 跟踪文件解析自动微分标注，弃用说明保留计划在 PyTorch 2.17 移除的信息。",
+    "source_sha256": "d7f89dc39c1a76f575a03a83c41f69bcf88acea58bd08b2820b314bee4b67b59",
+    "target_sha256": "54217f542d3f501e920bf7678e8f18b29119534296212e6d27249d3f3ab54fb9"
+  },
+  "generated/torch.compiler.set_enable_guard_collectives.html": {
+    "decision": "pass",
+    "comment": "说明进入已编译区域的通信开销、各 rank 同步和 SPMD 限制；首次遇到或跳过帧时的例外及返回旧设置均准确。",
+    "source_sha256": "ba90af6fc4f5d9fb7bd829f3eaf15519603d1e0b6c8b89b5bdbf17165ea5b267",
+    "target_sha256": "7c5c6335b1d47656f76e4390e550a6af74937a78e9e757dfce462055fad64dc2"
+  },
+  "generated/torch.cuda.device.html": {
+    "decision": "pass",
+    "comment": "CUDA 上下文管理器切换所选设备，保留负整数或 None 不执行操作的条件。",
+    "source_sha256": "f6825b56efc0c4e54db7b58d9770a788d904b964b386e2d0d5df82808ab17a53",
+    "target_sha256": "f7cbdcf2576e9e82a691dca459f3ef47e1ab679deed854bf71a5663461b737a2"
+  },
+  "generated/torch.cuda.graphs.register_graph_destroy_hook.html": {
+    "decision": "pass",
+    "comment": "回调参数为 graph_ids，触发点是 CUDA 图销毁，返回句柄的 remove() 取消注册。",
+    "source_sha256": "dee0155e29cb5a395a842079a06dda04696b5d355995759f99bbc3c19e7a8002",
+    "target_sha256": "eb623807e2140da8d18adef9289d468a120946b3da032ba0a2cb7ffdfcfdb030"
+  },
+  "generated/torch.cuda.graphs.register_graph_replay_end_hook.html": {
+    "decision": "pass",
+    "comment": "明确回放入队不等于 GPU 执行完成，保留启动异常时仍触发结束钩子及句柄注销方式。",
+    "source_sha256": "3c6e3eec49856122da6af048fd451434e085a76e29a019c9277d91d053114a39",
+    "target_sha256": "cefb842019ca754c801fb7aad043fdbf5153da39718815e4781ad156b9c22d6a"
+  },
+  "generated/torch.cuda.profiler.profile.html": {
+    "decision": "pass",
+    "comment": "说明上下文管理器使当前工具从 CUDA 后端采集性能数据，示例标题和示例位置正确。",
+    "source_sha256": "722c1dfa13a39ff92e105020fcda2b1c9caf9aa276f0eda2a643eadc5033b96e",
+    "target_sha256": "3babe5adfeb39db7ee44ea586ff3eca8bbeb3cf83c0a5097fad1919d9fd47f02"
+  },
+  "generated/torch.cuda.synchronize.html": {
+    "decision": "pass",
+    "comment": "同步范围是所选 CUDA 设备所有流的全部内核，device=None 时由 current_device() 确定设备。",
+    "source_sha256": "3b7ebda0c04cc2aff6fb24f5f553a9c5582ce9b16919fbab0eca54be77e66049",
+    "target_sha256": "4a14d0a6c8511659cd6827de71bfa40b28de46db6ab9586e621d0da2ecfc1e20"
+  },
+  "generated/torch.distributions.utils.probs_to_logits.html": {
+    "decision": "pass",
+    "comment": "由概率转换为 logits，区分二分类中索引 1 的事件与多维输入最后一维各事件的概率。",
+    "source_sha256": "6259cb841756f690d3bbc04981cfe492ebe43bd3887aed9b8b02700682ee593c",
+    "target_sha256": "671d57c430e6f906dd6f9ea8c842babb3750b3e430477071210621102687423a"
+  },
+  "generated/torch.distributions.utils.tril_matrix_to_vec.html": {
+    "decision": "pass",
+    "comment": "单个或批量 D x D 矩阵均按行提取下三角元素，输出相应向量或一批向量。",
+    "source_sha256": "ef4cc81cebf9985193e79f44a45bad4448a057831c26ee8bc9c2e801bc006cc1",
+    "target_sha256": "942b6d324c3251495f1dc62391118e973bf8aa6664757d6c5bcfa5531bf83959"
+  },
+  "generated/torch.fx.experimental.graph_gradual_typechecker.bn2d_inference_rule.html": {
+    "decision": "pass",
+    "comment": "核对两个四维类型的一致性、x_2 与 x_2’ 各自匹配 num_features 以及输出较精确类型的规则。",
+    "source_sha256": "a6f7e0f89c1696c4e1c10271e5b4859accb963c57f193b37c13eeacb3781c222",
+    "target_sha256": "5c6a3c7d88bd2467027cc377135f7f8ee31af6bdbdc397f2582477734c04527f"
+  },
+  "generated/torch.fx.experimental.graph_gradual_typechecker.conv2d_inference_rule.html": {
+    "decision": "pass",
+    "comment": "保留 x_2 与 in_channels 的一致性要求、候选输出四元组及其与现有类型 t’ 的 GUB。",
+    "source_sha256": "6b82829531ace87bdf64c72d98e3d2552bf5ee3031f2d1f09256d2cca2c0ad7b",
+    "target_sha256": "6a672185df31b0b241a62b5bba244c2d7fb2f8260025d38cdc82fc295693cc68"
+  },
+  "generated/torch.fx.experimental.graph_gradual_typechecker.flatten_inference_rule.html": {
+    "decision": "pass",
+    "comment": "先将展平的形状信息应用到输入，再求所得类型与现有类型的 GUB，步骤和对象均一致。",
+    "source_sha256": "960793c0136e4007dc318dd44697d6b019fae6f6f26e4bd5f3ce012bd2b9e9c9",
+    "target_sha256": "35fb417c64f66797d45b03b714630400aa437cb081f5a16f04915d6ca02f17b4"
+  },
+  "generated/torch.fx.experimental.graph_gradual_typechecker.linear_inference_rule.html": {
+    "decision": "pass",
+    "comment": "线性层规则保留输入形状推断和与现有类型求 GUB 的顺序，返回类型不变。",
+    "source_sha256": "88a537290fe92d4de4e534cdd0b75fa89820e0d34562151a5dc64d43d5404d04",
+    "target_sha256": "150eb494783d592fabf618c94590c9dd4511a6cc675a360e5c016de868ddda8c"
+  },
+  "generated/torch.fx.experimental.migrate_gradual_types.constraint_generator.index_select_inference_rule.html": {
+    "decision": "pass",
+    "comment": "正确区分第二个参数为向量或 Dyn、由第一个参数指定位置，并用向量长度替换该维度大小。",
+    "source_sha256": "0fc8e2c3fa451bd9c437f3cb5e73e58b744df9f4aaf59b4ca473ba4bb8b9a3d9",
+    "target_sha256": "923e3a7e65c9b7cb14623f937a25b7e463ab317bd2d92dbd4c53bf6cdcb4e867"
+  },
+  "generated/torch.fx.experimental.migrate_gradual_types.constraint_transformation.generate_d_gub.html": {
+    "decision": "pass",
+    "comment": "准确描述将维度级 GUB 转换为等式约束，保留 Constraint 与计数器的元组类型。",
+    "source_sha256": "4b3071c4093e456dae95d906302d5df265e0245241f01acb12d4a011bb7f73ed",
+    "target_sha256": "7073df40bd4a4245fc8646a95f14e9c175a9b283073fabf383da45f8d01f9adf"
+  },
+  "generated/torch.fx.experimental.migrate_gradual_types.constraint_transformation.generate_gub.html": {
+    "decision": "pass",
+    "comment": "张量级 GUB 转换后得到维度上的等式约束和 GUB，未误作仅生成等式约束。",
+    "source_sha256": "3b9b69d3a2be848c5086a76b34c57aea4a3af2d2ffce2ef58aa0c3c8f0f0d2d7",
+    "target_sha256": "66eb805b4c96eea1c28f29d13724082c49533aeaa519963f341bd29cda100380"
+  },
+  "generated/torch.fx.experimental.proxy_tensor.maybe_enable_thunkify.html": {
+    "decision": "pass",
+    "comment": "限定 make_fx 追踪场景，保留按需求值、长 thunk 链的栈溢出风险及 PT2 原始报错文本。",
+    "source_sha256": "7024a1a32f73054dc1a4617322086e8bc3c1d7938c17a7bd5d4634366dd1127d",
+    "target_sha256": "b159e5ecafde56818705682005e8401e5de6e0c63bd76ef656dd746464905f3d"
+  },
+  "generated/torch.fx.experimental.symbolic_shapes.constrain_range.html": {
+    "decision": "pass",
+    "comment": "闭区间、None 表示单侧无界、反复调用取交集且不引入守卫均准确；明确排除 0 和 1 的假设运行时可能不成立。",
+    "source_sha256": "250277acdb57c602b9ea631c9474f0a72b7bb48e4bdc673955deff2b5b7d57da",
+    "target_sha256": "a09071d26d68a34eaf4328a873169abf1173a9a5955c693dc98267dfec045184"
+  },
+  "generated/torch.fx.experimental.symbolic_shapes.guarding_hint_or_throw.html": {
+    "decision": "pass",
+    "comment": "各符号类型分别映射为 Python bool、int 和 float，SymNode 的返回值由 pytype 确定。",
+    "source_sha256": "f43e5345a2f53722e4e51e1e6400b7b388c92cd442d3a8b4e4a5a3bcd2dd37da",
+    "target_sha256": "f493c12bb45b79c0cb7fc304a555af2a480a7003e4e5b3de3210d435c2e9e865"
+  },
+  "generated/torch.fx.experimental.symbolic_shapes.resolve_unbacked_bindings.html": {
+    "decision": "pass",
+    "comment": "保留假张量传播、代理张量填充元数据、重命名及事后应用重命名的顺序，元数据键名一致。",
+    "source_sha256": "b43191764a7e94529102c91bc1b531c3518988ef20b7d5d709f367e10f03e47b",
+    "target_sha256": "708399851d58377f91d64618a91bc3bdccf17d223a9beecf9c304b43af17c5c1"
+  },
+  "generated/torch.fx.experimental.unification.more.unify_object.html": {
+    "decision": "pass",
+    "comment": "合一对象的类型与 __dict__ 属性，Foo 示例和变量绑定 {~x: 2} 均保留。",
+    "source_sha256": "8d7aeb9fa8a381b6548d415e380d20b8ddddadae7eedf4cdfab4cc6539e6be34",
+    "target_sha256": "1097ea50deda774c72e51440b60ba77e01233d5878d227c68c6eefa5a01b8c7c"
+  },
+  "generated/torch.fx.experimental.unification.multipledispatch.utils.groupby.html": {
+    "decision": "pass",
+    "comment": "按键函数返回值分组；姓名长度、整数奇偶两组示例输出及 countby 参照均完整。",
+    "source_sha256": "79e16c82ca967db3a0f3b13e0eb1089a9788b259c3d9430bfaca09a784168bfb",
+    "target_sha256": "5248a425db5780cc82edc6a0f371b4e31f685330360916c5ded96b0c3324ccbc"
+  },
+  "generated/torch.fx.experimental.unify_refinements.convert_eq.html": {
+    "decision": "pass",
+    "comment": "说明将等式约束转换为合一库所用格式，返回类型仍是由两个元组组成的元组。",
+    "source_sha256": "b053fa0c707fd849ceab29c7f5c7b41dd96b2233260b357652749b7393c88dbe",
+    "target_sha256": "f958128847e65b2bb72ef6a8f74b34dc4d68e2637db413f3d60804e51f48a906"
+  },
+  "generated/torch.fx.operator_schemas.check_for_mutable_operation.html": {
+    "decision": "pass",
+    "comment": "可变操作检查接口明确为实验性且不向后兼容，保留 target、args、kwargs 的签名。",
+    "source_sha256": "f4c7ee4195dcb8a3ab7b8ea75b3110e4554c872892b169735d5c7bf036ee1775",
+    "target_sha256": "3d7faf9a13c09c504b37449f87f391bfd7c3374142d61a8ddc16f043d6b572e1"
+  },
+  "generated/torch.fx.passes.graph_transform_observer.GraphTransformObserver.html": {
+    "decision": "pass",
+    "comment": "GraphTransformObserver 类的实验性和不向后兼容警告均保留，构造参数及默认值未改。",
+    "source_sha256": "c8dcb326a5fef0927a26e3bfd97e6b95d4e0944c9d1d9dfe7c49e0d7e1a6a660",
+    "target_sha256": "8b91699ccc19ecf147a0b636061cb5b086f543feaf62051ed9e68f08927962d5"
+  },
+  "generated/torch.fx.passes.split_utils.setattr_recursive.html": {
+    "decision": "pass",
+    "comment": "setattr_recursive 的警告明确否定向后兼容性，原 obj、attr、value 参数未变。",
+    "source_sha256": "8fd1438cdd99e18d85fefb2993d4467ed59e9a8f1d96ed3264d63e68a93c2f6b",
+    "target_sha256": "52aa9eb0c14dea2aeba872af1fb3b5ed8d0e9bc10f8a605fb2537cda6d605caf"
+  },
+  "generated/torch.fx.passes.utils.fuser_utils.erase_nodes.html": {
+    "decision": "pass",
+    "comment": "erase_nodes 的实验性警告及不向后兼容结论准确，保留 gm 与 nodes 参数。",
+    "source_sha256": "92396b8b0f279c4ae7610bb2553cab77a61bf54dc7337d7c4c57e9c0c56338c8",
+    "target_sha256": "456a5dcfeaf278632f7d7e453acc1f39f2677b5a0e8d3651ca93e8b591cd117c"
+  },
+  "generated/torch.get_default_device.html": {
+    "decision": "pass",
+    "comment": "明确返回值是默认分配 torch.Tensor 的设备，返回类型与 device 一致。",
+    "source_sha256": "2d82e149167aff77bc7231aef24211308f3b1fb35b1fdcb67759685dd7fabb72",
+    "target_sha256": "ea5206d9bff011f16fcaf5345667a2883484666a5680933f6bd06c366dfe159d"
+  },
+  "generated/torch.get_device_module.html": {
+    "decision": "pass",
+    "comment": "给定设备时返回关联模块；未给定时先选当前加速器，无加速器才返回 CPU 模块，示例设备名完整。",
+    "source_sha256": "8086b147e4d88c6a7eba70bf64a9a89dd32bb5ea7f14897d4fc1ed59e39ac6ed",
+    "target_sha256": "e2768bae6ab7c716242913a5f5fdc24da37dbbba282110db165e9067d9d39f19"
+  },
+  "generated/torch.mtia.device.html": {
+    "decision": "pass",
+    "comment": "MTIA 设备上下文的切换行为与负整数、None 两种无操作情况均已说明。",
+    "source_sha256": "c367e9fed4bd7d65bcaa092782e13d2b80e7cde826201c4181ca042bae460452",
+    "target_sha256": "fa528ef5563c7b9cbf659cf4de8c2099ec5d1f8126691333f6b798c39e441db2"
+  },
+  "generated/torch.mtia.memory.reset_peak_memory_stats.html": {
+    "decision": "pass",
+    "comment": "重置峰值内存统计而非当前用量；保留设备类型和 device=None 时选择当前设备的逻辑。",
+    "source_sha256": "37823de7a8c392c71b3f94771f9a1548085de6358356c8208cf08ecfb120a09b",
+    "target_sha256": "09527011f319a3c20f9b9e776e07258cfcf05c427f722fe27bec5a518f9b13fe"
+  },
+  "generated/torch.mtia.set_device.html": {
+    "decision": "pass",
+    "comment": "设置当前 MTIA 设备，保留负数参数不执行操作的限定。",
+    "source_sha256": "daa063b9d7128134e0e4d768c2448bc417f1f2220e5471cbacf752448a0eb353",
+    "target_sha256": "76484c3c46e16df2b3f2443d135f21f3835a026542dd77a030356a3be5ddb4ff"
+  },
+  "generated/torch.optim.adamax.adamax_function.html": {
+    "decision": "pass",
+    "comment": "对应 Adamax 函数式接口，准确说明参数和状态原地更新、调用方保管状态及 no_grad 的可微分例外。",
+    "source_sha256": "ce2cc7c4ba27c6291cf42efd4a4f9deb54ce7d79bee5e134f515373a268f1f6f",
+    "target_sha256": "e2f82cfa2ba4962b86fd642c9b8699b6550659c8b9732e536444fa5811a77561"
+  },
+  "generated/torch.optim.asgd.asgd_function.html": {
+    "decision": "pass",
+    "comment": "ASGD 原地更新规则和调用方初始化、保留状态的责任准确，保留 differentiable=True 条件及算法引用。",
+    "source_sha256": "307591142baf8c8a7fd1f4fe9ae21b58853ccee9f9273862627faad3b3c82d42",
+    "target_sha256": "17f9d873645c1e7f409c72d8b238137d0b38b43e2790c3f52b83b22bef444df7"
+  },
+  "generated/torch.optim.rmsprop.rmsprop_function.html": {
+    "decision": "pass",
+    "comment": "RMSprop 参数及优化器状态均原地更新；区分默认 no_grad 与主动使用可微分更新，引用正确。",
+    "source_sha256": "66018573af5d285f8e1ea3996326afc178ec4e939b6133510691145e5e634cd3",
+    "target_sha256": "82c0295463eff2a5f6ab75c940a8ae75fdc8d658f593a25282fdd3138fa80d4e"
+  },
+  "generated/torch.optim.rprop.rprop_function.html": {
+    "decision": "pass",
+    "comment": "Rprop 明确调用方负责管理状态，保留原地更新、no_grad 例外和指向 Rprop 的算法链接。",
+    "source_sha256": "403a7ce2cfa6c0d612975125b98548dabcdb73be1e57aa57e3bc3ec22fd0be92",
+    "target_sha256": "a1f097a6620296580dd7423d8fd28be154a9012a80a2a905770d7fa8a80758eb"
+  },
+  "generated/torch.sigmoid.html": {
+    "decision": "pass",
+    "comment": "准确区分别名指向 torch.special.expit()，曲线和相关 API 则参见 torch.nn.Sigmoid。",
+    "source_sha256": "616ef5fabc41984ed1a44208d14abb8392350f7d712271be511a3ec7343386af",
+    "target_sha256": "0e6eb57be6ec83f5f7a84df69d58e5408ec601912bb1794cd86c3a4d712df13a"
+  },
+  "generated/torch.sym_float.html": {
+    "decision": "pass",
+    "comment": "浮点转换工具支持 SymInt，保留 SymFloat 和 object 输入说明及两条重载签名。",
+    "source_sha256": "e0d8b78154f5f47441bdf4a58ba9347362cd78712a8486ce310b7e357bf2459c",
+    "target_sha256": "6bfc23795c971ab189d257ad04d4c402e0e0388e331e8946c17e1b804ecbf394"
+  },
+  "generated/torch.sym_int.html": {
+    "decision": "pass",
+    "comment": "整数转换方向正确，保留 SymInt 支持、参数候选类型及 IntLikeType 与 int 两种返回签名。",
+    "source_sha256": "de1ba1b68fb095baf7296a7cc042ae4a87d4e51fc9256c5cb98a1f8b5e37aff6",
+    "target_sha256": "f1642909e3dce8d0a08f52f532595cd9f039468b02dd85961e227a766a68aec9"
+  },
+  "generated/torch.sym_not.html": {
+    "decision": "pass",
+    "comment": "逻辑取反的对象为 SymBool 或 bool，保留原文 SymInt 支持说明，未误译为按位取反。",
+    "source_sha256": "b1d044f860a8bb041bdb64a31f40930e48d013f6a2fde3483d34dd61828c5886",
+    "target_sha256": "c4b97b4d533d2ac8609e5170045cbda4a845d1612463cfb0b923b7e1cf09ff81"
+  },
+  "generated/torch.trace.html": {
+    "decision": "pass",
+    "comment": "明确求输入 2 维矩阵主对角线元素之和，保留返回张量和示例。",
+    "source_sha256": "4a628ae3f605e4836752a00761f0c0288d5eb5dc1ce5de7f9f0f418c8b26ecee",
+    "target_sha256": "924f76843280fbb6a498a14ec42065da1bdd0b840a9691df20be4eec24f1f49e"
+  },
+  "generated/torch.utils.flop_counter.sdpa_flop_count.html": {
+    "decision": "pass",
+    "comment": "GQA 中键值头数小于查询头数，明确 KV 头广播方向以及任意数量前导批次维度的广播支持。",
+    "source_sha256": "fdbb7594aee90588dc6637a89594111cc5348373a92792f2d57c6ebcf2d55680",
+    "target_sha256": "98bc61025552f1f6a189ecdcf46a4d333d91e42b8150f47b6028dccb64bf1782"
+  },
+  "generated/torch.xpu.device.html": {
+    "decision": "pass",
+    "comment": "XPU 上下文参数保留 torch.device、int 和 str 三种类型，负整数或 None 不执行操作。",
+    "source_sha256": "416506f143ffe38cbbb7517e386c1c8c6ae9604910ed7813ac64b51d1d16b3d1",
+    "target_sha256": "5df4a1eaeeabe5f66b1c45fc89c5e23673481aff3058b1db919b43919ef22ad7"
+  },
+  "generated/torch.xpu.synchronize.html": {
+    "decision": "pass",
+    "comment": "等待指定 XPU 设备所有流中的全部内核完成，省略 device 时选择 current_device() 所示设备。",
+    "source_sha256": "a151aab245d1c89274054df3c0dbc9fc07622d2f5abb7696745f093452b287bf",
+    "target_sha256": "9d4b8a2c0d81bd9d57b8c0f5b098227ee191d06686f462fd6d8de4dcf979a772"
+  }
+}

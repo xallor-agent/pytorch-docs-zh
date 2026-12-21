@@ -1,0 +1,92 @@
+{
+  "generated/torch.mm.html": {
+    "decision": "pass",
+    "comment": "核对二维矩阵乘法形状和不广播限制；步幅输入的求导、稀疏布局推断、ROCm 反向精度和 out_dtype 后端限制均准确。",
+    "source_sha256": "b94cbe18d0f96d4e3ef9bb59f515c02096b1e7e2f8fca7db0d24e501d719d9e9",
+    "target_sha256": "65cc740fd46a1742f4ac74f192215becbb9dd8b166259bf83b1bf0a25a9e2c2a"
+  },
+  "generated/torch.bmm.html": {
+    "decision": "pass",
+    "comment": "两组输入都是三维张量且矩阵数量相同，输出保留批次维度，不支持广播；第二重载的 CUDA、XPU 输出类型限制完整。",
+    "source_sha256": "a64e22daec951305b60858049b12fa34982caff24c64245dcd06e7b2d6c5db94",
+    "target_sha256": "45aba71b3b74ae5166c0d4701510073df6dc3eef5fe74f316571e7e1a5f142cb"
+  },
+  "generated/torch.addmm.html": {
+    "decision": "pass",
+    "comment": "矩阵乘积的输出维度、input 广播、alpha 和 beta 的作用对象、beta 为 0 时的特殊行为及稀疏输出布局均符合原文。",
+    "source_sha256": "c46ccaa54a9bd1538435bfaa0e6874ec5eb9b342eb710478b2d31d7043371820",
+    "target_sha256": "da299ed532c4afa2cff3932fc81e3a2b1b17393aa05d4958685a9d64c137e901"
+  },
+  "generated/torch.addbmm.html": {
+    "decision": "pass",
+    "comment": "沿首维累加所有矩阵乘积，输出为二维；核对 input 广播、批次匹配和 beta 为 0 时不传播 nan、inf 的条件。",
+    "source_sha256": "923220a99aa2146e76d3e535f38af4ea4f181038c7dcaf25102731b3712c9f50",
+    "target_sha256": "f470a9e95cfb0249d1cbfb5667f79d55d4c44391c2824c18221d91938a095d71"
+  },
+  "generated/torch.baddbmm.html": {
+    "decision": "pass",
+    "comment": "逐批相乘后加上 input，输出保留批次维度；与 addbmm 的差别、缩放系数和 out_dtype 的设备条件正确。",
+    "source_sha256": "1aac82b3aca023bf3f689b16abc2275ad13e5780319b9f258a4f43a456404fc9",
+    "target_sha256": "ffc6cabe7035a3d76a473ff7ff040e9e64012ef52784ed5f3ddef47245442cfd"
+  },
+  "generated/torch.mv.html": {
+    "decision": "pass",
+    "comment": "核对矩阵与一维向量相乘后输出长度、向量和矩阵参数的对应关系以及不支持广播的限制。",
+    "source_sha256": "db9aa15892a80e0ea00250661a25c7b84f73488e2c58e18c1d7bbe2db4d41310",
+    "target_sha256": "c6ce4b534caf667ae9487437c8d0f228ff7b8b64d6b39123ff79ebd6e8d8deb8"
+  },
+  "generated/torch.dot.html": {
+    "decision": "pass",
+    "comment": "明确两个输入均须为一维且元素数相同，保留与 NumPy 的 dot 函数在适用维度上的区别。",
+    "source_sha256": "f303398f088713987609cff073d7f37375300d24abf22558faacc712286a739e",
+    "target_sha256": "cea3896c447de843f0bfc7c697eb633decc0cc04fa01fc69ac42c24b3df65d36"
+  },
+  "generated/torch.outer.html": {
+    "decision": "pass",
+    "comment": "两个一维向量对应输出矩阵的行数和列数，输出参数与不支持广播的说明均准确。",
+    "source_sha256": "285eadd1df3447da1da60b8206aefe844dabfd26dcb24ffeda35b816259c0094",
+    "target_sha256": "a9ac1781f4d3d6c44dae81a70f735db01ba726c59208b5640922fc9da6f83f24"
+  },
+  "generated/torch.inner.html": {
+    "decision": "pass",
+    "comment": "区分一维点积、标量乘法和高维末轴收缩；末轴匹配条件、tensordot 等价表达式和输出形状均保留。",
+    "source_sha256": "5c35d2ac225ef59ba142a2a9c52fe8ce16c89069eb919cb44d6b0f161af28006",
+    "target_sha256": "54765bd0fc1a2bd4f0456614326886d7178c9a9cac95b6b4c7ecedceace5ac38"
+  },
+  "generated/torch.cat.html": {
+    "decision": "pass",
+    "comment": "沿已有维度拼接，保留其他维度须匹配和形状为 (0,) 的空张量例外，并准确说明与 split、chunk 及 stack 的关系。",
+    "source_sha256": "cc7cb7936c599894433e95071053cae0b2c4f9623940d9deb0fd6a6ebe6211c4",
+    "target_sha256": "72818964ff839b9c7048e65fffe875c8eda1c4eb34758db7bef634eb65a87876"
+  },
+  "generated/torch.stack.html": {
+    "decision": "pass",
+    "comment": "沿新维度堆叠等大小张量，dim 的插入范围含两端且默认值为 0，与 cat 沿已有维度拼接的区别正确。",
+    "source_sha256": "5383448426c424d5950fd3041e8bf0d687d92a5eeab4020dfa82d628b4d055cc",
+    "target_sha256": "8ce43d6d9762480557e6736ac9ddd836a6075187b81faba5686a715fef61d8b4"
+  },
+  "generated/torch.reshape.html": {
+    "decision": "pass",
+    "comment": "数据和元素数量不变，视图与副本的条件及不能依赖具体行为的提醒完整；只允许一个维度设为 -1 以自动推断。",
+    "source_sha256": "d8a2c91e5c8f7a4a0c4a414a43fee4a914fdb2eacf6c92e9bab86f1479fb152d",
+    "target_sha256": "87403ffadda0bdd81e76e9d01739ab0bd5cd049928cba2d4a652eedf549ca645"
+  },
+  "generated/torch.transpose.html": {
+    "decision": "pass",
+    "comment": "区分步幅与稀疏张量是否共享底层存储；压缩稀疏布局的维度配对规则及 CSR/CSC、BSR/BSC 转换准确。",
+    "source_sha256": "7b17b56bd50e3296aa2dfb96f0765118f9a851a7357f966d3dbf237b24582fa1",
+    "target_sha256": "75752023e6848662c9a39dbfbe31c998adfd165a20529af4a3c6500ae0f4ab2a"
+  },
+  "generated/torch.squeeze.html": {
+    "decision": "pass",
+    "comment": "核对仅移除大小为 1 的指定维度、共享存储、误删批次维度警告及 2.0 版起支持维度元组。跨 dt 和 p 的参数说明连贯。",
+    "source_sha256": "c5d6579f5c0cc9a0a39fbc0ea08bf0a820781eef5fe99ff2a08b043b0c853074",
+    "target_sha256": "cc37830a888e4c9d42db153569d77024b2bc704eec6dd3828c4dca7d9a5b4e41"
+  },
+  "generated/torch.unsqueeze.html": {
+    "decision": "pass",
+    "comment": "指定位置插入单元素维度，并共享底层数据；dim 半开区间及负索引换算公式与原文一致。",
+    "source_sha256": "ed702fe4c8b6e220f30dbbba1b742130581b98f221d770075456410d78464d32",
+    "target_sha256": "0d121c1b8abd5fc2e264dad5e61fd669e0add6ff20592e2341641a9889e5ecbc"
+  }
+}

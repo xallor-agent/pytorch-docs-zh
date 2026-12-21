@@ -86,10 +86,13 @@ _TEXT = {
 def _outside_article(doc):
     article = _select(doc, "article")
     article = article[0] if article else None
-    for node in doc.iter():
-        if article is not None and (node is article or article in node.iterancestors()):
-            continue
-        yield node
+    from lxml.etree import iterwalk
+    walk = iterwalk(doc, events=("start",))
+    for _,node in walk:
+        if node is article:
+            walk.skip_subtree()
+        else:
+            yield node
 
 
 def _replace_text(node):
@@ -120,7 +123,7 @@ def _is_tracking_script(node):
         "google-search-suggestions", "suggestqueries.google", "clients1.google",
         "executegooglesearch", "reinitializegooglesearch", "tracksearchengine",
         "googletagmanager", "datalayer", "pageview", "gtag(", "facebook.com/tr?",
-        "runllmconfig",
+        "runllmconfig", "hbspt.forms", "/cdn-cgi/", "event tracking",
         "location)[p='protocol'][5]",
     )
     return any(x in text for x in needles)
@@ -147,7 +150,9 @@ def localize(doc: html.HtmlElement, p: str | None = None) -> html.HtmlElement:
 
     title = _select(root, "head > title")
     if title:
-        title[0].text = "PyTorch 文档 — PyTorch 2.16 中文文档"
+        headings = root.xpath("//article//h1")
+        heading = headings[0].text_content().rstrip("# ").strip() if headings else ""
+        title[0].text = (heading or (p or "PyTorch").split("/")[-1].removesuffix(".html")) + " — PyTorch 2.16 中文文档"
     for meta in _select(root, "head meta"):
         if meta.get("name") in {"docsearch:language", "llm:language"}:
             meta.set("content", "zh")
@@ -198,7 +203,7 @@ def localize(doc: html.HtmlElement, p: str | None = None) -> html.HtmlElement:
     for node in _outside_article(root):
         _replace_text(node)
         if node.tag == "form" and ("search" in (node.get("class") or "") or node.get("id") == "google-search-form"):
-            node.set("action", "search.html")
+            node.set("action", "/search.html")
             node.set("method", "get")
         if node.tag == "input" and node.get("name") == "q":
             node.set("placeholder", "搜索文档……")

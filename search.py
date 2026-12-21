@@ -89,14 +89,13 @@ def _clean(parts: list[str]) -> str:
 
 def _read_page(path: Path) -> tuple[str, str, list[str]]:
     raw = path.read_bytes()
-    # A handful of generated pages embed enormous formatted tables. Keeping a
-    # bounded prefix prevents the offline index build from exhausting memory;
-    # titles, headings, signatures, and the beginning of the article remain
-    # searchable.
-    if len(raw) > MAX_PAGE_BYTES:
-        raw = raw[:MAX_PAGE_BYTES]
     if path.suffix == ".gz":
         raw = gzip.decompress(raw)
+    # Skip shared navigation and script bundles, not the end of long articles.
+    article = raw.find(b"<article")
+    if article >= 0:
+        title = re.search(rb"<title>.*?</title>", raw[:article], re.S)
+        raw = (title[0] if title else b"") + raw[article:raw.index(b"</article>",article)+10]
     parser = _PageParser()
     try:
         parser.feed(raw.decode("utf-8", "replace"))
@@ -185,6 +184,7 @@ def write_page(site: Path) -> Path:
     if not template_path.exists():
         raise FileNotFoundError(f"missing template: {template_path}")
     template = _remove_secondary(template_path.read_text(encoding="utf-8", errors="replace"))
+    template = re.sub(r"<title>.*?</title>", "<title>搜索 — PyTorch 2.16 中文文档</title>", template, count=1)
     body = """<main id="main-content" class="bd-main" role="main">
   <div class="bd-content"><div class="bd-article-container">
     <article class="bd-article search-article">
