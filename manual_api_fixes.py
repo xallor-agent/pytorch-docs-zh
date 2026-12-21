@@ -63,6 +63,9 @@ FIXES={
  'generated/torch.cdist.html': {
   8:'当 p ∈ (0, ∞) 时，此函数等价于 scipy.spatial.distance.cdist(input, "minkowski", p=p)。当 p = 0 时，它等价于 scipy.spatial.distance.cdist(input, "hamming") * M。当 p = ∞ 时，最接近的 scipy 函数是 scipy.spatial.distance.cdist(xn, lambda x, y: np.abs(x - y).max())。',
  },
+ 'generated/torch.linalg.cross.html': {
+  2:'支持 float、double、cfloat 和 cdouble 数据类型的输入。也支持向量批次，此时沿 dim 维度计算叉积，并在批次维度上进行广播。',
+ },
  'generated/torch.addmv.html': {
   1:'计算矩阵 mat 与向量 vec 的矩阵-向量乘积，并将向量 input 加到最终结果中。',
   2:'如果 mat 是形状为 (n × m) 的张量、vec 是大小为 m 的一维张量，则 input 必须可广播为大小为 n 的一维张量，out 也将是大小为 n 的一维张量。',
