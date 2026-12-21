@@ -60,6 +60,9 @@ FIXES={
   9:'torch.einsum 对省略号的处理与 NumPy 不同：省略号覆盖的维度可以参与求和，不要求一定出现在输出中。',
  14:'要指定 opt_einsum 计算收缩路径时使用的策略，可设置 torch.backends.opt_einsum.strategy。默认策略为 auto，也支持 greedy 和 optimal。注意，optimal 策略的运行时间随输入数量呈阶乘增长。',
  },
+ 'generated/torch.cdist.html': {
+  8:'当 p ∈ (0, ∞) 时，此函数等价于 scipy.spatial.distance.cdist(input, "minkowski", p=p)。当 p = 0 时，它等价于 scipy.spatial.distance.cdist(input, "hamming") * M。当 p = ∞ 时，最接近的 scipy 函数是 scipy.spatial.distance.cdist(xn, lambda x, y: np.abs(x - y).max())。',
+ },
  'generated/torch.addmv.html': {
   1:'计算矩阵 mat 与向量 vec 的矩阵-向量乘积，并将向量 input 加到最终结果中。',
   2:'如果 mat 是形状为 (n × m) 的张量、vec 是大小为 m 的一维张量，则 input 必须可广播为大小为 n 的一维张量，out 也将是大小为 n 的一维张量。',
