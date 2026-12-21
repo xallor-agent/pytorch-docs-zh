@@ -2430,8 +2430,7 @@ document.write(`
 <span class="sig-prename descclassname"><span class="pre">torch.nn.utils.parametrize.</span></span><span class="sig-name descname"><span class="pre">register_parametrization</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">module</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tensor_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parametrization</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unsafe</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/utils/parametrize.py#L450"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.nn.utils.parametrize.register_parametrization" title="Link to this definition">#</a></dt>
 <dd><p>向模块中的张量注册参数化。</p>
 <p>为简单起见，假设 <code class="docutils literal notranslate"><span class="pre">tensor_name="weight"</span></code>。当访问 <code class="docutils literal notranslate"><span class="pre">module.weight</span></code> 时，模块将返回参数化版本 <code class="docutils literal notranslate"><span class="pre">parametrization(module.weight)</span></code>。如果原始张量需要梯度，反向传播将对 <code class="xref py py-attr docutils literal notranslate"><span class="pre">parametrization</span></code> 进行求导，优化器将相应地更新张量。</p>
-<p>The first time that a module registers a parametrization, this function will add an attribute
-<code class="docutils literal notranslate"><span class="pre">parametrizations</span></code> to the module of type <a class="reference internal" href="torch.nn.utils.parametrize.ParametrizationList.html#torch.nn.utils.parametrize.ParametrizationList" title="torch.nn.utils.parametrize.ParametrizationList"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParametrizationList</span></code></a>.</p>
+<p>模块首次注册参数化时，此函数会向模块添加属性 <code class="docutils literal notranslate"><span class="pre">parametrizations</span></code>，其类型为 <a class="reference internal" href="torch.nn.utils.parametrize.ParametrizationList.html#torch.nn.utils.parametrize.ParametrizationList" title="torch.nn.utils.parametrize.ParametrizationList"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParametrizationList</span></code></a>。</p>
 <p>张量 <code class="docutils literal notranslate"><span class="pre">weight</span></code> 上的参数化列表将可以通过 <code class="docutils literal notranslate"><span class="pre">module.parametrizations.weight</span></code> 进行访问。</p>
 <p>原始张量将可以通过 <code class="docutils literal notranslate"><span class="pre">module.parametrizations.weight.original</span></code> 进行访问。</p>
 <p>可以通过在同一个属性上注册多个参数化来将它们进行级联。</p>
@@ -2451,11 +2450,7 @@ document.write(`
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>In most situations, <code class="docutils literal notranslate"><span class="pre">right_inverse</span></code> will be a function such that
-<code class="docutils literal notranslate"><span class="pre">forward(right_inverse(X))</span> <span class="pre">==</span> <span class="pre">X</span></code> (see
-<a class="reference external" href="https://en.wikipedia.org/wiki/Inverse_function#Right_inverses">右逆</a>).
-Sometimes, when the parametrization is not surjective, it may be reasonable
-to relax this.</p>
+<p>通常，<code class="docutils literal notranslate"><span class="pre">right_inverse</span></code> 是满足 <code class="docutils literal notranslate"><span class="pre">forward(right_inverse(X))</span> <span class="pre">==</span> <span class="pre">X</span></code> 的函数（参见 <a class="reference external" href="https://en.wikipedia.org/wiki/Inverse_function#Right_inverses">右逆</a>）。有时，若参数化不是满射，可以适当放宽此条件。</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>

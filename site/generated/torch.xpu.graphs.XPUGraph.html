@@ -2274,16 +2274,7 @@ document.write(`
 <dd><p>XPU 图的包装器。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>keep_graph</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – If <code class="docutils literal notranslate"><span class="pre">keep_graph=False</span></code>, the
-executable command graph will be instantiated on GPU at the end of
-<code class="docutils literal notranslate"><span class="pre">capture_end</span></code> and the underlying modifiable command graph will be
-destroyed. Note that the executable command graph will not be
-instantiated at the end of <code class="docutils literal notranslate"><span class="pre">capture_end</span></code> in this
-case. Instead, it will be instantiated via an explicit call
-to <code class="docutils literal notranslate"><span class="pre">instantiate</span></code> or automatically on the first call to
-<code class="docutils literal notranslate"><span class="pre">replay</span></code> if <code class="docutils literal notranslate"><span class="pre">instantiate</span></code> was not already called. Calling
-<code class="docutils literal notranslate"><span class="pre">instantiate</span></code> manually before <code class="docutils literal notranslate"><span class="pre">replay</span></code> is recommended to
-prevent increased latency on the first call to <code class="docutils literal notranslate"><span class="pre">replay</span></code>.</p>
+<dd class="field-odd"><p><strong>keep_graph</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>） – 如果 <code class="docutils literal notranslate"><span class="pre">keep_graph=False</span></code>，则在 <code class="docutils literal notranslate"><span class="pre">capture_end</span></code> 结束时于 GPU 上实例化可执行命令图，并销毁底层可修改命令图。此时不会在 <code class="docutils literal notranslate"><span class="pre">capture_end</span></code> 结束时实例化可执行命令图，而是通过显式调用 <code class="docutils literal notranslate"><span class="pre">instantiate</span></code>，或在首次调用 <code class="docutils literal notranslate"><span class="pre">replay</span></code> 时自动实例化（前提是尚未调用 <code class="docutils literal notranslate"><span class="pre">instantiate</span></code>）。建议手动调用 <code class="docutils literal notranslate"><span class="pre">instantiate</span></code>，并将其安排在 <code class="docutils literal notranslate"><span class="pre">replay</span></code> 之前，以避免首次调用 <code class="docutils literal notranslate"><span class="pre">replay</span></code> 时延迟增加。</p>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
 <dd class="field-even"><p>Self</p>
@@ -2333,11 +2324,7 @@ prevent increased latency on the first call to <code class="docutils literal not
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.xpu.graphs.XPUGraph.instantiate">
 <span class="sig-name descname"><span class="pre">instantiate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/xpu/graphs.py#L96"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.xpu.graphs.XPUGraph.instantiate" title="Link to this definition">#</a></dt>
-<dd><p>Instantiate the XPU graph. Will be called by
-<code class="docutils literal notranslate"><span class="pre">capture_end</span></code> if <code class="docutils literal notranslate"><span class="pre">keep_graph=False</span></code>, or by <code class="docutils literal notranslate"><span class="pre">replay</span></code> if
-<code class="docutils literal notranslate"><span class="pre">keep_graph=True</span></code> and <code class="docutils literal notranslate"><span class="pre">instantiate</span></code> has not already been
-explicitly called. Does not destroy the xpu modify command graph returned
-by <code class="docutils literal notranslate"><span class="pre">raw_xpu_graph</span></code>.</p>
+<dd><p>实例化 XPU 图。<code class="docutils literal notranslate"><span class="pre">capture_end</span></code> 会在 <code class="docutils literal notranslate"><span class="pre">keep_graph=False</span></code> 时调用此方法；<code class="docutils literal notranslate"><span class="pre">replay</span></code> 会在 <code class="docutils literal notranslate"><span class="pre">keep_graph=True</span></code> 且尚未显式调用 <code class="docutils literal notranslate"><span class="pre">instantiate</span></code> 时调用此方法。不会销毁 <code class="docutils literal notranslate"><span class="pre">raw_xpu_graph</span></code> 返回的 xpu 修改命令图。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -2369,7 +2356,7 @@ by <code class="docutils literal notranslate"><span class="pre">raw_xpu_graph</s
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.xpu.graphs.XPUGraph.raw_xpu_graph_exec">
 <span class="sig-name descname"><span class="pre">raw_xpu_graph_exec</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/xpu/graphs.py#L142"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.xpu.graphs.XPUGraph.raw_xpu_graph_exec" title="Link to this definition">#</a></dt>
-<dd><p>Returns the underlying xpuGraphExec_t. <code class="docutils literal notranslate"><span class="pre">instantiate</span></code> must have been called if <code class="docutils literal notranslate"><span class="pre">keep_graph</span></code> is True, or <code class="docutils literal notranslate"><span class="pre">capture_end</span></code> must have been called if <code class="docutils literal notranslate"><span class="pre">keep_graph</span></code> is False. If you call <code class="docutils literal notranslate"><span class="pre">instantiate()</span></code> after <code class="docutils literal notranslate"><span class="pre">raw_xpu_graph_exec()</span></code>, the previously returned xpuGraphExec_t will be destroyed. It is your responsibility not to use this object after destruction.</p>
+<dd><p>返回底层 xpuGraphExec_t。必须已调用 <code class="docutils literal notranslate"><span class="pre">instantiate</span></code>（当 <code class="docutils literal notranslate"><span class="pre">keep_graph</span></code> 为 True 时）或已调用 <code class="docutils literal notranslate"><span class="pre">capture_end</span></code>（当 <code class="docutils literal notranslate"><span class="pre">keep_graph</span></code> 为 False 时）。若调用 <code class="docutils literal notranslate"><span class="pre">instantiate()</span></code> 的时间晚于 <code class="docutils literal notranslate"><span class="pre">raw_xpu_graph_exec()</span></code>，则之前返回的 xpuGraphExec_t 会被销毁。请确保销毁后不再使用此对象。</p>
 <p>XPU 未提供操作此对象的 API。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>

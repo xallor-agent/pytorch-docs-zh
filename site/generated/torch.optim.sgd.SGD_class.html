@@ -2361,11 +2361,11 @@ document.write(`
 </dl>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>对于浮点参数，当前默认将 <code class="docutils literal notranslate"><span class="pre">step</span></code> 以外的状态张量转换为参数的数据类型。未来版本将默认保留这些张量保存时的数据类型，以便与检查点中的数据类型一致。但许多优化器的 <a class="reference internal" href="#torch.optim.sgd.SGD.step" title="torch.optim.sgd.SGD.step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">step()</span></code></a> 实现不支持混合精度，因此依赖状态自动转换为参数数据类型的用法届时将无法正常工作。如果加载检查点会改变状态张量的数据类型，系统会发出 <code class="docutils literal notranslate"><span class="pre">FutureWarning</span></code>。请使用 <a class="reference internal" href="../optim.html#torch.optim.preserve_state_dtype_on_load" title="torch.optim.preserve_state_dtype_on_load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.optim.preserve_state_dtype_on_load()</span></code></a> 显式选择所需行为。无论选择哪种行为，状态张量都会移至参数所在的设备。</p>
+<p>默认情况下，对于浮点参数，除 <code class="docutils literal notranslate"><span class="pre">step</span></code> 外的状态张量当前都会转换为参数的数据类型。未来版本将默认保留其保存时的数据类型，以遵循检查点中的数据类型。但许多优化器 <a class="reference internal" href="#torch.optim.sgd.SGD.step" title="torch.optim.sgd.SGD.step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">step()</span></code></a> 实现不支持混合精度，因此依赖状态自动转换为参数数据类型的用法将无法继续工作。加载检查点会改变状态张量数据类型时，我们会发出 <code class="docutils literal notranslate"><span class="pre">FutureWarning</span></code>。请使用 <a class="reference internal" href="../optim.html#torch.optim.preserve_state_dtype_on_load" title="torch.optim.preserve_state_dtype_on_load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.optim.preserve_state_dtype_on_load()</span></code></a> 显式选择所需行为。无论哪种情况，状态张量都会移至参数所在的设备。</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>保留数据类型时，状态张量必须与执行 <a class="reference internal" href="#torch.optim.sgd.SGD.step" title="torch.optim.sgd.SGD.step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">step()</span></code></a> 时选用的优化器实现兼容。将 <a class="reference internal" href="../optim.html#torch.optim.preserve_state_dtype_on_load" title="torch.optim.preserve_state_dtype_on_load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.optim.preserve_state_dtype_on_load()</span></code></a> 的参数设为 <code class="docutils literal notranslate"><span class="pre">False</span></code> 可保留自动类型转换行为。也可以在执行优化步骤前显式转换状态张量，例如使用 <a class="reference internal" href="#torch.optim.sgd.SGD.register_load_state_dict_post_hook" title="torch.optim.sgd.SGD.register_load_state_dict_post_hook"><code class="xref py py-meth docutils literal notranslate"><span class="pre">register_load_state_dict_post_hook()</span></code></a>。</p>
+<p>保留数据类型时，状态张量必须与执行 <a class="reference internal" href="#torch.optim.sgd.SGD.step" title="torch.optim.sgd.SGD.step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">step()</span></code></a> 时选定的优化器实现兼容。使用 <a class="reference internal" href="../optim.html#torch.optim.preserve_state_dtype_on_load" title="torch.optim.preserve_state_dtype_on_load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.optim.preserve_state_dtype_on_load()</span></code></a> 并传入 <code class="docutils literal notranslate"><span class="pre">False</span></code> 可保留自动转换，或者在执行更新前显式转换状态张量，例如使用 <a class="reference internal" href="#torch.optim.sgd.SGD.register_load_state_dict_post_hook" title="torch.optim.sgd.SGD.register_load_state_dict_post_hook"><code class="xref py py-meth docutils literal notranslate"><span class="pre">register_load_state_dict_post_hook()</span></code></a>。</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
@@ -2373,11 +2373,11 @@ document.write(`
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p><code class="docutils literal notranslate"><span class="pre">step</span></code> 张量会保留保存时的数据类型和设备，除非参数组启用了 fused 或 capturable，此时张量会移到参数所在的设备并转换为 <code class="docutils literal notranslate"><span class="pre">torch.float32</span></code>。此行为不受是否保留数据类型的设置影响。</p>
+<p><code class="docutils literal notranslate"><span class="pre">step</span></code> 张量会保留保存时的数据类型和设备，除非参数组启用了 fused 或 capturable；此时它会移至参数所在的设备，并转换为 <code class="docutils literal notranslate"><span class="pre">torch.float32</span></code>。此行为与是否保留数据类型的设置无关。</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>参数名称（若存在于 <a class="reference internal" href="#torch.optim.sgd.SGD.state_dict" title="torch.optim.sgd.SGD.state_dict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">state_dict()</span></code></a> 各参数组的 “param_names” 键下）不影响加载过程。若要在特殊情况下使用参数名称，例如加载的状态字典中的参数与优化器初始化时的参数不一致，应自定义 <code class="docutils literal notranslate"><span class="pre">register_load_state_dict_pre_hook</span></code>，对加载的字典做相应调整。如果 <code class="docutils literal notranslate"><span class="pre">param_names</span></code> 存在于加载的状态字典的 <code class="docutils literal notranslate"><span class="pre">param_groups</span></code> 中，则会保存这些名称，并覆盖优化器状态中已有的名称（若有）。若加载的状态字典不包含这些名称，优化器的 <code class="docutils literal notranslate"><span class="pre">param_names</span></code> 保持不变。</p>
+<p>参数名称（若存在于 <a class="reference internal" href="#torch.optim.sgd.SGD.state_dict" title="torch.optim.sgd.SGD.state_dict"><code class="xref py py-meth docutils literal notranslate"><span class="pre">state_dict()</span></code></a> 各参数组的 “param_names” 键下）不会影响加载过程。若要在特殊情况下使用参数名称（例如加载的状态字典中的参数与优化器初始化时的参数不同），应实现自定义 <code class="docutils literal notranslate"><span class="pre">register_load_state_dict_pre_hook</span></code>，以相应调整加载的字典。若 <code class="docutils literal notranslate"><span class="pre">param_names</span></code> 存在于加载的状态字典 <code class="docutils literal notranslate"><span class="pre">param_groups</span></code> 中，则会保存这些名称，并在优化器状态中覆盖当前名称（若有）。若加载的状态字典中不存在这些名称，则优化器的 <code class="docutils literal notranslate"><span class="pre">param_names</span></code> 保持不变。</p>
 </div>
 <p class="rubric">示例</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">optimizer</span> <span class="o">=</span> <span class="o">...</span>  <span class="c1"># initialized optimizer matching the saved state</span>
@@ -2412,7 +2412,7 @@ document.write(`
 </pre></div>
 </div>
 <p>参数 <code class="docutils literal notranslate"><span class="pre">optimizer</span></code> 是正在使用的优化器实例。</p>
-<p>此钩子接收参数 <code class="docutils literal notranslate"><span class="pre">self</span></code>，在方法 <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code> 于 <code class="docutils literal notranslate"><span class="pre">self</span></code> 上执行完毕后调用。注册此钩子可在 <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code> 加载 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 后进行后处理。</p>
+<p>此钩子接收参数 <code class="docutils literal notranslate"><span class="pre">self</span></code>，在 <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code> 于 <code class="docutils literal notranslate"><span class="pre">self</span></code> 上调用后执行。注册的钩子可在 <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code> 加载 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 后进行后处理。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2436,7 +2436,7 @@ document.write(`
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">hook</span><span class="p">(</span><span class="n">optimizer</span><span class="p">,</span> <span class="n">state_dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">state_dict</span> <span class="ow">or</span> <span class="kc">None</span>
 </pre></div>
 </div>
-<p>参数 <code class="docutils literal notranslate"><span class="pre">optimizer</span></code> 是正在使用的优化器实例，参数 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 是 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 的浅拷贝，原字典由用户传给 <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code>。钩子可以原地修改 state_dict，也可以返回一个新的 state_dict。若返回了 state_dict，优化器会加载返回的字典。</p>
+<p>参数 <code class="docutils literal notranslate"><span class="pre">optimizer</span></code> 是正在使用的优化器实例，参数 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 是 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 的浅拷贝，原字典由用户传给 <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code>。钩子可以原地修改 state_dict，也可以选择返回新的字典。若返回 state_dict，则会将其加载到优化器中。</p>
 <p>此钩子接收参数 <code class="docutils literal notranslate"><span class="pre">self</span></code> 和 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code>，在方法 <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code> 于 <code class="docutils literal notranslate"><span class="pre">self</span></code> 上调用之前执行。注册此钩子可在调用 <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code> 前进行预处理。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
@@ -2462,7 +2462,7 @@ document.write(`
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">hook</span><span class="p">(</span><span class="n">optimizer</span><span class="p">,</span> <span class="n">state_dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">state_dict</span> <span class="ow">or</span> <span class="kc">None</span>
 </pre></div>
 </div>
-<p>此钩子接收参数 <code class="docutils literal notranslate"><span class="pre">self</span></code> 和 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code>，在 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 由 <code class="docutils literal notranslate"><span class="pre">self</span></code> 生成后调用。钩子可以原地修改 state_dict，也可以返回一个新的 state_dict。注册此钩子可在返回 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 前对其进行后处理。</p>
+<p>此钩子接收参数 <code class="docutils literal notranslate"><span class="pre">self</span></code> 和 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code>，在 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 由 <code class="docutils literal notranslate"><span class="pre">self</span></code> 生成后调用。钩子可以原地修改 state_dict，也可以选择返回新的字典。注册的钩子可在返回 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 前进行后处理。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2620,7 +2620,7 @@ document.write(`
 <dd class="field-odd"><p><strong>set_to_none</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>）–</p><p>将梯度设为 None 而非零。默认为 <code class="docutils literal notranslate"><span class="pre">True</span></code>。</p>
 <p>这通常能降低内存占用，也可能略微提升性能。不过，这会改变某些行为。例如：</p>
 <ol class="arabic simple">
-<li><p>用户访问梯度并手动对其执行操作时，属性值为 None 与属性值为全 0 的 Tensor 这两种情况的行为不同。</p></li>
+<li><p>用户尝试访问梯度并对其执行手动操作时，值为 None 的属性与填满 0 的 Tensor 的行为不同。</p></li>
 <li><p>调用 <code class="docutils literal notranslate"><span class="pre">zero_grad(set_to_none=True)</span></code> 后再进行反向传播时，可以保证未收到梯度的参数的 <code class="docutils literal notranslate"><span class="pre">.grad</span></code> 为 None。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">torch.optim</span></code> 中的优化器对梯度为 0 和为 None 的情况处理不同：前者使用值为 0 的梯度执行更新，后者则完全跳过该次更新。</p></li>
 </ol>

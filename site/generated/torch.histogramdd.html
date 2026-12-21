@@ -2898,10 +2898,7 @@ document.write(`
 <dd><p>计算张量中数值的多维直方图。</p>
 <p>将输入张量（其最内侧维度大小为 N）中的元素解释为一组 N 维点。将每个点映射到一组 N 维箱（bin）中，并返回每个箱中的点数（或总权重）。</p>
 <p><code class="xref py py-attr docutils literal notranslate"><span class="pre">input</span></code> 必须是至少有 2 个维度的张量。如果 input 的形状为 (M, N)，则其 M 行中的每一行都定义了 N 维空间中的一个点。如果 input 具有三个或更多维度，则除了最后一个维度之外的所有维度都会被展平。</p>
-<p>Each dimension is independently associated with its own strictly increasing sequence
-of bin edges. Bin edges may be specified explicitly by passing a sequence of 1D
-tensors. Alternatively, bin edges may be constructed automatically by passing a
-sequence of integers specifying the number of equal-width bins in each dimension.</p>
+<p>每个维度都有自己独立的严格递增的分箱边界序列。可以传入由 1 维张量组成的序列，显式指定分箱边界；也可以传入整数序列，指定每个维度的等宽分箱数量，从而自动构造分箱边界。</p>
 <dl class="simple">
 <dt>对于 input 中的每个 N 维点</dt><dd><ul class="simple">
 <li><dl class="simple">
@@ -2919,25 +2916,18 @@ sequence of integers specifying the number of equal-width bins in each dimension
 </ul>
 </dd>
 </dl>
-<p><code class="xref py py-attr docutils literal notranslate"><span class="pre">bins</span></code> can be a sequence of N 1D tensors, a sequence of N ints, or a single int.</p>
-<p>If <code class="xref py py-attr docutils literal notranslate"><span class="pre">bins</span></code> is a sequence of N 1D tensors, it explicitly specifies the N sequences
-of bin edges. Each 1D tensor should contain a strictly increasing sequence with at
-least one element. A sequence of K bin edges defines K-1 bins, explicitly specifying
-the left and right edges of all bins. Every bin is inclusive of its left edge. Only
-the rightmost bin is inclusive of its right edge.</p>
+<p><code class="xref py py-attr docutils literal notranslate"><span class="pre">bins</span></code> 可以是由 N 个 1 维张量组成的序列、由 N 个整数组成的序列或单个整数。</p>
+<p>若 <code class="xref py py-attr docutils literal notranslate"><span class="pre">bins</span></code> 是由 N 个 1 维张量组成的序列，则它显式指定 N 个分箱边界序列。每个 1 维张量都应包含一个至少有一个元素的严格递增序列。由 K 个分箱边界组成的序列定义了 K-1 个分箱，并显式指定所有分箱的左右边界。每个分箱均包含其左边界，只有最右侧的分箱包含其右边界。</p>
 <p>如果 <code class="xref py py-attr docutils literal notranslate"><span class="pre">bins</span></code> 是 N 个整数的序列，则它指定每个维度中等宽箱的数量。默认情况下，每个维度的最左侧和最右侧箱边缘由输入张量在对应维度中的最小和最大元素确定。可以提供 <a class="reference internal" href="torch.range.html#torch.range" title="torch.range"><code class="xref py py-attr docutils literal notranslate"><span class="pre">range</span></code></a> 参数以手动指定每个维度中的最左侧和最右侧箱边缘。</p>
 <p>如果 <code class="xref py py-attr docutils literal notranslate"><span class="pre">bins</span></code> 是一个整数，则它指定所有维度的等宽箱数量。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>See also <a class="reference internal" href="torch.histogram.html#torch.histogram" title="torch.histogram"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.histogram()</span></code></a>, which specifically computes 1D histograms.
-While <a class="reference internal" href="#torch.histogramdd" title="torch.histogramdd"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.histogramdd()</span></code></a> infers the dimensionality of its bins and
-binned values from the shape of <code class="xref py py-attr docutils literal notranslate"><span class="pre">input</span></code>, <a class="reference internal" href="torch.histogram.html#torch.histogram" title="torch.histogram"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.histogram()</span></code></a>
-accepts and flattens <code class="xref py py-attr docutils literal notranslate"><span class="pre">input</span></code> of any shape.</p>
+<p>另请参阅 <a class="reference internal" href="torch.histogram.html#torch.histogram" title="torch.histogram"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.histogram()</span></code></a>，它专门用于计算 1 维直方图。<a class="reference internal" href="#torch.histogramdd" title="torch.histogramdd"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.histogramdd()</span></code></a> 根据 <code class="xref py py-attr docutils literal notranslate"><span class="pre">input</span></code> 的形状推断分箱和待分箱值的维度数，而 <a class="reference internal" href="torch.histogram.html#torch.histogram" title="torch.histogram"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.histogram()</span></code></a> 可以接受任意形状的 <code class="xref py py-attr docutils literal notranslate"><span class="pre">input</span></code> 并将其展平。</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>input</strong>（<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>）– 输入张量。</p></li>
+<li><p><strong>input</strong> (<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>) – 输入张量。</p></li>
 <li><p><strong>bins</strong> – Tensor[]、int[] 或 int。如果是 Tensor[]，则定义箱边缘的序列。如果是 int[]，则定义每个维度中等宽箱的数量。如果是 int，则定义所有维度中等宽箱的数量。</p></li>
 </ul>
 </dd>
@@ -2949,8 +2939,7 @@ accepts and flattens <code class="xref py py-attr docutils literal notranslate">
 </ul>
 </dd>
 <dt class="field-odd">返回值<span class="colon">:</span></dt>
-<dd class="field-odd"><p>N-dimensional Tensor containing the values of the histogram.
-bin_edges(Tensor[]): sequence of N 1D Tensors containing the bin edges.</p>
+<dd class="field-odd"><p>包含直方图各分箱数值的 N 维张量。bin_edges(Tensor[])：由 N 个包含分箱边界的 1 维张量组成的序列。</p>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
 <dd class="field-even"><p>hist (<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor">Tensor</a>)</p>

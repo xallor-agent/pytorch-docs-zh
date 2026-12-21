@@ -2224,19 +2224,10 @@ document.write(`
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>func</strong> (<em>function</em>) – 一个接收一个或多个参数的 Python 函数。必须返回一个或多个 Tensor。</p></li>
-<li><p><strong>in_dims</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> 或 </em><em>嵌套结构</em>) – Specifies which dimension of the
-inputs should be mapped over. <code class="docutils literal notranslate"><span class="pre">in_dims</span></code> should have a
-structure like the inputs. If the <code class="docutils literal notranslate"><span class="pre">in_dim</span></code> for a particular
-input is None, then that indicates there is no map dimension.
-Default: 0.</p></li>
-<li><p><strong>out_dims</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> 或 </em><em>Tuple</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em>) – Specifies where the mapped dimension
-should appear in the outputs. If <code class="docutils literal notranslate"><span class="pre">out_dims</span></code> is a Tuple, then
-it should have one element per output. Default: 0.</p></li>
+<li><p><strong>in_dims</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> 或 </em><em>嵌套结构</em>） – 指定沿输入的哪个维度进行映射。<code class="docutils literal notranslate"><span class="pre">in_dims</span></code> 的结构应与输入相似。若某个输入的 <code class="docutils literal notranslate"><span class="pre">in_dim</span></code> 为 None，则表示该输入没有映射维度。默认为 0。</p></li>
+<li><p><strong>out_dims</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> 或 </em><em>Tuple</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em>） – 指定映射维度在输出中的位置。若 <code class="docutils literal notranslate"><span class="pre">out_dims</span></code> 为元组，则应为每个输出提供一个元素。默认为 0。</p></li>
 <li><p><strong>randomness</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – 指定此 vmap 中的随机性在不同批次中是相同还是不同。如果为 'different'，则每个批次的随机性将不同。如果为 'same'，则各批次的随机性将相同。如果为 'error'，任何对随机函数的调用都将报错。默认值：'error'。警告：此标志仅适用于 PyTorch 的随机操作，不适用于 Python 的 random 模块或 numpy 的随机性。</p></li>
-<li><p><strong>chunk_size</strong> (<em>None</em><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – If None (default), apply a single vmap over inputs.
-If not None, then compute the vmap <code class="xref py py-attr docutils literal notranslate"><span class="pre">chunk_size</span></code> samples at a time.
-Note that <code class="xref py py-attr docutils literal notranslate"><span class="pre">chunk_size=1</span></code> is equivalent to computing the vmap with a for-loop.
-If you run into memory issues computing the vmap, please try a non-None chunk_size.</p></li>
+<li><p><strong>chunk_size</strong>（<em>None</em><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>） – 若为 None（默认值），则对输入执行一次 vmap；若不为 None，则每次对 <code class="xref py py-attr docutils literal notranslate"><span class="pre">chunk_size</span></code> 个样本执行 vmap。注意，<code class="xref py py-attr docutils literal notranslate"><span class="pre">chunk_size=1</span></code> 等价于用 for 循环计算 vmap。若计算 vmap 时遇到内存问题，请尝试将 chunk_size 设为非 None 值。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
@@ -2293,8 +2284,7 @@ If you run into memory issues computing the vmap, please try a non-None chunk_si
 <span class="gp">&gt;&gt;&gt; </span><span class="n">batched_dot</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>  <span class="c1"># tensor of size [2, 3]</span>
 </pre></div>
 </div>
-<p>If the inputs are not batched along the first dimension, <code class="docutils literal notranslate"><span class="pre">in_dims</span></code> specifies
-the dimension that each input is batched along as</p>
+<p>若输入的批次维度不是第一个维度，则用 <code class="docutils literal notranslate"><span class="pre">in_dims</span></code> 指定每个输入的批次维度，如下所示：</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">torch</span><span class="o">.</span><span class="n">dot</span>  <span class="c1"># [N], [N] -&gt; []</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">batched_dot</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">vmap</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">dot</span><span class="p">,</span> <span class="n">in_dims</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># [N, D], [N, D] -&gt; [D]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>

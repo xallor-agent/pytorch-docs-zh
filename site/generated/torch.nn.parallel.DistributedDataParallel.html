@@ -2430,16 +2430,14 @@ document.write(`
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.nn.parallel.</span></span><span class="sig-name descname"><span class="pre">DistributedDataParallel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">module</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device_ids</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dim</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">broadcast_buffers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init_sync</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">process_group</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket_cap_mb</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">find_unused_parameters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">check_reduction</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gradient_as_bucket_view</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">static_graph</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delay_all_reduce_named_params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_to_hook_all_reduce</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mixed_precision</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device_mesh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skip_all_reduce_unused_params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bucket_cap_mb_list</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">batched_grad_copy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">forward_sync_buffers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lazy_bucket_allocation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/parallel/distributed.py#L465"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.nn.parallel.DistributedDataParallel" title="Link to this definition">#</a></dt>
 <dd><p>在模块级别实现基于 <code class="docutils literal notranslate"><span class="pre">torch.distributed</span></code> 的分布式数据并行。</p>
 <p>此容器通过在每个模型副本之间同步梯度来提供数据并行。用于同步的设备由输入的 <code class="docutils literal notranslate"><span class="pre">process_group</span></code> 指定，默认情况下为整个 world。请注意，<code class="docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code> 不会在参与的 GPU 之间对输入进行分块或以其他方式进行切分（sharding）；用户需要负责定义如何做到这一点，例如通过使用 <code class="xref py py-class docutils literal notranslate"><span class="pre">DistributedSampler</span></code>。</p>
-<p>See also: <a class="reference internal" href="../distributed.html#distributed-basics"><span class="std std-ref">基础知识</span></a> and <a class="reference internal" href="../notes/cuda.html#cuda-nn-ddp-instead"><span class="std std-ref">使用 nn.parallel.DistributedDataParallel 代替 multiprocessing 或 nn.DataParallel</span></a>.
-The same constraints on input as in <a class="reference internal" href="torch.nn.DataParallel.html#torch.nn.DataParallel" title="torch.nn.DataParallel"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.DataParallel</span></code></a> apply.</p>
-<p>Creation of this class requires that <code class="docutils literal notranslate"><span class="pre">torch.distributed</span></code> to be already
-initialized, by calling <a class="reference internal" href="../distributed.html#torch.distributed.init_process_group" title="torch.distributed.init_process_group"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.distributed.init_process_group()</span></code></a>.</p>
+<p>另请参阅 <a class="reference internal" href="../distributed.html#distributed-basics"><span class="std std-ref">基础知识</span></a> 和 <a class="reference internal" href="../notes/cuda.html#cuda-nn-ddp-instead"><span class="std std-ref">使用 nn.parallel.DistributedDataParallel 代替 multiprocessing 或 nn.DataParallel</span></a>。输入所受的限制与 <a class="reference internal" href="torch.nn.DataParallel.html#torch.nn.DataParallel" title="torch.nn.DataParallel"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.DataParallel</span></code></a> 相同。</p>
+<p>创建此类的实例前，必须先初始化 <code class="docutils literal notranslate"><span class="pre">torch.distributed</span></code>，具体做法是调用 <a class="reference internal" href="../distributed.html#torch.distributed.init_process_group" title="torch.distributed.init_process_group"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.distributed.init_process_group()</span></code></a>。</p>
 <p>在单节点多 GPU 数据并行训练中，实践证明 <code class="docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code> 明显快于 <a class="reference internal" href="torch.nn.DataParallel.html#torch.nn.DataParallel" title="torch.nn.DataParallel"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.DataParallel</span></code></a>。</p>
 <p>要在具有 N 个 GPU 的主机上使用 <code class="docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code>，您应该启动 <code class="docutils literal notranslate"><span class="pre">N</span></code> 个进程，确保每个进程排他性地在 0 到 N-1 的单个 GPU 上工作。这可以通过为每个进程设置 <code class="docutils literal notranslate"><span class="pre">CUDA_VISIBLE_DEVICES</span></code> 或为 GPU 调用以下 API 来实现，</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">set_device</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>or calling the unified API for <a class="reference internal" href="../torch.html#accelerators"><span class="std std-ref">加速器</span></a>,</p>
+<p>或调用 <a class="reference internal" href="../torch.html#accelerators"><span class="std std-ref">加速器</span></a> 的统一 API，</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">torch</span><span class="o">.</span><span class="n">accelerator</span><span class="o">.</span><span class="n">set_device_index</span><span class="p">(</span><span class="n">i</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -2461,16 +2459,11 @@ initialized, by calling <a class="reference internal" href="../distributed.html#
 <p>为了在每个节点启动多个进程，您可以使用 <code class="docutils literal notranslate"><span class="pre">torch.distributed.launch</span></code> 或 <code class="docutils literal notranslate"><span class="pre">torch.multiprocessing.spawn</span></code>。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>Please refer to <a class="reference external" href="https://pytorch.org/tutorials/beginner/dist_overview.html">PyTorch 分布式概述</a>
-for a brief introduction to all features related to distributed training.</p>
+<p>关于分布式训练相关功能的简要介绍，请参阅 <a class="reference external" href="https://pytorch.org/tutorials/beginner/dist_overview.html">PyTorch 分布式概述</a>。</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p><code class="docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code> can be used in conjunction with
-<a class="reference internal" href="../distributed/optim.html#torch.distributed.optim.ZeroRedundancyOptimizer" title="torch.distributed.optim.ZeroRedundancyOptimizer"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.optim.ZeroRedundancyOptimizer</span></code></a> to reduce
-per-rank optimizer states memory footprint. Please refer to
-<a class="reference external" href="https://pytorch.org/tutorials/recipes/zero_redundancy_optimizer.html">ZeroRedundancyOptimizer 配方</a>
-for more details.</p>
+<p><code class="docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code> 可与 <a class="reference internal" href="../distributed/optim.html#torch.distributed.optim.ZeroRedundancyOptimizer" title="torch.distributed.optim.ZeroRedundancyOptimizer"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.optim.ZeroRedundancyOptimizer</span></code></a> 配合使用，以减少每个进程的优化器状态占用的内存。详见 <a class="reference external" href="https://pytorch.org/tutorials/recipes/zero_redundancy_optimizer.html">ZeroRedundancyOptimizer 配方</a>。</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
@@ -2486,16 +2479,7 @@ for more details.</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>When a model is trained on <code class="docutils literal notranslate"><span class="pre">M</span></code> nodes with <code class="docutils literal notranslate"><span class="pre">batch=N</span></code>, the
-gradient will be <code class="docutils literal notranslate"><span class="pre">M</span></code> times smaller when compared to the same model
-trained on a single node with <code class="docutils literal notranslate"><span class="pre">batch=M*N</span></code> if the loss is summed (NOT
-averaged as usual) across instances in a batch (because the gradients
-between different nodes are averaged). You should take this into
-consideration when you want to obtain a mathematically equivalent
-training process compared to the local training counterpart. But in most
-cases, you can just treat a DistributedDataParallel wrapped model, a
-DataParallel wrapped model and an ordinary model on a single GPU as the
-same (E.g. using the same learning rate for equivalent batch size).</p>
+<p>如果对批次中各样本的损失求和（而非常规的求平均），那么在 <code class="docutils literal notranslate"><span class="pre">M</span></code> 个节点上以 <code class="docutils literal notranslate"><span class="pre">batch=N</span></code> 训练模型时，所得梯度乘以 <code class="docutils literal notranslate"><span class="pre">M</span></code> 才等于在单个节点上以 <code class="docutils literal notranslate"><span class="pre">batch=M*N</span></code> 训练同一模型时的梯度，因为不同节点之间的梯度会取平均值。若想让分布式训练过程与本地训练在数学上等价，就需要考虑这一点。不过在大多数情况下，使用 DistributedDataParallel 包装的模型、使用 DataParallel 包装的模型以及在单个 GPU 上运行的普通模型都可以同等对待，例如在等效批大小相同时使用相同的学习率。</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
@@ -2503,11 +2487,7 @@ same (E.g. using the same learning rate for equivalent batch size).</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>If you are using DistributedDataParallel in conjunction with the
-<a class="reference internal" href="../distributed/rpc.html#distributed-rpc-framework"><span class="std std-ref">分布式 RPC 框架</span></a>, you should always use
-<a class="reference internal" href="../distributed/rpc.html#torch.distributed.autograd.backward" title="torch.distributed.autograd.backward"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.distributed.autograd.backward()</span></code></a> to compute gradients and
-<a class="reference internal" href="../distributed/optim.html#torch.distributed.optim.DistributedOptimizer" title="torch.distributed.optim.DistributedOptimizer"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.optim.DistributedOptimizer</span></code></a> for optimizing
-parameters.</p>
+<p>若将 DistributedDataParallel 与 <a class="reference internal" href="../distributed/rpc.html#distributed-rpc-framework"><span class="std std-ref">分布式 RPC 框架</span></a> 配合使用，应始终使用 <a class="reference internal" href="../distributed/rpc.html#torch.distributed.autograd.backward" title="torch.distributed.autograd.backward"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.distributed.autograd.backward()</span></code></a> 计算梯度，使用 <a class="reference internal" href="../distributed/optim.html#torch.distributed.optim.DistributedOptimizer" title="torch.distributed.optim.DistributedOptimizer"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.optim.DistributedOptimizer</span></code></a> 优化参数。</p>
 <p>示例：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed.autograd</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist_autograd</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">torch.nn.parallel</span><span class="w"> </span><span class="kn">import</span> <span class="n">DistributedDataParallel</span> <span class="k">as</span> <span class="n">DDP</span>
@@ -2579,8 +2559,7 @@ parameters.</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>Using <code class="docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code> in conjunction with the
-<a class="reference internal" href="../distributed/rpc.html#distributed-rpc-framework"><span class="std std-ref">分布式 RPC 框架</span></a> is experimental and subject to change.</p>
+<p>将 <code class="docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code> 与 <a class="reference internal" href="../distributed/rpc.html#distributed-rpc-framework"><span class="std std-ref">分布式 RPC 框架</span></a> 配合使用仍处于实验阶段，相关行为可能会改变。</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
@@ -2592,7 +2571,7 @@ parameters.</p>
 <li><p><strong>output_device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> 或 </em><a class="reference internal" href="../tensor_attributes.html#torch.device" title="torch.device"><em>torch.device</em></a>) – 单设备 CUDA 模块输出的设备位置。对于多设备模块 and CPU 模块，它必须为 <code class="docutils literal notranslate"><span class="pre">None</span></code>，且模块本身决定输出位置。（默认值：单设备模块为 <code class="docutils literal notranslate"><span class="pre">device_ids[0]</span></code>）</p></li>
 <li><p><strong>broadcast_buffers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em> 或 </em><em>None</em>) – </p><p>标志，启用在 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 函数开始时同步（广播）模块的缓冲区。（默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>）</p>
 <div class="deprecated">
-<p><span class="versionmodified deprecated">自 2.13 版本起已废弃：</span>Use <code class="docutils literal notranslate"><span class="pre">forward_sync_buffers</span></code> instead.</p>
+<p><span class="versionmodified deprecated">自 2.13 版本起已废弃：</span>请改用 <code class="docutils literal notranslate"><span class="pre">forward_sync_buffers</span></code>。</p>
 </div>
 </li>
 <li><p><strong>init_sync</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 是否在初始化期间进行同步，以验证参数形状并广播参数和缓冲区。注意：已弃用的 <code class="docutils literal notranslate"><span class="pre">broadcast_buffers=False</span></code> 会将缓冲区排除在此初始化同步之外。替代它的 <code class="docutils literal notranslate"><span class="pre">forward_sync_buffers</span></code> 不会影响初始化同步。警告：如果将其设置为 False，用户需要自行确保所有 rank 上的权重相同。（默认值：<code class="docutils literal notranslate"><span class="pre">True</span></code>）</p></li>
@@ -2600,18 +2579,7 @@ parameters.</p>
 <li><p><strong>bucket_cap_mb</strong> – <code class="docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code> 会将参数分桶到多个桶中，以便每个桶的梯度规约可以与反向传播计算部分重合。<code class="xref py py-attr docutils literal notranslate"><span class="pre">bucket_cap_mb</span></code> 控制桶的大小（以 MebiBytes, MiB 为单位）。如果为 <code class="docutils literal notranslate"><span class="pre">None</span></code>，将使用默认大小 25 MiB。（默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>）</p></li>
 <li><p><strong>find_unused_parameters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 从被包装模块的 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 函数返回值中所包含的所有张量遍历自动求导图。在此图中未接收梯度的参数将被预先标记为准备进行规约（reduced）。此外，可能在被包装模块的 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 函数中被使用但未参与损失计算（因而也不会接收梯度）的参数也会被预先标记为准备进行规约。（默认值：<code class="docutils literal notranslate"><span class="pre">False</span></code>）</p></li>
 <li><p><strong>check_reduction</strong> – 此参数已被弃用。</p></li>
-<li><p><strong>gradient_as_bucket_view</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – When set to <code class="docutils literal notranslate"><span class="pre">True</span></code>, gradients will be views
-pointing to different offsets of <code class="docutils literal notranslate"><span class="pre">allreduce</span></code> communication
-buckets. This can reduce peak memory usage, where the
-saved memory size will be equal to the total gradients
-size. Moreover, it avoids the overhead of copying between
-gradients and <code class="docutils literal notranslate"><span class="pre">allreduce</span></code> communication buckets. When
-gradients are views, <code class="docutils literal notranslate"><span class="pre">detach_()</span></code> cannot be called on the
-gradients. If hitting such errors, please fix it by
-referring to the <a class="reference internal" href="torch.optim.Optimizer.zero_grad.html#torch.optim.Optimizer.zero_grad" title="torch.optim.Optimizer.zero_grad"><code class="xref py py-meth docutils literal notranslate"><span class="pre">zero_grad()</span></code></a>
-function in <code class="docutils literal notranslate"><span class="pre">torch/optim/optimizer.py</span></code> as a solution.
-Note that gradients will be views after first iteration, so
-the peak memory saving should be checked after first iteration.</p></li>
+<li><p><strong>gradient_as_bucket_view</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 设为 <code class="docutils literal notranslate"><span class="pre">True</span></code> 时，梯度将成为指向 <code class="docutils literal notranslate"><span class="pre">allreduce</span></code> 通信桶中不同偏移位置的视图。这样可以减少峰值内存用量，节省的内存等于所有梯度的总大小，还能避免在梯度与 <code class="docutils literal notranslate"><span class="pre">allreduce</span></code> 通信桶之间复制数据的开销。当梯度为视图时，不能对其调用 <code class="docutils literal notranslate"><span class="pre">detach_()</span></code>。若遇到此类错误，请参考 <a class="reference internal" href="torch.optim.Optimizer.zero_grad.html#torch.optim.Optimizer.zero_grad" title="torch.optim.Optimizer.zero_grad"><code class="xref py py-meth docutils literal notranslate"><span class="pre">zero_grad()</span></code></a> 函数（位于 <code class="docutils literal notranslate"><span class="pre">torch/optim/optimizer.py</span></code>）的处理方式。注意，梯度会在首次迭代后成为视图，因此应在首次迭代后检查峰值内存的节省量。</p></li>
 <li><p><strong>static_graph</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – </p><p>当设置为 <code class="docutils literal notranslate"><span class="pre">True</span></code> 时，DDP 会明确训练图是静态的。静态图意味着 1) 所用和未使用参数的集合在整个训练循环中不会改变；在这种情况下，用户是否设置 <code class="docutils literal notranslate"><span class="pre">find_unused_parameters</span> <span class="pre">=</span> <span class="pre">True</span></code> 并不重要。2) 整个训练循环中图的训练方式不会改变（意味着没有依赖于迭代的控制流）。当 static_graph 被设置为 <code class="docutils literal notranslate"><span class="pre">True</span></code> 时，DDP 将支持以前无法支持的情况：1) 可重入的反向传播（Reentrant backwards）。2) 多次激活检查点（Activation checkpointing）。3) 当模型具有未使用参数时的激活检查点。4) 存在位于 forward 函数之外的模型参数。5) 存在未使用参数时，可能会提高性能，因为当 static_graph 设置为 <code class="docutils literal notranslate"><span class="pre">True</span></code> 时，DDP 不会在每次迭代中搜索图以检测未使用的参数。要检查是否可以将 static_graph 设置为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，一种方法是在先前的模型训练结束时检查 DDP 日志数据，如果 <code class="docutils literal notranslate"><span class="pre">ddp_logging_data.get("can_set_static_graph")</span> <span class="pre">==</span> <span class="pre">True</span></code>，则通常您也可以设置 <code class="docutils literal notranslate"><span class="pre">static_graph</span> <span class="pre">=</span> <span class="pre">True</span></code>。</p>
 <dl>
 <dt>示例：</dt><dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">model_DDP</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">parallel</span><span class="o">.</span><span class="n">DistributedDataParallel</span><span class="p">(</span><span class="n">model</span><span class="p">)</span>
@@ -2624,32 +2592,11 @@ the peak memory saving should be checked after first iteration.</p></li>
 </dd>
 </dl>
 </li>
-<li><p><strong>delay_all_reduce_named_params</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em> of </em><em>str 和 torch.nn.Parameter</em>) – a list
-of named parameters whose all reduce will be delayed when the gradient of
-the parameter specified in <code class="docutils literal notranslate"><span class="pre">param_to_hook_all_reduce</span></code> is ready. Other
-arguments of DDP do not apply to named params specified in this argument
-as these named params will be ignored by DDP reducer.</p></li>
+<li><p><strong>delay_all_reduce_named_params</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em> of </em><em>str 和 torch.nn.Parameter</em>) – 具名参数列表。这些参数的全归约操作会推迟到 <code class="docutils literal notranslate"><span class="pre">param_to_hook_all_reduce</span></code> 所指定参数的梯度就绪时执行。DDP 归约器会忽略此列表中的具名参数，因此其他 DDP 参数对它们不生效。</p></li>
 <li><p><strong>param_to_hook_all_reduce</strong> (<em>torch.nn.Parameter</em>) – 一个参数，用于挂钩（hook）在 <code class="docutils literal notranslate"><span class="pre">delay_all_reduce_named_params</span></code> 中指定的参数的延迟 all reduce。</p></li>
 <li><p><strong>skip_all_reduce_unused_params</strong> – 当设置为 True 时，DDP 将跳过对未使用参数的规约。这要求在整个训练过程中，所有 rank 的未使用参数都保持相同。如果未满足此条件，可能会导致不同步并导致训练挂起。</p></li>
-<li><p><strong>batched_grad_copy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – When set to <code class="docutils literal notranslate"><span class="pre">True</span></code>, individual per-parameter
-gradient-to-bucket copy and division operations are deferred
-and flushed as a single <code class="docutils literal notranslate"><span class="pre">_foreach_copy_</span></code> plus one flat
-<code class="docutils literal notranslate"><span class="pre">div_</span></code> when a bucket becomes ready. The symmetric copy of
-the reduced bucket back into each parameter’s <code class="docutils literal notranslate"><span class="pre">.grad</span></code> (used
-when <code class="docutils literal notranslate"><span class="pre">gradient_as_bucket_view=False</span></code>) is likewise batched
-into a single <code class="docutils literal notranslate"><span class="pre">_foreach_copy_</span></code> per bucket. This reduces
-per-parameter kernel launches to a small constant per bucket,
-which can improve throughput for models with many small
-parameters. The optimization is most effective with
-<code class="docutils literal notranslate"><span class="pre">optimizer.zero_grad(set_to_none=True)</span></code> (the default), where
-<code class="docutils literal notranslate"><span class="pre">gradient_as_bucket_view</span></code> alone cannot avoid copies because
-the bucket view alias is destroyed every iteration.
-(default: <code class="docutils literal notranslate"><span class="pre">False</span></code>)</p></li>
-<li><p><strong>lazy_bucket_allocation</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – When set to <code class="docutils literal notranslate"><span class="pre">True</span></code>, DDP allocates dense
-gradient buckets as their gradients become ready during
-backward and releases reducer-owned bucket storage after
-backward finishes. This reduces bucket and activation memory
-overlap. (default: <code class="docutils literal notranslate"><span class="pre">False</span></code>)</p></li>
+<li><p><strong>batched_grad_copy</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 设为 <code class="docutils literal notranslate"><span class="pre">True</span></code> 时，逐个参数将梯度复制到桶中的操作及除法操作会被推迟，等桶就绪后合并为一次 <code class="docutils literal notranslate"><span class="pre">_foreach_copy_</span></code> 和一次对展平数据执行的 <code class="docutils literal notranslate"><span class="pre">div_</span></code>。反向将归约后的桶复制回各参数的 <code class="docutils literal notranslate"><span class="pre">.grad</span></code> 时（用于 <code class="docutils literal notranslate"><span class="pre">gradient_as_bucket_view=False</span></code> 的情形），也会按桶合并为每桶一次 <code class="docutils literal notranslate"><span class="pre">_foreach_copy_</span></code>。这样，每个桶只需启动固定的少量内核，无须为每个参数分别启动内核，可提高含有大量小参数的模型的吞吐量。使用 <code class="docutils literal notranslate"><span class="pre">optimizer.zero_grad(set_to_none=True)</span></code>（默认设置）时优化效果最明显，此时仅靠 <code class="docutils literal notranslate"><span class="pre">gradient_as_bucket_view</span></code> 无法避免复制，因为每次迭代都会销毁桶视图的别名。（默认值：<code class="docutils literal notranslate"><span class="pre">False</span></code>）</p></li>
+<li><p><strong>lazy_bucket_allocation</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 设为 <code class="docutils literal notranslate"><span class="pre">True</span></code> 时，DDP 会在反向传播期间随着梯度就绪分配稠密梯度桶，在反向传播结束后释放归约器持有的桶存储空间，从而减少桶和激活值同时占用的内存。（默认值：<code class="docutils literal notranslate"><span class="pre">False</span></code>）</p></li>
 <li><p><strong>forward_sync_buffers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em> 或 </em><em>None</em>) – 标志，启用在运行时同步（广播）模块的缓冲区，包括在 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 开始时以及在不均匀输入拼接（joins）之后。不影响初始化同步（参见 <code class="docutils literal notranslate"><span class="pre">init_sync</span></code>）；无论此标志如何设置，在初始化时缓冲区始终都会进行同步。替代已弃用的 <code class="docutils literal notranslate"><span class="pre">broadcast_buffers</span></code> 参数。当为 <code class="docutils literal notranslate"><span class="pre">None</span></code> 时，默认值为 <code class="docutils literal notranslate"><span class="pre">True</span></code>。（默认值：<code class="docutils literal notranslate"><span class="pre">None</span></code>）</p></li>
 </ul>
 </dd>
@@ -2665,24 +2612,13 @@ overlap. (default: <code class="docutils literal notranslate"><span class="pre">
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.nn.parallel.DistributedDataParallel.finalize_backward">
 <span class="sig-name descname"><span class="pre">finalize_backward</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/parallel/distributed.py#L2718"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.nn.parallel.DistributedDataParallel.finalize_backward" title="Link to this definition">#</a></dt>
-<dd><p>Finalize a backward pass that requires manual finalization.</p>
-<p>When <a class="reference internal" href="#torch.nn.parallel.DistributedDataParallel.should_finalize_after_backward" title="torch.nn.parallel.DistributedDataParallel.should_finalize_after_backward"><code class="xref py py-attr docutils literal notranslate"><span class="pre">should_finalize_after_backward</span></code></a> is <code class="docutils literal notranslate"><span class="pre">True</span></code>, call this after
-backward returns. Otherwise, call it after all DDP buckets are ready,
-either from a backward hook or after backward returns. This waits for
-all in-flight gradient all-reduces to complete and writes the reduced
-gradients back into parameter <code class="docutils literal notranslate"><span class="pre">.grad</span></code> fields.</p>
-<p>Finalization runs on the caller’s current device stream, and DDP’s
-communication-end timing reflects this caller-selected point.</p>
-<p>Defer this method to let later sparse work overlap an in-flight
-gradient all-reduce, or call it from a backward hook to run
-<code class="docutils literal notranslate"><span class="pre">optimizer.step()</span></code> while remaining sparse communication is in flight.</p>
+<dd><p>为需要手动收尾的反向传播执行收尾操作。</p>
+<p>当 <a class="reference internal" href="#torch.nn.parallel.DistributedDataParallel.should_finalize_after_backward" title="torch.nn.parallel.DistributedDataParallel.should_finalize_after_backward"><code class="xref py py-attr docutils literal notranslate"><span class="pre">should_finalize_after_backward</span></code></a> 为 <code class="docutils literal notranslate"><span class="pre">True</span></code> 时，请在反向传播返回后调用此方法。否则，等所有 DDP 桶就绪后，可以从反向钩子中调用，也可以在反向传播返回后调用。此方法会等待所有进行中的梯度全归约完成，再将归约后的梯度写回参数的 <code class="docutils literal notranslate"><span class="pre">.grad</span></code> 字段。</p>
+<p>收尾操作在调用者当前的设备流上执行，DDP 的通信结束计时反映的是调用者选定的这一时点。</p>
+<p>推迟调用此方法，可让后续稀疏计算与正在进行的梯度全归约并行执行；也可在反向钩子中调用此方法，以便在剩余稀疏通信仍在进行时执行 <code class="docutils literal notranslate"><span class="pre">optimizer.step()</span></code>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">异常<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – If <a class="reference internal" href="#torch.nn.parallel.DistributedDataParallel.require_manual_backward_finalization" title="torch.nn.parallel.DistributedDataParallel.require_manual_backward_finalization"><code class="xref py py-attr docutils literal notranslate"><span class="pre">require_manual_backward_finalization</span></code></a> is
-    <code class="docutils literal notranslate"><span class="pre">False</span></code>, if called before all gradient buckets are ready, if
-    no gradient reduction requires finalization, or if called
-    during <code class="docutils literal notranslate"><span class="pre">no_sync()</span></code> or with an unsupported DDP reducer
-    configuration.</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>RuntimeError</strong></a> – 若 <a class="reference internal" href="#torch.nn.parallel.DistributedDataParallel.require_manual_backward_finalization" title="torch.nn.parallel.DistributedDataParallel.require_manual_backward_finalization"><code class="xref py py-attr docutils literal notranslate"><span class="pre">require_manual_backward_finalization</span></code></a> 为 <code class="docutils literal notranslate"><span class="pre">False</span></code>、调用时尚有梯度桶未就绪、没有梯度归约需要收尾、在 <code class="docutils literal notranslate"><span class="pre">no_sync()</span></code> 期间调用，或使用了不受支持的 DDP 归约器配置。</p>
 </dd>
 </dl>
 </dd></dl>
@@ -2835,31 +2771,18 @@ gradient all-reduce, or call it from a backward hook to run
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.nn.parallel.DistributedDataParallel.require_manual_backward_finalization">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">require_manual_backward_finalization</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><a class="headerlink" href="#torch.nn.parallel.DistributedDataParallel.require_manual_backward_finalization" title="Link to this definition">#</a></dt>
-<dd><p>Whether the caller must manually finalize backward.</p>
-<p>When <code class="docutils literal notranslate"><span class="pre">True</span></code>, the reducer will not automatically finalize the
-backward pass after all gradient buckets are ready. Instead, the caller
-must invoke <a class="reference internal" href="#torch.nn.parallel.DistributedDataParallel.finalize_backward" title="torch.nn.parallel.DistributedDataParallel.finalize_backward"><code class="xref py py-meth docutils literal notranslate"><span class="pre">finalize_backward()</span></code></a> after all buckets are ready to
-wait for in-flight gradient synchronization and perform write-back.</p>
-<p>This allows later sparse work to overlap an in-flight gradient
-all-reduce, or <code class="docutils literal notranslate"><span class="pre">optimizer.step()</span></code> to overlap remaining sparse
-communication when the all-reduce finishes first.</p>
-<p>Must be set before forward or after backward finalization. For each
-synchronized backward, the caller must invoke <a class="reference internal" href="#torch.nn.parallel.DistributedDataParallel.finalize_backward" title="torch.nn.parallel.DistributedDataParallel.finalize_backward"><code class="xref py py-meth docutils literal notranslate"><span class="pre">finalize_backward()</span></code></a>
-exactly once.</p>
+<dd><p>调用者是否必须手动为反向传播收尾。</p>
+<p>若为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，归约器不会在所有梯度桶就绪后自动为反向传播收尾。调用者必须在所有桶就绪后调用 <a class="reference internal" href="#torch.nn.parallel.DistributedDataParallel.finalize_backward" title="torch.nn.parallel.DistributedDataParallel.finalize_backward"><code class="xref py py-meth docutils literal notranslate"><span class="pre">finalize_backward()</span></code></a>，等待进行中的梯度同步完成并执行写回。</p>
+<p>这样，后续稀疏计算可与进行中的梯度全归约并行执行；若全归约先完成，<code class="docutils literal notranslate"><span class="pre">optimizer.step()</span></code> 也可与剩余的稀疏通信并行执行。</p>
+<p>必须在前向传播之前或反向传播收尾之后设置。对于每次同步的反向传播，调用者必须且只能调用一次 <a class="reference internal" href="#torch.nn.parallel.DistributedDataParallel.finalize_backward" title="torch.nn.parallel.DistributedDataParallel.finalize_backward"><code class="xref py py-meth docutils literal notranslate"><span class="pre">finalize_backward()</span></code></a>。</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.nn.parallel.DistributedDataParallel.should_finalize_after_backward">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">should_finalize_after_backward</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">bool</span></a></em><a class="headerlink" href="#torch.nn.parallel.DistributedDataParallel.should_finalize_after_backward" title="Link to this definition">#</a></dt>
-<dd><p>Whether manual finalization must run after backward returns.</p>
-<p>Query this after forward for the upcoming backward pass. When <code class="docutils literal notranslate"><span class="pre">True</span></code>,
-call <a class="reference internal" href="#torch.nn.parallel.DistributedDataParallel.finalize_backward" title="torch.nn.parallel.DistributedDataParallel.finalize_backward"><code class="xref py py-meth docutils literal notranslate"><span class="pre">finalize_backward()</span></code></a> only after backward returns. When
-<code class="docutils literal notranslate"><span class="pre">False</span></code>, it may instead be called from a backward hook after all DDP
-buckets are ready.</p>
-<p>This is <code class="docutils literal notranslate"><span class="pre">True</span></code> while DDP is rebuilding buckets and when DDP native
-mixed precision requires end-of-backward stream synchronization. It is
-<code class="docutils literal notranslate"><span class="pre">False</span></code> when manual finalization is disabled. In manual mode, the
-caller is responsible for honoring this ordering requirement.</p>
+<dd><p>是否必须在反向传播返回之后才能手动收尾。</p>
+<p>前向传播结束后，查询即将执行的反向传播是否有此要求。若为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，则只能在反向传播返回后调用 <a class="reference internal" href="#torch.nn.parallel.DistributedDataParallel.finalize_backward" title="torch.nn.parallel.DistributedDataParallel.finalize_backward"><code class="xref py py-meth docutils literal notranslate"><span class="pre">finalize_backward()</span></code></a>。若为 <code class="docutils literal notranslate"><span class="pre">False</span></code>，也可以在所有 DDP 桶就绪后从反向钩子中调用。</p>
+<p>DDP 重建桶期间，以及 DDP 原生混合精度需要在反向传播结束时同步流的情况下，此值为 <code class="docutils literal notranslate"><span class="pre">True</span></code>。禁用手动收尾时，此值为 <code class="docutils literal notranslate"><span class="pre">False</span></code>。在手动模式下，调用者负责遵守此顺序要求。</p>
 </dd></dl>
 
 </dd></dl>

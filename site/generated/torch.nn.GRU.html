@@ -2442,11 +2442,11 @@ document.write(`
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>input_size</strong> – The 数量 的 expected 特征 在 该 输入 <cite>x</cite></p></li>
-<li><p><strong>hidden_size</strong> – The 数量 的 特征 在 该 hidden state <cite>h</cite></p></li>
+<li><p><strong>input_size</strong> – 输入 <cite>x</cite> 的预期特征数</p></li>
+<li><p><strong>hidden_size</strong> – 隐藏状态 <cite>h</cite> 中的特征数</p></li>
 <li><p><strong>num_layers</strong> – 循环层数。例如，设置 <code class="docutils literal notranslate"><span class="pre">num_layers=2</span></code> 表示将两个 GRU 堆叠成一个<cite>stacked GRU</cite>，第二个 GRU 接收第一个 GRU 的输出并计算最终结果。默认为 1。</p></li>
-<li><p><strong>bias</strong> – 如果 <code class="docutils literal notranslate"><span class="pre">False</span></code>, then 该 层 does not 使用 偏置 权重 <cite>b_ih</cite> 和 <cite>b_hh</cite>. 默认值: <code class="docutils literal notranslate"><span class="pre">True</span></code></p></li>
-<li><p><strong>batch_first</strong> – 如果 <code class="docutils literal notranslate"><span class="pre">True</span></code>, then 该 输入 和 输出 tensors 为 提供 as <cite>(batch, seq, feature)</cite> instead 的 <cite>(seq, batch, feature)</cite>. 注意 that 此 does not apply 到 hidden 或 cell states. 参见 该 Inputs/Outputs sections below 对于 details. 默认值: <code class="docutils literal notranslate"><span class="pre">False</span></code></p></li>
+<li><p><strong>bias</strong> – 若为 <code class="docutils literal notranslate"><span class="pre">False</span></code>，则此层不使用偏置权重 <cite>b_ih</cite> 和 <cite>b_hh</cite>。默认值：<code class="docutils literal notranslate"><span class="pre">True</span></code></p></li>
+<li><p><strong>batch_first</strong> – 若为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，则输入和输出张量采用 <cite>(batch, seq, feature)</cite> 格式，而非 <cite>(seq, batch, feature)</cite>。注意，此设置不适用于隐藏状态或单元状态。详见下文的输入和输出部分。默认值：<code class="docutils literal notranslate"><span class="pre">False</span></code></p></li>
 <li><p><strong>dropout</strong> – 如果非零，则在除最后一层外的每个 GRU 层的输出上引入 <cite>Dropout</cite> 层，dropout 概率等于 <code class="xref py py-attr docutils literal notranslate"><span class="pre">dropout</span></code>。默认值：0</p></li>
 <li><p><strong>bidirectional</strong> – 如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，则成为双向 GRU。默认值：<code class="docutils literal notranslate"><span class="pre">False</span></code></p></li>
 </ul>
@@ -2516,7 +2516,7 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p><code class="docutils literal notranslate"><span class="pre">batch_first</span></code> argument 是 ignored 对于 unbatched inputs.</p>
+<p><code class="docutils literal notranslate"><span class="pre">batch_first</span></code> 参数在输入没有批次维度时会被忽略。</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
@@ -2536,7 +2536,7 @@ M834 80h400000v40h-400000z"></path></svg></span></span></span><span class="vlist
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>如果 该 following conditions 为 satisfied: 1) cudnn 是 enabled, 2) 输入 data 是 在 该 GPU 3) 输入 data has dtype <code class="docutils literal notranslate"><span class="pre">torch.float16</span></code> 4) V100 GPU 是 使用, 5) 输入 data 不为 在 <code class="docutils literal notranslate"><span class="pre">PackedSequence</span></code> format persistent algorithm 可以 be selected 到 improve performance.</p>
+<p>若满足以下条件，则可以选择持久化算法来提高性能：1）已启用 cuDNN；2）输入数据位于 GPU 上；3）输入数据类型为 <code class="docutils literal notranslate"><span class="pre">torch.float16</span></code>；4）使用 V100 GPU；5）输入数据不是 <code class="docutils literal notranslate"><span class="pre">PackedSequence</span></code> 格式。</p>
 </div>
 <p>示例：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">rnn</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">GRU</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>

@@ -2902,12 +2902,11 @@ document.write(`
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>This function spreads the (sub)gradient evenly over every element equal to the
-median, while <code class="docutils literal notranslate"><span class="pre">median(dim=0)</span></code> sends it to the element at the returned index.</p>
+<p>此函数将（子）梯度均匀分配给每个等于中位数的元素，而 <code class="docutils literal notranslate"><span class="pre">median(dim=0)</span></code> 将其传给返回的索引所指向的元素。</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>input</strong>（<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>）– 输入张量。</p>
+<dd class="field-odd"><p><strong>input</strong> (<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>) – 输入张量。</p>
 </dd>
 </dl>
 <p>示例：</p>
@@ -2928,31 +2927,22 @@ median, while <code class="docutils literal notranslate"><span class="pre">media
 <p>如果 <code class="xref py py-attr docutils literal notranslate"><span class="pre">keepdim</span></code> 为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，则输出张量的大小与 <code class="xref py py-attr docutils literal notranslate"><span class="pre">input</span></code> 相同，但在维度 <code class="xref py py-attr docutils literal notranslate"><span class="pre">dim</span></code> 处的大小为 1。否则，维度 <code class="xref py py-attr docutils literal notranslate"><span class="pre">dim</span></code> 将被压缩（参见 <a class="reference internal" href="torch.squeeze.html#torch.squeeze" title="torch.squeeze"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.squeeze()</span></code></a>），从而导致输出张量的维度比 <code class="xref py py-attr docutils literal notranslate"><span class="pre">input</span></code> 少 1。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>The median is not unique for <code class="xref py py-attr docutils literal notranslate"><span class="pre">input</span></code> tensors with an even number
-of elements in the dimension <code class="xref py py-attr docutils literal notranslate"><span class="pre">dim</span></code>. In this case the lower of the
-two medians is returned. To compute the mean of both medians in
-<code class="xref py py-attr docutils literal notranslate"><span class="pre">input</span></code>, use <a class="reference internal" href="torch.quantile.html#torch.quantile" title="torch.quantile"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.quantile()</span></code></a> with <code class="docutils literal notranslate"><span class="pre">q=0.5</span></code> instead.</p>
+<p>若 <code class="xref py py-attr docutils literal notranslate"><span class="pre">input</span></code> 张量沿维度 <code class="xref py py-attr docutils literal notranslate"><span class="pre">dim</span></code> 的元素个数为偶数，中位数不唯一。此时返回两个中位数中较小的一个。若要计算 <code class="xref py py-attr docutils literal notranslate"><span class="pre">input</span></code> 中两个中位数的平均值，请改用 <a class="reference internal" href="torch.quantile.html#torch.quantile" title="torch.quantile"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.quantile()</span></code></a> 并指定 <code class="docutils literal notranslate"><span class="pre">q=0.5</span></code>。</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p><code class="docutils literal notranslate"><span class="pre">indices</span></code> does not necessarily contain the first occurrence of each
-median value found, unless it is unique.
-The exact implementation details are device-specific: CUDA returns the
-first occurrence, while other devices may return another one.
-Do not expect the same indices, or the same gradients, on CPU and GPU.</p>
+<p><code class="docutils literal notranslate"><span class="pre">indices</span></code> 不一定包含每个中位数首次出现的位置，除非该值仅出现一次。具体实现因设备而异：CUDA 返回首次出现的位置，而其他设备可能返回其他位置。不要假定 CPU 和 GPU 返回相同的索引或梯度。</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>input</strong>（<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>）– 输入张量。</p></li>
+<li><p><strong>input</strong> (<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>) – 输入张量。</p></li>
 <li><p><strong>dim</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>可选</em>) – 要约简的维度。如果为 <code class="docutils literal notranslate"><span class="pre">None</span></code>，则约简所有维度。</p></li>
 <li><p><strong>keepdim</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 输出张量是否保留 <code class="xref py py-attr docutils literal notranslate"><span class="pre">dim</span></code>。默认为 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p></li>
 </ul>
 </dd>
 <dt class="field-even">关键字参数<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>out</strong> (<em>(</em><a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em>, </em><a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em>)</em><em>, </em><em>可选</em>) – The first tensor will be populated with the median values and the second
-tensor, which must have dtype long, with their indices in the dimension
-<code class="xref py py-attr docutils literal notranslate"><span class="pre">dim</span></code> of <code class="xref py py-attr docutils literal notranslate"><span class="pre">input</span></code>.</p>
+<dd class="field-even"><p><strong>out</strong>（<em>(</em><a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em>, </em><a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a><em>)</em><em>, </em><em>可选</em>） – 第一个张量用于存放中位数，第二个张量的数据类型必须为 long，用于存放这些中位数在维度 <code class="xref py py-attr docutils literal notranslate"><span class="pre">dim</span></code> 上的索引，该维度属于 <code class="xref py py-attr docutils literal notranslate"><span class="pre">input</span></code>。</p>
 </dd>
 </dl>
 <p>示例：</p>

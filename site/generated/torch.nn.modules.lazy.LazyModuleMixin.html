@@ -2433,14 +2433,7 @@ document.write(`
 <p class="admonition-title">警告</p>
 <p>延迟模块是处于积极开发中的一项实验性新功能，其 API 可能会发生变化。</p>
 </div>
-<p>Modules that lazily initialize parameters, or “lazy modules”,
-derive the shapes of their parameters from the first input(s)
-to their forward method. Until that first forward they contain
-<code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.UninitializedParameter</span></code> s that should not be accessed
-or used, and afterward they contain regular <code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Parameter</span></code> s.
-Lazy modules are convenient since they don’t require computing some
-module arguments, like the <code class="xref py py-attr docutils literal notranslate"><span class="pre">in_features</span></code> argument of a
-typical <a class="reference internal" href="torch.nn.Linear.html#torch.nn.Linear" title="torch.nn.Linear"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Linear</span></code></a>.</p>
+<p>延迟初始化参数的模块（简称“惰性模块”）根据首次调用 forward 方法时传入的输入推断参数形状。在首次前向传播之前，它们包含不应访问或使用的 <code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.UninitializedParameter</span></code>，之后则包含常规的 <code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Parameter</span></code>。惰性模块的便利之处在于无需预先计算某些模块参数，例如 <code class="xref py py-attr docutils literal notranslate"><span class="pre">in_features</span></code>（常规 <a class="reference internal" href="torch.nn.Linear.html#torch.nn.Linear" title="torch.nn.Linear"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Linear</span></code></a> 所需的参数）。</p>
 <p>构建完成后，包含延迟模块的网络应首先转换为所需的数据类型（dtype）并放置在期望的设备上。这是因为延迟模块仅执行形状推断，因此常规的数据类型和设备放置行为仍然适用。然后，延迟模块应执行“试运行（dry runs）”以初始化模块中的所有组件。这些“试运行”会将具有正确大小、dtype 和设备的输入发送到网络并传递给它的每一个延迟模块。在此之后，网络就可以像往常一样使用了。</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">LazyMLP</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
 <span class="gp">... </span>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>

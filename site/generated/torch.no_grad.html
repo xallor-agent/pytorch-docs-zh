@@ -2899,24 +2899,16 @@ document.write(`
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.</span></span><span class="sig-name descname"><span class="pre">no_grad</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">orig_func</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span></dt>
 <dd><p>禁用梯度计算的上下文管理器。</p>
 <p>禁用梯度计算对于推理非常有用，因为此时你确定不会调用 <a class="reference internal" href="torch.Tensor.backward.html#torch.Tensor.backward" title="torch.Tensor.backward"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tensor.backward()</span></code></a>。对于本需要 <cite>requires_grad=True</cite> 的计算，这会减少内存消耗。</p>
-<p>In this mode, the result of every computation will have
-<cite>requires_grad=False</cite>, even when the inputs have <cite>requires_grad=True</cite>.
-There is an exception! All factory functions, or functions that create
-a new Tensor and take a requires_grad kwarg, will NOT be affected by
-this mode.</p>
+<p>在此模式下，每次计算的结果均满足 <cite>requires_grad=False</cite>，即使输入满足 <cite>requires_grad=True</cite> 也是如此。有一个例外：所有工厂函数，即创建新 Tensor 且接受 requires_grad 关键字参数的函数，均不受此模式影响。</p>
 <p>此上下文管理器是线程局部的；它不会影响其他线程中的计算。</p>
 <p>还可用作装饰器。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>No-grad is one of several mechanisms that can enable or
-disable gradients locally see <a class="reference internal" href="../notes/autograd.html#locally-disable-grad-doc"><span class="std std-ref">局部禁用梯度计算</span></a> for
-more information on how they compare.</p>
+<p>no_grad 是可在局部启用或禁用梯度的几种机制之一。有关这些机制的比较，请参阅<a class="reference internal" href="../notes/autograd.html#locally-disable-grad-doc"><span class="std std-ref">局部禁用梯度计算</span></a>。</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>This API does not apply to <a class="reference internal" href="../autograd.html#forward-mode-ad"><span class="std std-ref">前向模式 AD</span></a>.
-If you want to disable forward AD for a computation, you can unpack
-your dual tensors.</p>
+<p>此 API 不适用于<a class="reference internal" href="../autograd.html#forward-mode-ad"><span class="std std-ref">前向模式 AD</span></a>。若要在某次计算中禁用前向模式自动微分，可以解包对偶张量。</p>
 </div>
 <dl>
 <dt>示例：</dt><dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mf">1.</span><span class="p">],</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
