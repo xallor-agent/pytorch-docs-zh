@@ -6435,8 +6435,7 @@ document.write(`
 </div>
 <p>绿色上下文流与其他流之间的同步是用户的责任。请像对任何其他自定义流一样，使用 CUDA 事件来安排工作顺序。</p>
 <p><code class="docutils literal notranslate"><span class="pre">GreenContext.set_context()</span></code> 和 <code class="docutils literal notranslate"><span class="pre">GreenContext.pop_context()</span></code> 方法是已弃用的兼容性 API。</p>
-<p>To create contexts with disjoint SM allocations (CUDA driver and bindings
-13.1+), specify all groups in one operation:</p>
+<p>要创建 SM 分配互不重叠的上下文（需要 CUDA 驱动和 13.1+ 版本的 bindings），请在一次操作中指定所有组：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch.cuda.green_contexts</span><span class="w"> </span><span class="kn">import</span> <span class="n">GreenContext</span><span class="p">,</span> <span class="n">SMPartition</span>
 
 <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">GreenContext</span><span class="o">.</span><span class="n">split</span><span class="p">(</span>
@@ -6445,10 +6444,7 @@ document.write(`
 <span class="nb">print</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">sm_count</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">sm_count</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>To retain the remainder, use <code class="docutils literal notranslate"><span class="pre">SMPartition.split</span></code>. To subdivide a returned
-partition or remainder, create a context from it and split the resource queried
-through its <code class="docutils literal notranslate"><span class="pre">sm_partition</span></code> property. CUDA drivers can reject raw split outputs
-as already partitioned resources, so the context creation is explicit:</p>
+<p>要保留余数，请使用 <code class="docutils literal notranslate"><span class="pre">SMPartition.split</span></code>。要细分返回的分区或余数，请从它创建上下文，并通过其 <code class="docutils literal notranslate"><span class="pre">sm_partition</span></code> 属性拆分查询的资源。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sms</span> <span class="o">=</span> <span class="n">SMPartition</span><span class="o">.</span><span class="n">from_device</span><span class="p">(</span><span class="n">device_id</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
 <span class="p">(</span><span class="n">first</span><span class="p">,),</span> <span class="n">rest</span> <span class="o">=</span> <span class="n">sms</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">num_sms</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">coscheduled_sm_count</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 <span class="n">rest_ctx</span> <span class="o">=</span> <span class="n">GreenContext</span><span class="p">(</span><span class="n">sm_partition</span><span class="o">=</span><span class="n">rest</span><span class="p">)</span>

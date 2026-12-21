@@ -5832,14 +5832,8 @@ document.write(`
 <section id="why-and-when-to-use-sparsity">
 <h2>为何以及何时使用稀疏性<a class="headerlink" href="#why-and-when-to-use-sparsity" title="Link to this heading">#</a></h2>
 <p>默认情况下，PyTorch 将 <a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a> 元素连续存储在物理内存中。这为各种需要快速访问元素的数组处理算法提供了高效的实现。</p>
-<p>Now, some users might decide to represent data such as graph adjacency
-matrices, pruned weights or points clouds by Tensors whose <em>元素大部分为零值</em>. We recognize these are important applications and aim
-to provide performance optimizations for these use cases via sparse storage formats.</p>
-<p>Various sparse storage formats such as COO, CSR/CSC, semi-structured, LIL, etc. have been
-developed over the years. While they differ in exact layouts, they all
-compress data through efficient representation of zero valued elements.
-We call the uncompressed values <em>specified</em> in contrast to <em>指定</em>,
-compressed elements.</p>
+<p>现在，一些用户可能会使用张量表示图邻接矩阵、剪枝权重或点云，这些张量的 <em>元素大部分为零值</em>。我们认识到这些是重要的应用，并计划通过稀疏存储格式为这些场景提供性能优化。</p>
+<p>多年来，人们开发了 COO、CSR/CSC、半结构化、LIL 等各种稀疏存储格式。虽然它们的具体布局不同，但都通过高效表示零值元素来压缩数据。我们将未压缩的值称为 <em>specified</em>，以区别于 <em>指定</em>，即压缩后的值。</p>
 <p>通过压缩重复的零，稀疏存储格式旨在节省各种 CPU 和 GPU 上的内存和计算资源。特别是对于高度稀疏或高度结构化稀疏的情况，这会带来显著的性能提升。因此，稀疏存储格式可以被视为一种性能优化。</p>
 <p>与许多其他性能优化一样，稀疏存储格式并不总是具有优势。在为您的用例尝试稀疏格式时，您可能会发现执行时间非但没有减少，反而增加了。</p>
 <p>如果您从分析上预期性能会有明显提升，但实际测量却发现性能下降，请随时在 GitHub 上开一个 issue。这有助于我们确定实现高效内核和更广泛性能优化的优先级。</p>
@@ -5858,8 +5852,7 @@ tensor(indices=tensor([[0, 1],
 </pre></div>
 </div>
 <p>PyTorch 目前支持 <a class="reference internal" href="#sparse-coo-docs"><span class="std std-ref">COO</span></a>、<a class="reference internal" href="#sparse-csr-docs"><span class="std std-ref">CSR</span></a>、<a class="reference internal" href="#sparse-csc-docs"><span class="std std-ref">CSC</span></a>、<a class="reference internal" href="#sparse-bsr-docs"><span class="std std-ref">BSR</span></a> 和 <a class="reference internal" href="#sparse-bsc-docs"><span class="std std-ref">BSC</span></a>。</p>
-<p>We also have a prototype implementation to support <a class="reference internal" href="#sparse-semi-structured-docs"><span class="std std-ref">半结构化稀疏</span></a>.
-Please see the references for more details.</p>
+<p>我们还提供了支持 <a class="reference internal" href="#sparse-semi-structured-docs"><span class="std std-ref">半结构化稀疏</span></a> 的原型实现。更多信息请参阅参考资料。</p>
 <p>请注意，我们对这些格式提供了轻微的推广。</p>
 <p>批处理（Batching）：GPU 等设备需要批处理来实现最佳性能，因此我们支持批处理维度。</p>
 <p>目前，我们提供一种非常简单的批处理方式：稀疏格式的每个组成部分本身都进行批处理。这还要求每个批次条目包含相同数量的指定元素。本例中，我们从 3D 稠密 Tensor 构造一个 3D（批处理）CSR Tensor。</p>
@@ -5877,13 +5870,7 @@ tensor(crow_indices=tensor([[0, 1, 3],
 </pre></div>
 </div>
 <p>稠密维度：另一方面，某些数据（例如图嵌入）可能更适合被视为向量的稀疏集合，而不是标量的稀疏集合。</p>
-<p>In this example we create a 3D Hybrid COO Tensor with 2 sparse and 1 dense dimension
-from a 3D strided Tensor. If an entire row in the 3D strided Tensor is zero, it is
-not stored. If however any of the values in the row are non-zero, they are stored
-entirely. This reduces the number of indices since we need one index one per row instead
-of one per element. But it also increases the amount of storage for the values. Since
-only rows that are <em>完全</em> zero can be emitted and the presence of any non-zero
-valued elements cause the entire row to be stored.</p>
+<p>本例中，我们从 3D strided Tensor 创建一个包含 2 个稀疏维度和 1 个稠密维度的 3D Hybrid COO Tensor。如果 3D strided Tensor 中整行都是零，则不会存储该行；如果该行中有任何非零值，则整行都会被完整存储。这样可以减少索引数量，因为每行只需一个索引，而不是每个元素一个索引；但会增加值所需的存储空间。只有 <em>完全</em> 为零的行才能输出，而任意非零元素都会导致整行被存储。</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; t = torch.tensor([[[0., 0], [1., 2.]], [[0., 0], [3., 4.]]])
 &gt;&gt;&gt; t.to_sparse(sparse_dim=2)
 tensor(indices=tensor([[0, 1],
@@ -5897,9 +5884,7 @@ tensor(indices=tensor([[0, 1],
 <section id="operator-overview">
 <h2>算子概述<a class="headerlink" href="#operator-overview" title="Link to this heading">#</a></h2>
 <p>从根本上说，在具有稀疏存储格式的张量上进行的算子操作，其行为与在具有带步长（或其他）存储格式的张量上进行的算子操作相同。存储的特殊性（即数据的物理布局）会影响算子的性能，但不应影响其语义。</p>
-<p>We are actively increasing operator coverage for sparse tensors. Users should not
-expect support same level of support as for dense Tensors yet.
-See our <a class="reference internal" href="#sparse-ops-docs"><span class="std std-ref">算子</span></a> documentation for a list.</p>
+<p>我们正在积极增加稀疏张量的算子覆盖范围。目前不应期待它达到稠密 Tensor 的支持水平。请参阅 <a class="reference internal" href="#sparse-ops-docs"><span class="std std-ref">算子</span></a> 文档列表。</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; b = torch.tensor([[0, 0, 1, 2, 3, 0], [4, 5, 0, 6, 0, 0]])
 &gt;&gt;&gt; b_s = b.to_sparse_csr()
 &gt;&gt;&gt; b_s.cos()

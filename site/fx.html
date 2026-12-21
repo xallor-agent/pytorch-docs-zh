@@ -6819,9 +6819,7 @@ document.write(`
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.fx.GraphModule">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.fx.</span></span><span class="sig-name descname"><span class="pre">GraphModule</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/graph_module.py#L518"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.GraphModule" title="Link to this definition">#</a></dt>
-<dd><p>GraphModule is an nn.Module generated from an fx.Graph. Graphmodule has a
-<code class="docutils literal notranslate"><span class="pre">graph</span></code> attribute, as well as <code class="docutils literal notranslate"><span class="pre">code</span></code> and <code class="docutils literal notranslate"><span class="pre">forward</span></code> attributes generated
-from that <code class="docutils literal notranslate"><span class="pre">graph</span></code>.</p>
+<dd><p>GraphModule 是由 fx.Graph 生成的 nn.Module。GraphModule 具有 <code class="docutils literal notranslate"><span class="pre">graph</span></code>、<code class="docutils literal notranslate"><span class="pre">code</span></code> 和 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 属性，这些属性由 <code class="docutils literal notranslate"><span class="pre">graph</span></code> 生成。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
 <p>当重新分配 <code class="docutils literal notranslate"><span class="pre">graph</span></code> 时，<code class="docutils literal notranslate"><span class="pre">code</span></code> 和 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 会自动重新生成。但是，如果您修改了 <code class="docutils literal notranslate"><span class="pre">graph</span></code> 的内容而没有重新分配 <code class="docutils literal notranslate"><span class="pre">graph</span></code> 属性本身，您必须调用 <code class="docutils literal notranslate"><span class="pre">recompile()</span></code> 来更新生成的代码。</p>
@@ -6886,21 +6884,14 @@ from that <code class="docutils literal notranslate"><span class="pre">graph</sp
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.fx.GraphModule.code">
 <em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">code</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">str</span></a></em><a class="headerlink" href="#torch.fx.GraphModule.code" title="Link to this definition">#</a></dt>
-<dd><p>Return the Python code generated from the <code class="docutils literal notranslate"><span class="pre">Graph</span></code> underlying this
-<code class="docutils literal notranslate"><span class="pre">GraphModule</span></code>.</p>
+<dd><p>返回底层 <code class="docutils literal notranslate"><span class="pre">Graph</span></code> 生成的 Python 代码，该底层对象属于此 <code class="docutils literal notranslate"><span class="pre">GraphModule</span></code>。</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.fx.GraphModule.delete_all_unused_submodules">
 <span class="sig-name descname"><span class="pre">delete_all_unused_submodules</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/fx/graph_module.py#L857"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.fx.GraphModule.delete_all_unused_submodules" title="Link to this definition">#</a></dt>
 <dd><p>从 <code class="docutils literal notranslate"><span class="pre">self</span></code> 中删除所有未使用的子模块。</p>
-<p>A Module is considered “used” if any one of the following is
-true:
-1. It has children that are used
-2. Its forward is called directly via a <code class="docutils literal notranslate"><span class="pre">call_module</span></code> node, or a
-<code class="docutils literal notranslate"><span class="pre">get_attr</span></code> node reads it, as for the body of a higher order op
-3. It has a non-Module attribute that is used from a
-<code class="docutils literal notranslate"><span class="pre">get_attr</span></code> node</p>
+<p>如果满足以下任一条件，则认为模块“已使用”：1. 它包含已使用的子模块；2. 其 forward 由 <code class="docutils literal notranslate"><span class="pre">call_module</span></code> 节点直接调用，或由 <code class="docutils literal notranslate"><span class="pre">get_attr</span></code> 节点读取（例如高阶算子的主体）；3. 其非 Module 属性由 <code class="docutils literal notranslate"><span class="pre">get_attr</span></code> 节点使用。</p>
 <p>The submodules of a module that a node calls or reads are used too.</p>
 <p>调用此方法可以清理 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>，而不需要在每个未使用的子模块上手动调用 <code class="docutils literal notranslate"><span class="pre">delete_submodule</span></code>。</p>
 <div class="admonition note">

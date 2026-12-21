@@ -2265,16 +2265,8 @@ document.write(`
 <dd><p>定义使用反向模式自动微分对操作求导的公式。</p>
 <p>此函数需要由所有子类重写。（定义此函数等同于定义 <code class="docutils literal notranslate"><span class="pre">vjp</span></code> 函数。）</p>
 <p>它必须接受上下文 <code class="xref py py-attr docutils literal notranslate"><span class="pre">ctx</span></code> 作为第一个参数，后跟与 <a class="reference internal" href="#torch.autograd.function.InplaceFunction.forward" title="torch.autograd.function.InplaceFunction.forward"><code class="xref py py-func docutils literal notranslate"><span class="pre">forward()</span></code></a> 返回数量相同多的输出（前向函数的非张量输出将传入 None），并且它应该返回与 <a class="reference internal" href="#torch.autograd.function.InplaceFunction.forward" title="torch.autograd.function.InplaceFunction.forward"><code class="xref py py-func docutils literal notranslate"><span class="pre">forward()</span></code></a> 输入数量相同多的张量。每个参数是关于给定输出的梯度，每个返回值应该是关于对应输入的梯度。如果输入不是张量或是不需要梯度的张量，你可以直接对该输入传入 None 作为梯度。</p>
-<p>The strides of the gradients passed to <a class="reference internal" href="#torch.autograd.function.InplaceFunction.backward" title="torch.autograd.function.InplaceFunction.backward"><code class="xref py py-func docutils literal notranslate"><span class="pre">backward()</span></code></a> are undefined:
-they are not guaranteed to be contiguous or to match the strides of the
-corresponding forward outputs, so implementations must not assume a
-particular memory layout.</p>
-<p>The context can be used to retrieve tensors saved during the forward
-pass. It also has an attribute <code class="xref py py-attr docutils literal notranslate"><span class="pre">ctx.needs_input_grad</span></code> as a tuple
-of booleans representing whether each input needs gradient. E.g.,
-<a class="reference internal" href="#torch.autograd.function.InplaceFunction.backward" title="torch.autograd.function.InplaceFunction.backward"><code class="xref py py-func docutils literal notranslate"><span class="pre">backward()</span></code></a> will have <code class="docutils literal notranslate"><span class="pre">ctx.needs_input_grad[0]</span> <span class="pre">=</span> <span class="pre">True</span></code> if the
-first input to <a class="reference internal" href="#torch.autograd.function.InplaceFunction.forward" title="torch.autograd.function.InplaceFunction.forward"><code class="xref py py-func docutils literal notranslate"><span class="pre">forward()</span></code></a> needs gradient computed w.r.t. the
-output.</p>
+<p>传递给 <a class="reference internal" href="#torch.autograd.function.InplaceFunction.backward" title="torch.autograd.function.InplaceFunction.backward"><code class="xref py py-func docutils literal notranslate"><span class="pre">backward()</span></code></a> 的梯度步幅未定义：不能保证它们连续，也不能保证与相应 forward 输出的步幅匹配，因此实现不得假定特定的内存布局。</p>
+<p>上下文可用于取回前向传播中保存的张量。它还有属性 <code class="xref py py-attr docutils literal notranslate"><span class="pre">ctx.needs_input_grad</span></code>，是一个布尔值元组，表示每个输入是否需要梯度。例如，<a class="reference internal" href="#torch.autograd.function.InplaceFunction.backward" title="torch.autograd.function.InplaceFunction.backward"><code class="xref py py-func docutils literal notranslate"><span class="pre">backward()</span></code></a> 将具有 <code class="docutils literal notranslate"><span class="pre">ctx.needs_input_grad[0]</span> <span class="pre">=</span> <span class="pre">True</span></code>，因为 <a class="reference internal" href="#torch.autograd.function.InplaceFunction.forward" title="torch.autograd.function.InplaceFunction.forward"><code class="xref py py-func docutils literal notranslate"><span class="pre">forward()</span></code></a> 的第一个输入需要计算相对于输出的梯度。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a></p>
@@ -2295,7 +2287,7 @@ output.</p>
 </div>
 <ul class="simple">
 <li><p>它必须接受上下文 ctx 作为第一个参数，后跟任意数量的参数（张量或其他类型）。</p></li>
-<li><p>See <a class="reference internal" href="../notes/extending.html#combining-forward-context"><span class="std std-ref">合并或独立的 forward() 和 setup_context()</span></a> for more details</p></li>
+<li><p>有关详细信息，请参阅 <a class="reference internal" href="../notes/extending.html#combining-forward-context"><span class="std std-ref">合并或独立的 forward() 和 setup_context()</span></a>。</p></li>
 </ul>
 <p>用法 2（独立前向和 ctx）</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nd">@staticmethod</span>
@@ -2311,15 +2303,9 @@ output.</p>
 <ul class="simple">
 <li><p>前向方法（forward）不再接受 ctx 参数。</p></li>
 <li><p>相反，你还必须重写 <code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.autograd.Function.setup_context()</span></code> 静态方法，来处理 <code class="docutils literal notranslate"><span class="pre">ctx</span></code> 对象的设置。<code class="docutils literal notranslate"><span class="pre">output</span></code> 是前向的输出，<code class="docutils literal notranslate"><span class="pre">inputs</span></code> 是前向输入的元组（Tuple）。</p></li>
-<li><p>See <a class="reference internal" href="../notes/extending.html#extending-autograd"><span class="std std-ref">扩展 torch.autograd</span></a> for more details</p></li>
+<li><p>有关详细信息，请参阅 <a class="reference internal" href="../notes/extending.html#extending-autograd"><span class="std std-ref">扩展 torch.autograd</span></a>。</p></li>
 </ul>
-<p>The context can be used to store arbitrary data that can be then
-retrieved during the backward pass. Tensors should not be stored
-directly on <cite>ctx</cite> (though this is not currently enforced for
-backward compatibility). Instead, tensors should be saved either with
-<code class="xref py py-func docutils literal notranslate"><span class="pre">ctx.save_for_backward()</span></code> if they are intended to be used in
-<code class="docutils literal notranslate"><span class="pre">backward</span></code> (equivalently, <code class="docutils literal notranslate"><span class="pre">vjp</span></code>) or <code class="xref py py-func docutils literal notranslate"><span class="pre">ctx.save_for_forward()</span></code>
-if they are intended to be used for in <code class="docutils literal notranslate"><span class="pre">jvp</span></code>.</p>
+<p>上下文可用于存储任意数据，以便在反向传播期间取回。不要直接将张量存储在 <cite>ctx</cite> 上。应使用 <code class="xref py py-func docutils literal notranslate"><span class="pre">ctx.save_for_backward()</span></code> 保存要用于 <code class="docutils literal notranslate"><span class="pre">backward</span></code>（等价于 <code class="docutils literal notranslate"><span class="pre">vjp</span></code>）的张量；对于要用于 <code class="xref py py-func docutils literal notranslate"><span class="pre">ctx.save_for_forward()</span></code> 的张量，应使用 <code class="docutils literal notranslate"><span class="pre">jvp</span></code> 保存。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a></p>
@@ -2668,16 +2654,8 @@ as the placeholder for the trailing non-Tensor output.</p>
 <dd><p>定义使用反向模式自动微分对操作求导的公式。</p>
 <p>此函数需要由所有子类重写。（定义此函数等同于定义 <code class="docutils literal notranslate"><span class="pre">vjp</span></code> 函数。）</p>
 <p>它必须接受上下文 <code class="xref py py-attr docutils literal notranslate"><span class="pre">ctx</span></code> 作为第一个参数，后跟与 <a class="reference internal" href="#torch.autograd.function.InplaceFunction.forward" title="torch.autograd.function.InplaceFunction.forward"><code class="xref py py-func docutils literal notranslate"><span class="pre">forward()</span></code></a> 返回数量相同多的输出（前向函数的非张量输出将传入 None），并且它应该返回与 <a class="reference internal" href="#torch.autograd.function.InplaceFunction.forward" title="torch.autograd.function.InplaceFunction.forward"><code class="xref py py-func docutils literal notranslate"><span class="pre">forward()</span></code></a> 输入数量相同多的张量。每个参数是关于给定输出的梯度，每个返回值应该是关于对应输入的梯度。如果输入不是张量或是不需要梯度的张量，你可以直接对该输入传入 None 作为梯度。</p>
-<p>The strides of the gradients passed to <a class="reference internal" href="#torch.autograd.function.InplaceFunction.backward" title="torch.autograd.function.InplaceFunction.backward"><code class="xref py py-func docutils literal notranslate"><span class="pre">backward()</span></code></a> are undefined:
-they are not guaranteed to be contiguous or to match the strides of the
-corresponding forward outputs, so implementations must not assume a
-particular memory layout.</p>
-<p>The context can be used to retrieve tensors saved during the forward
-pass. It also has an attribute <code class="xref py py-attr docutils literal notranslate"><span class="pre">ctx.needs_input_grad</span></code> as a tuple
-of booleans representing whether each input needs gradient. E.g.,
-<a class="reference internal" href="#torch.autograd.function.InplaceFunction.backward" title="torch.autograd.function.InplaceFunction.backward"><code class="xref py py-func docutils literal notranslate"><span class="pre">backward()</span></code></a> will have <code class="docutils literal notranslate"><span class="pre">ctx.needs_input_grad[0]</span> <span class="pre">=</span> <span class="pre">True</span></code> if the
-first input to <a class="reference internal" href="#torch.autograd.function.InplaceFunction.forward" title="torch.autograd.function.InplaceFunction.forward"><code class="xref py py-func docutils literal notranslate"><span class="pre">forward()</span></code></a> needs gradient computed w.r.t. the
-output.</p>
+<p>传递给 <a class="reference internal" href="#torch.autograd.function.InplaceFunction.backward" title="torch.autograd.function.InplaceFunction.backward"><code class="xref py py-func docutils literal notranslate"><span class="pre">backward()</span></code></a> 的梯度步幅未定义：不能保证它们连续，也不能保证与相应 forward 输出的步幅匹配，因此实现不得假定特定的内存布局。</p>
+<p>上下文可用于取回前向传播中保存的张量。它还有属性 <code class="xref py py-attr docutils literal notranslate"><span class="pre">ctx.needs_input_grad</span></code>，是一个布尔值元组，表示每个输入是否需要梯度。例如，<a class="reference internal" href="#torch.autograd.function.InplaceFunction.backward" title="torch.autograd.function.InplaceFunction.backward"><code class="xref py py-func docutils literal notranslate"><span class="pre">backward()</span></code></a> 将具有 <code class="docutils literal notranslate"><span class="pre">ctx.needs_input_grad[0]</span> <span class="pre">=</span> <span class="pre">True</span></code>，因为 <a class="reference internal" href="#torch.autograd.function.InplaceFunction.forward" title="torch.autograd.function.InplaceFunction.forward"><code class="xref py py-func docutils literal notranslate"><span class="pre">forward()</span></code></a> 的第一个输入需要计算相对于输出的梯度。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a></p>

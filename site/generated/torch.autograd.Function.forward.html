@@ -2268,7 +2268,7 @@ document.write(`
 </div>
 <ul class="simple">
 <li><p>它必须接受一个上下文 ctx 作为第一个参数，后面跟任意数量的参数（张量或其他类型）。</p></li>
-<li><p>See <a class="reference internal" href="../notes/extending.html#combining-forward-context"><span class="std std-ref">合并或分离 forward() 和 setup_context()</span></a> for more details</p></li>
+<li><p>有关详细信息，请参阅 <a class="reference internal" href="../notes/extending.html#combining-forward-context"><span class="std std-ref">合并或分离 forward() 和 setup_context()</span></a>。</p></li>
 </ul>
 <p>用法 2（分离的 forward 和 ctx）</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nd">@staticmethod</span>
@@ -2284,15 +2284,9 @@ document.write(`
 <ul class="simple">
 <li><p>forward 不再接受 ctx 参数。</p></li>
 <li><p>相反，您还必须重写 <code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.autograd.Function.setup_context()</span></code> 静态方法来处理 <code class="docutils literal notranslate"><span class="pre">ctx</span></code> 对象的设置。<code class="docutils literal notranslate"><span class="pre">output</span></code> 是 forward 的输出，<code class="docutils literal notranslate"><span class="pre">inputs</span></code> 是 forward 输入的元组。</p></li>
-<li><p>See <a class="reference internal" href="../notes/extending.html#extending-autograd"><span class="std std-ref">扩展 torch.autograd</span></a> for more details</p></li>
+<li><p>有关详细信息，请参阅 <a class="reference internal" href="../notes/extending.html#extending-autograd"><span class="std std-ref">扩展 torch.autograd</span></a>。</p></li>
 </ul>
-<p>The context can be used to store arbitrary data that can be then
-retrieved during the backward pass. Tensors should not be stored
-directly on <cite>ctx</cite> (though this is not currently enforced for
-backward compatibility). Instead, tensors should be saved either with
-<code class="xref py py-func docutils literal notranslate"><span class="pre">ctx.save_for_backward()</span></code> if they are intended to be used in
-<code class="docutils literal notranslate"><span class="pre">backward</span></code> (equivalently, <code class="docutils literal notranslate"><span class="pre">vjp</span></code>) or <code class="xref py py-func docutils literal notranslate"><span class="pre">ctx.save_for_forward()</span></code>
-if they are intended to be used for in <code class="docutils literal notranslate"><span class="pre">jvp</span></code>.</p>
+<p>上下文可用于存储任意数据，以便在反向传播期间取回。不要直接将张量存储在 <cite>ctx</cite> 上。应使用 <code class="xref py py-func docutils literal notranslate"><span class="pre">ctx.save_for_backward()</span></code> 保存要用于 <code class="docutils literal notranslate"><span class="pre">backward</span></code>（等价于 <code class="docutils literal notranslate"><span class="pre">vjp</span></code>）的张量；对于要用于 <code class="xref py py-func docutils literal notranslate"><span class="pre">ctx.save_for_forward()</span></code> 的张量，应使用 <code class="docutils literal notranslate"><span class="pre">jvp</span></code> 保存。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a></p>
