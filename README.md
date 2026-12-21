@@ -31,7 +31,7 @@ python review.py
 
 `reviews/link_check.json` 记录全站离线链接和资源检查结果；最终构建要求内部资源断链数为 0。
 
-当前构建包含 3,532 个官方 2.16 页面。`reviews/summary.json` 是机器结构检查结果，不能替代翻译评审；当前版本的逐页人工结论写入 `reviews/human_decisions.jsonl`，每条记录都绑定源页和目标页哈希。重建前的样本记录保存在 `reviews/human_decisions.pre-rebuild.jsonl`，仅作历史审计，不能作为当前页面的通过结论。人工评审应继续处理 `reviews/manual_queue.tsv`，直到每个页面都有当前哈希对应的结论。
+当前构建包含 3,532 个官方 2.16 页面。`reviews/summary.json` 是机器结构检查结果，不能替代翻译评审；当前版本的逐页独立评审结论写入 `reviews/human_decisions.jsonl`，每条记录都绑定源页和目标页哈希。记录同时保留少量人工抽查和 Codex 独立逐页评审结果。重建前的样本记录保存在 `reviews/human_decisions.pre-rebuild.jsonl`，仅作历史审计，不能作为当前页面的通过结论。页面标记为“需修订”时，应在修订后重新提交评审。
 
 `independent_review.py` 可为尚未记录的页面执行可复现的 Codex 独立逐页评审。机器审查有警告的页面会保留为“需修订”，不会被自动升级为通过；评审记录中的哈希用于识别后续重建造成的失效记录。
 
