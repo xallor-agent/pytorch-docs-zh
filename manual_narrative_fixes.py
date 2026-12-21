@@ -17,6 +17,18 @@ FIXES={
   '本节描述了高级类和概念':'本节描述与理解 torchelastic 中 agent 角色相关的高级类和概念。',
   '返回  WorkerGroup  for the given  role .':'返回给定 role 对应的 WorkerGroup。',
  },
+ 'notes/amp_examples.html': {
+  '通常，“自动混合精度训练”是指同时使用  torch.autocast  和  torch.amp.GradScaler  together.':'通常，“自动混合精度训练”是指同时使用 torch.autocast 和 torch.amp.GradScaler。',
+  'torch.amp.GradScaler  help perform the steps of':'torch.amp.GradScaler 可帮助便捷地完成',
+  'torch.autocast  和  torch.amp.GradScaler  are modular.':'torch.autocast 和 torch.amp.GradScaler 可以模块化使用。',
+ },
+ 'user_guide/torch_compiler/torch.compiler_faq.html': {
+  'torch.compile  support training?':'torch.compile 是否支持训练？',
+  'torch.compile  supports training, using AOTAutograd to capture backwards:':'torch.compile 支持训练，并使用 AOTAutograd 捕获反向传播：',
+  'torch.compile  supports  DistributedDataParallel  (DDP).':'torch.compile 支持 DistributedDataParallel（DDP）。',
+  'I still need to export the whole graph?':'我还需要导出完整图吗？',
+  'For the vast majority of models, you probably do not':'对于绝大多数模型，通常不需要。',
+ },
 }
 for page, mapping in FIXES.items():
  path=ROOT/'site'/page;root=html.fromstring(path.read_text(encoding='utf8'))

@@ -2351,8 +2351,7 @@ document.write(`
 <p><strong>作者</strong>：<a class="reference external" href="https://github.com/msaroufim">Mark Saroufim</a></p>
 <section id="does-torch-compile-support-training">
 <h2><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> support training?<a class="headerlink" href="#does-torch-compile-support-training" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> supports training, using AOTAutograd to capture backwards:</p>
-<ol class="arabic simple">
+<p>torch.compile 支持训练，并使用 AOTAutograd 捕获反向传播：</p><ol class="arabic simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">.forward()</span></code> graph and <code class="docutils literal notranslate"><span class="pre">optimizer.step()</span></code> is captured by
 TorchDynamo’s python <code class="docutils literal notranslate"><span class="pre">evalframe</span></code> frontend.</p></li>
 <li><p>对于 TorchDynamo 捕获的每个 <code class="docutils literal notranslate"><span class="pre">.forward()</span></code> that torchdynamo captures, it uses
@@ -2365,9 +2364,7 @@ which runs each <em>编译后的反向</em>图，同时也会运行任何未编�
 </section>
 <section id="do-you-support-distributed-code">
 <h2>支持分布式代码吗？<a class="headerlink" href="#do-you-support-distributed-code" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> supports <code class="docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code> (DDP).
-Support for other distributed training libraries is being considered.</p>
-<p>在 Dynamo 中运行分布式代码之所以具有挑战性，主要是因为 AOTAutograd 会展开前向和反向传播过程，并为后端提供 2 个图来优化。这对于分布式代码来说是个问题，因为我们理想中希望将通信操作与计算相重叠。Eager 模式下的 PyTorch 以不同的方式在 DDP/FSDP 中实现这一点——使用 autograd 钩子、模块钩子以及对模块状态的修改/变动。在 Dynamo 的常规应用中，由于 AOTAutograd 编译的函数与分发器（dispatcher）钩子交互的方式，本应在反向传播期间某项操作后直接运行的钩子，可能会被延迟到整个反向算子编译区域之后才运行。</p>
+<p>torch.compile 支持 DistributedDataParallel（DDP）。</p><p>在 Dynamo 中运行分布式代码之所以具有挑战性，主要是因为 AOTAutograd 会展开前向和反向传播过程，并为后端提供 2 个图来优化。这对于分布式代码来说是个问题，因为我们理想中希望将通信操作与计算相重叠。Eager 模式下的 PyTorch 以不同的方式在 DDP/FSDP 中实现这一点——使用 autograd 钩子、模块钩子以及对模块状态的修改/变动。在 Dynamo 的常规应用中，由于 AOTAutograd 编译的函数与分发器（dispatcher）钩子交互的方式，本应在反向传播期间某项操作后直接运行的钩子，可能会被延迟到整个反向算子编译区域之后才运行。</p>
 <p>使用 Dynamo 优化 DDP 的基本策略在 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/main/torch/_dynamo/backends/distributed.py">distributed.py</a> 中有概述，其主要思路是在 <a class="reference external" href="https://pytorch.org/docs/stable/notes/ddp.html#internal-design">DDP 桶边界</a> 处进行图断开（graph break）。</p>
 <p>当 DDP 中的每个节点需要与其他节点同步其权重时，它会将梯度和参数组织到桶（bucket）中，这可以缩短通信时间，并允许节点向其他等待的节点广播其部分梯度。</p>
 <p>分布式代码中的图断开意味着您可以期望 Dynamo 及其后端优化分布式程序的计算开销，但无法优化其通信开销。如果缩小后的图尺寸使得编译器失去了融合（fusion）的机会，那么图断开可能会干扰编译加速。然而，随着图尺寸的增加，收益会递减，因为目前大多数计算优化都是局部融合。因此在实践中，这种方法可能已经足够了。</p>
