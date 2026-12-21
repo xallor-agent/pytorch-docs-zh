@@ -84,6 +84,11 @@ FIXES={
   8:'LU 张量的形状为 (*, n, n)（left=False 时为 (*, k, k)），其中 * 表示零个或多个批次维度，LU 来自 lu_factor()。',
   9:'pivots 张量的形状为 (*, n)（left=False 时为 (*, k)），其中 * 表示零个或多个批次维度，pivots 来自 lu_factor()。',
  },
+ 'generated/torch.linalg.lu.html': {
+  4:'如果 pivot=False 且 A 位于 GPU 上，则计算不带选主元的 LU 分解：',
+  5:'当 pivot=False 时，返回的矩阵 P 为空。如果不带选主元的 LU 分解中任意顺序主子式是奇异的，则 A 为奇异矩阵；此时输出矩阵可能包含 inf 或 NaN。',
+  6:'支持 float、double、cfloat 和 cdouble 数据类型。也支持矩阵批次；如果 A 是矩阵批次，输出具有相同的批次维度。',
+ },
  'generated/torch.addmv.html': {
   1:'计算矩阵 mat 与向量 vec 的矩阵-向量乘积，并将向量 input 加到最终结果中。',
   2:'如果 mat 是形状为 (n × m) 的张量、vec 是大小为 m 的一维张量，则 input 必须可广播为大小为 n 的一维张量，out 也将是大小为 n 的一维张量。',
