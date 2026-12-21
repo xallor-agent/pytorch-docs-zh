@@ -137,6 +137,11 @@ FIXES={
  37:'即使 A 为复数，奇异值也会按降序排列。',
  38:'U 的列和 Vh 的行分别给出 A 的左奇异向量和右奇异向量。',
  },
+ 'generated/torch.linalg.svdvals.html': {
+  2:'支持 float、double、cfloat 和 cdouble 数据类型。也支持矩阵批次；如果 A 是矩阵批次，输出具有相同的批次维度。',
+ 11:'要使用的 cuSOLVER 方法名称，仅对 CUDA 输入有效。可选值为 None、gesvd、gesvdj 和 gesvda。详情请参阅官方说明；None 以外的值需要 cuSOLVER/hipSOLVER 后端。',
+ 13:'返回实值张量，即使 A 是复数张量。',
+ },
  'generated/torch.addmv.html': {
   1:'计算矩阵 mat 与向量 vec 的矩阵-向量乘积，并将向量 input 加到最终结果中。',
   2:'如果 mat 是形状为 (n × m) 的张量、vec 是大小为 m 的一维张量，则 input 必须可广播为大小为 n 的一维张量，out 也将是大小为 n 的一维张量。',
