@@ -2350,7 +2350,25 @@ document.write(`
 </section>
 
 
-                </article>
+                <div class="translation-repair-code"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">my_backend</span><span class="p">(</span><span class="n">gm</span><span class="p">,</span> <span class="n">example_inputs</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">gm</span><span class="o">.</span><span class="n">forward</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">my_backend_init</span><span class="p">():</span>
+    <span class="n">load_native_libs</span><span class="p">()</span>      <span class="c1"># runs at compile() time, before any invocation</span>
+
+<span class="n">my_backend</span><span class="o">.</span><span class="n">_dynamo_backend_init</span> <span class="o">=</span> <span class="n">my_backend_init</span>
+
+<span class="nd">@torch</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">backend</span><span class="o">=</span><span class="n">my_backend</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">fn</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">x</span> <span class="o">+</span> <span class="mi">1</span>
+</pre><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
+
+<span class="nd">@functools</span><span class="o">.</span><span class="n">cache</span>  <span class="c1"># once per process</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">my_backend_init</span><span class="p">():</span>
+    <span class="n">load_native_libs</span><span class="p">()</span>
+
+<span class="n">my_backend</span><span class="o">.</span><span class="n">_dynamo_backend_init</span> <span class="o">=</span> <span class="n">my_backend_init</span>
+</pre></div></article>
               
 </div>
 

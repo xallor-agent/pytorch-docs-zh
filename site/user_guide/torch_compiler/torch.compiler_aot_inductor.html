@@ -2353,7 +2353,27 @@ Result<span class="w"> </span>from<span class="w"> </span>the<span class="w"> </
 </section>
 
 
-                </article>
+                <div class="translation-repair-code"><pre><span></span><span class="nb">cmake_minimum_required</span><span class="p">(</span><span class="s">VERSION</span><span class="w"> </span><span class="s">3.18</span><span class="w"> </span><span class="s">FATAL_ERROR</span><span class="p">)</span>
+<span class="nb">project</span><span class="p">(</span><span class="s">aoti_example</span><span class="p">)</span>
+
+<span class="nb">find_package</span><span class="p">(</span><span class="s">Torch</span><span class="w"> </span><span class="s">REQUIRED</span><span class="p">)</span>
+
+<span class="nb">add_executable</span><span class="p">(</span><span class="s">aoti_example</span><span class="w"> </span><span class="s">inference.cpp</span><span class="w"> </span><span class="s">model.pt2</span><span class="p">)</span>
+
+<span class="nb">add_custom_command</span><span class="p">(</span>
+<span class="w">    </span><span class="s">OUTPUT</span><span class="w"> </span><span class="s">model.pt2</span>
+<span class="w">    </span><span class="s">COMMAND</span><span class="w"> </span><span class="s">python</span><span class="w"> </span><span class="o">${</span><span class="nv">CMAKE_CURRENT_SOURCE_DIR</span><span class="o">}</span><span class="s">/model.py</span>
+<span class="w">    </span><span class="s">DEPENDS</span><span class="w"> </span><span class="s">model.py</span>
+<span class="p">)</span>
+
+<span class="nb">target_link_libraries</span><span class="p">(</span><span class="s">aoti_example</span><span class="w"> </span><span class="s2">"${TORCH_LIBRARIES}"</span><span class="p">)</span>
+</pre><pre><span></span><span class="n">package_path</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">_inductor</span><span class="o">.</span><span class="n">aoti_compile_and_package</span><span class="p">(</span>
+    <span class="n">torch</span><span class="o">.</span><span class="n">export</span><span class="o">.</span><span class="n">export</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">example_inputs</span><span class="p">),</span>
+    <span class="n">inductor_configs</span><span class="o">=</span><span class="p">{</span><span class="s2">"aot_inductor.cudagraphs"</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span>
+<span class="p">)</span>
+<span class="n">compiled</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">_inductor</span><span class="o">.</span><span class="n">aoti_load_package</span><span class="p">(</span><span class="n">package_path</span><span class="p">)</span>
+<span class="n">out</span> <span class="o">=</span> <span class="n">compiled</span><span class="o">.</span><span class="n">run_with_lazy_cuda_graphs</span><span class="p">(</span><span class="o">*</span><span class="n">example_inputs</span><span class="p">)</span>
+</pre></div></article>
               
 </div>
 

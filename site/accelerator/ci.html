@@ -2310,7 +2310,69 @@ document.write(`
 </section>
 
 
-                </article>
+                <div class="translation-repair-code"><pre><span></span><span class="nt">L1</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">org1/downstream-repo1</span>
+<span class="nt">L2</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">org2/downstream-repo2</span>
+<span class="nt">L3</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">&lt;LABEL_NAME&gt;</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">org3/downstream-repo3</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">oncall1</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">oncall2</span><span class="p p-Indicator">]</span>
+<span class="nt">L4</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">org4/downstream-repo4</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">oncall1</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">oncall2</span><span class="p p-Indicator">]</span>
+</pre><pre><span></span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">PyTorch CI</span>
+
+<span class="nt">run-name</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;-</span>
+<span class="w">  </span><span class="no">PyTorch CI -</span>
+<span class="w">  </span><span class="no">${{</span>
+<span class="w">    </span><span class="no">github.event.client_payload.event_type == 'pull_request' &amp;&amp;</span>
+<span class="w">    </span><span class="no">format('PR #{0} ({1})',</span>
+<span class="w">      </span><span class="no">github.event.client_payload.payload.pull_request.number,</span>
+<span class="w">      </span><span class="no">github.event.client_payload.payload.action) ||</span>
+<span class="w">    </span><span class="no">format('Push {0}', github.event.client_payload.payload.after)</span>
+<span class="w">  </span><span class="no">}}</span>
+
+<span class="nt">on</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">repository_dispatch</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">types</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">pull_request</span><span class="p p-Indicator">]</span><span class="w">  </span><span class="c1"># or [push]; pick one, see below</span>
+
+<span class="nt">concurrency</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">group</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;-</span>
+<span class="w">    </span><span class="no">pytorch-ci-${{ github.event.client_payload.payload.repository.full_name }}-${{</span>
+<span class="w">    </span><span class="no">github.event.client_payload.payload.pull_request.number || github.run_id }}</span>
+<span class="w">  </span><span class="nt">cancel-in-progress</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+
+<span class="nt">permissions</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">contents</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
+
+<span class="nt">jobs</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">cancel-workflow</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ github.event.client_payload.payload.action == 'closed' }}</span>
+<span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
+<span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">echo "PR closed, canceling in-progress runs"</span>
+
+<span class="w">  </span><span class="nt">ci</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">if</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ github.event.client_payload.payload.action != 'closed' }}</span>
+<span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
+<span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Checkout downstream repo</span>
+<span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
+
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Checkout PyTorch at triggered commit</span>
+<span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v4</span>
+<span class="w">        </span><span class="nt">with</span><span class="p">:</span>
+<span class="w">          </span><span class="nt">repository</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pytorch/pytorch</span>
+<span class="w">          </span><span class="nt">ref</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">&gt;-</span>
+<span class="w">            </span><span class="no">${{ github.event.client_payload.event_type == 'pull_request' &amp;&amp;</span>
+<span class="w">            </span><span class="no">github.event.client_payload.payload.pull_request.head.sha ||</span>
+<span class="w">            </span><span class="no">github.event.client_payload.payload.after }}</span>
+<span class="w">          </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">pytorch</span>
+
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Build and test</span>
+<span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">|</span>
+<span class="w">          </span><span class="no"># Your build and test commands</span>
+<span class="w">          </span><span class="no">echo "Running tests against PyTorch..."</span>
+</pre></div></article>
               
 </div>
 

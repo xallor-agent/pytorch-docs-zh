@@ -9642,7 +9642,311 @@ Parameter indices which did not receive grad for rank 0: 0
 </section>
 
 
-                </article>
+                <div class="translation-repair-code"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">nccl.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">NCCLCollConfig</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist</span>
+
+<span class="n">dist</span><span class="o">.</span><span class="n">init_process_group</span><span class="p">(</span><span class="s2">"nccl"</span><span class="p">)</span>
+<span class="n">config</span> <span class="o">=</span> <span class="n">NCCLCollConfig</span><span class="p">(</span><span class="n">max_ctas</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">alg_selection</span><span class="o">=</span><span class="s2">"ring"</span><span class="p">)</span>
+<span class="n">dist</span><span class="o">.</span><span class="n">all_reduce</span><span class="p">(</span><span class="n">tensor</span><span class="p">,</span> <span class="n">config</span><span class="o">=</span><span class="n">config</span><span class="p">)</span>
+</pre><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">tensor</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">1024</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="s2">"cuda"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dist</span><span class="o">.</span><span class="n">all_reduce</span><span class="p">(</span><span class="n">tensor</span><span class="p">)</span>  <span class="c1"># Initialize the communicator.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">dist</span><span class="o">.</span><span class="n">_time_estimator</span><span class="p">()</span> <span class="k">as</span> <span class="n">estimate</span><span class="p">:</span>
+<span class="gp">... </span>    <span class="n">dist</span><span class="o">.</span><span class="n">all_reduce</span><span class="p">(</span><span class="n">tensor</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">estimate</span><span class="o">.</span><span class="n">estimated_time</span>  <span class="c1"># Total simulated duration in microseconds.</span>
+</pre><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Create intra-machine subgroups.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cur_subgroup</span><span class="p">,</span> <span class="n">subgroups</span> <span class="o">=</span> <span class="n">dist</span><span class="o">.</span><span class="n">new_subgroups</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Allreduce within the machine.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rank</span> <span class="o">=</span> <span class="n">dist</span><span class="o">.</span><span class="n">get_rank</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">rank</span><span class="p">)</span> <span class="o">*</span> <span class="n">rank</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dist</span><span class="o">.</span><span class="n">all_reduce</span><span class="p">(</span><span class="n">tensor</span><span class="p">,</span> <span class="n">group</span><span class="o">=</span><span class="n">cur_subgroup</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor</span>
+<span class="go">tensor([28])  # Assume 8 CUDA devices per machine.  28 is sum(range(8)).</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Cleanup.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">for</span> <span class="n">subgroup</span> <span class="ow">in</span> <span class="n">subgroups</span><span class="p">:</span>
+<span class="gp">&gt;&gt;&gt; </span>    <span class="n">dist</span><span class="o">.</span><span class="n">destroy_process_group</span><span class="p">(</span><span class="n">subgroup</span><span class="p">)</span>
+</pre><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># Create two subgroups, where each has 2 processes.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">cur_subgroup</span><span class="p">,</span> <span class="n">subgroups</span> <span class="o">=</span> <span class="n">dist</span><span class="o">.</span><span class="n">new_subgroups</span><span class="p">(</span><span class="n">ranks</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">2</span><span class="p">],</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">]])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">rank</span> <span class="o">=</span> <span class="n">dist</span><span class="o">.</span><span class="n">get_rank</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">rank</span><span class="p">)</span> <span class="o">*</span> <span class="n">rank</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dist</span><span class="o">.</span><span class="n">all_reduce</span><span class="p">(</span><span class="n">tensor</span><span class="p">,</span> <span class="n">group</span><span class="o">=</span><span class="n">cur_subgroup</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor</span>
+<span class="go">tensor([2])     # Subgroup 0: ranks 0 and 2</span>
+<span class="go">tensor([4])     # Subgroup 1: ranks 1 and 3</span>
+</pre><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist</span>
+
+<span class="n">local_rank</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="p">[</span><span class="s2">"LOCAL_RANK"</span><span class="p">])</span>
+<span class="n">device</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s2">"cuda"</span><span class="p">,</span> <span class="n">local_rank</span><span class="p">)</span>
+<span class="c1"># MemPool and use_mem_pool use the current device.</span>
+<span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">set_device</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+<span class="n">dist</span><span class="o">.</span><span class="n">init_process_group</span><span class="p">(</span><span class="s2">"nccl"</span><span class="p">,</span> <span class="n">device_id</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+<span class="n">rank</span><span class="p">,</span> <span class="n">world_size</span> <span class="o">=</span> <span class="n">dist</span><span class="o">.</span><span class="n">get_rank</span><span class="p">(),</span> <span class="n">dist</span><span class="o">.</span><span class="n">get_world_size</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">dist</span><span class="o">.</span><span class="n">_supports_window</span><span class="p">()</span>
+
+<span class="n">backend</span> <span class="o">=</span> <span class="n">dist</span><span class="o">.</span><span class="n">get_backend_impl</span><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+<span class="n">pool</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">MemPool</span><span class="p">(</span><span class="n">backend</span><span class="o">.</span><span class="n">mem_allocator</span><span class="p">)</span>
+<span class="c1"># Each segment later allocated from the pool becomes a symmetric window.</span>
+<span class="n">backend</span><span class="o">.</span><span class="n">register_mem_pool</span><span class="p">(</span><span class="n">pool</span><span class="p">,</span> <span class="n">symm</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">count</span> <span class="o">=</span> <span class="mi">1024</span>
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">use_mem_pool</span><span class="p">(</span><span class="n">pool</span><span class="p">):</span>
+    <span class="c1"># Collective: a new segment is registered on every rank, so all ranks must</span>
+    <span class="c1"># allocate the same sizes in the same order.</span>
+    <span class="c1"># One slot per rank plus a trailing slot used as the put source.</span>
+    <span class="n">buf</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">count</span> <span class="o">*</span> <span class="p">(</span><span class="n">world_size</span> <span class="o">+</span> <span class="mi">1</span><span class="p">),</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+
+<span class="c1"># Collective: every rank registers its buffer.</span>
+<span class="n">win</span> <span class="o">=</span> <span class="n">dist</span><span class="o">.</span><span class="n">_new_window</span><span class="p">(</span><span class="n">buf</span><span class="p">)</span>
+<span class="n">src</span> <span class="o">=</span> <span class="n">buf</span><span class="p">[</span><span class="n">world_size</span> <span class="o">*</span> <span class="n">count</span> <span class="p">:]</span>
+<span class="n">src</span><span class="o">.</span><span class="n">fill_</span><span class="p">(</span><span class="n">rank</span><span class="p">)</span>
+
+<span class="n">next_rank</span> <span class="o">=</span> <span class="p">(</span><span class="n">rank</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="n">world_size</span>
+<span class="n">prev_rank</span> <span class="o">=</span> <span class="p">(</span><span class="n">rank</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="n">world_size</span>
+<span class="c1"># Write src into slot `rank` of the next rank's buffer and signal it.</span>
+<span class="n">win</span><span class="o">.</span><span class="n">put</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">next_rank</span><span class="p">,</span> <span class="n">rank</span> <span class="o">*</span> <span class="n">count</span><span class="p">,</span> <span class="n">async_op</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="c1"># Wait until the previous rank's put has landed in this rank's buffer.</span>
+<span class="n">win</span><span class="o">.</span><span class="n">wait_signal</span><span class="p">(</span><span class="n">prev_rank</span><span class="p">,</span> <span class="n">async_op</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">synchronize</span><span class="p">()</span>
+<span class="k">assert</span> <span class="n">buf</span><span class="p">[</span><span class="n">prev_rank</span> <span class="o">*</span> <span class="n">count</span> <span class="p">:</span> <span class="p">(</span><span class="n">prev_rank</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="n">count</span><span class="p">]</span><span class="o">.</span><span class="n">eq</span><span class="p">(</span><span class="n">prev_rank</span><span class="p">)</span><span class="o">.</span><span class="n">all</span><span class="p">()</span>
+
+<span class="c1"># Collective, stream-ordered (does not block the host).</span>
+<span class="n">win</span><span class="o">.</span><span class="n">tensor_deregister</span><span class="p">()</span>
+<span class="c1"># Collective: tear down the segments' NCCL windows before freeing them.</span>
+<span class="n">backend</span><span class="o">.</span><span class="n">deregister_mem_pool</span><span class="p">(</span><span class="n">pool</span><span class="p">)</span>
+<span class="k">del</span> <span class="n">win</span><span class="p">,</span> <span class="n">src</span><span class="p">,</span> <span class="n">buf</span><span class="p">,</span> <span class="n">pool</span>
+<span class="n">dist</span><span class="o">.</span><span class="n">destroy_process_group</span><span class="p">()</span>
+</pre><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># All tensors below are of torch.int64 type.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># We have 2 ranks.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">device</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cuda:</span><span class="si">{</span><span class="n">rank</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">int64</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">rank</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor</span>
+<span class="go">tensor([1, 2], device='cuda:0') # Rank 0</span>
+<span class="go">tensor([3, 4], device='cuda:1') # Rank 1</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dist</span><span class="o">.</span><span class="n">all_reduce</span><span class="p">(</span><span class="n">tensor</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="n">ReduceOp</span><span class="o">.</span><span class="n">SUM</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor</span>
+<span class="go">tensor([4, 6], device='cuda:0') # Rank 0</span>
+<span class="go">tensor([4, 6], device='cuda:1') # Rank 1</span>
+</pre><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># All tensors below are of torch.cfloat type.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># We have 2 ranks.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">[</span><span class="mi">1</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span><span class="p">,</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">2</span><span class="n">j</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">cfloat</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span>
+<span class="gp">... </span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">rank</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor</span>
+<span class="go">tensor([1.+1.j, 2.+2.j], device='cuda:0') # Rank 0</span>
+<span class="go">tensor([3.+3.j, 4.+4.j], device='cuda:1') # Rank 1</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dist</span><span class="o">.</span><span class="n">all_reduce</span><span class="p">(</span><span class="n">tensor</span><span class="p">,</span> <span class="n">op</span><span class="o">=</span><span class="n">ReduceOp</span><span class="o">.</span><span class="n">SUM</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor</span>
+<span class="go">tensor([4.+4.j, 6.+6.j], device='cuda:0') # Rank 0</span>
+<span class="go">tensor([4.+4.j, 6.+6.j], device='cuda:1') # Rank 1</span>
+</pre><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># All tensors below are of torch.int64 dtype.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># We have 2 ranks.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">device</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cuda:</span><span class="si">{</span><span class="n">rank</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor_list</span> <span class="o">=</span> <span class="p">[</span>
+<span class="gp">... </span>    <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">int64</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">... </span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor_list</span>
+<span class="go">[tensor([0, 0], device='cuda:0'), tensor([0, 0], device='cuda:0')] # Rank 0</span>
+<span class="go">[tensor([0, 0], device='cuda:1'), tensor([0, 0], device='cuda:1')] # Rank 1</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">int64</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">rank</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor</span>
+<span class="go">tensor([1, 2], device='cuda:0') # Rank 0</span>
+<span class="go">tensor([3, 4], device='cuda:1') # Rank 1</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dist</span><span class="o">.</span><span class="n">all_gather</span><span class="p">(</span><span class="n">tensor_list</span><span class="p">,</span> <span class="n">tensor</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor_list</span>
+<span class="go">[tensor([1, 2], device='cuda:0'), tensor([3, 4], device='cuda:0')] # Rank 0</span>
+<span class="go">[tensor([1, 2], device='cuda:1'), tensor([3, 4], device='cuda:1')] # Rank 1</span>
+</pre><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># All tensors below are of torch.cfloat dtype.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># We have 2 ranks.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor_list</span> <span class="o">=</span> <span class="p">[</span>
+<span class="gp">... </span>    <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">cfloat</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span> <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">... </span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor_list</span>
+<span class="go">[tensor([0.+0.j, 0.+0.j], device='cuda:0'), tensor([0.+0.j, 0.+0.j], device='cuda:0')] # Rank 0</span>
+<span class="go">[tensor([0.+0.j, 0.+0.j], device='cuda:1'), tensor([0.+0.j, 0.+0.j], device='cuda:1')] # Rank 1</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="p">[</span><span class="mi">1</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span><span class="p">,</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">2</span><span class="n">j</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">cfloat</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span>
+<span class="gp">... </span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">rank</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor</span>
+<span class="go">tensor([1.+1.j, 2.+2.j], device='cuda:0') # Rank 0</span>
+<span class="go">tensor([3.+3.j, 4.+4.j], device='cuda:1') # Rank 1</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dist</span><span class="o">.</span><span class="n">all_gather</span><span class="p">(</span><span class="n">tensor_list</span><span class="p">,</span> <span class="n">tensor</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor_list</span>
+<span class="go">[tensor([1.+1.j, 2.+2.j], device='cuda:0'), tensor([3.+3.j, 4.+4.j], device='cuda:0')] # Rank 0</span>
+<span class="go">[tensor([1.+1.j, 2.+2.j], device='cuda:1'), tensor([3.+3.j, 4.+4.j], device='cuda:1')] # Rank 1</span>
+</pre><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># We have 2 ranks.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor_size</span> <span class="o">=</span> <span class="mi">2</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">device</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="sa">f</span><span class="s1">'cuda:</span><span class="si">{</span><span class="n">rank</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="n">tensor_size</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span> <span class="o">+</span> <span class="n">rank</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">if</span> <span class="n">dist</span><span class="o">.</span><span class="n">get_rank</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+<span class="gp">&gt;&gt;&gt; </span>    <span class="n">gather_list</span> <span class="o">=</span> <span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">zeros_like</span><span class="p">(</span><span class="n">tensor</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">)]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">else</span><span class="p">:</span>
+<span class="gp">&gt;&gt;&gt; </span>    <span class="n">gather_list</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dist</span><span class="o">.</span><span class="n">gather</span><span class="p">(</span><span class="n">tensor</span><span class="p">,</span> <span class="n">gather_list</span><span class="p">,</span> <span class="n">dst</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Rank 0 gets gathered data.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">gather_list</span>
+<span class="go">[tensor([1., 1.], device='cuda:0'), tensor([2., 2.], device='cuda:0')] # Rank 0</span>
+<span class="go">None                                                                   # Rank 1</span>
+</pre><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># All tensors below are of torch.int64 dtype.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># We have 2 ranks.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">device</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cuda:</span><span class="si">{</span><span class="n">rank</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor_list</span> <span class="o">=</span> <span class="p">[</span>
+<span class="gp">... </span>    <span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">int64</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">+</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">rank</span> <span class="o">+</span> <span class="n">i</span> <span class="o">*</span> <span class="mi">2</span>
+<span class="gp">... </span>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">... </span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor_list</span>
+<span class="go">[tensor([1, 2], device='cuda:0'), tensor([3, 4], device='cuda:0')] # Rank 0</span>
+<span class="go">[tensor([3, 4], device='cuda:1'), tensor([5, 6], device='cuda:1')] # Rank 1</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">output</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">int64</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dist</span><span class="o">.</span><span class="n">reduce_scatter</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">tensor_list</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">output</span>
+<span class="go">tensor([4, 6], device='cuda:0') # Rank 0 (1+3, 2+4)</span>
+<span class="go">tensor([8, 10], device='cuda:1') # Rank 1 (3+5, 4+6)</span>
+</pre><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># All tensors below are of torch.cfloat dtype.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># We have 2 ranks.</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor_list</span> <span class="o">=</span> <span class="p">[</span>
+<span class="gp">... </span>    <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([</span><span class="mi">1</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span><span class="p">,</span> <span class="mi">2</span> <span class="o">+</span> <span class="mi">2</span><span class="n">j</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">cfloat</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="o">+</span> <span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">rank</span> <span class="o">+</span> <span class="n">i</span> <span class="o">*</span> <span class="mi">2</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="mi">1</span><span class="n">j</span><span class="p">)</span>
+<span class="gp">... </span>    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
+<span class="gp">... </span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tensor_list</span>
+<span class="go">[tensor([1.+1.j, 2.+2.j], device='cuda:0'), tensor([3.+3.j, 4.+4.j], device='cuda:0')] # Rank 0</span>
+<span class="go">[tensor([3.+3.j, 4.+4.j], device='cuda:1'), tensor([5.+5.j, 6.+6.j], device='cuda:1')] # Rank 1</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">output</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">cfloat</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">dist</span><span class="o">.</span><span class="n">reduce_scatter</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">tensor_list</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">output</span>
+<span class="go">tensor([4.+4.j, 6.+6.j], device='cuda:0') # Rank 0</span>
+<span class="go">tensor([8.+8.j, 10.+10.j], device='cuda:1') # Rank 1</span>
+</pre><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch.distributed.distributed_c10d</span><span class="w"> </span><span class="kn">import</span> <span class="n">HookOpName</span>
+
+<span class="n">pg</span> <span class="o">=</span> <span class="n">dist</span><span class="o">.</span><span class="n">group</span><span class="o">.</span><span class="n">WORLD</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">pre_hook</span><span class="p">(</span><span class="n">args</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">args</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="n">HookOpName</span><span class="o">.</span><span class="n">ALLREDUCE</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"all_reduce </span><span class="si">{</span><span class="n">args</span><span class="o">.</span><span class="n">op_id</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="p">[</span><span class="n">t</span><span class="o">.</span><span class="n">shape</span><span class="w"> </span><span class="k">for</span><span class="w"> </span><span class="n">t</span><span class="w"> </span><span class="ow">in</span><span class="w"> </span><span class="n">args</span><span class="o">.</span><span class="n">input_tensors</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="n">pg</span><span class="o">.</span><span class="n">register_pre_hook</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">pre_hook</span><span class="p">)</span>
+<span class="n">dist</span><span class="o">.</span><span class="n">all_reduce</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">4</span><span class="p">))</span>
+<span class="n">pg</span><span class="o">.</span><span class="n">unregister_pre_hook</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+</pre><pre><span></span>┌───────────────────────────────────┐
+│     Frontend Server (rank 0)      │
+│  HTTP server on a fixed port      │
+│  Renders HTML dashboards          │
+│  Fans out requests to all ranks   │
+└──────────┬────────────────────────┘
+           │  HTTP POST /handler/&lt;endpoint&gt;?&lt;args&gt;
+           ▼
+┌──────────────────┐  ┌──────────────────┐  ┌──────────────────┐
+│ WorkerServer (0) │  │ WorkerServer (1) │  │ WorkerServer (N) │
+│ Per-rank C++     │  │ Per-rank C++     │  │ Per-rank C++     │
+│ HTTP server      │  │ HTTP server      │  │ HTTP server      │
+│ Exposes handlers │  │ Exposes handlers │  │ Exposes handlers │
+└──────────────────┘  └──────────────────┘  └──────────────────┘
+</pre><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>jinja2<span class="w"> </span>aiohttp<span class="w"> </span>tabulate
+</pre><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch.distributed.debug</span><span class="w"> </span><span class="kn">import</span> <span class="n">start_debug_server</span><span class="p">,</span> <span class="n">stop_debug_server</span>
+
+<span class="n">dist</span><span class="o">.</span><span class="n">init_process_group</span><span class="p">(</span><span class="s2">"nccl"</span><span class="p">)</span>
+
+<span class="c1"># Start the debug server on all ranks.</span>
+<span class="c1"># The frontend (browser UI) is served on rank 0 at port 25999.</span>
+<span class="n">start_debug_server</span><span class="p">(</span><span class="n">port</span><span class="o">=</span><span class="mi">25999</span><span class="p">)</span>
+
+<span class="c1"># ... your training loop ...</span>
+
+<span class="n">stop_debug_server</span><span class="p">()</span>
+<span class="n">dist</span><span class="o">.</span><span class="n">destroy_process_group</span><span class="p">()</span>
+</pre><pre><span></span><span class="c1"># train.py</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch.distributed.debug</span><span class="w"> </span><span class="kn">import</span> <span class="n">start_debug_server</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
+    <span class="n">dist</span><span class="o">.</span><span class="n">init_process_group</span><span class="p">(</span><span class="s2">"nccl"</span><span class="p">)</span>
+    <span class="n">start_debug_server</span><span class="p">()</span>
+
+    <span class="n">rank</span> <span class="o">=</span> <span class="n">dist</span><span class="o">.</span><span class="n">get_rank</span><span class="p">()</span>
+    <span class="n">device</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cuda:</span><span class="si">{</span><span class="n">rank</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+    <span class="n">model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">parallel</span><span class="o">.</span><span class="n">DistributedDataParallel</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">device_ids</span><span class="o">=</span><span class="p">[</span><span class="n">rank</span><span class="p">])</span>
+
+    <span class="k">for</span> <span class="n">_</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1000</span><span class="p">):</span>
+        <span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">32</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+        <span class="n">loss</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="n">x</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+        <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+
+    <span class="n">dist</span><span class="o">.</span><span class="n">destroy_process_group</span><span class="p">()</span>
+
+<span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"__main__"</span><span class="p">:</span>
+    <span class="n">main</span><span class="p">()</span>
+</pre><pre><span></span>torchrun<span class="w"> </span>--nproc-per-node<span class="o">=</span><span class="m">2</span><span class="w"> </span>train.py
+<span class="c1"># Open http://localhost:25999</span>
+</pre><pre><span></span>torchrun<span class="w"> </span>--standalone<span class="w"> </span>--nproc-per-node<span class="o">=</span><span class="m">2</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>torch/distributed/examples/verify_nccl2_flight_recorder.py
+</pre><pre><span></span>POST http://&lt;worker-host&gt;:&lt;worker-port&gt;/handler/&lt;handler_name&gt;?&lt;params&gt;
+</pre><pre><span></span>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>http://worker-host:port/handler/ping<span class="w">  </span><span class="c1"># @lint-ignore</span>
+</pre><pre><span></span>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>http://worker-host:port/handler/dump_traceback<span class="w">  </span><span class="c1"># @lint-ignore</span>
+</pre><pre><span></span>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"http://worker-host:port/handler/pyspy_dump?nonblocking=1&amp;native=1"</span><span class="w">  </span><span class="c1"># @lint-ignore</span>
+</pre><pre><span></span>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>http://worker-host:port/handler/fr_trace_json<span class="w">  </span><span class="c1"># @lint-ignore</span>
+</pre><pre><span></span>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"http://worker-host:port/handler/fr_dump_file?backend=nccl2"</span><span class="w">  </span><span class="c1"># @lint-ignore</span>
+</pre><pre><span></span>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>http://worker-host:port/handler/c10d_health_check<span class="w">  </span><span class="c1"># @lint-ignore</span>
+</pre><pre><span></span>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"http://worker-host:port/handler/dump_nccl_trace_json?onlyactive=true"</span><span class="w">  </span><span class="c1"># @lint-ignore</span>
+</pre><pre><span></span>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span>trace.pkl<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"http://worker-host:port/handler/dump_nccl_trace_pickle?onlyactive=true"</span><span class="w">  </span><span class="c1"># @lint-ignore</span>
+</pre><pre><span></span>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--output<span class="w"> </span>trace.json<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="s2">"http://worker-host:port/handler/torch_profile?duration=5"</span><span class="w">  </span><span class="c1"># @lint-ignore</span>
+<span class="c1"># Open trace.json in chrome://tracing or https://ui.perfetto.dev</span>
+</pre><pre><span></span>curl<span class="w"> </span>-X<span class="w"> </span>POST<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>http://worker-host:port/handler/wait_counter_values<span class="w">  </span><span class="c1"># @lint-ignore</span>
+</pre><pre><span></span><span class="n">start_debug_server</span><span class="p">(</span>
+    <span class="n">dump_dir</span><span class="o">=</span><span class="s2">"/shared/nfs/debug_dumps"</span><span class="p">,</span>
+    <span class="n">dump_interval</span><span class="o">=</span><span class="mf">120.0</span><span class="p">,</span>  <span class="c1"># dump every 2 minutes</span>
+    <span class="n">enabled_dumps</span><span class="o">=</span><span class="p">{</span><span class="s2">"stacks"</span><span class="p">,</span> <span class="s2">"fr_trace"</span><span class="p">,</span> <span class="s2">"pyspy_dump"</span><span class="p">,</span> <span class="s2">"wait_counters"</span><span class="p">,</span> <span class="s2">"tcpstore"</span><span class="p">},</span>
+<span class="p">)</span>
+</pre><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">DebugHandler</span><span class="p">(</span><span class="n">ABC</span><span class="p">):</span>
+    <span class="n">fetch_timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="n">_DEFAULT_FETCH_TIMEOUT</span>
+
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">routes</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">Route</span><span class="p">]:</span> <span class="o">...</span>
+
+    <span class="nd">@abstractmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">nav_links</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">NavLink</span><span class="p">]:</span> <span class="o">...</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">templates</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+        <span class="k">return</span> <span class="p">{}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">dump</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">dump_filename</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+</pre><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch.distributed.debug._debug_handlers</span><span class="w"> </span><span class="kn">import</span> <span class="n">default_handlers</span>
+
+<span class="n">handlers</span> <span class="o">=</span> <span class="n">default_handlers</span><span class="p">()</span> <span class="o">+</span> <span class="p">[</span><span class="n">MyCustomHandler</span><span class="p">()]</span>
+<span class="n">start_debug_server</span><span class="p">(</span><span class="n">handlers</span><span class="o">=</span><span class="n">handlers</span><span class="p">)</span>
+</pre><pre><span></span><span class="n">some_kernel_launch</span><span class="p">()</span>
+<span class="n">handle</span> <span class="o">=</span> <span class="n">stream_timeout</span><span class="p">(</span><span class="mf">60.0</span><span class="p">)</span>
+<span class="c1"># ... when the operation completes:</span>
+<span class="n">handle</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
+</pre><pre><span></span><span class="n">handle</span> <span class="o">=</span> <span class="n">cpu_timeout</span><span class="p">(</span><span class="mf">30.0</span><span class="p">)</span>
+<span class="n">blocking_rendezvous_call</span><span class="p">()</span>
+<span class="n">handle</span><span class="o">.</span><span class="n">cancel</span><span class="p">()</span>
+</pre><pre><span></span><span class="k">with</span> <span class="n">op_timeout</span><span class="p">(</span><span class="mf">60.0</span><span class="p">):</span>
+    <span class="n">foo</span><span class="p">()</span>  <span class="c1"># cpu timeout fires if this hangs</span>
+<span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">synchronize</span><span class="p">()</span>  <span class="c1"># stream timeout fires if this hangs</span>
+</pre></div></article>
               
 </div>
 

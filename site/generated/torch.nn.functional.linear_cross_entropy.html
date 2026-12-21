@@ -2185,7 +2185,18 @@ document.write(`
 </section>
 
 
-                </article>
+                <div class="translation-repair-code"><pre><span></span><span class="n">loss</span> <span class="o">=</span> <span class="n">linear_cross_entropy</span><span class="p">(</span>
+    <span class="nb">input</span><span class="p">,</span> <span class="n">linear_weight</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="n">linear_bias</span><span class="o">=</span><span class="n">linear_bias</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
+<span class="p">)</span>
+</pre><pre><span></span><span class="n">C</span><span class="p">,</span> <span class="o">*</span><span class="n">out_features</span><span class="p">,</span> <span class="n">in_features</span> <span class="o">=</span> <span class="n">linear_weight</span><span class="o">.</span><span class="n">shape</span>
+<span class="n">logits</span> <span class="o">=</span> <span class="n">linear</span><span class="p">(</span>
+    <span class="nb">input</span><span class="p">,</span>
+    <span class="n">linear_weight</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="n">in_features</span><span class="p">),</span>
+    <span class="kc">None</span> <span class="k">if</span> <span class="n">linear_bias</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">linear_bias</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">),</span>
+<span class="p">)</span>
+<span class="n">logits</span> <span class="o">=</span> <span class="n">logits</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">*</span><span class="nb">input</span><span class="o">.</span><span class="n">shape</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">C</span><span class="p">,</span> <span class="o">*</span><span class="n">out_features</span><span class="p">)</span>
+<span class="n">loss</span> <span class="o">=</span> <span class="n">cross_entropy</span><span class="p">(</span><span class="n">logits</span><span class="p">,</span> <span class="n">target</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+</pre></div></article>
               
 </div>
 

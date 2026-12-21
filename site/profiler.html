@@ -5885,7 +5885,25 @@ for tracking purposes -->
 </section>
 
 
-                </article>
+                <div class="translation-repair-code"><pre><span></span><span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">profiler</span><span class="o">.</span><span class="n">profile</span><span class="p">(</span>
+    <span class="n">activities</span><span class="o">=</span><span class="p">[</span>
+        <span class="n">torch</span><span class="o">.</span><span class="n">profiler</span><span class="o">.</span><span class="n">ProfilerActivity</span><span class="o">.</span><span class="n">CPU</span><span class="p">,</span>
+        <span class="n">torch</span><span class="o">.</span><span class="n">profiler</span><span class="o">.</span><span class="n">ProfilerActivity</span><span class="o">.</span><span class="n">CUDA</span><span class="p">,</span>
+    <span class="p">]</span>
+<span class="p">)</span> <span class="k">as</span> <span class="n">p</span><span class="p">:</span>
+    <span class="n">code_to_profile_0</span><span class="p">()</span>
+    <span class="c1"># turn off collection of all CUDA activity</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">toggle_collection_dynamic</span><span class="p">(</span>
+        <span class="kc">False</span><span class="p">,</span> <span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">profiler</span><span class="o">.</span><span class="n">ProfilerActivity</span><span class="o">.</span><span class="n">CUDA</span><span class="p">]</span>
+    <span class="p">)</span>
+    <span class="n">code_to_profile_1</span><span class="p">()</span>
+    <span class="c1"># turn on collection of all CUDA activity</span>
+    <span class="n">p</span><span class="o">.</span><span class="n">toggle_collection_dynamic</span><span class="p">(</span>
+        <span class="kc">True</span><span class="p">,</span> <span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">profiler</span><span class="o">.</span><span class="n">ProfilerActivity</span><span class="o">.</span><span class="n">CUDA</span><span class="p">]</span>
+    <span class="p">)</span>
+    <span class="n">code_to_profile_2</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">key_averages</span><span class="p">()</span><span class="o">.</span><span class="n">table</span><span class="p">(</span><span class="n">sort_by</span><span class="o">=</span><span class="s2">"self_cuda_time_total"</span><span class="p">,</span> <span class="n">row_limit</span><span class="o">=-</span><span class="mi">1</span><span class="p">))</span>
+</pre></div></article>
               
 </div>
 

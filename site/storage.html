@@ -6501,7 +6501,19 @@ document.write(`
 </section>
 
 
-                </article>
+                <div class="translation-repair-code"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">t</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">s0</span> <span class="o">=</span> <span class="n">t</span><span class="o">.</span><span class="n">untyped_storage</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">s0</span>
+<span class="go">[torch.storage.UntypedStorage(device=cpu) of size 12]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">s0</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0, 0, 128, 63, 0, 0, 128, 63, 0, 0, 128, 63]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">s1</span> <span class="o">=</span> <span class="n">s0</span><span class="o">.</span><span class="n">clone</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">s1</span><span class="o">.</span><span class="n">fill_</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="go">[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="c1"># Fill the tensor with a zeroed storage</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">t</span><span class="o">.</span><span class="n">set_</span><span class="p">(</span><span class="n">s1</span><span class="p">,</span> <span class="n">storage_offset</span><span class="o">=</span><span class="n">t</span><span class="o">.</span><span class="n">storage_offset</span><span class="p">(),</span> <span class="n">stride</span><span class="o">=</span><span class="n">t</span><span class="o">.</span><span class="n">stride</span><span class="p">(),</span> <span class="n">size</span><span class="o">=</span><span class="n">t</span><span class="o">.</span><span class="n">size</span><span class="p">())</span>
+<span class="go">tensor([0., 0., 0.])</span>
+</pre></div></article>
               
 </div>
 

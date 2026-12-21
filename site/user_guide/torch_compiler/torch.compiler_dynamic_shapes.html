@@ -2330,7 +2330,17 @@ f(torch.rand(40))
 </section>
 
 
-                </article>
+                <div class="translation-repair-code"><pre><span></span>import torch
+
+@torch.compile()
+def g(x):
+     return x * x.size()[0]
+
+with torch.compiler.config.patch(static_sources="L['x']"):
+    g(torch.rand(10))
+    g(torch.rand(20))
+    g(torch.rand(30))
+</pre></div></article>
               
 </div>
 

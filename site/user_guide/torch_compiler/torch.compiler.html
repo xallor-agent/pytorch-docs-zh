@@ -2201,7 +2201,16 @@ document.write(`
 </section>
 
 
-                </article>
+                <div class="translation-repair-code"><pre><span></span><span class="c1"># step is a module-level function: def step(model, x): return model(x)</span>
+<span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">compiler</span><span class="o">.</span><span class="n">precompile</span><span class="o">.</span><span class="n">capture</span><span class="p">(</span>
+    <span class="n">step</span><span class="p">,</span> <span class="n">artifact_path</span><span class="o">=</span><span class="s2">"m.py"</span><span class="p">,</span> <span class="n">cache_path</span><span class="o">=</span><span class="s2">"m.cache"</span>
+<span class="p">)</span> <span class="k">as</span> <span class="n">cap</span><span class="p">:</span>
+    <span class="n">y1</span> <span class="o">=</span> <span class="n">cap</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">x1</span><span class="p">)</span>
+    <span class="n">y2</span> <span class="o">=</span> <span class="n">cap</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">x2</span><span class="p">)</span>
+
+<span class="n">f</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">compiler</span><span class="o">.</span><span class="n">precompile</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="s2">"m.py"</span><span class="p">,</span> <span class="s2">"m.cache"</span><span class="p">)</span>  <span class="c1"># in a fresh process</span>
+<span class="n">y</span> <span class="o">=</span> <span class="n">f</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">x1</span><span class="p">)</span>
+</pre></div></article>
               
 </div>
 

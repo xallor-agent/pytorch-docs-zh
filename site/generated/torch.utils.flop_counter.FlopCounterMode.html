@@ -2040,7 +2040,33 @@ document.write(`
 </section>
 
 
-                </article>
+                <div class="translation-repair-code"><pre><span></span><span class="n">mod</span> <span class="o">=</span> <span class="o">...</span>
+<span class="n">inp</span> <span class="o">=</span> <span class="o">...</span>
+
+<span class="k">with</span> <span class="n">FlopCounterMode</span><span class="p">(</span><span class="n">display</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">as</span> <span class="n">flop_counter</span><span class="p">:</span>
+    <span class="n">mod</span><span class="p">(</span><span class="n">inp</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+
+<span class="n">total</span> <span class="o">=</span> <span class="n">flop_counter</span><span class="o">.</span><span class="n">get_total_flops</span><span class="p">()</span>
+
+<span class="c1"># For models with custom kernels or unsupported operations</span>
+<span class="k">with</span> <span class="n">FlopCounterMode</span><span class="p">(</span><span class="n">display</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">skip_unsupported</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">flop_counter</span><span class="p">:</span>
+    <span class="n">output</span> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><span class="nb">input</span><span class="p">)</span>
+    <span class="n">total_flops</span> <span class="o">=</span> <span class="n">flop_counter</span><span class="o">.</span><span class="n">get_total_flops</span><span class="p">()</span>
+    <span class="c1"># Check what operations were skipped</span>
+    <span class="n">unsupported</span> <span class="o">=</span> <span class="n">flop_counter</span><span class="o">.</span><span class="n">get_unsupported_ops</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">unsupported</span><span class="p">:</span>
+        <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Warning: Could not count FLOPs for: </span><span class="si">{</span><span class="n">unsupported</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="c1"># To register custom FLOP formulas for your operations</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch.utils.flop_counter</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_flop_formula</span>
+
+<span class="nd">@register_flop_formula</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">ops</span><span class="o">.</span><span class="n">mylib</span><span class="o">.</span><span class="n">my_op</span><span class="p">)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">my_op_flops</span><span class="p">(</span><span class="n">x_shape</span><span class="p">,</span> <span class="n">out_shape</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+    <span class="k">return</span> <span class="mi">0</span>  <span class="c1"># Return 0 for ops with negligible FLOPs, or calculate actual FLOPs</span>
+
+<span class="k">with</span> <span class="n">FlopCounterMode</span><span class="p">(</span><span class="n">display</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">flop_counter</span><span class="p">:</span>
+    <span class="n">result</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ops</span><span class="o">.</span><span class="n">mylib</span><span class="o">.</span><span class="n">my_op</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>  <span class="c1"># FLOPs will be counted using registered formula</span>
+</pre></div></article>
               
 </div>
 

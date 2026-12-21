@@ -2963,4 +2963,26 @@ max.Tensor(Tensor x, Tensor y) -&gt; Tensor
   © <script>document.write(new Date().getFullYear())</script> <em><script>document.write(location.host)</script></em>.
   This website operates independently and is not associated with, sponsored, or endorsed by The Linux Foundation.
   All brand names, logos, and trademarks are the property of their respective owners.
-</div></td></mtr></td></mtr></mtable></semantics></math></span></span></span></div></td></mtr></mtable></semantics></math></span></span></span></div></section></section></section></article></div></div></div></main></div></div></body></html>
+</div></td></mtr></td></mtr></mtable></semantics></math></span></span></span></div></td></mtr></mtable></semantics></math></span></span></span></div></section></section></section><div class="translation-repair-code"><pre><span></span><span class="n">a</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">sin</span><span class="p">()</span>
+<span class="n">loss</span> <span class="o">=</span> <span class="p">(</span><span class="n">x</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">x</span> <span class="o">*</span> <span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">(</span><span class="n">disallow_implicit_grad_accumulation</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="c1"># RuntimeError: Gradients would be summed implicitly into output 0 of SinBackward0</span>
+<span class="c1"># (shape [3], dtype float): it already received a gradient, and MulBackward0</span>
+<span class="c1"># produced another. ...</span>
+</pre><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">Split</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">autograd</span><span class="o">.</span><span class="n">Function</span><span class="p">):</span>
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">x</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">x</span><span class="p">,</span> <span class="n">x</span>
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">backward</span><span class="p">(</span><span class="n">ctx</span><span class="p">,</span> <span class="n">grad_a</span><span class="p">,</span> <span class="n">grad_b</span><span class="p">):</span>
+        <span class="c1"># Accumulate here however you need, e.g. in float32.</span>
+        <span class="k">return</span> <span class="n">grad_a</span> <span class="o">+</span> <span class="n">grad_b</span>
+
+<span class="n">a</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">x</span> <span class="o">=</span> <span class="n">a</span><span class="o">.</span><span class="n">sin</span><span class="p">()</span>
+<span class="n">x1</span><span class="p">,</span> <span class="n">x2</span> <span class="o">=</span> <span class="n">Split</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">loss</span> <span class="o">=</span> <span class="p">(</span><span class="n">x1</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">+</span> <span class="n">x2</span> <span class="o">*</span> <span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
+<span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">(</span><span class="n">disallow_implicit_grad_accumulation</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># no error</span>
+</pre></div></article></div></div></div></main></div></div></body></html>

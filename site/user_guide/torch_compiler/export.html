@@ -2625,7 +2625,17 @@ print(my_ep.graph_module.print_readable(print_output=False))
 </section>
 
 
-                </article>
+                <div class="translation-repair-code"><pre><span></span>import torch
+
+class M(torch.nn.Module):
+    def forward(self, x, y):
+        with torch.autocast("cpu", dtype=torch.bfloat16):
+            return x @ y
+
+x, y = torch.randn(4, 4), torch.randn(4, 4)
+ep = torch.export.export(M(), (x, y))
+print(ep.module()(x, y).dtype)  # torch.bfloat16
+</pre></div></article>
               
 </div>
 
