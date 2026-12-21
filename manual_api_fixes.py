@@ -89,6 +89,12 @@ FIXES={
   5:'当 pivot=False 时，返回的矩阵 P 为空。如果不带选主元的 LU 分解中任意顺序主子式是奇异的，则 A 为奇异矩阵；此时输出矩阵可能包含 inf 或 NaN。',
   6:'支持 float、double、cfloat 和 cdouble 数据类型。也支持矩阵批次；如果 A 是矩阵批次，输出具有相同的批次维度。',
  },
+ 'generated/torch.linalg.qr.html': {
+  6:'支持 float、double、cfloat 和 cdouble 数据类型。也支持矩阵批次；如果 A 是矩阵批次，输出具有相同的批次维度。',
+  7:'参数 mode 用于选择完整或简化 QR 分解。如果 A 的形状为 (*, m, n)，令 k = min(m, n)。',
+ 17:'仅当 A 中每个矩阵的前 k 列线性无关时才支持梯度计算。如果不满足此条件，不会抛出错误，但生成的 QR 分解可能不正确，自动微分也可能失败或产生错误结果。',
+ 20:'包含两个张量的输出元组。如果为 None 则忽略。默认值为 None。',
+ },
  'generated/torch.addmv.html': {
   1:'计算矩阵 mat 与向量 vec 的矩阵-向量乘积，并将向量 input 加到最终结果中。',
   2:'如果 mat 是形状为 (n × m) 的张量、vec 是大小为 m 的一维张量，则 input 必须可广播为大小为 n 的一维张量，out 也将是大小为 n 的一维张量。',

@@ -2248,11 +2248,7 @@ document.write(`
 <p>当 <cite>m &gt; n</cite>（高矩阵）时，由于 <cite>R</cite> 是上三角矩阵，其最后 <cite>m - n</cite> 行为零。在这种情况下，我们可以丢弃 <cite>Q</cite> 的最后 <cite>m - n</cite> 列以形成<strong>简化的 QR 分解</strong></p>
 <div class="math">
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>A</mi><mo>=</mo><mi>Q</mi><mi>R</mi><mpadded width="0px"><mrow><mspace width="2em"></mspace><mi>Q</mi><mo>∈</mo><msup><mi mathvariant="double-struck">K</mi><mrow><mi>m</mi><mo>×</mo><mi>n</mi></mrow></msup><mo separator="true">,</mo><mi>R</mi><mo>∈</mo><msup><mi mathvariant="double-struck">K</mi><mrow><mi>n</mi><mo>×</mo><mi>n</mi></mrow></msup></mrow></mpadded></mrow><annotation encoding="application/x-tex">A = QR\mathrlap{\qquad Q \in \mathbb{K}^{m \times n}, R \in \mathbb{K}^{n \times n}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0158em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">QR</span><span class="mord vbox"><span class="thinbox"><span class="rlap"><span class="strut" style="height:1.0158em;vertical-align:-0.1944em;"></span><span class="inner"><span class="mord"><span class="mspace" style="margin-right:2em;"></span><span class="mord mathnormal">Q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathbb">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8213em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">m</span><span class="mbin mtight">×</span><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.00773em;">R</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathbb">K</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8213em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">n</span><span class="mbin mtight">×</span><span class="mord mathnormal mtight">n</span></span></span></span></span></span></span></span></span></span></span><span class="fix"></span></span></span></span></span></span></span></span></div><p>当 <cite>n &gt;= m</cite>（宽矩阵）时，简化 QR 分解与完全 QR 分解一致。</p>
-<p>支持浮点 (float)、双精度浮点 (double)、复数浮点 (cfloat) 和复数双精度浮点 (cdouble) 数据类型。还支持矩阵批处理，如果 `A` 是一个矩阵批处理，则输出具有相同的批处理维度。<code class="xref py py-attr docutils literal notranslate"><span class="pre">A</span></code> is a batch of matrices then
-the output has the same batch dimensions.</p>
-<p>参数 <code class="xref py py-attr docutils literal notranslate"><span class="pre">mode</span></code> chooses between the full and reduced QR decomposition.
-If <code class="xref py py-attr docutils literal notranslate"><span class="pre">A</span></code> has shape <cite>(*, m, n)</cite>，记 <cite>k = min(m, n)</cite></p>
-<ul class="simple">
+<p>支持 float、double、cfloat 和 cdouble 数据类型。也支持矩阵批次；如果 A 是矩阵批次，输出具有相同的批次维度。</p><p>参数 mode 用于选择完整或简化 QR 分解。如果 A 的形状为 (*, m, n)，令 k = min(m, n)。</p><ul class="simple">
 <li><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">mode</span></code><cite>= ‘reduced’</cite>（默认值）：分别返回形状为 <cite>(*, m, k)</cite> 和 <cite>(*, k, n)</cite> 的 <cite>(Q, R)</cite>。它始终是可微的。</p></li>
 <li><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">mode</span></code><cite>= ‘complete’</cite>：分别返回形状为 <cite>(*, m, m)</cite> 和 <cite>(*, m, n)</cite> 的 <cite>(Q, R)</cite>。在 <cite>m &lt;= n</cite> 时是可微的。</p></li>
 <li><p><code class="xref py py-attr docutils literal notranslate"><span class="pre">mode</span></code><cite>= ‘r’</cite>：仅计算简化的 <cite>R</cite>。返回 <cite>(Q, R)</cite>，其中 <cite>Q</cite> 为空，而 <cite>R</cite> 的形状为 <cite>(*, k, n)</cite>。它始终不可微。</p></li>
@@ -2268,10 +2264,7 @@ If <code class="xref py py-attr docutils literal notranslate"><span class="pre">
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>仅当 <cite></cite> 中每个矩阵的前 <code class="xref py py-attr docutils literal notranslate"><span class="pre">A</span></code> are linearly independent.
-If this condition is not met, no error will be thrown, but the QR produced
-may be incorrect and its autodiff may fail or produce incorrect results.</p>
-</div>
+<p>仅当 A 中每个矩阵的前 k 列线性无关时才支持梯度计算。如果不满足此条件，不会抛出错误，但生成的 QR 分解可能不正确，自动微分也可能失败或产生错误结果。</p></div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -2280,8 +2273,7 @@ may be incorrect and its autodiff may fail or produce incorrect results.</p>
 </ul>
 </dd>
 <dt class="field-even">关键字参数<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>out</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>, </em><em>optional</em>) – 包含两个张量的输出元组。如果为 <cite>None</cite> 则忽略。默认为 <cite>None</cite>。</p>
-</dd>
+<dd class="field-even"><p>包含两个张量的输出元组。如果为 None 则忽略。默认值为 None。</p></dd>
 <dt class="field-odd">返回值<span class="colon">:</span></dt>
 <dd class="field-odd"><p>一个具名元组 <cite>(Q, R)</cite>。</p>
 </dd>
