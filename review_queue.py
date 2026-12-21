@@ -9,6 +9,8 @@ REV = ROOT / "reviews"
 
 def records():
     results = {}
+    # Later peer files are authoritative: they were created after repairs and
+    # carry the newest source/target hash pair.
     for path in sorted((REV / 'peer').glob('*.json')):
         for page, record in json.loads(path.read_text(encoding='utf8')).items():
             if record.get("superseded"):
@@ -17,7 +19,10 @@ def records():
                 continue
             candidate = dict(record, reviewer="AI："+path.stem)
             previous = results.get(page)
-            if previous is None or (previous.get("decision") == "pass" and candidate.get("decision") == "revise"):
+            if previous is None or (
+                candidate.get("target_sha256") and
+                candidate.get("target_sha256") != previous.get("target_sha256")
+            ) or (previous.get("decision") == "pass" and candidate.get("decision") == "revise"):
                 results[page] = candidate
     for item in map(json.loads,(REV / "human_decisions.jsonl").open(encoding='utf8')):
         results[item["page"]] = item
