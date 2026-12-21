@@ -27,7 +27,7 @@ def pages_with_residuals():
     return out
 
 def translate_page(page):
-    path=SITE/page; root=html.fromstring(path.read_bytes())
+    path=SITE/page; root=html.fromstring(path.read_text(encoding="utf8"))
     nodes=[x for x in root.xpath("//article//text()") if candidate(x)]
     keys=[]; seen=set()
     for n in nodes:
@@ -43,7 +43,7 @@ def translate_page(page):
         if getattr(n,"is_text",False): p.text=n.replace(k,v,1)
         else: p.tail=n.replace(k,v,1)
         dirty=True
-    if dirty: path.write_bytes(html.tostring(root,encoding="utf8",doctype="html"))
+    if dirty: path.write_bytes(html.tostring(root,encoding="utf8",doctype="<!DOCTYPE html>"))
     return page, len(keys), dirty
 
 def main():

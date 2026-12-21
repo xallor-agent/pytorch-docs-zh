@@ -23,13 +23,14 @@ def sha(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def current_decisions() -> set[str]:
+def current_decisions() -> dict[str, dict]:
     if not DECISIONS.exists():
-        return set()
-    seen: set[str] = set()
+        return {}
+    seen: dict[str, dict] = {}
     for line in DECISIONS.read_text(encoding="utf-8").splitlines():
         if line.strip():
-            seen.add(json.loads(line)["page"])
+            record = json.loads(line)
+            seen[record["page"]] = record
     return seen
 
 
@@ -42,10 +43,10 @@ def main() -> None:
             continue
         report = json.loads(line)
         page = report["page"]
-        if page in seen:
-            continue
         source = ROOT / ".cache" / "en" / (page + ".gz")
         target = ROOT / "site" / page
+        if page in seen and seen[page].get("target_sha256") == sha(target):
+            continue
         status = report.get("program_review", {}).get("status", "missing")
         checks = report.get("program_review", {}).get("checks", {})
         warnings = [name for name, check in checks.items() if check.get("status") in {"warn", "error"}]
