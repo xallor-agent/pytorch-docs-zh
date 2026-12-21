@@ -1,9 +1,5 @@
-html
+<!DOCTYPE html>
 <div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
 
 
   </p>
@@ -61,7 +57,7 @@ html
         DOCUMENTATION_OPTIONS.show_version_warning_banner = false;
         </script>
     <link rel="canonical" href="https://docs.pytorch.org/docs/stable/foreach.html">
-    <link rel="index" title="Index" href="/genindex.html">
+    <link rel="index" title="Index" href="genindex.html">
     <link rel="search" title="搜索" href="/search.html">
     <link rel="next" title="torch.foreach.abs" href="/generated/torch.foreach.abs.html">
     <link rel="prev" title="torch.fft.ifftshift" href="/generated/torch.fft.ifftshift.html">
@@ -5828,28 +5824,28 @@ document.write(`
                 <article class="bd-article">
                   
   <p class="translation-status">本页基于 PyTorch 2.16 官方页面重新翻译，已进入独立人工审校队列。</p><section class="tex2jax_ignore mathjax_ignore" id="module-torch.foreach">
-<span id="torch-foreach"></span><h1>torch.foreach<a class="headerlink" href="#module-torch.foreach" title="Link to this heading">#</a></h1>
-<p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">Created On: Aug 20, 2026 | Last Updated On: Aug 20, 2026</p>
-<p>Operations over lists of tensors.</p>
+<span id="torch-foreach"></span><h1>火炬.foreach<a class="headerlink" href="#module-torch.foreach" title="Link to this heading">#</a></h1>
+<p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建于：2026 年 8 月 20 日 |最后更新时间：2026 年 8 月 20 日</p>
+<p>对张量列表的运算。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
 <p><code class="docutils literal notranslate"><span class="pre">torch.foreach</span></code> is a beta API. Its signatures may change based on user
 feedback. Existing private <code class="docutils literal notranslate"><span class="pre">torch._foreach_*</span></code> functions remain available
 for compatibility during migration.</p>
 </div>
-<p>Each function applies the corresponding ordinary PyTorch operation to every
-position in one or more tensor lists.</p>
-<p>The 函数 will use an accelerated multi-tensor implementation when their
-inputs meet its requirements. Otherwise they use a semantically equivalent
-per-tensor fallback. Calling a function in this module does not guarantee a
-single or fused kernel.</p>
+<p>每个函数将相应的普通 PyTorch 操作应用于每个
+在一个或多个张量列表中的位置。</p>
+<p>这些函数将使用加速的多张量实现
+输入满足其要求。否则他们使用语义上等效的
+每个张量的回退。调用此模块中的函数并不能保证
+单个或融合内核。</p>
 <p><code class="docutils literal notranslate"><span class="pre">torch.foreach</span></code> applies familiar PyTorch operations across lists of tensors. For
 example, <code class="docutils literal notranslate"><span class="pre">torch.foreach.add(inputs,</span> <span class="pre">other)</span></code> is semantically equivalent to a
-Python loop that applies <a class="reference internal" href="/generated/torch.add.html#torch.add" title="torch.add"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.add()</span></code></a> at every list position. When
-available on an accelerator and certain conditions are met, a foreach operation will use a horizontally fused multi-tensor kernel to improve
-runtime. On CUDA, common eligibility requirements include strided,
-non-overlapping dense tensors on the same device, compatible dtypes, and
-matching sizes and strides for corresponding tensors.</p>
+Python loop that applies <a class="reference internal" href="/generated/torch.add.html#torch.add" title="torch.add"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.add()</span></code></a> 在每个列表位置。当
+在加速器上可用且满足某些条件时，foreach 操作将使用水平融合的多张量内核来改进
+运行时。在 CUDA 上，常见的资格要求包括跨步、
+同一设备上不重叠的密集张量、兼容的数据类型以及
+匹配相应张量的大小和步幅。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">inputs</span> <span class="o">=</span> <span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">2</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">3</span><span class="p">)]</span>
 <span class="n">result</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">foreach</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">inputs</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <span class="c1"># Equivalent to tuple(torch.add(tensor, 2) for tensor in inputs)</span>
@@ -5859,334 +5855,334 @@ matching sizes and strides for corresponding tensors.</p>
 </pre></div>
 </div>
 <section id="api-coverage">
-<h2>API Coverage<a class="headerlink" href="#api-coverage" title="Link to this heading">#</a></h2>
-<p>A foreach API lifts an ordinary tensor operation over a list of inputs. This
-creates a combinatorial space of possible signatures. Depending on the
-operation, a tensor argument could be shared as a Tensor or supplied
-elementwise as a TensorList, while a scalar argument could be a Scalar, a
-ScalarList, a shared 0-D Tensor, or a packed 1-D CPU Tensor.</p>
-<p>You can then imagine that one operation may take on various forms such as TensorList/TensorList, TensorList/Tensor, TensorList/ScalarList, TensorList/Scalar, etc. Operations with more 参数 would have more combinations. The public foreach APIs support a subset of these combinations based on usage. If you would like to see an implementation of a missing combination, please file an <a class="reference external" href="https://github.com/pytorch/pytorch/issues/new/choose">issue</a>!</p>
-<p>Across the supported signatures, we maintain constraints that TensorList and ScalarList arguments must be non-empty, and corresponding tensor and scalar lists must have the same length.</p>
-<p>Only signatures that explicitly list <code class="docutils literal notranslate"><span class="pre">Tensor</span></code> include it in the supported typed
+<h2>API覆盖范围<a class="headerlink" href="#api-coverage" title="Link to this heading">#</a></h2>
+<p>foreach API 对输入列表进行普通的张量运算。这个
+创建可能签名的组合空间。取决于
+操作时，张量参数可以作为张量共享或提供
+按元素作为 TensorList，而标量参数可以是 Scalar、a
+ScalarList、共享的 0-D 张量或打包的 1-D CPU 张量。</p>
+<p>那么你可以想象，一个操作可能有多种形式，例如 TensorList/TensorList、TensorList/Tensor、TensorList/ScalarList、TensorList/Scalar 等。参数越多的操作就会有更多的组合。公共 foreach API 根据使用情况支持这些组合的子集。如果您想查看缺失组合的实现，请提交一份 <a class="reference external" href="https://github.com/pytorch/pytorch/issues/new/choose">问题</a>!</p>
+<p>在支持的签名中，我们维护 TensorList 和 ScalarList 参数必须非空的约束，并且相应的张量和标量列表必须具有相同的长度。</p>
+<p>仅明确列出的签名 <code class="docutils literal notranslate"><span class="pre">Tensor</span></code> include it in the supported typed
 surface. A 0-D Tensor that does not require gradients may sometimes be accepted
 for a <code class="docutils literal notranslate"><span class="pre">Scalar</span></code> parameter through implicit scalar conversion. Converting an
 accelerator Tensor this way reads its value on the host, which may be expensive. On CUDA, this synchronizes eager execution and is unsupported during CUDA graph capture, so it should not be relied upon as a Tensor overload.</p>
-<p>The public foreach API also does not support <code class="docutils literal notranslate"><span class="pre">out=</span></code> variants and may have a higher memory footprint than looping through the non-foreach original API, as multiple intermediates can be alive simultaneously.</p>
+<p>公共 foreach API 也不支持 <code class="docutils literal notranslate"><span class="pre">out=</span></code> variants and may have a higher memory footprint than looping through the non-foreach original API, as multiple intermediates can be alive simultaneously.</p>
 </section>
 <section id="migrating-from-the-private-api">
-<h2>Migrating from the private API<a class="headerlink" href="#migrating-from-the-private-api" title="Link to this heading">#</a></h2>
-<p>You may be familiar with the private spellings of foreach APIs, e.g., for <a class="reference internal" href="/generated/torch.add.html#torch.add" title="torch.add"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.add()</span></code></a>:</p>
+<h2>从私有 API 迁移<a class="headerlink" href="#migrating-from-the-private-api" title="Link to this heading">#</a></h2>
+<p>您可能熟悉 foreach API 的私有拼写，例如 for <a class="reference internal" href="/generated/torch.add.html#torch.add" title="torch.add"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.add()</span></code></a>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">torch</span><span class="o">.</span><span class="n">_foreach_add</span><span class="p">(</span><span class="n">inputs</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>  <span class="c1"># Private spelling</span>
 <span class="n">torch</span><span class="o">.</span><span class="n">foreach</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">inputs</span><span class="p">,</span> <span class="n">other</span><span class="p">)</span>   <span class="c1"># Public beta spelling</span>
 </pre></div>
 </div>
-<p>The private spellings remain available with unchanged signatures for backward compatibility.
-Public 函数 call the same ATen operators but improve API consistency in two ways:</p>
+<p>私有拼写仍然可用，签名不变，以实现向后兼容性。
+公共函数调用相同的 ATen 运算符，但通过两种方式提高 API 一致性：</p>
 <ol class="arabic simple">
-<li><p>All required operands are positional-only, and all optional 参数 are keyword-only.</p></li>
-<li><p>Parameter names align with the corresponding ordinary operation.</p></li>
+<li><p>所有必需的操作数都是仅限位置的，所有可选参数都是仅限关键字的。</p></li>
+<li><p>参数名称与相应的普通操作一致。</p></li>
 </ol>
-<p>The primary tensor-list argument that the foreach API applies over is named <code class="docutils literal notranslate"><span class="pre">inputs</span></code>, and other
+<p>foreach API 应用的主要张量列表参数被命名为 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>, and other
 arguments retain the ordinary operation’s logical name, even when the currently supported form
 requires a list. This keeps signatures descriptive as operand forms evolve.</p>
 </section>
 <section id="unary-operations">
-<h2>Unary operations<a class="headerlink" href="#unary-operations" title="Link to this heading">#</a></h2>
+<h2>一元运算<a class="headerlink" href="#unary-operations" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.abs"></p><p id="torch.foreach.abs"></p><a class="reference internal" href="/generated/torch.foreach.abs.html#torch.foreach.abs" title="torch.foreach.abs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">abs</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.abs.html#torch.abs" title="torch.abs"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.abs()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.abs.html#torch.abs" title="torch.abs"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.abs()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.abs_"></p><p id="torch.foreach.abs_"></p><a class="reference internal" href="/generated/torch.foreach.abs_.html#torch.foreach.abs_" title="torch.foreach.abs_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">abs_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.abs.html#torch.abs" title="torch.abs"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.abs()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.abs.html#torch.abs" title="torch.abs"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.abs()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.acos"></p><p id="torch.foreach.acos"></p><a class="reference internal" href="/generated/torch.foreach.acos.html#torch.foreach.acos" title="torch.foreach.acos"><code class="xref py py-obj docutils literal notranslate"><span class="pre">acos</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.acos.html#torch.acos" title="torch.acos"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.acos()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.acos.html#torch.acos" title="torch.acos"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.acos()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.acos_"></p><p id="torch.foreach.acos_"></p><a class="reference internal" href="/generated/torch.foreach.acos_.html#torch.foreach.acos_" title="torch.foreach.acos_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">acos_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.acos.html#torch.acos" title="torch.acos"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.acos()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.acos.html#torch.acos" title="torch.acos"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.acos()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.asin"></p><p id="torch.foreach.asin"></p><a class="reference internal" href="/generated/torch.foreach.asin.html#torch.foreach.asin" title="torch.foreach.asin"><code class="xref py py-obj docutils literal notranslate"><span class="pre">asin</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.asin.html#torch.asin" title="torch.asin"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.asin()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.asin.html#torch.asin" title="torch.asin"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.asin()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.asin_"></p><p id="torch.foreach.asin_"></p><a class="reference internal" href="/generated/torch.foreach.asin_.html#torch.foreach.asin_" title="torch.foreach.asin_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">asin_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.asin.html#torch.asin" title="torch.asin"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.asin()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.asin.html#torch.asin" title="torch.asin"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.asin()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.atan"></p><p id="torch.foreach.atan"></p><a class="reference internal" href="/generated/torch.foreach.atan.html#torch.foreach.atan" title="torch.foreach.atan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">atan</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.atan.html#torch.atan" title="torch.atan"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.atan()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.atan.html#torch.atan" title="torch.atan"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.atan()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.atan_"></p><p id="torch.foreach.atan_"></p><a class="reference internal" href="/generated/torch.foreach.atan_.html#torch.foreach.atan_" title="torch.foreach.atan_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">atan_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.atan.html#torch.atan" title="torch.atan"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.atan()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.atan.html#torch.atan" title="torch.atan"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.atan()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.ceil"></p><p id="torch.foreach.ceil"></p><a class="reference internal" href="/generated/torch.foreach.ceil.html#torch.foreach.ceil" title="torch.foreach.ceil"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ceil</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.ceil.html#torch.ceil" title="torch.ceil"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.ceil()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.ceil.html#torch.ceil" title="torch.ceil"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.ceil()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.ceil_"></p><p id="torch.foreach.ceil_"></p><a class="reference internal" href="/generated/torch.foreach.ceil_.html#torch.foreach.ceil_" title="torch.foreach.ceil_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ceil_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.ceil.html#torch.ceil" title="torch.ceil"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.ceil()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.ceil.html#torch.ceil" title="torch.ceil"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.ceil()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.clone"></p><p id="torch.foreach.clone"></p><a class="reference internal" href="/generated/torch.foreach.clone.html#torch.foreach.clone" title="torch.foreach.clone"><code class="xref py py-obj docutils literal notranslate"><span class="pre">clone</span></code></a></td>
-<td><p>Clones every tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>克隆每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.cos"></p><p id="torch.foreach.cos"></p><a class="reference internal" href="/generated/torch.foreach.cos.html#torch.foreach.cos" title="torch.foreach.cos"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cos</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.cos.html#torch.cos" title="torch.cos"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cos()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.cos.html#torch.cos" title="torch.cos"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cos()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.cos_"></p><p id="torch.foreach.cos_"></p><a class="reference internal" href="/generated/torch.foreach.cos_.html#torch.foreach.cos_" title="torch.foreach.cos_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cos_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.cos.html#torch.cos" title="torch.cos"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cos()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.cos.html#torch.cos" title="torch.cos"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cos()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.cosh"></p><p id="torch.foreach.cosh"></p><a class="reference internal" href="/generated/torch.foreach.cosh.html#torch.foreach.cosh" title="torch.foreach.cosh"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cosh</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.cosh.html#torch.cosh" title="torch.cosh"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cosh()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.cosh.html#torch.cosh" title="torch.cosh"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cosh()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.cosh_"></p><p id="torch.foreach.cosh_"></p><a class="reference internal" href="/generated/torch.foreach.cosh_.html#torch.foreach.cosh_" title="torch.foreach.cosh_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">cosh_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.cosh.html#torch.cosh" title="torch.cosh"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cosh()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.cosh.html#torch.cosh" title="torch.cosh"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cosh()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.erf"></p><p id="torch.foreach.erf"></p><a class="reference internal" href="/generated/torch.foreach.erf.html#torch.foreach.erf" title="torch.foreach.erf"><code class="xref py py-obj docutils literal notranslate"><span class="pre">erf</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.erf.html#torch.erf" title="torch.erf"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.erf()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.erf.html#torch.erf" title="torch.erf"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.erf()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.erf_"></p><p id="torch.foreach.erf_"></p><a class="reference internal" href="/generated/torch.foreach.erf_.html#torch.foreach.erf_" title="torch.foreach.erf_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">erf_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.erf.html#torch.erf" title="torch.erf"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.erf()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.erf.html#torch.erf" title="torch.erf"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.erf()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.erfc"></p><p id="torch.foreach.erfc"></p><a class="reference internal" href="/generated/torch.foreach.erfc.html#torch.foreach.erfc" title="torch.foreach.erfc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">erfc</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.erfc.html#torch.erfc" title="torch.erfc"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.erfc()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.erfc.html#torch.erfc" title="torch.erfc"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.erfc()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.erfc_"></p><p id="torch.foreach.erfc_"></p><a class="reference internal" href="/generated/torch.foreach.erfc_.html#torch.foreach.erfc_" title="torch.foreach.erfc_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">erfc_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.erfc.html#torch.erfc" title="torch.erfc"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.erfc()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.erfc.html#torch.erfc" title="torch.erfc"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.erfc()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.exp"></p><p id="torch.foreach.exp"></p><a class="reference internal" href="/generated/torch.foreach.exp.html#torch.foreach.exp" title="torch.foreach.exp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">exp</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.exp.html#torch.exp" title="torch.exp"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.exp()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.exp.html#torch.exp" title="torch.exp"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.exp()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.exp_"></p><p id="torch.foreach.exp_"></p><a class="reference internal" href="/generated/torch.foreach.exp_.html#torch.foreach.exp_" title="torch.foreach.exp_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">exp_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.exp.html#torch.exp" title="torch.exp"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.exp()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.exp.html#torch.exp" title="torch.exp"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.exp()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.expm1"></p><p id="torch.foreach.expm1"></p><a class="reference internal" href="/generated/torch.foreach.expm1.html#torch.foreach.expm1" title="torch.foreach.expm1"><code class="xref py py-obj docutils literal notranslate"><span class="pre">expm1</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.expm1.html#torch.expm1" title="torch.expm1"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.expm1()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.expm1.html#torch.expm1" title="torch.expm1"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.expm1()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.expm1_"></p><p id="torch.foreach.expm1_"></p><a class="reference internal" href="/generated/torch.foreach.expm1_.html#torch.foreach.expm1_" title="torch.foreach.expm1_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">expm1_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.expm1.html#torch.expm1" title="torch.expm1"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.expm1()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.expm1.html#torch.expm1" title="torch.expm1"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.expm1()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.floor"></p><p id="torch.foreach.floor"></p><a class="reference internal" href="/generated/torch.foreach.floor.html#torch.foreach.floor" title="torch.foreach.floor"><code class="xref py py-obj docutils literal notranslate"><span class="pre">floor</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.floor.html#torch.floor" title="torch.floor"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.floor()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.floor.html#torch.floor" title="torch.floor"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.floor()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.floor_"></p><p id="torch.foreach.floor_"></p><a class="reference internal" href="/generated/torch.foreach.floor_.html#torch.foreach.floor_" title="torch.foreach.floor_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">floor_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.floor.html#torch.floor" title="torch.floor"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.floor()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.floor.html#torch.floor" title="torch.floor"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.floor()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.frac"></p><p id="torch.foreach.frac"></p><a class="reference internal" href="/generated/torch.foreach.frac.html#torch.foreach.frac" title="torch.foreach.frac"><code class="xref py py-obj docutils literal notranslate"><span class="pre">frac</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.frac.html#torch.frac" title="torch.frac"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.frac()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.frac.html#torch.frac" title="torch.frac"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.frac()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.frac_"></p><p id="torch.foreach.frac_"></p><a class="reference internal" href="/generated/torch.foreach.frac_.html#torch.foreach.frac_" title="torch.foreach.frac_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">frac_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.frac.html#torch.frac" title="torch.frac"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.frac()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.frac.html#torch.frac" title="torch.frac"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.frac()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.lgamma"></p><p id="torch.foreach.lgamma"></p><a class="reference internal" href="/generated/torch.foreach.lgamma.html#torch.foreach.lgamma" title="torch.foreach.lgamma"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lgamma</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.lgamma.html#torch.lgamma" title="torch.lgamma"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.lgamma()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.lgamma.html#torch.lgamma" title="torch.lgamma"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.lgamma()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.lgamma_"></p><p id="torch.foreach.lgamma_"></p><a class="reference internal" href="/generated/torch.foreach.lgamma_.html#torch.foreach.lgamma_" title="torch.foreach.lgamma_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lgamma_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.lgamma.html#torch.lgamma" title="torch.lgamma"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.lgamma()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.lgamma.html#torch.lgamma" title="torch.lgamma"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.lgamma()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.log"></p><p id="torch.foreach.log"></p><a class="reference internal" href="/generated/torch.foreach.log.html#torch.foreach.log" title="torch.foreach.log"><code class="xref py py-obj docutils literal notranslate"><span class="pre">log</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.log.html#torch.log" title="torch.log"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.log()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.log.html#torch.log" title="torch.log"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.log()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.log_"></p><p id="torch.foreach.log_"></p><a class="reference internal" href="/generated/torch.foreach.log_.html#torch.foreach.log_" title="torch.foreach.log_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">log_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.log.html#torch.log" title="torch.log"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.log()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.log.html#torch.log" title="torch.log"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.log()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.log10"></p><p id="torch.foreach.log10"></p><a class="reference internal" href="/generated/torch.foreach.log10.html#torch.foreach.log10" title="torch.foreach.log10"><code class="xref py py-obj docutils literal notranslate"><span class="pre">log10</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.log10.html#torch.log10" title="torch.log10"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.log10()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.log10.html#torch.log10" title="torch.log10"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.log10()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.log10_"></p><p id="torch.foreach.log10_"></p><a class="reference internal" href="/generated/torch.foreach.log10_.html#torch.foreach.log10_" title="torch.foreach.log10_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">log10_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.log10.html#torch.log10" title="torch.log10"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.log10()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.log10.html#torch.log10" title="torch.log10"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.log10()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.log1p"></p><p id="torch.foreach.log1p"></p><a class="reference internal" href="/generated/torch.foreach.log1p.html#torch.foreach.log1p" title="torch.foreach.log1p"><code class="xref py py-obj docutils literal notranslate"><span class="pre">log1p</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.log1p.html#torch.log1p" title="torch.log1p"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.log1p()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.log1p.html#torch.log1p" title="torch.log1p"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.log1p()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.log1p_"></p><p id="torch.foreach.log1p_"></p><a class="reference internal" href="/generated/torch.foreach.log1p_.html#torch.foreach.log1p_" title="torch.foreach.log1p_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">log1p_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.log1p.html#torch.log1p" title="torch.log1p"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.log1p()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.log1p.html#torch.log1p" title="torch.log1p"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.log1p()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.log2"></p><p id="torch.foreach.log2"></p><a class="reference internal" href="/generated/torch.foreach.log2.html#torch.foreach.log2" title="torch.foreach.log2"><code class="xref py py-obj docutils literal notranslate"><span class="pre">log2</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.log2.html#torch.log2" title="torch.log2"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.log2()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.log2.html#torch.log2" title="torch.log2"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.log2()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.log2_"></p><p id="torch.foreach.log2_"></p><a class="reference internal" href="/generated/torch.foreach.log2_.html#torch.foreach.log2_" title="torch.foreach.log2_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">log2_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.log2.html#torch.log2" title="torch.log2"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.log2()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.log2.html#torch.log2" title="torch.log2"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.log2()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.neg"></p><p id="torch.foreach.neg"></p><a class="reference internal" href="/generated/torch.foreach.neg.html#torch.foreach.neg" title="torch.foreach.neg"><code class="xref py py-obj docutils literal notranslate"><span class="pre">neg</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.neg.html#torch.neg" title="torch.neg"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.neg()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.neg.html#torch.neg" title="torch.neg"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.neg()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.neg_"></p><p id="torch.foreach.neg_"></p><a class="reference internal" href="/generated/torch.foreach.neg_.html#torch.foreach.neg_" title="torch.foreach.neg_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">neg_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.neg.html#torch.neg" title="torch.neg"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.neg()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.neg.html#torch.neg" title="torch.neg"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.neg()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.reciprocal"></p><p id="torch.foreach.reciprocal"></p><a class="reference internal" href="/generated/torch.foreach.reciprocal.html#torch.foreach.reciprocal" title="torch.foreach.reciprocal"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reciprocal</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.reciprocal.html#torch.reciprocal" title="torch.reciprocal"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.reciprocal()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.reciprocal.html#torch.reciprocal" title="torch.reciprocal"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.reciprocal()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.reciprocal_"></p><p id="torch.foreach.reciprocal_"></p><a class="reference internal" href="/generated/torch.foreach.reciprocal_.html#torch.foreach.reciprocal_" title="torch.foreach.reciprocal_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reciprocal_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.reciprocal.html#torch.reciprocal" title="torch.reciprocal"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.reciprocal()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.reciprocal.html#torch.reciprocal" title="torch.reciprocal"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.reciprocal()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.round"></p><p id="torch.foreach.round"></p><a class="reference internal" href="/generated/torch.foreach.round.html#torch.foreach.round" title="torch.foreach.round"><code class="xref py py-obj docutils literal notranslate"><span class="pre">round</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.round.html#torch.round" title="torch.round"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.round()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.round.html#torch.round" title="torch.round"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.round()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.round_"></p><p id="torch.foreach.round_"></p><a class="reference internal" href="/generated/torch.foreach.round_.html#torch.foreach.round_" title="torch.foreach.round_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">round_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.round.html#torch.round" title="torch.round"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.round()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.round.html#torch.round" title="torch.round"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.round()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.rsqrt"></p><p id="torch.foreach.rsqrt"></p><a class="reference internal" href="/generated/torch.foreach.rsqrt.html#torch.foreach.rsqrt" title="torch.foreach.rsqrt"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rsqrt</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.rsqrt.html#torch.rsqrt" title="torch.rsqrt"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.rsqrt()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.rsqrt.html#torch.rsqrt" title="torch.rsqrt"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.rsqrt()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.rsqrt_"></p><p id="torch.foreach.rsqrt_"></p><a class="reference internal" href="/generated/torch.foreach.rsqrt_.html#torch.foreach.rsqrt_" title="torch.foreach.rsqrt_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rsqrt_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.rsqrt.html#torch.rsqrt" title="torch.rsqrt"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.rsqrt()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.rsqrt.html#torch.rsqrt" title="torch.rsqrt"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.rsqrt()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.sigmoid"></p><p id="torch.foreach.sigmoid"></p><a class="reference internal" href="/generated/torch.foreach.sigmoid.html#torch.foreach.sigmoid" title="torch.foreach.sigmoid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sigmoid</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.sigmoid.html#torch.sigmoid" title="torch.sigmoid"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sigmoid()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.sigmoid.html#torch.sigmoid" title="torch.sigmoid"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sigmoid()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.sigmoid_"></p><p id="torch.foreach.sigmoid_"></p><a class="reference internal" href="/generated/torch.foreach.sigmoid_.html#torch.foreach.sigmoid_" title="torch.foreach.sigmoid_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sigmoid_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.sigmoid.html#torch.sigmoid" title="torch.sigmoid"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sigmoid()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.sigmoid.html#torch.sigmoid" title="torch.sigmoid"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sigmoid()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.sign"></p><p id="torch.foreach.sign"></p><a class="reference internal" href="/generated/torch.foreach.sign.html#torch.foreach.sign" title="torch.foreach.sign"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sign</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.sign.html#torch.sign" title="torch.sign"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sign()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.sign.html#torch.sign" title="torch.sign"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sign()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.sign_"></p><p id="torch.foreach.sign_"></p><a class="reference internal" href="/generated/torch.foreach.sign_.html#torch.foreach.sign_" title="torch.foreach.sign_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sign_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.sign.html#torch.sign" title="torch.sign"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sign()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.sign.html#torch.sign" title="torch.sign"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sign()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.sin"></p><p id="torch.foreach.sin"></p><a class="reference internal" href="/generated/torch.foreach.sin.html#torch.foreach.sin" title="torch.foreach.sin"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sin</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.sin.html#torch.sin" title="torch.sin"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sin()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.sin.html#torch.sin" title="torch.sin"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sin()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.sin_"></p><p id="torch.foreach.sin_"></p><a class="reference internal" href="/generated/torch.foreach.sin_.html#torch.foreach.sin_" title="torch.foreach.sin_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sin_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.sin.html#torch.sin" title="torch.sin"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sin()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.sin.html#torch.sin" title="torch.sin"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sin()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.sinh"></p><p id="torch.foreach.sinh"></p><a class="reference internal" href="/generated/torch.foreach.sinh.html#torch.foreach.sinh" title="torch.foreach.sinh"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sinh</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.sinh.html#torch.sinh" title="torch.sinh"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sinh()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.sinh.html#torch.sinh" title="torch.sinh"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sinh()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.sinh_"></p><p id="torch.foreach.sinh_"></p><a class="reference internal" href="/generated/torch.foreach.sinh_.html#torch.foreach.sinh_" title="torch.foreach.sinh_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sinh_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.sinh.html#torch.sinh" title="torch.sinh"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sinh()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.sinh.html#torch.sinh" title="torch.sinh"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sinh()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.sqrt"></p><p id="torch.foreach.sqrt"></p><a class="reference internal" href="/generated/torch.foreach.sqrt.html#torch.foreach.sqrt" title="torch.foreach.sqrt"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sqrt</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.sqrt.html#torch.sqrt" title="torch.sqrt"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sqrt()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.sqrt.html#torch.sqrt" title="torch.sqrt"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sqrt()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.sqrt_"></p><p id="torch.foreach.sqrt_"></p><a class="reference internal" href="/generated/torch.foreach.sqrt_.html#torch.foreach.sqrt_" title="torch.foreach.sqrt_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sqrt_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.sqrt.html#torch.sqrt" title="torch.sqrt"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sqrt()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.sqrt.html#torch.sqrt" title="torch.sqrt"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sqrt()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.tan"></p><p id="torch.foreach.tan"></p><a class="reference internal" href="/generated/torch.foreach.tan.html#torch.foreach.tan" title="torch.foreach.tan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tan</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.tan.html#torch.tan" title="torch.tan"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.tan()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.tan.html#torch.tan" title="torch.tan"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.tan()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.tan_"></p><p id="torch.foreach.tan_"></p><a class="reference internal" href="/generated/torch.foreach.tan_.html#torch.foreach.tan_" title="torch.foreach.tan_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tan_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.tan.html#torch.tan" title="torch.tan"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.tan()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.tan.html#torch.tan" title="torch.tan"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.tan()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.tanh"></p><p id="torch.foreach.tanh"></p><a class="reference internal" href="/generated/torch.foreach.tanh.html#torch.foreach.tanh" title="torch.foreach.tanh"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tanh</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.tanh.html#torch.tanh" title="torch.tanh"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.tanh()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.tanh.html#torch.tanh" title="torch.tanh"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.tanh()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.tanh_"></p><p id="torch.foreach.tanh_"></p><a class="reference internal" href="/generated/torch.foreach.tanh_.html#torch.foreach.tanh_" title="torch.foreach.tanh_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tanh_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.tanh.html#torch.tanh" title="torch.tanh"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.tanh()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.tanh.html#torch.tanh" title="torch.tanh"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.tanh()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.trunc"></p><p id="torch.foreach.trunc"></p><a class="reference internal" href="/generated/torch.foreach.trunc.html#torch.foreach.trunc" title="torch.foreach.trunc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">trunc</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.trunc.html#torch.trunc" title="torch.trunc"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.trunc()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.trunc.html#torch.trunc" title="torch.trunc"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.trunc()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.trunc_"></p><p id="torch.foreach.trunc_"></p><a class="reference internal" href="/generated/torch.foreach.trunc_.html#torch.foreach.trunc_" title="torch.foreach.trunc_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">trunc_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.trunc.html#torch.trunc" title="torch.trunc"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.trunc()</span></code></a> to each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.trunc.html#torch.trunc" title="torch.trunc"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.trunc()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> in-place.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.zero_"></p><p id="torch.foreach.zero_"></p><a class="reference internal" href="/generated/torch.foreach.zero_.html#torch.foreach.zero_" title="torch.foreach.zero_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">zero_</span></code></a></td>
-<td><p>Fills every tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> with zero.</p></td>
+<td><p>填充每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> with zero.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </section>
 <section id="binary-operations">
-<h2>Binary operations<a class="headerlink" href="#binary-operations" title="Link to this heading">#</a></h2>
+<h2>二元运算<a class="headerlink" href="#binary-operations" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.add"></p><p id="torch.foreach.add"></p><a class="reference internal" href="/generated/torch.foreach.add.html#torch.foreach.add" title="torch.foreach.add"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.add.html#torch.add" title="torch.add"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.add()</span></code></a> to every tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.add.html#torch.add" title="torch.add"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.add()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.add_"></p><p id="torch.foreach.add_"></p><a class="reference internal" href="/generated/torch.foreach.add_.html#torch.foreach.add_" title="torch.foreach.add_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">add_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.add.html#torch.add" title="torch.add"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.add()</span></code></a> to every tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.add.html#torch.add" title="torch.add"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.add()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.sub"></p><p id="torch.foreach.sub"></p><a class="reference internal" href="/generated/torch.foreach.sub.html#torch.foreach.sub" title="torch.foreach.sub"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sub</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.sub.html#torch.sub" title="torch.sub"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sub()</span></code></a> to every tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.sub.html#torch.sub" title="torch.sub"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sub()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.sub_"></p><p id="torch.foreach.sub_"></p><a class="reference internal" href="/generated/torch.foreach.sub_.html#torch.foreach.sub_" title="torch.foreach.sub_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sub_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.sub.html#torch.sub" title="torch.sub"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sub()</span></code></a> to every tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.sub.html#torch.sub" title="torch.sub"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.sub()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.mul"></p><p id="torch.foreach.mul"></p><a class="reference internal" href="/generated/torch.foreach.mul.html#torch.foreach.mul" title="torch.foreach.mul"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mul</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.mul.html#torch.mul" title="torch.mul"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.mul()</span></code></a> to every tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.mul.html#torch.mul" title="torch.mul"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.mul()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.mul_"></p><p id="torch.foreach.mul_"></p><a class="reference internal" href="/generated/torch.foreach.mul_.html#torch.foreach.mul_" title="torch.foreach.mul_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mul_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.mul.html#torch.mul" title="torch.mul"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.mul()</span></code></a> to every tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.mul.html#torch.mul" title="torch.mul"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.mul()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.div"></p><p id="torch.foreach.div"></p><a class="reference internal" href="/generated/torch.foreach.div.html#torch.foreach.div" title="torch.foreach.div"><code class="xref py py-obj docutils literal notranslate"><span class="pre">div</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.div.html#torch.div" title="torch.div"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.div()</span></code></a> to every tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.div.html#torch.div" title="torch.div"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.div()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.div_"></p><p id="torch.foreach.div_"></p><a class="reference internal" href="/generated/torch.foreach.div_.html#torch.foreach.div_" title="torch.foreach.div_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">div_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.div.html#torch.div" title="torch.div"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.div()</span></code></a> to every tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.div.html#torch.div" title="torch.div"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.div()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.clamp_min"></p><p id="torch.foreach.clamp_min"></p><a class="reference internal" href="/generated/torch.foreach.clamp_min.html#torch.foreach.clamp_min" title="torch.foreach.clamp_min"><code class="xref py py-obj docutils literal notranslate"><span class="pre">clamp_min</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.clamp.html#torch.clamp" title="torch.clamp"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.clamp()</span></code></a> to every tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.clamp.html#torch.clamp" title="torch.clamp"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.clamp()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.clamp_min_"></p><p id="torch.foreach.clamp_min_"></p><a class="reference internal" href="/generated/torch.foreach.clamp_min_.html#torch.foreach.clamp_min_" title="torch.foreach.clamp_min_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">clamp_min_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.clamp.html#torch.clamp" title="torch.clamp"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.clamp()</span></code></a> to every tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.clamp.html#torch.clamp" title="torch.clamp"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.clamp()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.clamp_max"></p><p id="torch.foreach.clamp_max"></p><a class="reference internal" href="/generated/torch.foreach.clamp_max.html#torch.foreach.clamp_max" title="torch.foreach.clamp_max"><code class="xref py py-obj docutils literal notranslate"><span class="pre">clamp_max</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.clamp.html#torch.clamp" title="torch.clamp"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.clamp()</span></code></a> to every tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.clamp.html#torch.clamp" title="torch.clamp"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.clamp()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.clamp_max_"></p><p id="torch.foreach.clamp_max_"></p><a class="reference internal" href="/generated/torch.foreach.clamp_max_.html#torch.foreach.clamp_max_" title="torch.foreach.clamp_max_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">clamp_max_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.clamp.html#torch.clamp" title="torch.clamp"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.clamp()</span></code></a> to every tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.clamp.html#torch.clamp" title="torch.clamp"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.clamp()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.minimum"></p><p id="torch.foreach.minimum"></p><a class="reference internal" href="/generated/torch.foreach.minimum.html#torch.foreach.minimum" title="torch.foreach.minimum"><code class="xref py py-obj docutils literal notranslate"><span class="pre">minimum</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.minimum.html#torch.minimum" title="torch.minimum"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.minimum()</span></code></a> to every tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.minimum.html#torch.minimum" title="torch.minimum"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.minimum()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.minimum_"></p><p id="torch.foreach.minimum_"></p><a class="reference internal" href="/generated/torch.foreach.minimum_.html#torch.foreach.minimum_" title="torch.foreach.minimum_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">minimum_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.minimum.html#torch.minimum" title="torch.minimum"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.minimum()</span></code></a> to every tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.minimum.html#torch.minimum" title="torch.minimum"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.minimum()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.maximum"></p><p id="torch.foreach.maximum"></p><a class="reference internal" href="/generated/torch.foreach.maximum.html#torch.foreach.maximum" title="torch.foreach.maximum"><code class="xref py py-obj docutils literal notranslate"><span class="pre">maximum</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.maximum.html#torch.maximum" title="torch.maximum"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.maximum()</span></code></a> to every tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.maximum.html#torch.maximum" title="torch.maximum"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.maximum()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.maximum_"></p><p id="torch.foreach.maximum_"></p><a class="reference internal" href="/generated/torch.foreach.maximum_.html#torch.foreach.maximum_" title="torch.foreach.maximum_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">maximum_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.maximum.html#torch.maximum" title="torch.maximum"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.maximum()</span></code></a> to every tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.maximum.html#torch.maximum" title="torch.maximum"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.maximum()</span></code></a> 到每个张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.pow"></p><p id="torch.foreach.pow"></p><a class="reference internal" href="/generated/torch.foreach.pow.html#torch.foreach.pow" title="torch.foreach.pow"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pow</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.pow.html#torch.pow" title="torch.pow"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.pow()</span></code></a> at each list position.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.pow.html#torch.pow" title="torch.pow"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.pow()</span></code></a> 在每个列表位置。</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.pow_"></p><p id="torch.foreach.pow_"></p><a class="reference internal" href="/generated/torch.foreach.pow_.html#torch.foreach.pow_" title="torch.foreach.pow_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pow_</span></code></a></td>
-<td><p>In-place version of <a class="reference internal" href="/generated/torch.foreach.pow.html#torch.foreach.pow" title="torch.foreach.pow"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.foreach.pow()</span></code></a>.</p></td>
+<td><p>就地版本 <a class="reference internal" href="/generated/torch.foreach.pow.html#torch.foreach.pow" title="torch.foreach.pow"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.foreach.pow()</span></code></a>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.copy_"></p><p id="torch.foreach.copy_"></p><a class="reference internal" href="/generated/torch.foreach.copy_.html#torch.foreach.copy_" title="torch.foreach.copy_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">copy_</span></code></a></td>
-<td><p>Copies each tensor in <code class="docutils literal notranslate"><span class="pre">src</span></code> into the corresponding tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>, following <a class="reference internal" href="/generated/torch.Tensor.copy_.html#torch.Tensor.copy_" title="torch.Tensor.copy_"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.copy_()</span></code></a>.</p></td>
+<td><p>将每个张量复制到 <code class="docutils literal notranslate"><span class="pre">src</span></code> into the corresponding tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>, following <a class="reference internal" href="/generated/torch.Tensor.copy_.html#torch.Tensor.copy_" title="torch.Tensor.copy_"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.Tensor.copy_()</span></code></a>.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </section>
 <section id="pointwise-operations">
-<h2>Pointwise operations<a class="headerlink" href="#pointwise-operations" title="Link to this heading">#</a></h2>
+<h2>逐点运算<a class="headerlink" href="#pointwise-operations" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.addcmul"></p><p id="torch.foreach.addcmul"></p><a class="reference internal" href="/generated/torch.foreach.addcmul.html#torch.foreach.addcmul" title="torch.foreach.addcmul"><code class="xref py py-obj docutils literal notranslate"><span class="pre">addcmul</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.addcmul.html#torch.addcmul" title="torch.addcmul"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.addcmul()</span></code></a> to corresponding tensors from the three input lists.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.addcmul.html#torch.addcmul" title="torch.addcmul"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.addcmul()</span></code></a> 到三个输入列表中的相应张量。</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.addcmul_"></p><p id="torch.foreach.addcmul_"></p><a class="reference internal" href="/generated/torch.foreach.addcmul_.html#torch.foreach.addcmul_" title="torch.foreach.addcmul_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">addcmul_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.addcmul.html#torch.addcmul" title="torch.addcmul"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.addcmul()</span></code></a> to corresponding tensors from the three input lists.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.addcmul.html#torch.addcmul" title="torch.addcmul"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.addcmul()</span></code></a> 到三个输入列表中的相应张量。</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.addcdiv"></p><p id="torch.foreach.addcdiv"></p><a class="reference internal" href="/generated/torch.foreach.addcdiv.html#torch.foreach.addcdiv" title="torch.foreach.addcdiv"><code class="xref py py-obj docutils literal notranslate"><span class="pre">addcdiv</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.addcdiv.html#torch.addcdiv" title="torch.addcdiv"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.addcdiv()</span></code></a> to corresponding tensors from the three input lists.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.addcdiv.html#torch.addcdiv" title="torch.addcdiv"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.addcdiv()</span></code></a> 到三个输入列表中的相应张量。</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.addcdiv_"></p><p id="torch.foreach.addcdiv_"></p><a class="reference internal" href="/generated/torch.foreach.addcdiv_.html#torch.foreach.addcdiv_" title="torch.foreach.addcdiv_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">addcdiv_</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.addcdiv.html#torch.addcdiv" title="torch.addcdiv"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.addcdiv()</span></code></a> to corresponding tensors from the three input lists.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.addcdiv.html#torch.addcdiv" title="torch.addcdiv"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.addcdiv()</span></code></a> 到三个输入列表中的相应张量。</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.lerp"></p><p id="torch.foreach.lerp"></p><a class="reference internal" href="/generated/torch.foreach.lerp.html#torch.foreach.lerp" title="torch.foreach.lerp"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lerp</span></code></a></td>
-<td><p>Applies <a class="reference internal" href="/generated/torch.lerp.html#torch.lerp" title="torch.lerp"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.lerp()</span></code></a> to corresponding tensors in <code class="docutils literal notranslate"><span class="pre">inputs</span></code> and <code class="docutils literal notranslate"><span class="pre">end</span></code>.</p></td>
+<td><p>适用 <a class="reference internal" href="/generated/torch.lerp.html#torch.lerp" title="torch.lerp"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.lerp()</span></code></a> 到相应的张量 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> and <code class="docutils literal notranslate"><span class="pre">end</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.lerp_"></p><p id="torch.foreach.lerp_"></p><a class="reference internal" href="/generated/torch.foreach.lerp_.html#torch.foreach.lerp_" title="torch.foreach.lerp_"><code class="xref py py-obj docutils literal notranslate"><span class="pre">lerp_</span></code></a></td>
-<td><p>In-place version of <a class="reference internal" href="/generated/torch.foreach.lerp.html#torch.foreach.lerp" title="torch.foreach.lerp"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.foreach.lerp()</span></code></a>.</p></td>
+<td><p>就地版本 <a class="reference internal" href="/generated/torch.foreach.lerp.html#torch.foreach.lerp" title="torch.foreach.lerp"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.foreach.lerp()</span></code></a>.</p></td>
 </tr>
 </tbody>
 </table>
 </div>
 </section>
 <section id="reductions-and-matrix-operations">
-<h2>Reductions and matrix operations<a class="headerlink" href="#reductions-and-matrix-operations" title="Link to this heading">#</a></h2>
+<h2>约简和矩阵运算<a class="headerlink" href="#reductions-and-matrix-operations" title="Link to this heading">#</a></h2>
 <div class="pst-scrollable-table-container"><table class="autosummary longtable table autosummary">
 <tbody>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.max"></p><p id="torch.foreach.max"></p><a class="reference internal" href="/generated/torch.foreach.max.html#torch.foreach.max" title="torch.foreach.max"><code class="xref py py-obj docutils literal notranslate"><span class="pre">max</span></code></a></td>
-<td><p>返回值 the maximum value of each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>返回中每个张量的最大值 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-even"><td><p></p><p id="torch.foreach.norm"></p><p id="torch.foreach.norm"></p><a class="reference internal" href="/generated/torch.foreach.norm.html#torch.foreach.norm" title="torch.foreach.norm"><code class="xref py py-obj docutils literal notranslate"><span class="pre">norm</span></code></a></td>
-<td><p>返回值 the vector norm of each tensor in <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
+<td><p>返回中每个张量的向量范数 <code class="docutils literal notranslate"><span class="pre">inputs</span></code>.</p></td>
 </tr>
 <tr class="row-odd"><td><p></p><p id="torch.foreach.mm"></p><p id="torch.foreach.mm"></p><a class="reference internal" href="/generated/torch.foreach.mm.html#torch.foreach.mm" title="torch.foreach.mm"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mm</span></code></a></td>
-<td><p>Multiplies corresponding matrices from <code class="docutils literal notranslate"><span class="pre">inputs</span></code> and <code class="docutils literal notranslate"><span class="pre">mat2</span></code> using <a class="reference internal" href="/generated/torch.mm.html#torch.mm" title="torch.mm"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.mm()</span></code></a>.</p></td>
+<td><p>将相应的矩阵相乘 <code class="docutils literal notranslate"><span class="pre">inputs</span></code> and <code class="docutils literal notranslate"><span class="pre">mat2</span></code> using <a class="reference internal" href="/generated/torch.mm.html#torch.mm" title="torch.mm"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.mm()</span></code></a>.</p></td>
 </tr>
 </tbody>
 </table>
@@ -6559,4 +6555,4 @@ requires a list. This keeps signatures descriptive as operand forms evolve.</p>
      }
  </script>
   <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d00f94ef36b797',t:'MTc5Nzc4NDUzMw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d00f94ef36b797',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
-</div></div></div></div></div>
+</div>

@@ -121,6 +121,7 @@ def _is_tracking_script(node):
         "executegooglesearch", "reinitializegooglesearch", "tracksearchengine",
         "googletagmanager", "datalayer", "pageview", "gtag(", "facebook.com/tr?",
         "runllmconfig",
+        "location)[p='protocol'][5]",
     )
     return any(x in text for x in needles)
 

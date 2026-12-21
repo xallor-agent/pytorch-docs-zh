@@ -1,11 +1,5 @@
-html
+<!DOCTYPE html>
 <div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
 
 
   </p>
@@ -63,7 +57,7 @@ html
         DOCUMENTATION_OPTIONS.show_version_warning_banner = false;
         </script>
     <link rel="canonical" href="https://docs.pytorch.org/docs/stable/distributed/rpc/distributed_autograd.html">
-    <link rel="index" title="Index" href="/genindex.html">
+    <link rel="index" title="Index" href="../../genindex.html">
     <link rel="search" title="搜索" href="/search.html">
     <link rel="next" title="Probability distributions - torch.distributions" href="/distributions.html">
     <link rel="prev" title="Remote Reference Protocol" href="/distributed/rpc/rref.html">
@@ -5850,21 +5844,21 @@ document.write(`
                 <article class="bd-article">
                   
   <p class="translation-status">本页基于 PyTorch 2.16 官方页面重新翻译，已进入独立人工审校队列。</p><section class="tex2jax_ignore mathjax_ignore" id="distributed-autograd-design">
-<span id="id1"></span><h1>Distributed Autograd Design<a class="headerlink" href="#distributed-autograd-design" title="Link to this heading">#</a></h1>
+<span id="id1"></span><h1>分布式Autograd设计<a class="headerlink" href="#distributed-autograd-design" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建于：2026 年 5 月 8 日 |最后更新时间：2026 年 11 月 4 日</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
 <p><code class="docutils literal notranslate"><span class="pre">torch.distributed.rpc</span></code> is deprecated since 2.16 and will be removed in a future
-version. See <a class="reference internal" href="/distributed/rpc.html#distributed-rpc-framework"><span class="std std-ref">Distributed RPC Framework</span></a> for alternatives.</p>
+version. See <a class="reference internal" href="/distributed/rpc.html#distributed-rpc-framework"><span class="std std-ref">分布式RPC框架</span></a> 的替代方案。</p>
 </div>
-<p>This 注意 will present the detailed design for distributed autograd and walk
-through the internals of the same. Make sure you’re familiar with
-<a class="reference internal" href="/notes/autograd.html#autograd-mechanics"><span class="std std-ref">Autograd mechanics</span></a> and the <a class="reference internal" href="/distributed/rpc.html#distributed-rpc-framework"><span class="std std-ref">Distributed RPC Framework</span></a> before
-proceeding.</p>
+<p>本笔记将介绍分布式 autograd 和 walk 的详细设计
+通过相同的内部。确保您熟悉
+<a class="reference internal" href="/notes/autograd.html#autograd-mechanics"><span class="std std-ref">Autograd 力学</span></a> 和 <a class="reference internal" href="/distributed/rpc.html#distributed-rpc-framework"><span class="std std-ref">分布式RPC框架</span></a> 之前
+进行中。</p>
 <section id="background">
 <h2>背景<a class="headerlink" href="#background" title="Link to this heading">#</a></h2>
 <p>假设您有两个节点和一个非常简单的模型，分为两个节点
-节点。这可以通过使用来实现 <a class="reference internal" href="/distributed/rpc.html#module-torch.distributed.rpc" title="torch.distributed.rpc"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch.distributed.rpc</span></code></a> as follows:</p>
+节点。这可以通过使用来实现 <a class="reference internal" href="/distributed/rpc.html#module-torch.distributed.rpc" title="torch.distributed.rpc"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch.distributed.rpc</span></code></a> 如下：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed.rpc</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rpc</span>
 
@@ -5908,10 +5902,10 @@ destination as the output of the appropriate <code class="docutils literal notra
 inputs are retrieved from operators executed on the destination using the
 input tensors. The output gradients of this function are sent to the source
 node to the appropriate <code class="docutils literal notranslate"><span class="pre">send</span></code> function during the backward pass.</p></li>
-<li><p>Each <code class="docutils literal notranslate"><span class="pre">send-recv</span></code> pair is assigned a globally unique <code class="docutils literal notranslate"><span class="pre">autograd_message_id</span></code>
+<li><p>每个 <code class="docutils literal notranslate"><span class="pre">send-recv</span></code> pair is assigned a globally unique <code class="docutils literal notranslate"><span class="pre">autograd_message_id</span></code>
 to uniquely identify the pair. This is useful to look up the corresponding
 function on a remote node during the backward pass.</p></li>
-<li><p>For <a class="reference internal" href="/distributed/rpc.html#rref"><span class="std std-ref">RRef</span></a>, whenever we call <code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.distributed.rpc.RRef.to_here()</span></code>
+<li><p>For <a class="reference internal" href="/distributed/rpc.html#rref"><span class="std std-ref">参考值</span></a>，每当我们打电话时 <code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.distributed.rpc.RRef.to_here()</span></code>
 we attach an appropriate <code class="docutils literal notranslate"><span class="pre">send-recv</span></code> pair for the tensors involved.</p></li>
 </ul>
 <p>作为示例，这就是上面示例的 autograd 图的样子
@@ -5919,7 +5913,7 @@ we attach an appropriate <code class="docutils literal notranslate"><span class=
 <p><img alt="send and recv functions" src="../../_images/send_recv_functions.png"></p>
 </section>
 <section id="distributed-autograd-context">
-<span id="autograd-context"></span><h2>Distributed Autograd Context<a class="headerlink" href="#distributed-autograd-context" title="Link to this heading">#</a></h2>
+<span id="autograd-context"></span><h2>分布式 Autograd 上下文<a class="headerlink" href="#distributed-autograd-context" title="Link to this heading">#</a></h2>
 <p>使用分布式 autograd 的每个前向和后向传递都会分配一个
 独特的 <a class="reference internal" href="/distributed/rpc.html#torch.distributed.autograd.context" title="torch.distributed.autograd.context"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.autograd.context</span></code></a> 这个上下文有一个
 全球独一无二 <code class="docutils literal notranslate"><span class="pre">autograd_context_id</span></code>. This context is created on each node
@@ -5949,18 +5943,18 @@ during the backward pass.</p></li>
   <span class="n">dist_autograd</span><span class="o">.</span><span class="n">backward</span><span class="p">(</span><span class="n">context_id</span><span class="p">,</span> <span class="n">loss</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>It is important to 注意 that your model’s forward pass must be invoked within
-the distributed autograd context manager, as a valid context is needed in
-order to ensure that all <code class="docutils literal notranslate"><span class="pre">send</span></code> and <code class="docutils literal notranslate"><span class="pre">recv</span></code> functions are stored properly
+<p>需要注意的是，模型的前向传播必须在
+分布式 autograd 上下文管理器，因为需要有效的上下文
+以确保所有 <code class="docutils literal notranslate"><span class="pre">send</span></code> and <code class="docutils literal notranslate"><span class="pre">recv</span></code> functions are stored properly
 to run the backward pass across all participating nodes.</p>
 </section>
 <section id="distributed-backward-pass">
-<h2>Distributed Backward Pass<a class="headerlink" href="#distributed-backward-pass" title="Link to this heading">#</a></h2>
+<h2>分布式后向传递<a class="headerlink" href="#distributed-backward-pass" title="Link to this heading">#</a></h2>
 <p>在本节中，我们概述了准确计算依赖关系的挑战
 在分布式向后传递期间并描述一些算法（使用
 权衡）我们如何执行分布式向后传递。</p>
 <section id="computing-dependencies">
-<h3>Computing dependencies<a class="headerlink" href="#computing-dependencies" title="Link to this heading">#</a></h3>
+<h3>计算依赖关系<a class="headerlink" href="#computing-dependencies" title="Link to this heading">#</a></h3>
 <p>考虑在单台机器上运行以下代码段</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="n">a</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">rand</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -6006,15 +6000,15 @@ dependencies by traversing the graph from the root nodes (<code class="docutils 
 part of the backward pass (most applications don’t perform RPCs that aren’t
 used). This simplifies the distributed autograd algorithm and is much more
 efficient, but at the cost that the application needs to be aware of the
-limitations. This algorithm is called the <a class="reference internal" href="#fast-mode-algorithm">FAST mode algorithm</a> 并且是
+limitations. This algorithm is called the <a class="reference internal" href="#fast-mode-algorithm">FAST模式算法</a> 并且是
 下面详细描述。</p>
 <p>在一般情况下，可能没有必要每个 <code class="docutils literal notranslate"><span class="pre">send</span></code> and <code class="docutils literal notranslate"><span class="pre">recv</span></code>
 function is valid as part of the backward pass. To address this, we have
-proposed a <a class="reference internal" href="#smart-mode-algorithm">SMART mode algorithm</a> which is described in a later section.
-Please 注意 that currently, only the <code class="docutils literal notranslate"><span class="pre">FAST</span></code> mode algorithm is implemented.</p>
+proposed a <a class="reference internal" href="#smart-mode-algorithm">SMART模式算法</a> 这将在后面的部分中描述。
+请注意，目前仅 <code class="docutils literal notranslate"><span class="pre">FAST</span></code> mode algorithm is implemented.</p>
 </section>
 <section id="fast-mode-algorithm">
-<span id="id2"></span><h3>FAST mode algorithm<a class="headerlink" href="#fast-mode-algorithm" title="Link to this heading">#</a></h3>
+<span id="id2"></span><h3>FAST模式算法<a class="headerlink" href="#fast-mode-algorithm" title="Link to this heading">#</a></h3>
 <p>该算法的关键假设是每个 <code class="docutils literal notranslate"><span class="pre">send</span></code> function has a
 dependency of 1 when we run a backward pass. In other words, we assume we’ll
 receive a gradient over RPC from another node.</p>
@@ -6022,8 +6016,8 @@ receive a gradient over RPC from another node.</p>
 <ol class="arabic simple">
 <li><p>我们从具有向后传递根源的工人开始
 （所有根必须是本地的）。</p></li>
-<li><p>Lookup all the <code class="docutils literal notranslate"><span class="pre">send</span></code> functions for the current
-<a class="reference internal" href="#autograd-context">Distributed Autograd Context</a>.</p></li>
+<li><p>查找所有 <code class="docutils literal notranslate"><span class="pre">send</span></code> functions for the current
+<a class="reference internal" href="#autograd-context">分布式 Autograd 上下文</a>.</p></li>
 <li><p>从提供的根和所有的根开始本地计算依赖关系
 <code class="docutils literal notranslate"><span class="pre">send</span></code> functions we retrieved.</p></li>
 <li><p>计算完依赖关系后，使用以下命令启动本地 autograd 引擎
@@ -6043,10 +6037,10 @@ in points 1-3 above.</p></li>
 local autograd engine for that worker.</p></li>
 <li><p>最后，不是累积梯度 <code class="docutils literal notranslate"><span class="pre">.grad</span></code> field of the
 Tensor, we accumulate the gradients separately per
-<a class="reference internal" href="#autograd-context">Distributed Autograd Context</a>。梯度存储在
+<a class="reference internal" href="#autograd-context">分布式 Autograd 上下文</a>。梯度存储在
 <code class="docutils literal notranslate"><span class="pre">Dict[Tensor,</span> <span class="pre">Tensor]</span></code>, which is basically a map from Tensor to its
 associated gradient and this map can be retrieved using the
-<a class="reference internal" href="/distributed/rpc.html#torch.distributed.autograd.get_gradients" title="torch.distributed.autograd.get_gradients"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_gradients()</span></code></a> API.</p></li>
+<a class="reference internal" href="/distributed/rpc.html#torch.distributed.autograd.get_gradients" title="torch.distributed.autograd.get_gradients"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_gradients()</span></code></a> API。</p></li>
 </ol>
 <p>作为示例，具有分布式 autograd 的完整代码如下：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
@@ -6084,7 +6078,7 @@ associated gradient and this map can be retrieved using the
 </div>
 <p>具有依赖关系的分布式 autograd 图如下（为简单起见，排除了 t5.sum()）：</p>
 <p><img alt="distributed dependencies computed" src="../../_images/distributed_dependencies_computed.png"></p>
-<p>The <a class="reference internal" href="#fast-mode-algorithm">FAST mode algorithm</a> 应用到上面的例子将如下：</p>
+<p>The <a class="reference internal" href="#fast-mode-algorithm">FAST模式算法</a> 应用到上面的例子将如下：</p>
 <ol class="arabic simple">
 <li><p>On <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">0</span></code> we start from the roots <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">send1</span></code> to compute
 dependencies. As a result <code class="docutils literal notranslate"><span class="pre">send1</span></code> is marked with a dependency of 1 and <code class="docutils literal notranslate"><span class="pre">mul</span></code>
@@ -6096,30 +6090,30 @@ gradient for <code class="docutils literal notranslate"><span class="pre">t4</sp
 <li><p>由于这是第一次 <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">1</span></code> has heard about this backward pass,
 it starts dependency computation and marks the dependencies for <code class="docutils literal notranslate"><span class="pre">send2</span></code>,
 <code class="docutils literal notranslate"><span class="pre">add</span></code> and <code class="docutils literal notranslate"><span class="pre">recv1</span></code> appropriately.</p></li>
-<li><p>下一页, we enqueue <code class="docutils literal notranslate"><span class="pre">send2</span></code> on the local autograd engine of <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">1</span></code>, which
+<li><p>接下来，我们入队 <code class="docutils literal notranslate"><span class="pre">send2</span></code> on the local autograd engine of <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">1</span></code>, which
 in turn executes <code class="docutils literal notranslate"><span class="pre">add</span></code> and <code class="docutils literal notranslate"><span class="pre">recv1</span></code>.</p></li>
 <li><p>什么时候 <code class="docutils literal notranslate"><span class="pre">recv1</span></code> is executed it sends the gradients over to <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">0</span></code>.</p></li>
-<li><p>Since <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">0</span></code> has already computed dependencies for this backward pass,
+<li><p>自从 <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">0</span></code> has already computed dependencies for this backward pass,
 it just enqueues and executes <code class="docutils literal notranslate"><span class="pre">send1</span></code> locally.</p></li>
-<li><p>Finally, gradients for <code class="docutils literal notranslate"><span class="pre">t1</span></code>, <code class="docutils literal notranslate"><span class="pre">t2</span></code> and <code class="docutils literal notranslate"><span class="pre">t4</span></code> are accumulated in the
-<a class="reference internal" href="#autograd-context">Distributed Autograd Context</a>.</p></li>
+<li><p>最后，梯度为 <code class="docutils literal notranslate"><span class="pre">t1</span></code>, <code class="docutils literal notranslate"><span class="pre">t2</span></code> and <code class="docutils literal notranslate"><span class="pre">t4</span></code> are accumulated in the
+<a class="reference internal" href="#autograd-context">分布式 Autograd 上下文</a>.</p></li>
 </ol>
 </section>
 <section id="smart-mode-algorithm">
-<span id="id3"></span><h3>SMART mode algorithm<a class="headerlink" href="#smart-mode-algorithm" title="Link to this heading">#</a></h3>
+<span id="id3"></span><h3>SMART模式算法<a class="headerlink" href="#smart-mode-algorithm" title="Link to this heading">#</a></h3>
 <p>该算法的完整细节仍在研究中，但总体思路
-你可以参考 <strong>分布式Autograd算法智能模式</strong> section in the
+你可以参考 <strong>分布式Autograd算法智能模式</strong> 部分中的
 <a class="reference external" href="https://github.com/pytorch/pytorch/issues/23110">RFC</a>.</p>
 </section>
 </section>
 <section id="distributed-optimizer">
-<h2>Distributed Optimizer<a class="headerlink" href="#distributed-optimizer" title="Link to this heading">#</a></h2>
-<p>The <a class="reference internal" href="/distributed/optim.html#torch.distributed.optim.DistributedOptimizer" title="torch.distributed.optim.DistributedOptimizer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DistributedOptimizer</span></code></a> operates as follows:</p>
+<h2>分布式优化器<a class="headerlink" href="#distributed-optimizer" title="Link to this heading">#</a></h2>
+<p>The <a class="reference internal" href="/distributed/optim.html#torch.distributed.optim.DistributedOptimizer" title="torch.distributed.optim.DistributedOptimizer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DistributedOptimizer</span></code></a> 操作如下：</p>
 <ol class="arabic simple">
-<li><p>Takes a list of remote 参数 (<code class="xref py py-class docutils literal notranslate"><span class="pre">RRef</span></code>) to
+<li><p>获取远程参数列表（<code class="xref py py-class docutils literal notranslate"><span class="pre">RRef</span></code>) to
 optimize. These could also be local parameters wrapped within a local
 <code class="docutils literal notranslate"><span class="pre">RRef</span></code>.</p></li>
-<li><p>Takes a <a class="reference internal" href="/optim.html#torch.optim.Optimizer" title="torch.optim.Optimizer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Optimizer</span></code></a> 作为本地类
+<li><p>需要一个 <a class="reference internal" href="/optim.html#torch.optim.Optimizer" title="torch.optim.Optimizer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Optimizer</span></code></a> 作为本地类
 优化器在所有不同的上运行 <code class="docutils literal notranslate"><span class="pre">RRef</span></code> owners.</p></li>
 <li><p>分布式优化器创建本地的实例 <code class="docutils literal notranslate"><span class="pre">Optimizer</span></code> on
 each of the worker nodes and holds an <code class="docutils literal notranslate"><span class="pre">RRef</span></code> to them.</p></li>
@@ -6130,8 +6124,8 @@ each of the worker nodes and holds an <code class="docutils literal notranslate"
 <a class="reference internal" href="/distributed/optim.html#torch.distributed.optim.DistributedOptimizer.step" title="torch.distributed.optim.DistributedOptimizer.step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.distributed.optim.DistributedOptimizer.step()</span></code></a>。这是用的
 通过局部优化器应用存储在相应的梯度
 上下文。</p></li>
-<li><p>If multiple concurrent distributed optimizers are updating the same
-参数 on a worker, these updates are serialized via a lock.</p></li>
+<li><p>如果多个并发分布式优化器正在更新相同的
+工作人员的参数，这些更新通过锁序列化。</p></li>
 </ol>
 </section>
 <section id="simple-end-to-end-example">
@@ -6565,4 +6559,4 @@ each of the worker nodes and holds an <code class="docutils literal notranslate"
      }
  </script>
   <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d00f8c094db797',t:'MTc5Nzc4NDUzMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d00f8c094db797',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
-</div></div></div></div></div></div></div>
+</div>

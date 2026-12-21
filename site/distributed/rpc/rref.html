@@ -1,11 +1,5 @@
-html
+<!DOCTYPE html>
 <div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
 
 
   </p>
@@ -63,7 +57,7 @@ html
         DOCUMENTATION_OPTIONS.show_version_warning_banner = false;
         </script>
     <link rel="canonical" href="https://docs.pytorch.org/docs/stable/distributed/rpc/rref.html">
-    <link rel="index" title="Index" href="/genindex.html">
+    <link rel="index" title="Index" href="../../genindex.html">
     <link rel="search" title="搜索" href="/search.html">
     <link rel="next" title="Distributed Autograd Design" href="/distributed/rpc/distributed_autograd.html">
     <link rel="prev" title="Distributed RPC Framework" href="/distributed/rpc.html">
@@ -5850,28 +5844,28 @@ document.write(`
                 <article class="bd-article">
                   
   <p class="translation-status">本页基于 PyTorch 2.16 官方页面重新翻译，已进入独立人工审校队列。</p><section class="tex2jax_ignore mathjax_ignore" id="remote-reference-protocol">
-<span id="id1"></span><h1>Remote 参考 Protocol<a class="headerlink" href="#remote-reference-protocol" title="Link to this heading">#</a></h1>
+<span id="id1"></span><h1>远程参考协议<a class="headerlink" href="#remote-reference-protocol" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建于：2026 年 5 月 7 日 |最后更新时间：2026 年 11 月 4 日</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
 <p><code class="docutils literal notranslate"><span class="pre">torch.distributed.rpc</span></code> is deprecated since 2.16 and will be removed in a future
-version. See <a class="reference internal" href="/distributed/rpc.html#distributed-rpc-framework"><span class="std std-ref">Distributed RPC Framework</span></a> for alternatives.</p>
+version. See <a class="reference internal" href="/distributed/rpc.html#distributed-rpc-framework"><span class="std std-ref">分布式RPC框架</span></a> 的替代方案。</p>
 </div>
-<p>This 注意 describes the design details of Remote 参考 protocol and walks
-through message flows in different scenarios. Make sure you’re familiar with the
-<a class="reference internal" href="/distributed/rpc.html#distributed-rpc-framework"><span class="std std-ref">Distributed RPC Framework</span></a> before proceeding.</p>
+<p>本说明描述了远程参考协议的设计细节和步骤
+通过不同场景下的消息流。确保您熟悉
+<a class="reference internal" href="/distributed/rpc.html#distributed-rpc-framework"><span class="std std-ref">分布式RPC框架</span></a> 在继续之前。</p>
 <section id="background">
 <h2>背景<a class="headerlink" href="#background" title="Link to this heading">#</a></h2>
-<p>RRef stands for Remote 参考. It is a 参考 of an object which is
-located on the local or remote worker, and transparently handles 参考
-counting under the hood. Conceptually, it can be considered as a distributed
-shared pointer. Applications can create an RRef by calling
+<p>RRef 代表远程参考。它是一个对象的引用，该对象是
+位于本地或远程工作人员上，并透明地处理引用
+在引擎盖下计数。从概念上讲，它可以被视为分布式
+共享指针。应用程序可以通过调用创建 RRef
 <a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a>。每个 RRef 都由被调用者工人拥有
-的 <a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> call (i.e., owner) and can be used
-by multiple users. The owner stores the real data and keeps track of the global
-参考 count. Every RRef can be uniquely identified by a global <code class="docutils literal notranslate"><span class="pre">RRefId</span></code>,
+的 <a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> 调用（即所有者）并可以使用
+由多个用户。所有者存储真实数据并跟踪全局
+引用计数。每个 RRef 都可以由全局唯一标识 <code class="docutils literal notranslate"><span class="pre">RRefId</span></code>,
 which is assigned at the time of creation on the caller of the
-<a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> call.</p>
+<a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> 称呼。</p>
 <p>在所有者工人上，只有一个 <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> instance, which contains
 the real data, while on user workers, there can be as many <code class="docutils literal notranslate"><span class="pre">UserRRefs</span></code> as
 necessary, and <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> does not hold the data. All usage on the owner will
@@ -5879,21 +5873,21 @@ retrieve the unique <code class="docutils literal notranslate"><span class="pre"
 A <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> will be created when it is used as an argument or return value in
 <a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.rpc_sync" title="torch.distributed.rpc.rpc_sync"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_sync()</span></code></a>,
 <a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.rpc_async" title="torch.distributed.rpc.rpc_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_async()</span></code></a> or
-<a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> invocation, and the owner will be notified
-according to update the 参考 count. An <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> and its data will be
+<a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> 调用，并且所有者将收到通知
+根据更新引用计数。一个 <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> and its data will be
 deleted when there is no <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> instances globally and there are no
 reference to the <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> on the owner as well.</p>
 </section>
 <section id="assumptions">
-<h2>Assumptions<a class="headerlink" href="#assumptions" title="Link to this heading">#</a></h2>
+<h2>假设<a class="headerlink" href="#assumptions" title="Link to this heading">#</a></h2>
 <p>RRef 协议的设计基于以下假设。</p>
 <ul class="simple">
-<li><p><strong>Transient Network Failures</strong>: The RRef design handles transient
-network failures by retrying messages. It cannot handle node crashes or
-permanent network partitions. When those incidents occur, the application
-should take down all workers, revert to the 上一页 checkpoint, and resume
-training.</p></li>
-<li><p><strong>Non-idempotent UDFs</strong>: We assume the user 函数 (UDF) provided to
+<li><p><strong>瞬时网络故障</strong>：RRef 设计可处理瞬态
+通过重试消息来解决网络故障。它无法处理节点崩溃或
+永久网络分区。当这些事件发生时，应用程序
+应该撤掉所有工人，恢复到之前的检查点，然后恢复
+培训。</p></li>
+<li><p><strong>非幂等 UDF</strong>：我们假设用户函数（UDF）提供给
 <a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.rpc_sync" title="torch.distributed.rpc.rpc_sync"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_sync()</span></code></a>,
 <a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.rpc_async" title="torch.distributed.rpc.rpc_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_async()</span></code></a> or
 <a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> 不是幂等的，因此
@@ -5905,23 +5899,23 @@ training.</p></li>
 </ul>
 </section>
 <section id="rref-lifetime">
-<h2>RRef Lifetime<a class="headerlink" href="#rref-lifetime" title="Link to this heading">#</a></h2>
+<h2>参考寿命<a class="headerlink" href="#rref-lifetime" title="Link to this heading">#</a></h2>
 <p>该协议的目标是删除一个 <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> at an appropriate time.
 The right time to delete an <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> is when there are no living
 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> instances and user code is not holding references to the
 <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> either. The tricky part is to determine if there are any living
 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> instances.</p>
 <section id="design-reasoning">
-<h3>Design Reasoning<a class="headerlink" href="#design-reasoning" title="Link to this heading">#</a></h3>
-<p>A user can get a <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> in three situations:</p>
+<h3>设计推理<a class="headerlink" href="#design-reasoning" title="Link to this heading">#</a></h3>
+<p>用户可以获得一个 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> in three situations:</p>
 <ol class="arabic simple">
-<li><p>Receiving a <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> from the owner.</p></li>
-<li><p>Receiving a <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> from another user.</p></li>
-<li><p>Creating a new <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> owned by another worker.</p></li>
+<li><p>收到一个 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> from the owner.</p></li>
+<li><p>收到一个 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> from another user.</p></li>
+<li><p>创建一个新的 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> owned by another worker.</p></li>
 </ol>
 <p>情况 1 是最简单的，所有者将其 RRef 传递给用户，其中
 业主打电话 <a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.rpc_sync" title="torch.distributed.rpc.rpc_sync"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_sync()</span></code></a>,
-<a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.rpc_async" title="torch.distributed.rpc.rpc_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_async()</span></code></a>, or
+<a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.rpc_async" title="torch.distributed.rpc.rpc_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_async()</span></code></a>， 或者
 <a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> 并使用其 RRef 作为参数。在这个
 案例一个新的 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> will be created on the user. As the owner is the caller,
 it can easily update its local reference count on the <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code>.</p>
@@ -5976,7 +5970,7 @@ owner does not know Y, A cannot be deleted due to <strong>G2</strong>，并且�
     <span class="n">A</span> <span class="o">-&gt;</span> <span class="n">Y</span> <span class="o">-&gt;</span> <span class="n">Z</span>
 </pre></div>
 </div>
-<p>If Z calls <code class="xref py py-meth docutils literal notranslate"><span class="pre">to_here()</span></code> on the <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code>, the
+<p>如果 Z 打电话 <code class="xref py py-meth docutils literal notranslate"><span class="pre">to_here()</span></code> on the <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code>, the
 owner at least knows A when Z is deleted, because otherwise,
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">to_here()</span></code> wouldn’t finish. If Z does not call
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">to_here()</span></code>, it is possible that the owner
@@ -5988,7 +5982,7 @@ OK.</p>
 <section id="implementation">
 <h3>执行<a class="headerlink" href="#implementation" title="Link to this heading">#</a></h3>
 <p><strong>G1</strong> 是通过发送删除消息来实现的 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code>
-destructor. To provide <strong>G2</strong>, the parent <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> is put into a context
+destructor. To provide <strong>G2</strong>, 父级 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> is put into a context
 whenever it is forked, indexed by the new <code class="docutils literal notranslate"><span class="pre">ForkId</span></code>. The parent <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> is
 only removed from the context when it receives an acknowledgement message (ACK)
 from the child, and the child will only send out the ACK when it is confirmed by
@@ -5996,7 +5990,7 @@ the owner.</p>
 </section>
 </section>
 <section id="protocol-scenarios">
-<h2>Protocol Scenarios<a class="headerlink" href="#protocol-scenarios" title="Link to this heading">#</a></h2>
+<h2>协议场景<a class="headerlink" href="#protocol-scenarios" title="Link to this heading">#</a></h2>
 <p>现在让我们讨论一下上述设计如何转化为四种协议
 场景。</p>
 <section id="user-share-rref-with-owner-as-return-value">
@@ -6010,26 +6004,26 @@ the owner.</p>
 <span class="n">rref</span><span class="o">.</span><span class="n">to_here</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>In this case, the <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> is created on the user worker A, then it is
+<p>在这种情况下， <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> is created on the user worker A, then it is
 passed to the owner worker B together with the remote message, and then B
 creates the <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code>. The method <a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a>
-返回值 immediately, meaning that the <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> can be forked/used before
+立即返回，这意味着 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> can be forked/used before
 the owner knows about it.</p>
 <p>业主在收到货时 <a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> 打电话，它
 将创建 <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code>, and returns an ACK to acknowledge <code class="docutils literal notranslate"><span class="pre">{100,</span> <span class="pre">1}</span></code>
 (<code class="docutils literal notranslate"><span class="pre">RRefId</span></code>, <code class="docutils literal notranslate"><span class="pre">ForkId</span></code>). Only after receiving this ACK, can A delete its
-<code class="docutils literal notranslate"><span class="pre">UserRRef</span></code>. This involves both <strong>G1</strong> and <strong>G2</strong>. <strong>G1</strong> is obvious. For
-<strong>G2</strong>, the <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> is a child of the <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code>, and the <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code>
+<code class="docutils literal notranslate"><span class="pre">UserRRef</span></code>. This involves both <strong>G1</strong> and <strong>G2</strong>. <strong>G1</strong> 是显而易见的。为了
+<strong>G2</strong>， 这 <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> is a child of the <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code>, and the <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code>
 is not deleted until it receives the ACK from the owner.</p>
 <a class="reference internal image-reference" href="https://user-images.githubusercontent.com/16999635/69164772-98181300-0abe-11ea-93a7-9ad9f757cd94.png"><img alt="user_to_owner_ret.png" src="https://user-images.githubusercontent.com/16999635/69164772-98181300-0abe-11ea-93a7-9ad9f757cd94.png" style="width: 500px;"></a>
-<p>The diagram above shows the message flow, where solid arrow contains user
-function and dashed arrow are builtin messages. 注意 that the first two messages
-from A to B (<a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> and
+<p>上图显示了消息流，其中实线箭头包含用户
+函数和虚线箭头是内置消息。请注意，前两条消息
+从 A 到 B (<a class="reference internal" href="/distributed/rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> and
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">to_here()</span></code>) may
 arrive at B in any order, but the final delete message will only be sent out
 when:</p>
 <ul class="simple">
-<li><p>B acknowledges <code class="docutils literal notranslate"><span class="pre">UserRRef</span> <span class="pre">{100,</span> <span class="pre">1}</span></code> (G2), and</p></li>
+<li><p>B承认 <code class="docutils literal notranslate"><span class="pre">UserRRef</span> <span class="pre">{100,</span> <span class="pre">1}</span></code> (G2), and</p></li>
 <li><p>Python GC 同意删除本地 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> instance. This occurs when
 the RRef is no longer in scope and is eligible for garbage collection.</p></li>
 </ul>
@@ -6051,23 +6045,23 @@ the RRef is no longer in scope and is eligible for garbage collection.</p></li>
 </div>
 <p>在这种情况下，创建后 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> on A, A uses it as an argument in
 a followup RPC call to B. A will keep <code class="docutils literal notranslate"><span class="pre">UserRRef</span> <span class="pre">{100,</span> <span class="pre">1}</span></code> alive until it
-receives the acknowledge from B (<strong>G2</strong>, not the return value of the RPC call).
-This is necessary because A should not send out the delete message until all
-上一页 messages are received, otherwise, the <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> could be
+receives the acknowledge from B (<strong>G2</strong>，而不是 RPC 调用的返回值）。
+这是必要的，因为 A 不应该发送删除消息，直到所有
+收到之前的消息，否则， <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> could be
 deleted before usage as we do not guarantee message delivery order. This is done
 by creating a child <code class="docutils literal notranslate"><span class="pre">ForkId</span></code> of RRef, holding them in a map until receives the
 owner confirms the child <code class="docutils literal notranslate"><span class="pre">ForkId</span></code>. The figure below shows the message flow.</p>
 <a class="reference internal image-reference" href="https://user-images.githubusercontent.com/16999635/69164845-b67e0e80-0abe-11ea-93fa-d24674e75a2b.png"><img alt="user_to_owner_arg.png" src="https://user-images.githubusercontent.com/16999635/69164845-b67e0e80-0abe-11ea-93fa-d24674e75a2b.png" style="width: 500px;"></a>
-<p>注意 that the <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> could be deleted on B before func finishes or even
+<p>请注意， <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> could be deleted on B before func finishes or even
 starts. However this is OK, as at the time B sends out ACK for the child
 <code class="docutils literal notranslate"><span class="pre">ForkId</span></code>, it already acquired the <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> instance, which would prevent
 it being deleted too soon.</p>
 </section>
 <section id="owner-share-rref-with-user">
 <h3>所有者与用户共享 RRef<a class="headerlink" href="#owner-share-rref-with-user" title="Link to this heading">#</a></h3>
-<p>Owner to user is the simplest case, where the owner can update 参考
-counting locally, and does not need any additional control message to notify
-others. Regarding <strong>G2</strong>，这与父节点收到来自子节点的 ACK 相同
+<p>所有者到用户是最简单的情况，所有者可以更新引用
+本地计数，不需要任何额外的控制消息通知
+其他人。关于 <strong>G2</strong>，这与父节点收到来自子节点的 ACK 相同
 立即拥有，因为父母就是拥有者。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed.rpc</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">RRef</span><span class="o">,</span><span class="w"> </span><span class="nn">rpc</span>
@@ -6083,7 +6077,7 @@ others. Regarding <strong>G2</strong>，这与父节点收到来自子节点的 
 </pre></div>
 </div>
 <a class="reference internal image-reference" href="https://user-images.githubusercontent.com/16999635/69164921-c990de80-0abe-11ea-9250-d32ad00cf4ae.png"><img alt="owner_to_user.png" src="https://user-images.githubusercontent.com/16999635/69164921-c990de80-0abe-11ea-9250-d32ad00cf4ae.png" style="width: 500px;"></a>
-<p>The figure above shows the message flow. 注意 that when the <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> exits
+<p>上图展示了消息流程。请注意，当 <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> exits
 scope after the rpc_async call, it will not be deleted, because internally
 there is a map to hold it alive if there is any known forks, in which case is
 <code class="docutils literal notranslate"><span class="pre">UserRRef</span> <span class="pre">{100,</span> <span class="pre">1}</span></code>. (<strong>G2</strong>)</p>
@@ -6488,4 +6482,4 @@ provided function. During this time, the parent (A) will hold its
      }
  </script>
   <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d00f8d9c16ad59',t:'MTc5Nzc4NDUzMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d00f8d9c16ad59',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
-</div></div></div></div></div></div></div>
+</div>

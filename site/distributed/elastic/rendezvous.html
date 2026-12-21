@@ -1,11 +1,5 @@
-html
+<!DOCTYPE html>
 <div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
 
 
   </p>
@@ -63,7 +57,7 @@ html
         DOCUMENTATION_OPTIONS.show_version_warning_banner = false;
         </script>
     <link rel="canonical" href="https://docs.pytorch.org/docs/stable/distributed/elastic/rendezvous.html">
-    <link rel="index" title="Index" href="/genindex.html">
+    <link rel="index" title="Index" href="../../genindex.html">
     <link rel="search" title="搜索" href="/search.html">
     <link rel="next" title="Expiration Timers" href="/distributed/elastic/timer.html">
     <link rel="prev" title="Error Propagation" href="/distributed/elastic/errors.html">
@@ -5850,18 +5844,18 @@ document.write(`
                 <article class="bd-article">
                   
   <p class="translation-status">本页基于 PyTorch 2.16 官方页面重新翻译，已进入独立人工审校队列。</p><section class="tex2jax_ignore mathjax_ignore" id="module-torch.distributed.elastic.rendezvous">
-<span id="rendezvous"></span><span id="rendezvous-api"></span><h1>Rendezvous<a class="headerlink" href="#module-torch.distributed.elastic.rendezvous" title="Link to this heading">#</a></h1>
+<span id="rendezvous"></span><span id="rendezvous-api"></span><h1>会合<a class="headerlink" href="#module-torch.distributed.elastic.rendezvous" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建于：2021 年 5 月 4 日 |最后更新日期：2026 年 10 月 15 日</p>
-<p>在 Torch Distributed Elastic 的上下文中，我们使用术语 <em>rendezvous</em> 到
-指的是结合了一个特定的功能 <strong>distributed
-synchronization</strong> primitive with <strong>peer discovery</strong>.</p>
+<p>在 Torch Distributed Elastic 的上下文中，我们使用术语 <em>会合</em> 到
+指的是结合了一个特定的功能 <strong>分布式
+同步</strong> 原始与 <strong>同行发现</strong>.</p>
 <p>Torch Distributed Elastic 使用它来收集培训参与者
 作业（即节点），以便它们都同意相同的参与者列表，并且
 每个人的角色，并就何时做出一致的集体决定
 训练可以开始/恢复。</p>
 <p>Torch 分布式弹性交会提供以下关键功能
 功能：</p>
-<p><strong>Barrier</strong>:</p>
+<p><strong>障碍</strong>:</p>
 <p>执行会合的节点将全部阻塞，直到考虑会合为止
 完成 - 至少在以下情况下发生这种情况 <code class="docutils literal notranslate"><span class="pre">min</span></code> total number of nodes have joined
 the rendezvous barrier (for the same job). This also implies the barrier is not
@@ -5876,7 +5870,7 @@ completed immediately.</p>
 number of nodes is never reached - this is meant to be a simple fail-safe to
 help release partially allocated job resources, in case there’s a problem with
 the resource manager, and is meant to be interpreted as non-retryable.</p>
-<p><strong>Exclusivity</strong>:</p>
+<p><strong>排他性</strong>:</p>
 <p>简单的分布式屏障是不够的，因为我们还需要确保
 在任何给定时间（对于给定作业）仅存在一组节点。在
 换句话说，新节点（即晚加入的）不应该能够形成并行
@@ -5886,25 +5880,25 @@ the resource manager, and is meant to be interpreted as non-retryable.</p>
 尝试会合的其他“迟到”节点只会宣布自己
 正在等待，并且必须等到（先前完成的）现有
 约会地点首先被摧毁。</p>
-<p><strong>Consistency</strong>:</p>
+<p><strong>一致性</strong>:</p>
 <p>集合点完成后，所有成员都将就工作成员资格达成一致
 以及每个人在其中的角色。该角色用一个整数表示，称为
 等级，介于 0 和世界大小之间。</p>
-<p>注意 that ranks are <em>not 稳定版</em>, in the sense that the same node can be
-assigned a different rank in the 下一页 (re-)rendezvous.</p>
-<p><strong>Fault-tolerance</strong>:</p>
+<p>请注意，排名是 <em>不稳定</em>，从某种意义上说，同一个节点可以是
+在下一次（重新）会合时分配不同的等级。</p>
+<p><strong>容错性</strong>:</p>
 <p>Torch 分布式弹性交会旨在容忍节点故障
 在会合过程中。如果进程崩溃（或失去网络
 连接等），在加入集合点和完成集合之间，然后
 与剩余健康节点的重新会合将自动发生。</p>
-<p>A node can also fail <em>after</em> it has completed (or <em>has been observed</em> 由其他人
+<p>节点也可能失败 <em>后</em> 它已经完成（或 <em>已观察到</em> 由其他人
 节点已完成）交会 - 这种情况将由
 火炬分布式弹性 <code class="docutils literal notranslate"><span class="pre">train_loop</span></code> instead (where it will also trigger a
 re-rendezvous).</p>
 <p><strong>共享键值存储</strong>:</p>
 <p>集合点完成后，将创建一个共享键值存储并
 回来了。这家店实施了 <code class="docutils literal notranslate"><span class="pre">torch.distributed.Store</span></code> API (see
-<a class="reference external" href="https://pytorch.org/docs/stable/distributed.html">distributed communication docs</a>).</p>
+<a class="reference external" href="https://pytorch.org/docs/stable/distributed.html">分布式通信文档</a>).</p>
 <p>此商店仅由已完成约会的成员共享。它
 旨在供 Torch Distributed Elastic 用来交换信息
 初始化作业控制和数据平面所必需的。</p>
@@ -5913,11 +5907,11 @@ re-rendezvous).</p>
 从技术上讲，这些功能不属于集合过程的一部分：</p>
 <ol class="arabic simple">
 <li><p>查询有多少工人迟到到道闸，谁可以参加
-<em>下一页</em> rendezvous.</p></li>
-<li><p>Setting the rendezvous <em>closed</em> to signal all nodes not to participate in
-下一页 rendezvous.</p></li>
+<em>下一个</em> 会合。</p></li>
+<li><p>设定约会地点 <em>关闭</em> 通知所有节点不要参与
+下一次约会。</p></li>
 </ol>
-<p><strong>DynamicRendezvousHandler</strong>:</p>
+<p><strong>动态交会处理程序</strong>:</p>
 <p>Torch 分布式弹性带有 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamicRendezvousHandler</span></code></a>
 实现上述集合机制的类。这是一个后端-
 期望特定的不可知论类型 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">RendezvousBackend</span></code></a> 实例
@@ -5929,9 +5923,9 @@ PyTorch 附带的以下实现：</p>
 <code class="docutils literal notranslate"><span class="pre">TCPStore</span></code>) as the rendezvous backend. The main advantage of using a C10d
 store is that it requires no 3rd-party dependency (such as etcd) to establish
 a rendezvous.</p></li>
-<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend" title="torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">EtcdRendezvousBackend</span></code></a>: Supersedes the legacy
-<a class="reference internal" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous.EtcdRendezvousHandler" title="torch.distributed.elastic.rendezvous.etcd_rendezvous.EtcdRendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">EtcdRendezvousHandler</span></code></a> class. Passing an
-<a class="reference internal" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend" title="torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">EtcdRendezvousBackend</span></code></a> instance to
+<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend" title="torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">EtcdRendezvousBackend</span></code></a>: 取代传统
+<a class="reference internal" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous.EtcdRendezvousHandler" title="torch.distributed.elastic.rendezvous.etcd_rendezvous.EtcdRendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">EtcdRendezvousHandler</span></code></a> 班级。通过一个
+<a class="reference internal" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend" title="torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">EtcdRendezvousBackend</span></code></a> 实例到
 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamicRendezvousHandler</span></code></a> 在功能上等同于
 实例化一个 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous.EtcdRendezvousHandler" title="torch.distributed.elastic.rendezvous.etcd_rendezvous.EtcdRendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">EtcdRendezvousHandler</span></code></a>.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">store</span> <span class="o">=</span> <span class="n">TCPStore</span><span class="p">(</span><span class="s2">"localhost"</span><span class="p">)</span>
@@ -5948,28 +5942,28 @@ a rendezvous.</p></li>
 <p>下面是描述集合点如何工作的状态图。</p>
 <p><img alt="Rendezvous state diagram" src="../../_images/etcd_rdzv_diagram.png"></p>
 <section id="registry">
-<h2>Registry<a class="headerlink" href="#registry" title="Link to this heading">#</a></h2>
+<h2>登记处<a class="headerlink" href="#registry" title="Link to this heading">#</a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.RendezvousParameters">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous。</span></span><span class="sig-name descname"><span class="pre">RendezvousParameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">后端</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">endpoint</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">run_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_nodes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_nodes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">local_addr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">夸格斯</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L241"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousParameters" title="Link to this definition">#</a></dt>
-<dd><p>Hold the 参数 to construct a <a class="reference internal" href="#torch.distributed.elastic.rendezvous.RendezvousHandler" title="torch.distributed.elastic.rendezvous.RendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">RendezvousHandler</span></code></a>.</p>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous。</span></span><span class="sig-name descname"><span class="pre">交会参数</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">后端</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">终点</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">运行ID</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">最小节点数</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">最大节点数</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">本地地址</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">夸格斯</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L241"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousParameters" title="Link to this definition">#</a></dt>
+<dd><p>保存参数来构造一个 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.RendezvousHandler" title="torch.distributed.elastic.rendezvous.RendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">RendezvousHandler</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>后端</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 用于处理集合点的后端的名称。</p></li>
-<li><p><strong>endpoint</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 集合点的端点，通常采用 &lt;主机名&gt;[:&lt;端口&gt;] 形式。</p></li>
-<li><p><strong>run_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 集合点的 ID。</p></li>
-<li><p><strong>min_nodes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 允许集合的最小节点数。</p></li>
-<li><p><strong>max_nodes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 允许集合的最大节点数。</p></li>
-<li><p><strong>local_addr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> | </em><em>没有任何</em>) – 本地节点的地址。</p></li>
-<li><p><strong>**kwargs</strong> – Additional 参数 for the specified backend.</p></li>
+<li><p><strong>终点</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 集合点的端点，通常采用 &lt;主机名&gt;[:&lt;端口&gt;] 形式。</p></li>
+<li><p><strong>运行ID</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 集合点的 ID。</p></li>
+<li><p><strong>最小节点数</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 允许集合的最小节点数。</p></li>
+<li><p><strong>最大节点数</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 允许集合的最大节点数。</p></li>
+<li><p><strong>本地地址</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> | </em><em>没有任何</em>) – 本地节点的地址。</p></li>
+<li><p><strong>**夸格</strong> – 指定后端的附加参数。</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.RendezvousParameters.get">
-<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L292"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousParameters.get" title="Link to this definition">#</a></dt>
-<dd><p>Return the value for <code class="docutils literal notranslate"><span class="pre">key</span></code> if <code class="docutils literal notranslate"><span class="pre">key</span></code> exists, else <code class="docutils literal notranslate"><span class="pre">default</span></code>.</p>
+<span class="sig-name descname"><span class="pre">得到</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">钥匙</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">默认</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L292"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousParameters.get" title="Link to this definition">#</a></dt>
+<dd><p>返回值 <code class="docutils literal notranslate"><span class="pre">key</span></code> if <code class="docutils literal notranslate"><span class="pre">key</span></code> exists, else <code class="docutils literal notranslate"><span class="pre">default</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>任何</em></a></p>
@@ -5979,8 +5973,8 @@ a rendezvous.</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.RendezvousParameters.get_as_bool">
-<span class="sig-name descname"><span class="pre">get_as_bool</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L296"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousParameters.get_as_bool" title="Link to this definition">#</a></dt>
-<dd><p>Return the value for <code class="docutils literal notranslate"><span class="pre">key</span></code> as a <code class="docutils literal notranslate"><span class="pre">bool</span></code>.</p>
+<span class="sig-name descname"><span class="pre">获取布尔值</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">钥匙</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">默认</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L296"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousParameters.get_as_bool" title="Link to this definition">#</a></dt>
+<dd><p>返回值 <code class="docutils literal notranslate"><span class="pre">key</span></code> as a <code class="docutils literal notranslate"><span class="pre">bool</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">布尔值</a> |没有任何</p>
@@ -5990,8 +5984,8 @@ a rendezvous.</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.RendezvousParameters.get_as_int">
-<span class="sig-name descname"><span class="pre">get_as_int</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L315"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousParameters.get_as_int" title="Link to this definition">#</a></dt>
-<dd><p>Return the value for <code class="docutils literal notranslate"><span class="pre">key</span></code> as an <code class="docutils literal notranslate"><span class="pre">int</span></code>.</p>
+<span class="sig-name descname"><span class="pre">get_as_int</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">钥匙</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">默认</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L315"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousParameters.get_as_int" title="Link to this definition">#</a></dt>
+<dd><p>返回值 <code class="docutils literal notranslate"><span class="pre">key</span></code> as an <code class="docutils literal notranslate"><span class="pre">int</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">整数</a> |没有任何</p>
@@ -6004,15 +5998,15 @@ a rendezvous.</p></li>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.RendezvousHandlerRegistry">
 <em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous。</span></span><span class="sig-name descname"><span class="pre">RendezvousHandlerRegistry</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L332"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousHandlerRegistry" title="Link to this definition">#</a></dt>
-<dd><p>Represent a registry of <a class="reference internal" href="#torch.distributed.elastic.rendezvous.RendezvousHandler" title="torch.distributed.elastic.rendezvous.RendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">RendezvousHandler</span></code></a> backends.</p>
+<dd><p>代表一个注册表 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.RendezvousHandler" title="torch.distributed.elastic.rendezvous.RendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">RendezvousHandler</span></code></a> 后端。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
 
 <dl class="py function" id="module-torch.distributed.elastic.rendezvous.registry">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.registry.get_rendezvous_handler">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.registry。</span></span><span class="sig-name descname"><span class="pre">get_rendezvous_handler</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">参数</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/registry.py#L74"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.registry.get_rendezvous_handler" title="Link to this definition">#</a></dt>
-<dd><p>Obtain a 参考 to a :py:class`RendezvousHandler`.</p>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.registry。</span></span><span class="sig-name descname"><span class="pre">获取集合点处理程序</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">参数</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/registry.py#L74"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.registry.get_rendezvous_handler" title="Link to this definition">#</a></dt>
+<dd><p>获取对 RendezvousHandler 的引用。</p>
 <p>自定义集合点处理程序可以通过以下方式注册</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch.distributed.elastic.rendezvous</span><span class="w"> </span><span class="kn">import</span> <span class="n">rendezvous_handler_registry</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch.distributed.elastic.rendezvous.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_rendezvous_handler</span>
@@ -6031,27 +6025,27 @@ a rendezvous.</p></li>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.RendezvousHandler" title="torch.distributed.elastic.rendezvous.api.RendezvousHandler"><em>RendezvousHandler</em></a></p>
+<dd class="field-odd"><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.RendezvousHandler" title="torch.distributed.elastic.rendezvous.api.RendezvousHandler"><em>集合点处理程序</em></a></p>
 </dd>
 </dl>
 </dd></dl>
 
 </section>
 <section id="handler">
-<h2>Handler<a class="headerlink" href="#handler" title="Link to this heading">#</a></h2>
+<h2>处理程序<a class="headerlink" href="#handler" title="Link to this heading">#</a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.RendezvousHandler">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous。</span></span><span class="sig-name descname"><span class="pre">RendezvousHandler</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L145"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousHandler" title="Link to this definition">#</a></dt>
-<dd><p>Main rendezvous interface.</p>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous。</span></span><span class="sig-name descname"><span class="pre">集合点处理程序</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L145"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousHandler" title="Link to this definition">#</a></dt>
+<dd><p>主会合界面。</p>
 <div class="admonition note">
 <p class="admonition-title">笔记</p>
-<p>分布式 Torch 用户正常 <strong>do not</strong> 需要自己实施
+<p>分布式 Torch 用户正常 <strong>不要</strong> 需要自己实施
 <code class="docutils literal notranslate"><span class="pre">RendezvousHandler</span></code>. An implementation based on C10d Store is already
 provided, and is recommended for most users.</p>
 </div>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.RendezvousHandler.get_backend">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_backend</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L154"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.get_backend" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">抽象的</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">获取后端</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L154"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.get_backend" title="Link to this definition">#</a></dt>
 <dd><p>返回集合点后端的名称。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
@@ -6062,7 +6056,7 @@ provided, and is recommended for most users.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.RendezvousHandler.get_run_id">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_run_id</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L218"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.get_run_id" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">抽象的</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">获取运行id</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L218"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.get_run_id" title="Link to this definition">#</a></dt>
 <dd><p>返回集合点的运行 ID。</p>
 <p>run id 是用户定义的 id，唯一标识一个实例
 分布式应用程序。它通常映射到一个作业 ID，用于
@@ -6076,7 +6070,7 @@ provided, and is recommended for most users.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.RendezvousHandler.is_closed">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">is_closed</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L190"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.is_closed" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">抽象的</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">已关闭</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L190"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.is_closed" title="Link to this definition">#</a></dt>
 <dd><p>检查集合点是否已关闭。</p>
 <p>封闭的集合点意味着所有未来的重新集合点尝试
 同样的工作将会失败。</p>
@@ -6094,37 +6088,37 @@ provided, and is recommended for most users.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.RendezvousHandler.next_rendezvous">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">next_rendezvous</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L168"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.next_rendezvous" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">抽象的</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">下一个集合点</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L168"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.next_rendezvous" title="Link to this definition">#</a></dt>
 <dd><p>进入集合点屏障的主要入口点。</p>
 <p>阻塞直到集合完成且当前进程结束
 包含在已形成的工作组中，或者发生超时，或者
 集合点被标记为已关闭。</p>
 <dl class="field-list simple">
 <dt class="field-odd">退货<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Instance of <a class="reference internal" href="#torch.distributed.elastic.rendezvous.RendezvousInfo" title="torch.distributed.elastic.rendezvous.RendezvousInfo"><code class="xref py py-class docutils literal notranslate"><span class="pre">RendezvousInfo</span></code></a>.</p>
+<dd class="field-odd"><p>实例 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.RendezvousInfo" title="torch.distributed.elastic.rendezvous.RendezvousInfo"><code class="xref py py-class docutils literal notranslate"><span class="pre">RendezvousInfo</span></code></a>.</p>
 </dd>
 <dt class="field-even">提高<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.api.RendezvousClosedError" title="torch.distributed.elastic.rendezvous.api.RendezvousClosedError"><strong>RendezvousClosedError</strong></a> – 集合点已关闭。</p></li>
-<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.api.RendezvousConnectionError" title="torch.distributed.elastic.rendezvous.api.RendezvousConnectionError"><strong>RendezvousConnectionError</strong></a> – 与集合点后端的连接失败。</p></li>
-<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.api.RendezvousStateError" title="torch.distributed.elastic.rendezvous.api.RendezvousStateError"><strong>RendezvousStateError</strong></a> – 交会状态已损坏。</p></li>
-<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.api.RendezvousTimeoutError" title="torch.distributed.elastic.rendezvous.api.RendezvousTimeoutError"><strong>RendezvousTimeoutError</strong></a> – 约会没有按时完成。</p></li>
+<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.api.RendezvousClosedError" title="torch.distributed.elastic.rendezvous.api.RendezvousClosedError"><strong>集合点关闭错误</strong></a> – 集合点已关闭。</p></li>
+<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.api.RendezvousConnectionError" title="torch.distributed.elastic.rendezvous.api.RendezvousConnectionError"><strong>集合点连接错误</strong></a> – 与集合点后端的连接失败。</p></li>
+<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.api.RendezvousStateError" title="torch.distributed.elastic.rendezvous.api.RendezvousStateError"><strong>交会状态错误</strong></a> – 交会状态已损坏。</p></li>
+<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.api.RendezvousTimeoutError" title="torch.distributed.elastic.rendezvous.api.RendezvousTimeoutError"><strong>集合超时错误</strong></a> – 约会没有按时完成。</p></li>
 </ul>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.RendezvousInfo" title="torch.distributed.elastic.rendezvous.api.RendezvousInfo"><em>RendezvousInfo</em></a></p>
+<dd class="field-odd"><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.RendezvousInfo" title="torch.distributed.elastic.rendezvous.api.RendezvousInfo"><em>交会信息</em></a></p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.RendezvousHandler.num_nodes_waiting">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">num_nodes_waiting</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L208"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.num_nodes_waiting" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">抽象的</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">等待节点数</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L208"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.num_nodes_waiting" title="Link to this definition">#</a></dt>
 <dd><p>返回迟到集合点的节点数
 屏障，因此不包含在当前的工人组中。</p>
 <p>调用者应该定期调用此方法来检查是否有新的
 节点正在等待加入作业，如果是这样，请通过调用来承认它们
-<a class="reference internal" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.next_rendezvous" title="torch.distributed.elastic.rendezvous.RendezvousHandler.next_rendezvous"><code class="xref py py-meth docutils literal notranslate"><span class="pre">next_rendezvous()</span></code></a> (re-rendezvous).</p>
+<a class="reference internal" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.next_rendezvous" title="torch.distributed.elastic.rendezvous.RendezvousHandler.next_rendezvous"><code class="xref py py-meth docutils literal notranslate"><span class="pre">next_rendezvous()</span></code></a> （重新会合）。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">整数</a></p>
@@ -6134,13 +6128,13 @@ provided, and is recommended for most users.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.RendezvousHandler.set_closed">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">set_closed</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L204"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.set_closed" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">抽象的</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">设置关闭</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L204"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.set_closed" title="Link to this definition">#</a></dt>
 <dd><p>将集合点标记为已关闭。</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.RendezvousHandler.shutdown">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">shutdown</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L227"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.shutdown" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">抽象的</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">关闭</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L227"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.shutdown" title="Link to this definition">#</a></dt>
 <dd><p>关闭所有为集合点开放的资源。</p>
 <p>例子：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">rdzv_handler</span> <span class="o">=</span> <span class="o">...</span>
@@ -6159,21 +6153,21 @@ provided, and is recommended for most users.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.RendezvousHandler.use_agent_store">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">use_agent_store</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">布尔值</span></a></em><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.use_agent_store" title="Link to this definition">#</a></dt>
-<dd><p>Indicates that store 参考 returned by <a class="reference internal" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.next_rendezvous" title="torch.distributed.elastic.rendezvous.RendezvousHandler.next_rendezvous"><code class="xref py py-meth docutils literal notranslate"><span class="pre">next_rendezvous()</span></code></a> 可以与用户共享
+<em class="property"><span class="pre">财产</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">使用代理存储</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">布尔值</span></a></em><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.use_agent_store" title="Link to this definition">#</a></dt>
+<dd><p>表示返回的存储引用 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.RendezvousHandler.next_rendezvous" title="torch.distributed.elastic.rendezvous.RendezvousHandler.next_rendezvous"><code class="xref py py-meth docutils literal notranslate"><span class="pre">next_rendezvous()</span></code></a> 可以与用户共享
 应用程序并将在应用程序生命周期内可用。</p>
 <p>Rendezvous handler impl 将共享存储详细信息作为实例 <code class="xref py py-class docutils literal notranslate"><span class="pre">RendezvousStoreInfo</span></code>.
-Applications as a convention use <cite>MASTER_ADDR</cite>/<cite>MASTER_PORT</cite> env 变量来查找商店。</p>
+Applications as a convention use <cite>主地址</cite>/<cite>主端口</cite> env 变量来查找商店。</p>
 </dd></dl>
 
 </dd></dl>
 
 </section>
 <section id="dataclasses">
-<h2>Dataclasses<a class="headerlink" href="#dataclasses" title="Link to this heading">#</a></h2>
+<h2>数据类<a class="headerlink" href="#dataclasses" title="Link to this heading">#</a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.RendezvousInfo">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous。</span></span><span class="sig-name descname"><span class="pre">RendezvousInfo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">store</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rank</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">world_size</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bootstrap_store_info</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L109"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousInfo" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous。</span></span><span class="sig-name descname"><span class="pre">交会信息</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">店铺</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">秩</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">世界大小</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">引导存储信息</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L109"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousInfo" title="Link to this definition">#</a></dt>
 <dd><p>保存有关集合点的信息。</p>
 <dl class="field-list simple">
 </dl>
@@ -6181,26 +6175,26 @@ Applications as a convention use <cite>MASTER_ADDR</cite>/<cite>MASTER_PORT</cit
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.api.RendezvousStoreInfo">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.api。</span></span><span class="sig-name descname"><span class="pre">RendezvousStoreInfo</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">master_addr</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">master_port</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L62"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.api.RendezvousStoreInfo" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.api。</span></span><span class="sig-name descname"><span class="pre">Rendezvous商店信息</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">主控地址</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">主端口</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L62"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.api.RendezvousStoreInfo" title="Link to this definition">#</a></dt>
 <dd><p>存储可用于引导训练器分布式通信的地址和端口</p>
 <dl class="field-list simple">
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.api.RendezvousStoreInfo.build">
-<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">build</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rank</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">store</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L71"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.api.RendezvousStoreInfo.build" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">静止的</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">建造</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">秩</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">店铺</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L71"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.api.RendezvousStoreInfo.build" title="Link to this definition">#</a></dt>
 <dd><p>工厂方法，查找 Rank0 主机上未使用的新端口以及所有级别的地址/端口信息。</p>
 <p>如果 master_addr/master_port 已知（在共享现有 tcp 存储服务器时有用），请使用构造函数。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 当前节点的等级</p></li>
-<li><p><strong>store</strong> (<a class="reference internal" href="/distributed.html#torch.distributed.Store" title="torch.distributed.distributed_c10d.Store"><em>Store</em></a>) – 用于集合的存储</p></li>
-<li><p><strong>local_addr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> | </em><em>没有任何</em>) – 当前节点的地址，如果未提供，将从主机名解析</p></li>
-<li><p><strong>server_port</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a><em> | </em><em>没有任何</em>) – 当 TCPStore 共享时，TCPStore 服务器的端口。</p></li>
+<li><p><strong>秩</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 当前节点的等级</p></li>
+<li><p><strong>店铺</strong> (<a class="reference internal" href="/distributed.html#torch.distributed.Store" title="torch.distributed.distributed_c10d.Store"><em>店铺</em></a>) – 用于集合的存储</p></li>
+<li><p><strong>本地地址</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> | </em><em>没有任何</em>) – 当前节点的地址，如果未提供，将从主机名解析</p></li>
+<li><p><strong>服务器端口</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a><em> | </em><em>没有任何</em>) – 当 TCPStore 共享时，TCPStore 服务器的端口。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.api.RendezvousStoreInfo" title="torch.distributed.elastic.rendezvous.api.RendezvousStoreInfo"><em>RendezvousStoreInfo</em></a></p>
+<dd class="field-even"><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.api.RendezvousStoreInfo" title="torch.distributed.elastic.rendezvous.api.RendezvousStoreInfo"><em>Rendezvous商店信息</em></a></p>
 </dd>
 </dl>
 </dd></dl>
@@ -6209,89 +6203,89 @@ Applications as a convention use <cite>MASTER_ADDR</cite>/<cite>MASTER_PORT</cit
 
 </section>
 <section id="exceptions">
-<h2>Exceptions<a class="headerlink" href="#exceptions" title="Link to this heading">#</a></h2>
+<h2>例外情况<a class="headerlink" href="#exceptions" title="Link to this heading">#</a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.api.RendezvousError">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.api。</span></span><span class="sig-name descname"><span class="pre">RendezvousError</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L35"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.api.RendezvousError" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.api。</span></span><span class="sig-name descname"><span class="pre">交会错误</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L35"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.api.RendezvousError" title="Link to this definition">#</a></dt>
 <dd><p>表示交会错误的基本类型。</p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.api.RendezvousClosedError">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.api。</span></span><span class="sig-name descname"><span class="pre">RendezvousClosedError</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L39"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.api.RendezvousClosedError" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.api。</span></span><span class="sig-name descname"><span class="pre">集合点关闭错误</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L39"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.api.RendezvousClosedError" title="Link to this definition">#</a></dt>
 <dd><p>当集合点关闭时引发。</p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.api.RendezvousTimeoutError">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.api。</span></span><span class="sig-name descname"><span class="pre">RendezvousTimeoutError</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L43"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.api.RendezvousTimeoutError" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.api。</span></span><span class="sig-name descname"><span class="pre">集合超时错误</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L43"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.api.RendezvousTimeoutError" title="Link to this definition">#</a></dt>
 <dd><p>当集合点未按时完成时引发。</p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.api.RendezvousConnectionError">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.api。</span></span><span class="sig-name descname"><span class="pre">RendezvousConnectionError</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L47"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.api.RendezvousConnectionError" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.api。</span></span><span class="sig-name descname"><span class="pre">集合点连接错误</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L47"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.api.RendezvousConnectionError" title="Link to this definition">#</a></dt>
 <dd><p>当与集合后端的连接失败时引发。</p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.api.RendezvousStateError">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.api。</span></span><span class="sig-name descname"><span class="pre">RendezvousStateError</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L51"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.api.RendezvousStateError" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.api。</span></span><span class="sig-name descname"><span class="pre">交会状态错误</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L51"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.api.RendezvousStateError" title="Link to this definition">#</a></dt>
 <dd><p>当集合点的状态损坏时引发。</p>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.api.RendezvousGracefulExitError">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.api。</span></span><span class="sig-name descname"><span class="pre">RendezvousGracefulExitError</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L55"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.api.RendezvousGracefulExitError" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.api。</span></span><span class="sig-name descname"><span class="pre">会合优雅退出错误</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L55"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.api.RendezvousGracefulExitError" title="Link to this definition">#</a></dt>
 <dd><p>当节点未包含在集合点中并正常退出时引发。</p>
 <p>异常是一种退出堆栈的机制，但并不意味着失败。</p>
 </dd></dl>
 
 </section>
 <section id="implementations">
-<h2>Implementations<a class="headerlink" href="#implementations" title="Link to this heading">#</a></h2>
+<h2>实施<a class="headerlink" href="#implementations" title="Link to this heading">#</a></h2>
 <section id="dynamic-rendezvous">
-<h3>Dynamic Rendezvous<a class="headerlink" href="#dynamic-rendezvous" title="Link to this heading">#</a></h3>
+<h3>动态交会<a class="headerlink" href="#dynamic-rendezvous" title="Link to this heading">#</a></h3>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.dynamic_rendezvous.create_handler">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.dynamic_rendezvous。</span></span><span class="sig-name descname"><span class="pre">create_handler</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">store</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">后端</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">参数</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/dynamic_rendezvous.py#L1424"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.create_handler" title="Link to this definition">#</a></dt>
-<dd><p>Create a new <a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamicRendezvousHandler</span></code></a> from the specified 参数.</p>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.dynamic_rendezvous。</span></span><span class="sig-name descname"><span class="pre">创建处理程序</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">店铺</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">后端</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">参数</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/dynamic_rendezvous.py#L1424"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.create_handler" title="Link to this definition">#</a></dt>
+<dd><p>创建一个新的 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamicRendezvousHandler</span></code></a> 从指定的参数。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>store</strong> (<a class="reference internal" href="/distributed.html#torch.distributed.Store" title="torch.distributed.distributed_c10d.Store"><em>Store</em></a>) – C10d 存储返回作为集合点的一部分。</p></li>
-<li><p><strong>后端</strong> (<a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend"><em>RendezvousBackend</em></a>) – 用于保存集合状态的后端。</p></li>
+<li><p><strong>店铺</strong> (<a class="reference internal" href="/distributed.html#torch.distributed.Store" title="torch.distributed.distributed_c10d.Store"><em>店铺</em></a>) – C10d 存储返回作为集合点的一部分。</p></li>
+<li><p><strong>后端</strong> (<a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend"><em>会合后端</em></a>) – 用于保存集合状态的后端。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler"><em>DynamicRendezvousHandler</em></a></p>
+<dd class="field-even"><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler"><em>动态交会处理程序</em></a></p>
 </dd>
 </dl>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<tr class="row-odd"><th class="head"><p>范围</p></th>
 <th class="head"><p>描述</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>join_timeout</p></td>
+<tr class="row-even"><td><p>加入超时</p></td>
 <td><p>总时间（以秒为单位）
 预计会合将完成。默认为 600
 秒。</p></td>
 </tr>
-<tr class="row-odd"><td><p>last_call_timeout</p></td>
+<tr class="row-odd"><td><p>最后调用超时</p></td>
 <td><p>之前的额外等待量（以秒为单位）
 一旦达到最少数量即可完成集合
 已到达节点。默认为 30 秒。</p></td>
 </tr>
-<tr class="row-even"><td><p>close_timeout</p></td>
+<tr class="row-even"><td><p>关闭超时</p></td>
 <td><p>集合时间，以秒为单位
 预计在致电后关闭
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">RendezvousHandler.set_closed()</span></code> or
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">RendezvousHandler.shutdown()</span></code>. Defaults to
 30 seconds.</p></td>
 </tr>
-<tr class="row-odd"><td><p>heartbeat</p></td>
+<tr class="row-odd"><td><p>心跳</p></td>
 <td><p>保持活动状态的时间（以秒为单位）
 心跳预计完成</p></td>
 </tr>
@@ -6307,25 +6301,25 @@ Applications as a convention use <cite>MASTER_ADDR</cite>/<cite>MASTER_PORT</cit
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.dynamic_rendezvous。</span></span><span class="sig-name descname"><span class="pre">DynamicRendezvousHandler</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/dynamic_rendezvous.py#L1019"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.dynamic_rendezvous。</span></span><span class="sig-name descname"><span class="pre">动态交会处理程序</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/dynamic_rendezvous.py#L1019"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler" title="Link to this definition">#</a></dt>
 <dd><p>表示在一组节点之间设置集合点的处理程序。</p>
 <dl class="field-list simple">
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler.from_backend">
-<em class="property"><span class="pre">classmethod</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">from_backend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">run_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">store</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">后端</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_nodes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_nodes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">local_addr</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_alive_interval</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">保持活动最大尝试次数</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cas_backoff_max_秒</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/dynamic_rendezvous.py#L1034"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler.from_backend" title="Link to this definition">#</a></dt>
-<dd><p>Create a new <a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamicRendezvousHandler</span></code></a>.</p>
+<em class="property"><span class="pre">类方法</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">来自后端</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">运行ID</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">店铺</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">后端</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">最小节点数</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">最大节点数</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">本地地址</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">暂停</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">保持活动间隔</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">保持活动最大尝试次数</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cas_backoff_max_秒</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/dynamic_rendezvous.py#L1034"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler.from_backend" title="Link to this definition">#</a></dt>
+<dd><p>创建一个新的 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamicRendezvousHandler</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>run_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 集合点的运行 ID。</p></li>
-<li><p><strong>store</strong> (<a class="reference internal" href="/distributed.html#torch.distributed.Store" title="torch.distributed.distributed_c10d.Store"><em>Store</em></a>) – C10d 存储返回作为集合点的一部分。</p></li>
-<li><p><strong>后端</strong> (<a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend"><em>RendezvousBackend</em></a>) – 用于保存集合状态的后端。</p></li>
-<li><p><strong>min_nodes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 允许集合的最小节点数。</p></li>
-<li><p><strong>max_nodes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 允许集合的最大节点数。</p></li>
-<li><p><strong>local_addr</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> | </em><em>没有任何</em>) – 本地节点地址。</p></li>
-<li><p><strong>timeout</strong> (<a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout"><em>RendezvousTimeout</em></a><em> | </em><em>没有任何</em>) – 集合点的超时配置。</p></li>
-<li><p><strong>keep_alive_interval</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 节点在发送心跳之前等待的时间
+<li><p><strong>运行ID</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 集合点的运行 ID。</p></li>
+<li><p><strong>店铺</strong> (<a class="reference internal" href="/distributed.html#torch.distributed.Store" title="torch.distributed.distributed_c10d.Store"><em>店铺</em></a>) – C10d 存储返回作为集合点的一部分。</p></li>
+<li><p><strong>后端</strong> (<a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend"><em>会合后端</em></a>) – 用于保存集合状态的后端。</p></li>
+<li><p><strong>最小节点数</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 允许集合的最小节点数。</p></li>
+<li><p><strong>最大节点数</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 允许集合的最大节点数。</p></li>
+<li><p><strong>本地地址</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> | </em><em>没有任何</em>) – 本地节点地址。</p></li>
+<li><p><strong>暂停</strong> (<a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout"><em>交会超时</em></a><em> | </em><em>没有任何</em>) – 集合点的超时配置。</p></li>
+<li><p><strong>保持活动间隔</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 节点在发送心跳之前等待的时间
 它在约会时还活着。</p></li>
 <li><p><strong>保持活动最大尝试次数</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 节点尝试心跳失败的最大次数
 被认为已死亡。</p></li>
@@ -6339,11 +6333,11 @@ Applications as a convention use <cite>MASTER_ADDR</cite>/<cite>MASTER_PORT</cit
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.dynamic_rendezvous。</span></span><span class="sig-name descname"><span class="pre">RendezvousBackend</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/dynamic_rendezvous.py#L64"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.dynamic_rendezvous。</span></span><span class="sig-name descname"><span class="pre">会合后端</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/dynamic_rendezvous.py#L64"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend" title="Link to this definition">#</a></dt>
 <dd><p>代表保存集合状态的后端。</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend.get_state">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">get_state</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/dynamic_rendezvous.py#L72"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend.get_state" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">抽象的</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">获取状态</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/dynamic_rendezvous.py#L72"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend.get_state" title="Link to this definition">#</a></dt>
 <dd><p>获取交会状态。</p>
 <dl class="field-list simple">
 <dt class="field-odd">退货<span class="colon">:</span></dt>
@@ -6352,36 +6346,36 @@ Applications as a convention use <cite>MASTER_ADDR</cite>/<cite>MASTER_PORT</cit
 </dd>
 <dt class="field-even">提高<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
-<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.api.RendezvousConnectionError" title="torch.distributed.elastic.rendezvous.api.RendezvousConnectionError"><strong>RendezvousConnectionError</strong></a> – 与后端的连接失败。</p></li>
-<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.api.RendezvousStateError" title="torch.distributed.elastic.rendezvous.api.RendezvousStateError"><strong>RendezvousStateError</strong></a> – 交会状态已损坏。</p></li>
+<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.api.RendezvousConnectionError" title="torch.distributed.elastic.rendezvous.api.RendezvousConnectionError"><strong>集合点连接错误</strong></a> – 与后端的连接失败。</p></li>
+<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.api.RendezvousStateError" title="torch.distributed.elastic.rendezvous.api.RendezvousStateError"><strong>交会状态错误</strong></a> – 交会状态已损坏。</p></li>
 </ul>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">元组</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)">bytes</a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>任何</em></a>] | None</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">元组</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)">字节</a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>任何</em></a>] |没有任何</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend.name">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">姓名</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">斯特</span></a></em><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend.name" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">抽象的</span><span class="w"> </span><span class="pre">财产</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">姓名</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">斯特</span></a></em><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend.name" title="Link to this definition">#</a></dt>
 <dd><p>获取后端的名称。</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend.set_state">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">set_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">token</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/dynamic_rendezvous.py#L87"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend.set_state" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">抽象的</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">设置状态</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">状态</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">代币</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/dynamic_rendezvous.py#L87"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend.set_state" title="Link to this definition">#</a></dt>
 <dd><p>设置交会状态。</p>
 <p>新的交会状态是有条件设置的：</p>
 <blockquote>
 <div><ul class="simple">
-<li><p>If the specified <code class="docutils literal notranslate"><span class="pre">token</span></code> matches the fencing token stored in the
+<li><p>如果指定 <code class="docutils literal notranslate"><span class="pre">token</span></code> matches the fencing token stored in the
 backend, the state will be updated. The new state will be returned
 to the caller along with its fencing token.</p></li>
-<li><p>If the specified <code class="docutils literal notranslate"><span class="pre">token</span></code> does not match the fencing token stored
+<li><p>如果指定 <code class="docutils literal notranslate"><span class="pre">token</span></code> does not match the fencing token stored
 in the backend, the state won’t be updated; instead the existing
 state along with its fencing token will be returned to the caller.</p></li>
-<li><p>If the specified <code class="docutils literal notranslate"><span class="pre">token</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>, the new state will be set
+<li><p>如果指定 <code class="docutils literal notranslate"><span class="pre">token</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code>, the new state will be set
 only if there is no existing state in the backend. Either the new
 state or the existing state along with its fencing token will be
 returned to the caller.</p></li>
@@ -6390,9 +6384,9 @@ returned to the caller.</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>state</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)"><em>bytes</em></a>) – 编码的交会状态。</p></li>
-<li><p><strong>token</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>任何</em></a><em> | </em><em>没有任何</em>) – An optional fencing token that was retrieved by a 上一页 call
-to <a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend.get_state" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend.get_state"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_state()</span></code></a> or <code class="docutils literal notranslate"><span class="pre">set_state()</span></code>.</p></li>
+<li><p><strong>状态</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)"><em>字节</em></a>) – 编码的交会状态。</p></li>
+<li><p><strong>代币</strong> (<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>任何</em></a><em> | </em><em>没有任何</em>) – 由之前的调用检索到的可选防护令牌
+到 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend.get_state" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend.get_state"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_state()</span></code></a> or <code class="docutils literal notranslate"><span class="pre">set_state()</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">退货<span class="colon">:</span></dt>
@@ -6401,12 +6395,12 @@ to <a class="reference internal" href="#torch.distributed.elastic.rendezvous.dyn
 </dd>
 <dt class="field-odd">提高<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.api.RendezvousConnectionError" title="torch.distributed.elastic.rendezvous.api.RendezvousConnectionError"><strong>RendezvousConnectionError</strong></a> – 与后端的连接失败。</p></li>
-<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.api.RendezvousStateError" title="torch.distributed.elastic.rendezvous.api.RendezvousStateError"><strong>RendezvousStateError</strong></a> – 交会状态已损坏。</p></li>
+<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.api.RendezvousConnectionError" title="torch.distributed.elastic.rendezvous.api.RendezvousConnectionError"><strong>集合点连接错误</strong></a> – 与后端的连接失败。</p></li>
+<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.api.RendezvousStateError" title="torch.distributed.elastic.rendezvous.api.RendezvousStateError"><strong>交会状态错误</strong></a> – 交会状态已损坏。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">元组</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)">bytes</a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>任何</em></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">布尔值</a>] | None</p>
+<dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">元组</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)">字节</a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>任何</em></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">布尔值</a>] |没有任何</p>
 </dd>
 </dl>
 </dd></dl>
@@ -6415,84 +6409,84 @@ to <a class="reference internal" href="#torch.distributed.elastic.rendezvous.dyn
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.dynamic_rendezvous。</span></span><span class="sig-name descname"><span class="pre">RendezvousTimeout</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">join</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">last_call</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">close</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">heartbeat</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/dynamic_rendezvous.py#L125"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.dynamic_rendezvous。</span></span><span class="sig-name descname"><span class="pre">交会超时</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">加入</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">最后调用</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">关闭</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">心跳</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/dynamic_rendezvous.py#L125"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout" title="Link to this definition">#</a></dt>
 <dd><p>保存集合点的超时配置。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>join</strong> (<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><em>timedelta</em></a><em> | </em><em>没有任何</em>) – 预计完成集合的时间。</p></li>
-<li><p><strong>last_call</strong> (<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><em>timedelta</em></a><em> | </em><em>没有任何</em>) – 一旦完成集合，在完成集合之前需要额外的等待时间
+<li><p><strong>加入</strong> (<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><em>时间增量</em></a><em> | </em><em>没有任何</em>) – 预计完成集合的时间。</p></li>
+<li><p><strong>最后调用</strong> (<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><em>时间增量</em></a><em> | </em><em>没有任何</em>) – 一旦完成集合，在完成集合之前需要额外的等待时间
 Rendezvous 具有所需参与者的最低数量。</p></li>
-<li><p><strong>close</strong> (<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><em>timedelta</em></a><em> | </em><em>没有任何</em>) – 预计集合点在某个时间后结束的时间
+<li><p><strong>关闭</strong> (<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><em>时间增量</em></a><em> | </em><em>没有任何</em>) – 预计集合点在某个时间后结束的时间
 打电话给 <code class="xref py py-meth docutils literal notranslate"><span class="pre">RendezvousHandler.set_closed()</span></code> or
 <code class="xref py py-meth docutils literal notranslate"><span class="pre">RendezvousHandler.shutdown()</span></code>.</p></li>
-<li><p><strong>heartbeat</strong> (<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><em>timedelta</em></a><em> | </em><em>没有任何</em>) – 预计保持活动心跳的时间
+<li><p><strong>心跳</strong> (<a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><em>时间增量</em></a><em> | </em><em>没有任何</em>) – 预计保持活动心跳的时间
 完成。</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout.close">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">close</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><span class="pre">timedelta</span></a></em><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout.close" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">财产</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">关闭</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><span class="pre">时间增量</span></a></em><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout.close" title="Link to this definition">#</a></dt>
 <dd><p>获取关闭超时。</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout.heartbeat">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">heartbeat</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><span class="pre">timedelta</span></a></em><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout.heartbeat" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">财产</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">心跳</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><span class="pre">时间增量</span></a></em><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout.heartbeat" title="Link to this definition">#</a></dt>
 <dd><p>获取保持活动心跳超时时间。</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout.join">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">join</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><span class="pre">timedelta</span></a></em><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout.join" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">财产</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">加入</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><span class="pre">时间增量</span></a></em><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout.join" title="Link to this definition">#</a></dt>
 <dd><p>获取加入超时。</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout.last_call">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">last_call</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><span class="pre">timedelta</span></a></em><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout.last_call" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">财产</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">最后调用</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/datetime.html#datetime.timedelta" title="(in Python v3.15)"><span class="pre">时间增量</span></a></em><a class="headerlink" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousTimeout.last_call" title="Link to this definition">#</a></dt>
 <dd><p>获取最后一次调用超时时间。</p>
 </dd></dl>
 
 </dd></dl>
 
 <section id="c10d-backend">
-<h4>C10d Backend<a class="headerlink" href="#c10d-backend" title="Link to this heading">#</a></h4>
+<h4>C10d 后端<a class="headerlink" href="#c10d-backend" title="Link to this heading">#</a></h4>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.create_backend">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.c10d_rendezvous_backend。</span></span><span class="sig-name descname"><span class="pre">create_backend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">参数</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/c10d_rendezvous_backend.py#L213"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.create_backend" title="Link to this definition">#</a></dt>
-<dd><p>Create a new <a class="reference internal" href="#torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend" title="torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">C10dRendezvousBackend</span></code></a> from the specified 参数.</p>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.c10d_rendezvous_backend。</span></span><span class="sig-name descname"><span class="pre">创建后端</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">参数</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/c10d_rendezvous_backend.py#L213"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.create_backend" title="Link to this definition">#</a></dt>
+<dd><p>创建一个新的 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend" title="torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">C10dRendezvousBackend</span></code></a> 从指定的参数。</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<tr class="row-odd"><th class="head"><p>范围</p></th>
 <th class="head"><p>描述</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>store_type</p></td>
+<tr class="row-even"><td><p>商店类型</p></td>
 <td><p>C10d 商店的类型。目前支持的类型
 分别是“tcp”和“file”，分别对应
 <a class="reference internal" href="/distributed.html#torch.distributed.TCPStore" title="torch.distributed.TCPStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.TCPStore</span></code></a> and
 <a class="reference internal" href="/distributed.html#torch.distributed.FileStore" title="torch.distributed.FileStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.FileStore</span></code></a>， 分别。
 默认为“tcp”。</p></td>
 </tr>
-<tr class="row-odd"><td><p>read_timeout</p></td>
+<tr class="row-odd"><td><p>读取超时</p></td>
 <td><p>存储操作的读取超时（以秒为单位）。
 默认为 60 秒。</p>
-<p>注意 this only applies to
+<p>注意这仅适用于
 <a class="reference internal" href="/distributed.html#torch.distributed.TCPStore" title="torch.distributed.TCPStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.TCPStore</span></code></a>。不相关
 到 <a class="reference internal" href="/distributed.html#torch.distributed.FileStore" title="torch.distributed.FileStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.FileStore</span></code></a> 这不
 将超时作为参数。</p>
 </td>
 </tr>
-<tr class="row-even"><td><p>is_host</p></td>
+<tr class="row-even"><td><p>是主机</p></td>
 <td><p>一个布尔值，指示此后端实例是否
 将主办 C10d 商店。如果没有指定，它将是
 通过匹配主机名或 IP 进行启发式推断
 该机器针对指定集合点的地址
 端点。默认为 <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p>
-<p>注意 that this configuration option only applies to
+<p>请注意，此配置选项仅适用于
 <a class="reference internal" href="/distributed.html#torch.distributed.TCPStore" title="torch.distributed.TCPStore"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.TCPStore</span></code></a>。正常情况下
 您可以安全地跳过它的情况；唯一的一次
 如果它的值不能正确，则需要它
@@ -6505,48 +6499,48 @@ Rendezvous 具有所需参与者的最低数量。</p></li>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">元组</a>[<a class="reference internal" href="#torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend" title="torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend"><em>C10dRendezvousBackend</em></a>, <a class="reference internal" href="/distributed.html#torch.distributed.Store" title="torch.distributed.distributed_c10d.Store"><em>Store</em></a>]</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">元组</a>[<a class="reference internal" href="#torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend" title="torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend"><em>C10dRendezvous后端</em></a>, <a class="reference internal" href="/distributed.html#torch.distributed.Store" title="torch.distributed.distributed_c10d.Store"><em>店铺</em></a>]</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.c10d_rendezvous_backend。</span></span><span class="sig-name descname"><span class="pre">C10dRendezvousBackend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">store</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">run_id</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/c10d_rendezvous_backend.py#L35"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.c10d_rendezvous_backend。</span></span><span class="sig-name descname"><span class="pre">C10dRendezvous后端</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">店铺</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">运行ID</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/c10d_rendezvous_backend.py#L35"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend" title="Link to this definition">#</a></dt>
 <dd><p>代表 C10d 支持的集合后端。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>store</strong> (<a class="reference internal" href="/distributed.html#torch.distributed.Store" title="torch.distributed.distributed_c10d.Store"><em>Store</em></a>) – The <a class="reference internal" href="/distributed.html#torch.distributed.Store" title="torch.distributed.Store"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.Store</span></code></a> 用于的实例
+<li><p><strong>店铺</strong> (<a class="reference internal" href="/distributed.html#torch.distributed.Store" title="torch.distributed.distributed_c10d.Store"><em>店铺</em></a>） - 这 <a class="reference internal" href="/distributed.html#torch.distributed.Store" title="torch.distributed.Store"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.Store</span></code></a> 用于的实例
 与 C10d 商店通信。</p></li>
-<li><p><strong>run_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 集合点的运行 ID。</p></li>
+<li><p><strong>运行ID</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 集合点的运行 ID。</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend.get_state">
-<span class="sig-name descname"><span class="pre">get_state</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/c10d_rendezvous_backend.py#L73"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend.get_state" title="Link to this definition">#</a></dt>
-<dd><p>See base class.</p>
+<span class="sig-name descname"><span class="pre">获取状态</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/c10d_rendezvous_backend.py#L73"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend.get_state" title="Link to this definition">#</a></dt>
+<dd><p>请参阅基类。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">元组</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)">bytes</a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>任何</em></a>] | None</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">元组</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)">字节</a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>任何</em></a>] |没有任何</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend.name">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">姓名</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">斯特</span></a></em><a class="headerlink" href="#torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend.name" title="Link to this definition">#</a></dt>
-<dd><p>See base class.</p>
+<em class="property"><span class="pre">财产</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">姓名</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">斯特</span></a></em><a class="headerlink" href="#torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend.name" title="Link to this definition">#</a></dt>
+<dd><p>请参阅基类。</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend.set_state">
-<span class="sig-name descname"><span class="pre">set_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">token</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/c10d_rendezvous_backend.py#L79"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend.set_state" title="Link to this definition">#</a></dt>
-<dd><p>See base class.</p>
+<span class="sig-name descname"><span class="pre">设置状态</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">状态</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">代币</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/c10d_rendezvous_backend.py#L79"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend.set_state" title="Link to this definition">#</a></dt>
+<dd><p>请参阅基类。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">元组</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)">bytes</a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>任何</em></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">布尔值</a>] | None</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">元组</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)">字节</a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>任何</em></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">布尔值</a>] |没有任何</p>
 </dd>
 </dl>
 </dd></dl>
@@ -6555,27 +6549,27 @@ Rendezvous 具有所需参与者的最低数量。</p></li>
 
 </section>
 <section id="etcd-backend">
-<h4>Etcd Backend<a class="headerlink" href="#etcd-backend" title="Link to this heading">#</a></h4>
+<h4>等后端<a class="headerlink" href="#etcd-backend" title="Link to this heading">#</a></h4>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.create_backend">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.etcd_rendezvous_backend。</span></span><span class="sig-name descname"><span class="pre">create_backend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">参数</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_rendezvous_backend.py#L184"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.create_backend" title="Link to this definition">#</a></dt>
-<dd><p>Create a new <a class="reference internal" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend" title="torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">EtcdRendezvousBackend</span></code></a> from the specified 参数.</p>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.etcd_rendezvous_backend。</span></span><span class="sig-name descname"><span class="pre">创建后端</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">参数</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_rendezvous_backend.py#L184"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.create_backend" title="Link to this definition">#</a></dt>
+<dd><p>创建一个新的 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend" title="torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">EtcdRendezvousBackend</span></code></a> 从指定的参数。</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<tr class="row-odd"><th class="head"><p>范围</p></th>
 <th class="head"><p>描述</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>read_timeout</p></td>
+<tr class="row-even"><td><p>读取超时</p></td>
 <td><p>etcd 操作的读取超时（以秒为单位）。
 默认为 60 秒。</p></td>
 </tr>
-<tr class="row-odd"><td><p>protocol</p></td>
+<tr class="row-odd"><td><p>协议</p></td>
 <td><p>用于与 etcd 通信的协议。有效
 值为“http”和“https”。默认为“http”。</p></td>
 </tr>
-<tr class="row-even"><td><p>ssl_cert</p></td>
+<tr class="row-even"><td><p>ssl_证书</p></td>
 <td><p>要一起使用的 SSL 客户端证书的路径
 HTTPS。默认为 <code class="docutils literal notranslate"><span class="pre">None</span></code>.</p></td>
 </tr>
@@ -6592,49 +6586,49 @@ HTTPS。默认为 <code class="docutils literal notranslate"><span class="pre">N
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">元组</a>[<a class="reference internal" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend" title="torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend"><em>EtcdRendezvousBackend</em></a>, <a class="reference internal" href="/distributed.html#torch.distributed.Store" title="torch.distributed.distributed_c10d.Store"><em>Store</em></a>]</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">元组</a>[<a class="reference internal" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend" title="torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend"><em>EtcdRendezvous后端</em></a>, <a class="reference internal" href="/distributed.html#torch.distributed.Store" title="torch.distributed.distributed_c10d.Store"><em>店铺</em></a>]</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.etcd_rendezvous_backend。</span></span><span class="sig-name descname"><span class="pre">EtcdRendezvousBackend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">client</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">run_id</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key_prefix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ttl</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_rendezvous_backend.py#L28"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.etcd_rendezvous_backend。</span></span><span class="sig-name descname"><span class="pre">EtcdRendezvous后端</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">客户</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">运行ID</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">密钥前缀</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">TTL</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_rendezvous_backend.py#L28"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend" title="Link to this definition">#</a></dt>
 <dd><p>代表基于 etcd 的集合点后端。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>client</strong> (<em>Client</em>) – The <code class="docutils literal notranslate"><span class="pre">etcd.Client</span></code> instance to use to communicate with etcd.</p></li>
-<li><p><strong>run_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 集合点的运行 ID。</p></li>
-<li><p><strong>key_prefix</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> | </em><em>没有任何</em>) – 在 etcd 中存储集合状态的路径。</p></li>
-<li><p><strong>ttl</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a><em> | </em><em>没有任何</em>) – 交会状态的 TTL。如果未指定，则默认为两个小时。</p></li>
+<li><p><strong>客户</strong> (<em>客户</em>） - 这 <code class="docutils literal notranslate"><span class="pre">etcd.Client</span></code> instance to use to communicate with etcd.</p></li>
+<li><p><strong>运行ID</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 集合点的运行 ID。</p></li>
+<li><p><strong>密钥前缀</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> | </em><em>没有任何</em>) – 在 etcd 中存储集合状态的路径。</p></li>
+<li><p><strong>TTL</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a><em> | </em><em>没有任何</em>) – 交会状态的 TTL。如果未指定，则默认为两个小时。</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend.get_state">
-<span class="sig-name descname"><span class="pre">get_state</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_rendezvous_backend.py#L75"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend.get_state" title="Link to this definition">#</a></dt>
-<dd><p>See base class.</p>
+<span class="sig-name descname"><span class="pre">获取状态</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_rendezvous_backend.py#L75"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend.get_state" title="Link to this definition">#</a></dt>
+<dd><p>请参阅基类。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">元组</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)">bytes</a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>任何</em></a>] | None</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">元组</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)">字节</a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>任何</em></a>] |没有任何</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend.name">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">姓名</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">斯特</span></a></em><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend.name" title="Link to this definition">#</a></dt>
-<dd><p>See base class.</p>
+<em class="property"><span class="pre">财产</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">姓名</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">斯特</span></a></em><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend.name" title="Link to this definition">#</a></dt>
+<dd><p>请参阅基类。</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend.set_state">
-<span class="sig-name descname"><span class="pre">set_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">state</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">token</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_rendezvous_backend.py#L88"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend.set_state" title="Link to this definition">#</a></dt>
-<dd><p>See base class.</p>
+<span class="sig-name descname"><span class="pre">设置状态</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">状态</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">代币</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_rendezvous_backend.py#L88"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend.set_state" title="Link to this definition">#</a></dt>
+<dd><p>请参阅基类。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">元组</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)">bytes</a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>任何</em></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">布尔值</a>] | None</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">元组</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)">字节</a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>任何</em></a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">布尔值</a>] |没有任何</p>
 </dd>
 </dl>
 </dd></dl>
@@ -6644,7 +6638,7 @@ HTTPS。默认为 <code class="docutils literal notranslate"><span class="pre">N
 </section>
 </section>
 <section id="etcd-rendezvous-legacy">
-<h3>Etcd Rendezvous (Legacy)<a class="headerlink" href="#etcd-rendezvous-legacy" title="Link to this heading">#</a></h3>
+<h3>Etcd Rendezvous（旧版）<a class="headerlink" href="#etcd-rendezvous-legacy" title="Link to this heading">#</a></h3>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">DynamicRendezvousHandler</span></code> class supersedes the <code class="docutils literal notranslate"><span class="pre">EtcdRendezvousHandler</span></code>
@@ -6653,10 +6647,10 @@ maintenance mode and will be deprecated in the future.</p>
 </div>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.etcd_rendezvous.EtcdRendezvousHandler">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.etcd_rendezvous。</span></span><span class="sig-name descname"><span class="pre">EtcdRendezvousHandler</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rdzv_impl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">local_addr</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_rendezvous.py#L91"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous.EtcdRendezvousHandler" title="Link to this definition">#</a></dt>
-<dd><p>Implements a
-<a class="reference internal" href="#torch.distributed.elastic.rendezvous.RendezvousHandler" title="torch.distributed.elastic.rendezvous.RendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.elastic.rendezvous.RendezvousHandler</span></code></a> interface
-backed by
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.etcd_rendezvous。</span></span><span class="sig-name descname"><span class="pre">EtcdRendezvousHandler</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rdzv_impl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">本地地址</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_rendezvous.py#L91"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous.EtcdRendezvousHandler" title="Link to this definition">#</a></dt>
+<dd><p>实现了一个
+<a class="reference internal" href="#torch.distributed.elastic.rendezvous.RendezvousHandler" title="torch.distributed.elastic.rendezvous.RendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.elastic.rendezvous.RendezvousHandler</span></code></a> 接口
+支持
 <code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.elastic.rendezvous.etcd_rendezvous.EtcdRendezvous</span></code>.
 <code class="docutils literal notranslate"><span class="pre">EtcdRendezvousHandler</span></code> uses a URL to configure the type of rendezvous to
 use and to pass implementation specific configurations to the rendezvous
@@ -6683,38 +6677,38 @@ membership size - Torch Distributed Elastic starts running the job as
 long as the cluster size is greater than or equal to <code class="docutils literal notranslate"><span class="pre">min_workers</span></code>
 and admits up to <code class="docutils literal notranslate"><span class="pre">max_workers</span></code> into the cluster.</p></li>
 </ol>
-<p>Below are a full list of the 参数 that can be passed to etcd
-rendezvous:</p>
+<p>以下是可以传递给 etcd 的参数的完整列表
+约会地点：</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>Parameter</p></th>
+<tr class="row-odd"><th class="head"><p>范围</p></th>
 <th class="head"><p>描述</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>min_workers</p></td>
+<tr class="row-even"><td><p>最少工人数</p></td>
 <td><p>最少数量
 工人为
 约会有效</p></td>
 </tr>
-<tr class="row-odd"><td><p>max_workers</p></td>
+<tr class="row-odd"><td><p>最大工人数</p></td>
 <td><p>最大数量
 工人承认</p></td>
 </tr>
-<tr class="row-even"><td><p>timeout</p></td>
+<tr class="row-even"><td><p>暂停</p></td>
 <td><p>总超时时间
 next_rendezvous 是哪个
 预计会成功
 （默认600秒）</p></td>
 </tr>
-<tr class="row-odd"><td><p>last_call_timeout</p></td>
+<tr class="row-odd"><td><p>最后调用超时</p></td>
 <td><p>额外等待量
 （“最后一次通话”）分钟后
 工人数量有
 已达到（默认
 至 30 秒）</p></td>
 </tr>
-<tr class="row-even"><td><p>etcd_prefix</p></td>
+<tr class="row-even"><td><p>etcd_前缀</p></td>
 <td><p>路径前缀（来自 etcd
 根），其中所有
 etcd 节点将是
@@ -6730,19 +6724,19 @@ etcd 节点将是
 
 </section>
 <section id="etcd-store">
-<h3>Etcd Store<a class="headerlink" href="#etcd-store" title="Link to this heading">#</a></h3>
+<h3>等商店<a class="headerlink" href="#etcd-store" title="Link to this heading">#</a></h3>
 <p>The <code class="docutils literal notranslate"><span class="pre">EtcdStore</span></code> is the C10d <code class="docutils literal notranslate"><span class="pre">Store</span></code> instance type returned by
 <code class="docutils literal notranslate"><span class="pre">next_rendezvous()</span></code> when etcd is used as the rendezvous backend.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.etcd_store.EtcdStore">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.etcd_store。</span></span><span class="sig-name descname"><span class="pre">EtcdStore</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">etcd_client</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">etcd_store_prefix</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_store.py#L30"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_store.EtcdStore" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.etcd_store。</span></span><span class="sig-name descname"><span class="pre">EtcdStore</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">etcd_客户端</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">etcd_store_前缀</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">暂停</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_store.py#L30"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_store.EtcdStore" title="Link to this definition">#</a></dt>
 <dd><p>通过搭载 rendezvous etcd 实例来实现 c10 Store 接口。</p>
 <p>这是返回的商店对象 <code class="docutils literal notranslate"><span class="pre">EtcdRendezvous</span></code>.</p>
 <dl class="field-list simple">
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.etcd_store.EtcdStore.add">
-<span class="sig-name descname"><span class="pre">add</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_store.py#L85"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_store.EtcdStore.add" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">添加</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">钥匙</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">编号</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_store.py#L85"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_store.EtcdStore.add" title="Link to this definition">#</a></dt>
 <dd><p>以原子方式将值增加一个整数。</p>
 <p>该整数以 10 为基数表示为字符串。如果 key 不存在，
 默认值为 <code class="docutils literal notranslate"><span class="pre">0</span></code> will be assumed.</p>
@@ -6758,7 +6752,7 @@ etcd 节点将是
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.etcd_store.EtcdStore.check">
-<span class="sig-name descname"><span class="pre">check</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">keys</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_store.py#L137"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_store.EtcdStore.check" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">查看</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">键</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_store.py#L137"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_store.EtcdStore.check" title="Link to this definition">#</a></dt>
 <dd><p>检查所有密钥是否立即存在（无需等待）。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
@@ -6769,7 +6763,7 @@ etcd 节点将是
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.etcd_store.EtcdStore.get">
-<span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_store.py#L63"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_store.EtcdStore.get" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">得到</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">钥匙</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_store.py#L63"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_store.EtcdStore.get" title="Link to this definition">#</a></dt>
 <dd><p>通过键获取值，可能会进行阻塞等待。</p>
 <p>如果密钥不是立即存在，将进行阻塞等待
 至多 <code class="docutils literal notranslate"><span class="pre">timeout</span></code> duration or until the key is published.</p>
@@ -6781,21 +6775,21 @@ etcd 节点将是
 <dd class="field-even"><p><strong>LookupError - 如果超时后密钥仍未发布</strong> – </p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)">bytes</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)">字节</a></p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.etcd_store.EtcdStore.set">
-<span class="sig-name descname"><span class="pre">set</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">价值</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_store.py#L55"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_store.EtcdStore.set" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">放</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">钥匙</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">价值</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_store.py#L55"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_store.EtcdStore.set" title="Link to this definition">#</a></dt>
 <dd><p>将键/值对写入 <code class="docutils literal notranslate"><span class="pre">EtcdStore</span></code>.</p>
 <p>key 和 value 都可以是 Python <code class="docutils literal notranslate"><span class="pre">str</span></code> or <code class="docutils literal notranslate"><span class="pre">bytes</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.etcd_store.EtcdStore.wait">
-<span class="sig-name descname"><span class="pre">wait</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">keys</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">override_timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_store.py#L124"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_store.EtcdStore.wait" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">等待</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">键</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">覆盖超时</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_store.py#L124"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_store.EtcdStore.wait" title="Link to this definition">#</a></dt>
 <dd><p>等待直到所有密钥都已发布，或者直到超时。</p>
 <dl class="field-list simple">
 <dt class="field-odd">提高<span class="colon">:</span></dt>
@@ -6808,7 +6802,7 @@ etcd 节点将是
 
 </section>
 <section id="etcd-server">
-<h3>Etcd Server<a class="headerlink" href="#etcd-server" title="Link to this heading">#</a></h3>
+<h3>Etcd服务器<a class="headerlink" href="#etcd-server" title="Link to this heading">#</a></h3>
 <p>The <code class="docutils literal notranslate"><span class="pre">EtcdServer</span></code> is a convenience class that makes it easy for you to
 start and stop an etcd server on a subprocess. This is useful for testing
 or single-node (multi-worker) deployments where manually setting up an
@@ -6821,7 +6815,7 @@ etcd server on the side is cumbersome.</p>
 </div>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.etcd_server.EtcdServer">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.etcd_server。</span></span><span class="sig-name descname"><span class="pre">EtcdServer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_server.py#L80"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_server.EtcdServer" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.etcd_server。</span></span><span class="sig-name descname"><span class="pre">Etcd服务器</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">数据目录</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_server.py#L80"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_server.EtcdServer" title="Link to this definition">#</a></dt>
 <dd><div class="admonition note">
 <p class="admonition-title">笔记</p>
 <p>在 etcd 服务器 v3.4.3 上测试。</p>
@@ -6849,7 +6843,7 @@ sidecar etcd 服务器比必须更方便
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>data_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> | </em><em>没有任何</em>) – etcd 服务器数据的目录。如果未提供，则
+<dd class="field-odd"><p><strong>数据目录</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> | </em><em>没有任何</em>) – etcd 服务器数据的目录。如果未提供，则
 临时目录是用以下命令创建的 <code class="docutils literal notranslate"><span class="pre">tempfile.mkdtemp()</span></code> and
 deleted when the server stops (or on process exit).</p>
 </dd>
@@ -7324,4 +7318,4 @@ deleted when the server stops (or on process exit).</p>
      }
  </script>
   <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d00f7dda75f907',t:'MTc5Nzc4NDUyOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d00f7dda75f907',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
-</div></div></div></div></div></div></div>
+</div>

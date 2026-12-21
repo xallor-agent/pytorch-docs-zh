@@ -65,9 +65,9 @@ def fallback(en,p):
     return doc
 def load_doc(p):
     if cache('zh',p).exists():
-        try: return lh.fromstring(read('zh',p)), 'community-2.14'
+        try: return lh.fromstring(read('zh',p).decode('utf-8')), 'community-2.14'
         except Exception: pass
-    return fallback(read('en',p),p), 'auto-2.16'
+    return fallback(read('en',p).decode('utf-8'),p), 'auto-2.16'
 def localize(doc,p,status):
     root=doc if doc.tag=='html' else doc.getroottree().getroot()
     root.set('lang','zh-hans')
@@ -127,7 +127,7 @@ def main():
             doc,status=load_doc(p)
             root=localize(doc,p,status)
             out=SITE/p; out.parent.mkdir(parents=True,exist_ok=True)
-            out.write_bytes(lh.tostring(root,encoding='utf-8',doctype='html',pretty_print=False))
+            out.write_bytes(lh.tostring(root,encoding='utf-8',doctype='<!DOCTYPE html>',pretty_print=False))
             done.append((p,status))
         except Exception as e: print('ERROR',p,e,file=sys.stderr)
         if i and i%250==0: print(i,file=sys.stderr)

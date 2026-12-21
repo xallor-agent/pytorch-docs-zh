@@ -1,11 +1,5 @@
-html
+<!DOCTYPE html>
 <div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
 
 
   </p>
@@ -63,7 +57,7 @@ html
         DOCUMENTATION_OPTIONS.show_version_warning_banner = false;
         </script>
     <link rel="canonical" href="https://docs.pytorch.org/docs/stable/distributed/rpc.html">
-    <link rel="index" title="Index" href="/genindex.html">
+    <link rel="index" title="Index" href="../genindex.html">
     <link rel="search" title="搜索" href="/search.html">
     <link rel="next" title="Remote Reference Protocol" href="/distributed/rpc/rref.html">
     <link rel="prev" title="DDP Communication Hooks" href="/distributed/ddp_comm_hooks.html">
@@ -5839,7 +5833,7 @@ document.write(`
                 <article class="bd-article">
                   
   <p class="translation-status">本页基于 PyTorch 2.16 官方页面重新翻译，已进入独立人工审校队列。</p><section class="tex2jax_ignore mathjax_ignore" id="distributed-rpc-framework">
-<span id="id1"></span><h1>Distributed RPC Framework<a class="headerlink" href="#distributed-rpc-framework" title="Link to this heading">#</a></h1>
+<span id="id1"></span><h1>分布式RPC框架<a class="headerlink" href="#distributed-rpc-framework" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建于：2019 年 11 月 14 日 |最后更新时间：2026 年 11 月 4 日</p>
 <p>分布式RPC框架提供多机模型机制
 通过一组原语进行训练以允许远程通信，以及
@@ -5850,54 +5844,54 @@ document.write(`
 <p><code class="docutils literal notranslate"><span class="pre">torch.distributed.rpc</span></code> is deprecated since 2.16 and will be removed in a future version.
 For new code, consider one of these alternatives:</p>
 <ul class="simple">
-<li><p><a class="reference external" href="https://meta-pytorch.org/monarch/stable/generated/examples/getting_started.html">Monarch</a></p></li>
-<li><p><a class="reference external" href="https://docs.ray.io/en/latest/ray-overview/getting-started.html">Ray</a></p></li>
-<li><p><a class="reference external" href="https://grpc.io/docs/languages/python/quickstart/">gRPC</a></p></li>
+<li><p><a class="reference external" href="https://meta-pytorch.org/monarch/stable/generated/examples/getting_started.html">君主</a></p></li>
+<li><p><a class="reference external" href="https://docs.ray.io/en/latest/ray-overview/getting-started.html">射线</a></p></li>
+<li><p><a class="reference external" href="https://grpc.io/docs/languages/python/quickstart/">远程过程调用</a></p></li>
 </ul>
 <p>分布式 autograd 没有直接替代品， <code class="docutils literal notranslate"><span class="pre">DistributedOptimizer</span></code>
 or RRef. Existing users should pin a PyTorch release that still includes it.</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">笔记</p>
-<p>Please refer to <a class="reference external" href="https://docs.pytorch.org/tutorials/beginner/dist_overview.html">PyTorch Distributed 概述</a>
-for a brief 简介 to all features related to distributed training.</p>
+<p>请参考 <a class="reference external" href="https://docs.pytorch.org/tutorials/beginner/dist_overview.html">PyTorch 分布式概述</a>
+简要介绍与分布式训练相关的所有功能。</p>
 </div>
 <section id="basics">
-<h2>Basics<a class="headerlink" href="#basics" title="Link to this heading">#</a></h2>
-<p>The distributed RPC framework makes it easy to run 函数 remotely, supports
-referencing remote objects without copying the real data around, and provides
-autograd and optimizer APIs to transparently run backward and update 参数
-across RPC boundaries. These features can be categorized into four sets of APIs.</p>
+<h2>基础知识<a class="headerlink" href="#basics" title="Link to this heading">#</a></h2>
+<p>分布式RPC框架可以轻松远程运行功能，支持
+引用远程对象而不复制真实数据，并提供
+autograd 和优化器 API 可透明地向后运行并更新参数
+跨越 RPC 边界。这些功能可分为四组 API。</p>
 <ol class="arabic simple">
-<li><p><strong>远程过程调用 (RPC)</strong> supports running a function on the specified
-destination worker with the given arguments and getting the return value back
-or creating a 参考 to the return value. There are three main RPC APIs:
-<a class="reference internal" href="#torch.distributed.rpc.rpc_sync" title="torch.distributed.rpc.rpc_sync"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_sync()</span></code></a> (synchronous),
-<a class="reference internal" href="#torch.distributed.rpc.rpc_async" title="torch.distributed.rpc.rpc_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_async()</span></code></a> (asynchronous), and
-<a class="reference internal" href="#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> (asynchronous and 返回值 a 参考
-to the remote return value). Use the synchronous API if the user code cannot
-proceed without the return value. Otherwise, use the asynchronous API to get
-a future, and wait on the future when the return value is needed on the
-caller. The <a class="reference internal" href="#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> API is useful when the
-requirement is to create something remotely but never need to fetch it to
-the caller. Imagine the case that a driver process is setting up a parameter
-server and a trainer. The driver can create an embedding table on the
-parameter server and then share the 参考 to the embedding table with the
-trainer, but itself will never use the embedding table locally. In this case,
+<li><p><strong>远程过程调用 (RPC)</strong> 支持在指定的地方运行函数
+具有给定参数的目标工作人员并获取返回值
+或创建对返回值的引用。 RPC API 主要有以下三种：
+<a class="reference internal" href="#torch.distributed.rpc.rpc_sync" title="torch.distributed.rpc.rpc_sync"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_sync()</span></code></a> （同步），
+<a class="reference internal" href="#torch.distributed.rpc.rpc_async" title="torch.distributed.rpc.rpc_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_async()</span></code></a> （异步），以及
+<a class="reference internal" href="#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> （异步并返回一个引用
+到远程返回值）。如果用户代码无法使用同步 API
+继续执行而不返回值。否则，使用异步API获取
+一个 future，并在需要返回值时等待 future
+来电者。这 <a class="reference internal" href="#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> API 在以下情况下很有用：
+要求是远程创建一些东西，但永远不需要将其获取到
+来电者。想象一下驱动程序进程正在设置参数的情况
+服务器和培训师。驱动程序可以在上创建嵌入表
+参数服务器，然后与共享对嵌入表的引用
+训练器，但它本身永远不会在本地使用嵌入表。在这种情况下，
 <a class="reference internal" href="#torch.distributed.rpc.rpc_sync" title="torch.distributed.rpc.rpc_sync"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_sync()</span></code></a> and
 <a class="reference internal" href="#torch.distributed.rpc.rpc_async" title="torch.distributed.rpc.rpc_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_async()</span></code></a> 不再合适，因为它们
 总是暗示返回值将返回给调用者
 立即或将来。</p></li>
-<li><p><strong>Remote 参考 (RRef)</strong> serves as a distributed shared pointer to a local
-or remote object. It can be shared with other workers and 参考 counting
-will be handled transparently. Each RRef only has one owner and the object
-only lives on that owner. Non-owner workers holding RRefs can get copies of
-the object from the owner by explicitly requesting it. This is useful when
-a worker needs to access some data object, but itself is neither the creator
-(the caller of <a class="reference internal" href="#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a>）或所有者
+<li><p><strong>远程参考 (RRef)</strong> 用作指向本地的分布式共享指针
+或远程对象。它可以与其他工作人员共享和引用计数
+将进行透明处理。每个 RRef 只有一个所有者和一个对象
+只靠那个主人生活。持有 RRef 的非业主工人可以获得以下副本
+通过明确请求从所有者处获取该对象。这在以下情况下很有用：
+工作人员需要访问某个数据对象，但其本身既不是创建者
+（呼叫者 <a class="reference internal" href="#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a>）或所有者
 对象。我们将在下面讨论的分布式优化器就是一个例子
 此类用例。</p></li>
-<li><p><strong>Distributed Autograd</strong> 将所有的本地 autograd 引擎缝合在一起
+<li><p><strong>分布式Autograd</strong> 将所有的本地 autograd 引擎缝合在一起
 参与前向传递的工作人员，并自动联系他们
 在向后传递过程中计算梯度。这在以下情况下特别有帮助：
 前向传播在进行时需要跨越多台机器，例如：
@@ -5906,11 +5900,11 @@ a worker needs to access some data object, but itself is neither the creator
 跨 RPC 边界以及本地 autograd 引擎应按什么顺序
 被启动，当有嵌套和
 前向传递中相互依赖的 RPC 调用。</p></li>
-<li><p><strong>Distributed Optimizer</strong>’s constructor takes a
+<li><p><strong>分布式优化器</strong>的构造函数需要一个
 <a class="reference internal" href="/optim.html#torch.optim.Optimizer" title="torch.optim.Optimizer"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Optimizer()</span></code></a> (e.g., <a class="reference internal" href="/generated/torch.optim.SGD.html#torch.optim.SGD" title="torch.optim.SGD"><code class="xref py py-meth docutils literal notranslate"><span class="pre">SGD()</span></code></a>,
 <a class="reference internal" href="/generated/torch.optim.Adagrad.html#torch.optim.Adagrad" title="torch.optim.Adagrad"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Adagrad()</span></code></a>等）和参数 RRefs 列表，创建一个
-<a class="reference internal" href="/optim.html#torch.optim.Optimizer" title="torch.optim.Optimizer"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Optimizer()</span></code></a> instance on each distinct RRef owner, and
-updates 参数 accordingly when running <code class="docutils literal notranslate"><span class="pre">step()</span></code>. When you have
+<a class="reference internal" href="/optim.html#torch.optim.Optimizer" title="torch.optim.Optimizer"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Optimizer()</span></code></a> 每个不同 RRef 所有者的实例，以及
+运行时相应更新参数 <code class="docutils literal notranslate"><span class="pre">step()</span></code>. When you have
 distributed forward and backward passes, parameters and gradients will be
 scattered across multiple workers, and hence it requires an optimizer on each
 of the involved workers. Distributed Optimizer wraps all those local
@@ -5918,20 +5912,20 @@ optimizers into one, and provides a concise constructor and <code class="docutil
 </ol>
 </section>
 <section id="rpc">
-<span id="id2"></span><h2>RPC<a class="headerlink" href="#rpc" title="Link to this heading">#</a></h2>
+<span id="id2"></span><h2>远程过程调用<a class="headerlink" href="#rpc" title="Link to this heading">#</a></h2>
 <p>在使用 RPC 和分布式 autograd 原语之前，必须进行初始化
 地方。为了初始化 RPC 框架，我们需要使用
 <a class="reference internal" href="#torch.distributed.rpc.init_rpc" title="torch.distributed.rpc.init_rpc"><code class="xref py py-meth docutils literal notranslate"><span class="pre">init_rpc()</span></code></a> 这将初始化 RPC
 框架、RRef 框架和分布式 autograd。</p>
 <dl class="py function" id="module-torch.distributed.rpc">
 <dt class="sig sig-object py" id="torch.distributed.rpc.init_rpc">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc.</span></span><span class="sig-name descname"><span class="pre">init_rpc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">姓名</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">后端</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rank</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">world_size</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rpc_backend_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/__init__.py#L94"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.init_rpc" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc。</span></span><span class="sig-name descname"><span class="pre">初始化rpc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">姓名</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">后端</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">秩</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">世界大小</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rpc_后端_选项</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/__init__.py#L94"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.init_rpc" title="Link to this definition">#</a></dt>
 <dd><p>初始化 RPC 原语，例如本地 RPC 代理
 和分布式autograd，它立即使当前
 进程准备发送和接收 RPC。</p>
 <div class="deprecated">
-<p><span class="versionmodified deprecated">Deprecated since version 2.16: </span><code class="docutils literal notranslate"><span class="pre">torch.distributed.rpc</span></code> is deprecated and will be removed in
-a future version. See <a class="reference internal" href="#distributed-rpc-framework"><span class="std std-ref">Distributed RPC Framework</span></a> for alternatives.</p>
+<p><span class="versionmodified deprecated">自 2.16 版本起已弃用： </span><code class="docutils literal notranslate"><span class="pre">torch.distributed.rpc</span></code> is deprecated and will be removed in
+a future version. See <a class="reference internal" href="#distributed-rpc-framework"><span class="std std-ref">分布式RPC框架</span></a> 的替代方案。</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
@@ -5940,13 +5934,13 @@ a future version. See <a class="reference internal" href="#distributed-rpc-frame
 <code class="docutils literal notranslate"><span class="pre">Trainer3</span></code>, <code class="docutils literal notranslate"><span class="pre">ParameterServer2</span></code>, <code class="docutils literal notranslate"><span class="pre">Master</span></code>, <code class="docutils literal notranslate"><span class="pre">Worker1</span></code>)
 Name can only contain number, alphabet, underscore, colon,
 and/or dash, and must be shorter than 128 characters.</p></li>
-<li><p><strong>后端</strong> (<a class="reference internal" href="#torch.distributed.rpc.BackendType" title="torch.distributed.rpc.BackendType"><em>BackendType</em></a><em>, </em><em>选修的</em>) – RPC后端的类型
+<li><p><strong>后端</strong> (<a class="reference internal" href="#torch.distributed.rpc.BackendType" title="torch.distributed.rpc.BackendType"><em>后端类型</em></a><em>, </em><em>选修的</em>) – RPC后端的类型
 实施。支持的值为
 <code class="docutils literal notranslate"><span class="pre">BackendType.TENSORPIPE</span></code> (the default).
-See <a class="reference internal" href="#rpc-backends"><span class="std std-ref">Backends</span></a> for more information.</p></li>
-<li><p><strong>rank</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 该节点的全局唯一 ID/等级。</p></li>
-<li><p><strong>world_size</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 组中的工人数量。</p></li>
-<li><p><strong>rpc_backend_options</strong> (<a class="reference internal" href="#torch.distributed.rpc.RpcBackendOptions" title="torch.distributed.rpc.RpcBackendOptions"><em>RpcBackendOptions</em></a><em>, </em><em>选修的</em>) – 选项
+See <a class="reference internal" href="#rpc-backends"><span class="std std-ref">后端</span></a> 了解更多信息。</p></li>
+<li><p><strong>秩</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 该节点的全局唯一 ID/等级。</p></li>
+<li><p><strong>世界大小</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 组中的工人数量。</p></li>
+<li><p><strong>rpc_后端_选项</strong> (<a class="reference internal" href="#torch.distributed.rpc.RpcBackendOptions" title="torch.distributed.rpc.RpcBackendOptions"><em>Rpc后端选项</em></a><em>, </em><em>选修的</em>) – 选项
 传递给 RpcAgent 构造函数。它必须是特定于代理的
 的子类 <a class="reference internal" href="#torch.distributed.rpc.RpcBackendOptions" title="torch.distributed.rpc.RpcBackendOptions"><code class="xref py py-class docutils literal notranslate"><span class="pre">RpcBackendOptions</span></code></a>
 并包含特定于代理的初始化配置。由
@@ -5955,7 +5949,7 @@ See <a class="reference internal" href="#rpc-backends"><span class="std std-ref"
 组初始化使用 <code class="docutils literal notranslate"><span class="pre">init_method</span> <span class="pre">=</span> <span class="pre">"env://"</span></code>,
 meaning that environment variables <code class="docutils literal notranslate"><span class="pre">MASTER_ADDR</span></code> and
 <code class="docutils literal notranslate"><span class="pre">MASTER_PORT</span></code> need to be set properly. See
-<a class="reference internal" href="#rpc-backends"><span class="std std-ref">Backends</span></a> 了解更多信息并查找哪些选项
+<a class="reference internal" href="#rpc-backends"><span class="std std-ref">后端</span></a> 了解更多信息并查找哪些选项
 可用。</p></li>
 </ul>
 </dd>
@@ -5964,7 +5958,7 @@ meaning that environment variables <code class="docutils literal notranslate"><s
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.rpc.is_available">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc.</span></span><span class="sig-name descname"><span class="pre">可用</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/__init__.py#L25"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.is_available" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc。</span></span><span class="sig-name descname"><span class="pre">可用</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/__init__.py#L25"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.is_available" title="Link to this definition">#</a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">布尔值</a></p>
@@ -5972,8 +5966,8 @@ meaning that environment variables <code class="docutils literal notranslate"><s
 </dl>
 </dd></dl>
 
-<p>The following APIs allow users to remotely execute 函数 as well as create
-references (RRefs) to remote data objects. In these APIs, when passing a
+<p>以下 API 允许用户远程执行功能以及创建
+对远程数据对象的引用 (RRef)。在这些 API 中，当传递
 <code class="docutils literal notranslate"><span class="pre">Tensor</span></code> as an argument or a return value, the destination worker will try to
 create a <code class="docutils literal notranslate"><span class="pre">Tensor</span></code> with the same meta (i.e., shape, stride, etc.). We
 intentionally disallow transmitting CUDA tensors because it might crash if the
@@ -5982,21 +5976,21 @@ applications can always explicitly move the input tensors to CPU on the caller
 and move it to the desired devices on the callee if necessary.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.rpc.rpc_sync">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc.</span></span><span class="sig-name descname"><span class="pre">rpc_sync</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">to</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">func</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">参数</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">夸格斯</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1.0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/api.py#L753"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.rpc_sync" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc。</span></span><span class="sig-name descname"><span class="pre">rpc_同步</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">to</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">功能</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">参数</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">夸格斯</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">暂停</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1.0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/api.py#L753"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.rpc_sync" title="Link to this definition">#</a></dt>
 <dd><p>进行阻塞 RPC 调用来运行函数 <code class="docutils literal notranslate"><span class="pre">func</span></code> on worker <code class="docutils literal notranslate"><span class="pre">to</span></code>. RPC
 messages are sent and received in parallel to execution of Python code. This
 method is thread-safe.</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>to</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> or </em><a class="reference internal" href="#torch.distributed.rpc.WorkerInfo" title="torch.distributed.rpc.WorkerInfo"><em>WorkerInfo</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – name/rank/<code class="docutils literal notranslate"><span class="pre">WorkerInfo</span></code> of the destination worker.</p></li>
-<li><p><strong>func</strong> (<em>Callable</em>) – 可调用函数，例如 Python 可调用函数、内置函数
-运算符（例如 <a class="reference internal" href="/generated/torch.add.html#torch.add" title="torch.add"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add()</span></code></a>) and annotated
-TorchScript 函数.</p></li>
+<li><p><strong>to</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> or </em><a class="reference internal" href="#torch.distributed.rpc.WorkerInfo" title="torch.distributed.rpc.WorkerInfo"><em>工人信息</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 姓名/军衔/<code class="docutils literal notranslate"><span class="pre">WorkerInfo</span></code> of the destination worker.</p></li>
+<li><p><strong>功能</strong> (<em>可调用</em>) – 可调用函数，例如 Python 可调用函数、内置函数
+运算符（例如 <a class="reference internal" href="/generated/torch.add.html#torch.add" title="torch.add"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add()</span></code></a>）并带注释
+TorchScript 函数。</p></li>
 <li><p><strong>参数</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>元组</em></a>) – 的参数元组 <code class="docutils literal notranslate"><span class="pre">func</span></code> invocation.</p></li>
-<li><p><strong>夸格斯</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – 是关键字参数的字典 <code class="docutils literal notranslate"><span class="pre">func</span></code>
+<li><p><strong>夸格斯</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>词典</em></a>) – 是关键字参数的字典 <code class="docutils literal notranslate"><span class="pre">func</span></code>
 invocation.</p></li>
-<li><p><strong>timeout</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a><em>, </em><em>选修的</em>) – 用于此 RPC 的超时（以秒为单位）。如果
+<li><p><strong>暂停</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a><em>, </em><em>选修的</em>) – 用于此 RPC 的超时（以秒为单位）。如果
 RPC 未完成此数量
 时间，异常表明它有
 超时将被提出。值为 0
@@ -6007,11 +6001,11 @@ RPC 未完成此数量
 </ul>
 </dd>
 <dt class="field-even">退货<span class="colon">:</span></dt>
-<dd class="field-even"><p>返回值 the result of running <code class="docutils literal notranslate"><span class="pre">func</span></code> with <code class="docutils literal notranslate"><span class="pre">args</span></code> and <code class="docutils literal notranslate"><span class="pre">kwargs</span></code>.</p>
+<dd class="field-even"><p>返回运行结果 <code class="docutils literal notranslate"><span class="pre">func</span></code> with <code class="docutils literal notranslate"><span class="pre">args</span></code> and <code class="docutils literal notranslate"><span class="pre">kwargs</span></code>.</p>
 </dd>
 </dl>
 <dl>
-<dt>Example::</dt><dd><p>Make sure that <code class="docutils literal notranslate"><span class="pre">MASTER_ADDR</span></code> and <code class="docutils literal notranslate"><span class="pre">MASTER_PORT</span></code> are set properly
+<dt>例子：：</dt><dd><p>确保 <code class="docutils literal notranslate"><span class="pre">MASTER_ADDR</span></code> and <code class="docutils literal notranslate"><span class="pre">MASTER_PORT</span></code> are set properly
 on both workers. Refer to <a class="reference internal" href="/distributed.html#torch.distributed.init_process_group" title="torch.distributed.init_process_group"><code class="xref py py-meth docutils literal notranslate"><span class="pre">init_process_group()</span></code></a>
 API 了解更多详情。例如，</p>
 <p>导出 MASTER_ADDR=本地主机
@@ -6037,7 +6031,7 @@ API 了解更多详情。例如，</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.rpc.rpc_async">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc.</span></span><span class="sig-name descname"><span class="pre">rpc_async</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">to</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">func</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">参数</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">夸格斯</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1.0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/api.py#L809"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.rpc_async" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc。</span></span><span class="sig-name descname"><span class="pre">rpc_异步</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">to</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">功能</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">参数</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">夸格斯</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">暂停</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1.0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/api.py#L809"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.rpc_async" title="Link to this definition">#</a></dt>
 <dd><p>进行非阻塞 RPC 调用来运行函数 <code class="docutils literal notranslate"><span class="pre">func</span></code> on worker <code class="docutils literal notranslate"><span class="pre">to</span></code>. RPC
 messages are sent and received in parallel to execution of Python code. This
 method is thread-safe. This method will immediately return a
@@ -6045,14 +6039,14 @@ method is thread-safe. This method will immediately return a
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>to</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> or </em><a class="reference internal" href="#torch.distributed.rpc.WorkerInfo" title="torch.distributed.rpc.WorkerInfo"><em>WorkerInfo</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – name/rank/<code class="docutils literal notranslate"><span class="pre">WorkerInfo</span></code> of the destination worker.</p></li>
-<li><p><strong>func</strong> (<em>Callable</em>) – 可调用函数，例如 Python 可调用函数、内置函数
-运算符（例如 <a class="reference internal" href="/generated/torch.add.html#torch.add" title="torch.add"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add()</span></code></a>) and annotated
-TorchScript 函数.</p></li>
+<li><p><strong>to</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> or </em><a class="reference internal" href="#torch.distributed.rpc.WorkerInfo" title="torch.distributed.rpc.WorkerInfo"><em>工人信息</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 姓名/军衔/<code class="docutils literal notranslate"><span class="pre">WorkerInfo</span></code> of the destination worker.</p></li>
+<li><p><strong>功能</strong> (<em>可调用</em>) – 可调用函数，例如 Python 可调用函数、内置函数
+运算符（例如 <a class="reference internal" href="/generated/torch.add.html#torch.add" title="torch.add"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add()</span></code></a>）并带注释
+TorchScript 函数。</p></li>
 <li><p><strong>参数</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>元组</em></a>) – 的参数元组 <code class="docutils literal notranslate"><span class="pre">func</span></code> invocation.</p></li>
-<li><p><strong>夸格斯</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – 是关键字参数的字典 <code class="docutils literal notranslate"><span class="pre">func</span></code>
+<li><p><strong>夸格斯</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>词典</em></a>) – 是关键字参数的字典 <code class="docutils literal notranslate"><span class="pre">func</span></code>
 invocation.</p></li>
-<li><p><strong>timeout</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a><em>, </em><em>选修的</em>) – 用于此 RPC 的超时（以秒为单位）。如果
+<li><p><strong>暂停</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a><em>, </em><em>选修的</em>) – 用于此 RPC 的超时（以秒为单位）。如果
 RPC 未完成此数量
 时间，异常表明它有
 超时将被提出。值为 0
@@ -6063,10 +6057,10 @@ RPC 未完成此数量
 </ul>
 </dd>
 <dt class="field-even">退货<span class="colon">:</span></dt>
-<dd class="field-even"><p>返回值 a <a class="reference internal" href="/futures.html#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> 可以等待的对象
+<dd class="field-even"><p>返回一个 <a class="reference internal" href="/futures.html#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> 可以等待的对象
 上。完成后，返回值 <code class="docutils literal notranslate"><span class="pre">func</span></code> on <code class="docutils literal notranslate"><span class="pre">args</span></code> and
 <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> can be retrieved from the <a class="reference internal" href="/futures.html#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a>
-object.</p>
+目的。</p>
 </dd>
 </dl>
 <div class="admonition warning">
@@ -6082,10 +6076,10 @@ arguments or return values of <code class="docutils literal notranslate"><span c
 sending them over the wire, which could be done by a different thread
 depending on the RPC backend type. The caller should make sure that the
 contents of those tensors stay intact until the returned
-<a class="reference internal" href="/futures.html#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> completes.</p>
+<a class="reference internal" href="/futures.html#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> 完成。</p>
 </div>
 <dl>
-<dt>Example::</dt><dd><p>Make sure that <code class="docutils literal notranslate"><span class="pre">MASTER_ADDR</span></code> and <code class="docutils literal notranslate"><span class="pre">MASTER_PORT</span></code> are set properly
+<dt>例子：：</dt><dd><p>确保 <code class="docutils literal notranslate"><span class="pre">MASTER_ADDR</span></code> and <code class="docutils literal notranslate"><span class="pre">MASTER_PORT</span></code> are set properly
 on both workers. Refer to <a class="reference internal" href="/distributed.html#torch.distributed.init_process_group" title="torch.distributed.init_process_group"><code class="xref py py-meth docutils literal notranslate"><span class="pre">init_process_group()</span></code></a>
 API 了解更多详情。例如，</p>
 <p>导出 MASTER_ADDR=本地主机
@@ -6113,7 +6107,7 @@ API 了解更多详情。例如，</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.rpc.remote">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc.</span></span><span class="sig-name descname"><span class="pre">remote</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">to</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">func</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">参数</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">夸格斯</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1.0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/api.py#L554"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.remote" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc。</span></span><span class="sig-name descname"><span class="pre">偏僻的</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">to</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">功能</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">参数</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">夸格斯</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">暂停</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1.0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/api.py#L554"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.remote" title="Link to this definition">#</a></dt>
 <dd><p>进行远程调用来运行 <code class="docutils literal notranslate"><span class="pre">func</span></code> on worker <code class="docutils literal notranslate"><span class="pre">to</span></code> and return an
 <code class="xref py py-class docutils literal notranslate"><span class="pre">RRef</span></code> to the result value immediately.
 Worker <code class="docutils literal notranslate"><span class="pre">to</span></code> will be the owner of the returned
@@ -6125,14 +6119,14 @@ are no living references to it.</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>to</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> or </em><a class="reference internal" href="#torch.distributed.rpc.WorkerInfo" title="torch.distributed.rpc.WorkerInfo"><em>WorkerInfo</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – name/rank/<code class="docutils literal notranslate"><span class="pre">WorkerInfo</span></code> of the destination worker.</p></li>
-<li><p><strong>func</strong> (<em>Callable</em>) – 可调用函数，例如 Python 可调用函数、内置函数
-运算符（例如 <a class="reference internal" href="/generated/torch.add.html#torch.add" title="torch.add"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add()</span></code></a>) and annotated
-TorchScript 函数.</p></li>
+<li><p><strong>to</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em> or </em><a class="reference internal" href="#torch.distributed.rpc.WorkerInfo" title="torch.distributed.rpc.WorkerInfo"><em>工人信息</em></a><em> or </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 姓名/军衔/<code class="docutils literal notranslate"><span class="pre">WorkerInfo</span></code> of the destination worker.</p></li>
+<li><p><strong>功能</strong> (<em>可调用</em>) – 可调用函数，例如 Python 可调用函数、内置函数
+运算符（例如 <a class="reference internal" href="/generated/torch.add.html#torch.add" title="torch.add"><code class="xref py py-meth docutils literal notranslate"><span class="pre">add()</span></code></a>）并带注释
+TorchScript 函数。</p></li>
 <li><p><strong>参数</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>元组</em></a>) – 的参数元组 <code class="docutils literal notranslate"><span class="pre">func</span></code> invocation.</p></li>
-<li><p><strong>夸格斯</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a>) – 是关键字参数的字典 <code class="docutils literal notranslate"><span class="pre">func</span></code>
+<li><p><strong>夸格斯</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>词典</em></a>) – 是关键字参数的字典 <code class="docutils literal notranslate"><span class="pre">func</span></code>
 invocation.</p></li>
-<li><p><strong>timeout</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a><em>, </em><em>选修的</em>) – 此远程调用的超时（以秒为单位）。如果
+<li><p><strong>暂停</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a><em>, </em><em>选修的</em>) – 此远程调用的超时（以秒为单位）。如果
 创造这个
 <code class="xref py py-class docutils literal notranslate"><span class="pre">RRef</span></code> on worker
 <code class="docutils literal notranslate"><span class="pre">to</span></code> is not successfully processed on this
@@ -6147,7 +6141,7 @@ value set during initialization or with
 </ul>
 </dd>
 <dt class="field-even">退货<span class="colon">:</span></dt>
-<dd class="field-even"><p>A user <code class="xref py py-class docutils literal notranslate"><span class="pre">RRef</span></code> instance to the result
+<dd class="field-even"><p>一个用户 <code class="xref py py-class docutils literal notranslate"><span class="pre">RRef</span></code> instance to the result
 value. Use the blocking API <code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.distributed.rpc.RRef.to_here()</span></code>
 to retrieve the result value locally.</p>
 </dd>
@@ -6203,13 +6197,13 @@ Then run the following code in two different processes:
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.rpc.get_worker_info">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc.</span></span><span class="sig-name descname"><span class="pre">get_worker_info</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">worker_name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/api.py#L427"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.get_worker_info" title="Link to this definition">#</a></dt>
-<dd><p>Get <a class="reference internal" href="#torch.distributed.rpc.WorkerInfo" title="torch.distributed.rpc.WorkerInfo"><code class="xref py py-class docutils literal notranslate"><span class="pre">WorkerInfo</span></code></a> 给定的工人姓名。
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc。</span></span><span class="sig-name descname"><span class="pre">获取工人信息</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">工人名称</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/api.py#L427"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.get_worker_info" title="Link to this definition">#</a></dt>
+<dd><p>得到 <a class="reference internal" href="#torch.distributed.rpc.WorkerInfo" title="torch.distributed.rpc.WorkerInfo"><code class="xref py py-class docutils literal notranslate"><span class="pre">WorkerInfo</span></code></a> 给定的工人姓名。
 用这个 <a class="reference internal" href="#torch.distributed.rpc.WorkerInfo" title="torch.distributed.rpc.WorkerInfo"><code class="xref py py-class docutils literal notranslate"><span class="pre">WorkerInfo</span></code></a> 以避免通过
 每次调用时都会使用昂贵的字符串。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>worker_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 工人的字符串名称。如果 <code class="docutils literal notranslate"><span class="pre">None</span></code>, return the
+<dd class="field-odd"><p><strong>工人名称</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 工人的字符串名称。如果 <code class="docutils literal notranslate"><span class="pre">None</span></code>, return the
 id of the current worker. (default <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p>
 </dd>
 <dt class="field-even">退货<span class="colon">:</span></dt>
@@ -6222,7 +6216,7 @@ id of the current worker. (default <code class="docutils literal notranslate"><s
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.rpc.shutdown">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc.</span></span><span class="sig-name descname"><span class="pre">shutdown</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graceful</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/api.py#L326"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.shutdown" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc。</span></span><span class="sig-name descname"><span class="pre">关闭</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">优美</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">暂停</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/api.py#L326"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.shutdown" title="Link to this definition">#</a></dt>
 <dd><p>关闭 RPC 代理，然后销毁 RPC 代理。这个
 阻止本地代理接受未完成的请求，并关闭
 通过终止所有 RPC 线程来关闭 RPC 框架。如果 <code class="docutils literal notranslate"><span class="pre">graceful=True</span></code>,
@@ -6232,13 +6226,13 @@ and wait for all outstanding work to complete. Otherwise, if
 RPC processes to reach this method.</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>For <a class="reference internal" href="/futures.html#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> objects returned by
+<p>For <a class="reference internal" href="/futures.html#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> 返回的对象
 <a class="reference internal" href="#torch.distributed.rpc.rpc_async" title="torch.distributed.rpc.rpc_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_async()</span></code></a>, <code class="docutils literal notranslate"><span class="pre">future.wait()</span></code> should not
 be called after <code class="docutils literal notranslate"><span class="pre">shutdown()</span></code>.</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>graceful</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否进行正常关闭。如果属实，
+<dd class="field-odd"><p><strong>优美</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否进行正常关闭。如果属实，
 这将 1) 等待，直到没有挂起的系统
 消息给 <code class="docutils literal notranslate"><span class="pre">UserRRefs</span></code> and delete them; 2) block
 until all local and remote RPC processes have reached
@@ -6247,7 +6241,7 @@ complete.</p>
 </dd>
 </dl>
 <dl>
-<dt>Example::</dt><dd><p>Make sure that <code class="docutils literal notranslate"><span class="pre">MASTER_ADDR</span></code> and <code class="docutils literal notranslate"><span class="pre">MASTER_PORT</span></code> are set properly
+<dt>例子：：</dt><dd><p>确保 <code class="docutils literal notranslate"><span class="pre">MASTER_ADDR</span></code> and <code class="docutils literal notranslate"><span class="pre">MASTER_PORT</span></code> are set properly
 on both workers. Refer to <a class="reference internal" href="/distributed.html#torch.distributed.init_process_group" title="torch.distributed.init_process_group"><code class="xref py py-meth docutils literal notranslate"><span class="pre">init_process_group()</span></code></a>
 API 了解更多详情。例如，</p>
 <p>导出 MASTER_ADDR=本地主机
@@ -6276,24 +6270,24 @@ API 了解更多详情。例如，</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.rpc.WorkerInfo">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc.</span></span><span class="sig-name descname"><span class="pre">WorkerInfo</span></span><a class="headerlink" href="#torch.distributed.rpc.WorkerInfo" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc。</span></span><span class="sig-name descname"><span class="pre">工人信息</span></span><a class="headerlink" href="#torch.distributed.rpc.WorkerInfo" title="Link to this definition">#</a></dt>
 <dd><p>封装系统中worker信息的结构体。
 包含工作人员的姓名和 ID。这堂课的目的不是
 可以直接构造，而是可以检索实例
-通过 <a class="reference internal" href="#torch.distributed.rpc.get_worker_info" title="torch.distributed.rpc.get_worker_info"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_worker_info()</span></code></a> and the
-result can be passed in to 函数 such as
+通过 <a class="reference internal" href="#torch.distributed.rpc.get_worker_info" title="torch.distributed.rpc.get_worker_info"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_worker_info()</span></code></a> 和
+结果可以传递给函数，例如
 <a class="reference internal" href="#torch.distributed.rpc.rpc_sync" title="torch.distributed.rpc.rpc_sync"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_sync()</span></code></a>, <a class="reference internal" href="#torch.distributed.rpc.rpc_async" title="torch.distributed.rpc.rpc_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_async()</span></code></a>,
 <a class="reference internal" href="#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> 以避免复制字符串
 每次调用。</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed.rpc.WorkerInfo.id">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">id</span></span><a class="headerlink" href="#torch.distributed.rpc.WorkerInfo.id" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">财产</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ID</span></span><a class="headerlink" href="#torch.distributed.rpc.WorkerInfo.id" title="Link to this definition">#</a></dt>
 <dd><p>用于识别工人的全局唯一 ID。</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed.rpc.WorkerInfo.name">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">姓名</span></span><a class="headerlink" href="#torch.distributed.rpc.WorkerInfo.name" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">财产</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">姓名</span></span><a class="headerlink" href="#torch.distributed.rpc.WorkerInfo.name" title="Link to this definition">#</a></dt>
 <dd><p>工人的姓名。</p>
 </dd></dl>
 
@@ -6303,7 +6297,7 @@ result can be passed in to 函数 such as
 被调用方应如何处理给定函数。</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.rpc.functions.async_execution">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc.函数.</span></span><span class="sig-name descname"><span class="pre">async_execution</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">号</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/functions.py#L5"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.functions.async_execution" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc.functions。</span></span><span class="sig-name descname"><span class="pre">异步执行</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">号</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/functions.py#L5"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.functions.async_execution" title="Link to this definition">#</a></dt>
 <dd><p>函数的装饰器，指示函数的返回值
 保证是一个 <a class="reference internal" href="/futures.html#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> 对象和这个
 函数可以在 RPC 被调用者上异步运行。更具体地说，
@@ -6318,10 +6312,10 @@ result can be passed in to 函数 such as
 <a class="reference internal" href="#torch.distributed.rpc.rpc_async" title="torch.distributed.rpc.rpc_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_async()</span></code></a> 或等待其他信号。</p>
 <div class="admonition note">
 <p class="admonition-title">笔记</p>
-<p>To enable asynchronous execution, applications must pass the
-function object returned by this decorator to RPC APIs. If RPC detected
-attributes installed by this decorator, it knows that this function
-返回值 a <code class="docutils literal notranslate"><span class="pre">Future</span></code> object and will handle that accordingly.
+<p>要启用异步执行，应用程序必须传递
+此装饰器返回给 RPC API 的函数对象。如果检测到 RPC
+由这个装饰器安装的属性，它知道这个函数
+返回一个 <code class="docutils literal notranslate"><span class="pre">Future</span></code> object and will handle that accordingly.
 However, this does not mean this decorator has to be outmost one when
 defining a function. For example, when combined with <code class="docutils literal notranslate"><span class="pre">@staticmethod</span></code>
 or <code class="docutils literal notranslate"><span class="pre">@classmethod</span></code>, <code class="docutils literal notranslate"><span class="pre">@rpc.functions.async_execution</span></code> needs to be the
@@ -6331,11 +6325,11 @@ because, when accessed, the static or class method preserves attributes
 installed by <code class="docutils literal notranslate"><span class="pre">@rpc.functions.async_execution</span></code>.</p>
 </div>
 <dl>
-<dt>Example::</dt><dd><p>The returned <a class="reference internal" href="/futures.html#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> object can come from
+<dt>例子：：</dt><dd><p>返回的 <a class="reference internal" href="/futures.html#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> 对象可以来自
 <a class="reference internal" href="#torch.distributed.rpc.rpc_async" title="torch.distributed.rpc.rpc_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_async()</span></code></a>,
-<a class="reference internal" href="/futures.html#torch.futures.Future.then" title="torch.futures.Future.then"><code class="xref py py-meth docutils literal notranslate"><span class="pre">then()</span></code></a>, or <a class="reference internal" href="/futures.html#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a>
+<a class="reference internal" href="/futures.html#torch.futures.Future.then" title="torch.futures.Future.then"><code class="xref py py-meth docutils literal notranslate"><span class="pre">then()</span></code></a>， 或者 <a class="reference internal" href="/futures.html#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a>
 构造函数。下面的例子展示了直接使用
-<a class="reference internal" href="/futures.html#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> returned by
+<a class="reference internal" href="/futures.html#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> 由返回
 <a class="reference internal" href="/futures.html#torch.futures.Future.then" title="torch.futures.Future.then"><code class="xref py py-meth docutils literal notranslate"><span class="pre">then()</span></code></a>.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">torch.distributed</span><span class="w"> </span><span class="kn">import</span> <span class="n">rpc</span>
 <span class="gp">&gt;&gt;&gt;</span>
@@ -6437,11 +6431,11 @@ installed by <code class="docutils literal notranslate"><span class="pre">@rpc.f
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.rpc.backend_registry.backend_registered">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc.backend_registry。</span></span><span class="sig-name descname"><span class="pre">backend_registered</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">backend_name</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/backend_registry.py#L51"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.backend_registry.backend_registered" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc.backend_registry。</span></span><span class="sig-name descname"><span class="pre">后端注册</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">后端名称</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/backend_registry.py#L51"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.backend_registry.backend_registered" title="Link to this definition">#</a></dt>
 <dd><p>检查 backend_name 是否注册为 RPC 后端。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>backend_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 用于标识 RPC 后端的字符串。</p>
+<dd class="field-odd"><p><strong>后端名称</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 用于标识 RPC 后端的字符串。</p>
 </dd>
 <dt class="field-even">退货<span class="colon">:</span></dt>
 <dd class="field-even"><p>如果后端已注册则为 True <code class="docutils literal notranslate"><span class="pre">register_backend</span></code>, else
@@ -6452,24 +6446,24 @@ False.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.rpc.backend_registry.register_backend">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc.backend_registry。</span></span><span class="sig-name descname"><span class="pre">register_backend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">backend_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">构造_rpc_backend_options_handler</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init_backend_handler</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/backend_registry.py#L64"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.backend_registry.register_backend" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc.backend_registry。</span></span><span class="sig-name descname"><span class="pre">注册后端</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">后端名称</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">构造_rpc_backend_options_handler</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">初始化后端处理程序</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/backend_registry.py#L64"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.backend_registry.register_backend" title="Link to this definition">#</a></dt>
 <dd><p>注册一个新的 RPC 后端。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>backend_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 用于标识处理程序的后端字符串。</p></li>
-<li><p><strong>构造_rpc_backend_options_handler</strong> (<em>function</em>) – 当以下情况时调用的处理程序
+<li><p><strong>后端名称</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 用于标识处理程序的后端字符串。</p></li>
+<li><p><strong>构造_rpc_backend_options_handler</strong> (<em>功能</em>) – 当以下情况时调用的处理程序
 <code class="docutils literal notranslate"><span class="pre">rpc_backend.construct_rpc_backend_options(**dict)</span></code> is called.</p></li>
-<li><p><strong>init_backend_handler</strong> (<em>function</em>) – 当以下情况时调用的处理程序
-<cite>_init_rpc_backend()</cite> function is called with a backend.
-This 返回值 the agent.</p></li>
+<li><p><strong>初始化后端处理程序</strong> (<em>功能</em>) – 当以下情况时调用的处理程序
+<cite>_init_rpc_backend()</cite> 函数是通过后端调用的。
+这将返回代理。</p></li>
 </ul>
 </dd>
 </dl>
 </dd></dl>
 
 <section id="backends">
-<span id="rpc-backends"></span><h3>Backends<a class="headerlink" href="#backends" title="Link to this heading">#</a></h3>
+<span id="rpc-backends"></span><h3>后端<a class="headerlink" href="#backends" title="Link to this heading">#</a></h3>
 <p>RPC模块可以利用不同的后端来执行通信
 节点之间。可以在中指定要使用的后端
 <a class="reference internal" href="#torch.distributed.rpc.init_rpc" title="torch.distributed.rpc.init_rpc"><code class="xref py py-func docutils literal notranslate"><span class="pre">init_rpc()</span></code></a> 函数，通过传递某个值
@@ -6480,12 +6474,12 @@ This 返回值 the agent.</p></li>
 配置后端的行为。</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.rpc.BackendType">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc.</span></span><span class="sig-name descname"><span class="pre">BackendType</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">价值</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">module</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">qualname</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">boundary</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#torch.distributed.rpc.BackendType" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc。</span></span><span class="sig-name descname"><span class="pre">后端类型</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">价值</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">名字</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">模块</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">限定名</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">类型</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">开始</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">边界</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#torch.distributed.rpc.BackendType" title="Link to this definition">#</a></dt>
 <dd></dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.rpc.RpcBackendOptions">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc.</span></span><span class="sig-name descname"><span class="pre">RpcBackendOptions</span></span><a class="headerlink" href="#torch.distributed.rpc.RpcBackendOptions" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc。</span></span><span class="sig-name descname"><span class="pre">Rpc后端选项</span></span><a class="headerlink" href="#torch.distributed.rpc.RpcBackendOptions" title="Link to this definition">#</a></dt>
 <dd><p>封装传递到 RPC 的选项的抽象结构
 后端。此类的实例可以传递给
 <a class="reference internal" href="#torch.distributed.rpc.init_rpc" title="torch.distributed.rpc.init_rpc"><code class="xref py py-meth docutils literal notranslate"><span class="pre">init_rpc()</span></code></a> 为了初始化RPC
@@ -6493,14 +6487,14 @@ This 返回值 the agent.</p></li>
 <code class="docutils literal notranslate"><span class="pre">init_method</span></code> to be used.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed.rpc.RpcBackendOptions.init_method">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">init_method</span></span><a class="headerlink" href="#torch.distributed.rpc.RpcBackendOptions.init_method" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">财产</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">初始化方法</span></span><a class="headerlink" href="#torch.distributed.rpc.RpcBackendOptions.init_method" title="Link to this definition">#</a></dt>
 <dd><p>URL 指定如何初始化进程组。
 默认为 <code class="docutils literal notranslate"><span class="pre">env://</span></code></p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed.rpc.RpcBackendOptions.rpc_timeout">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">rpc_timeout</span></span><a class="headerlink" href="#torch.distributed.rpc.RpcBackendOptions.rpc_timeout" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">财产</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">rpc_超时</span></span><a class="headerlink" href="#torch.distributed.rpc.RpcBackendOptions.rpc_timeout" title="Link to this definition">#</a></dt>
 <dd><p>指示所有使用的超时的浮点数
 RPC。如果 RPC 没有在此时间范围内完成，它将
 已完成，但出现异常，表明已超时。</p>
@@ -6509,8 +6503,8 @@ RPC。如果 RPC 没有在此时间范围内完成，它将
 </dd></dl>
 
 <section id="tensorpipe-backend">
-<h4>TensorPipe Backend<a class="headerlink" href="#tensorpipe-backend" title="Link to this heading">#</a></h4>
-<p>默认情况下的 TensorPipe 代理利用 <a class="reference external" href="https://github.com/pytorch/tensorpipe">the TensorPipe library</a>，它提供了一个原生的
+<h4>TensorPipe 后端<a class="headerlink" href="#tensorpipe-backend" title="Link to this heading">#</a></h4>
+<p>默认情况下的 TensorPipe 代理利用 <a class="reference external" href="https://github.com/pytorch/tensorpipe">TensorPipe 库</a>，它提供了一个原生的
 特别适合机器学习的点对点通信原语
 这从根本上解决了 Gloo 的一些局限性。与格鲁相比，
 它的优点是异步，允许大量
@@ -6546,33 +6540,33 @@ InfiniBand，...）并且可以自动检测其可用性并进行协商
 </div>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.rpc.TensorPipeRpcBackendOptions">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc.</span></span><span class="sig-name descname"><span class="pre">TensorPipeRpcBackendOptions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_worker_threads</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">16</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rpc_timeout</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">60.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">init_method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'env://'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device_maps</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">devices</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_transports</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_channels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/options.py#L50"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.TensorPipeRpcBackendOptions" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc。</span></span><span class="sig-name descname"><span class="pre">TensorPipeRpc后端选项</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">工作线程数</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">16</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rpc_超时</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">60.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">初始化方法</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'环境://'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">设备映射</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">设备</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_交通</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_频道</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/options.py#L50"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.TensorPipeRpcBackendOptions" title="Link to this definition">#</a></dt>
 <dd><p>后端选项
 <code class="xref py py-class docutils literal notranslate"><span class="pre">TensorPipeAgent</span></code>, derived from
 <a class="reference internal" href="#torch.distributed.rpc.RpcBackendOptions" title="torch.distributed.rpc.RpcBackendOptions"><code class="xref py py-class docutils literal notranslate"><span class="pre">RpcBackendOptions</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>num_worker_threads</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a><em>, </em><em>选修的</em>) – 线程数
+<li><p><strong>工作线程数</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a><em>, </em><em>选修的</em>) – 线程数
 使用的线程池
 <code class="xref py py-class docutils literal notranslate"><span class="pre">TensorPipeAgent</span></code> to execute
 requests (default: 16).</p></li>
-<li><p><strong>rpc_timeout</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a><em>, </em><em>选修的</em>) – 默认超时，以秒为单位，
+<li><p><strong>rpc_超时</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a><em>, </em><em>选修的</em>) – 默认超时，以秒为单位，
 用于 RPC 请求（默认值：60 秒）。如果 RPC 还没有
 在此时间范围内完成，例外情况表明将如此
 被提高。呼叫者可以为个人覆盖此超时
 RPC 位于 <a class="reference internal" href="#torch.distributed.rpc.rpc_sync" title="torch.distributed.rpc.rpc_sync"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_sync()</span></code></a> and
-<a class="reference internal" href="#torch.distributed.rpc.rpc_async" title="torch.distributed.rpc.rpc_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_async()</span></code></a> if necessary.</p></li>
-<li><p><strong>init_method</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>, </em><em>选修的</em>) – 初始化分布式的 URL
+<a class="reference internal" href="#torch.distributed.rpc.rpc_async" title="torch.distributed.rpc.rpc_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_async()</span></code></a> 如果需要的话。</p></li>
+<li><p><strong>初始化方法</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>, </em><em>选修的</em>) – 初始化分布式的 URL
 用于约会的商店。它接受任何可接受的值
 同样的论点 <a class="reference internal" href="/distributed.html#torch.distributed.init_process_group" title="torch.distributed.init_process_group"><code class="xref py py-meth docutils literal notranslate"><span class="pre">init_process_group()</span></code></a>
-(default: <code class="docutils literal notranslate"><span class="pre">env://</span></code>).</p></li>
-<li><p><strong>device_maps</strong> (<em>Dict</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>, </em><em>Dict</em><em>]</em><em>, </em><em>选修的</em>) – 设备布局映射来自
+（默认： <code class="docutils literal notranslate"><span class="pre">env://</span></code>).</p></li>
+<li><p><strong>设备映射</strong> (<em>词典</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>, </em><em>词典</em><em>]</em><em>, </em><em>选修的</em>) – 设备布局映射来自
 这个工作者到被调用者。键是被调用者的名称和值
 字典（<code class="docutils literal notranslate"><span class="pre">Dict</span></code> of <code class="docutils literal notranslate"><span class="pre">int</span></code>, <code class="docutils literal notranslate"><span class="pre">str</span></code>, or <code class="docutils literal notranslate"><span class="pre">torch.device</span></code>)
 that maps this worker’s devices to the callee worker’s devices.
 (default: <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p></li>
-<li><p><strong>devices</strong> (List[int, str, or <code class="docutils literal notranslate"><span class="pre">torch.device</span></code>], optional) – all local
+<li><p><strong>设备</strong> （列表[int、str 或 <code class="docutils literal notranslate"><span class="pre">torch.device</span></code>], optional) – all local
 CUDA devices used by RPC agent. By Default, it will be initialized
 to all local devices from its own <code class="docutils literal notranslate"><span class="pre">device_maps</span></code> and corresponding
 devices from its peers’ <code class="docutils literal notranslate"><span class="pre">device_maps</span></code>. When processing CUDA RPC
@@ -6583,26 +6577,26 @@ all devices in this <code class="docutils literal notranslate"><span class="pre"
 </dl>
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed.rpc.TensorPipeRpcBackendOptions.device_maps">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">device_maps</span></span><a class="headerlink" href="#torch.distributed.rpc.TensorPipeRpcBackendOptions.device_maps" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">财产</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">设备映射</span></span><a class="headerlink" href="#torch.distributed.rpc.TensorPipeRpcBackendOptions.device_maps" title="Link to this definition">#</a></dt>
 <dd><p>设备地图位置。</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed.rpc.TensorPipeRpcBackendOptions.devices">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">devices</span></span><a class="headerlink" href="#torch.distributed.rpc.TensorPipeRpcBackendOptions.devices" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">财产</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">设备</span></span><a class="headerlink" href="#torch.distributed.rpc.TensorPipeRpcBackendOptions.devices" title="Link to this definition">#</a></dt>
 <dd><p>本地代理使用的所有设备。</p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed.rpc.TensorPipeRpcBackendOptions.init_method">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">init_method</span></span><a class="headerlink" href="#torch.distributed.rpc.TensorPipeRpcBackendOptions.init_method" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">财产</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">初始化方法</span></span><a class="headerlink" href="#torch.distributed.rpc.TensorPipeRpcBackendOptions.init_method" title="Link to this definition">#</a></dt>
 <dd><p>URL 指定如何初始化进程组。
 默认为 <code class="docutils literal notranslate"><span class="pre">env://</span></code></p>
 </dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed.rpc.TensorPipeRpcBackendOptions.num_worker_threads">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">num_worker_threads</span></span><a class="headerlink" href="#torch.distributed.rpc.TensorPipeRpcBackendOptions.num_worker_threads" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">财产</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">工作线程数</span></span><a class="headerlink" href="#torch.distributed.rpc.TensorPipeRpcBackendOptions.num_worker_threads" title="Link to this definition">#</a></dt>
 <dd><p>线程池中使用的线程数
 <code class="xref py py-class docutils literal notranslate"><span class="pre">TensorPipeAgent</span></code> to execute
 requests.</p>
@@ -6610,7 +6604,7 @@ requests.</p>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="torch.distributed.rpc.TensorPipeRpcBackendOptions.rpc_timeout">
-<em class="property"><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">rpc_timeout</span></span><a class="headerlink" href="#torch.distributed.rpc.TensorPipeRpcBackendOptions.rpc_timeout" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">财产</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">rpc_超时</span></span><a class="headerlink" href="#torch.distributed.rpc.TensorPipeRpcBackendOptions.rpc_timeout" title="Link to this definition">#</a></dt>
 <dd><p>指示所有使用的超时的浮点数
 RPC。如果 RPC 没有在此时间范围内完成，它将
 已完成，但出现异常，表明已超时。</p>
@@ -6618,15 +6612,15 @@ RPC。如果 RPC 没有在此时间范围内完成，它将
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.rpc.TensorPipeRpcBackendOptions.set_device_map">
-<span class="sig-name descname"><span class="pre">set_device_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">to</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device_map</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/options.py#L111"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.TensorPipeRpcBackendOptions.set_device_map" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">设置设备映射</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">to</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">设备映射</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/options.py#L111"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.TensorPipeRpcBackendOptions.set_device_map" title="Link to this definition">#</a></dt>
 <dd><p>设置每个 RPC 调用者和被调用者对之间的设备映射。这个
 可以多次调用函数来增量添加
 设备放置配置。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>to</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – Callee name.</p></li>
-<li><p><strong>device_map</strong> (<em>Dict</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>, or </em><a class="reference internal" href="/tensor_attributes.html#torch.device" title="torch.device"><em>火炬设备</em></a>) – 设备放置
+<li><p><strong>to</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 被叫方名称。</p></li>
+<li><p><strong>设备映射</strong> (<em>词典</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>， 或者 </em><a class="reference internal" href="/tensor_attributes.html#torch.device" title="torch.device"><em>火炬设备</em></a>) – 设备放置
 从该工作者到被调用者的映射。这张地图必须是
 可逆的。</p></li>
 </ul>
@@ -6669,13 +6663,13 @@ RPC。如果 RPC 没有在此时间范围内完成，它将
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.rpc.TensorPipeRpcBackendOptions.set_devices">
-<span class="sig-name descname"><span class="pre">set_devices</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">devices</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/options.py#L169"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.TensorPipeRpcBackendOptions.set_devices" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">设置设备</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">设备</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/rpc/options.py#L169"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.rpc.TensorPipeRpcBackendOptions.set_devices" title="Link to this definition">#</a></dt>
 <dd><p>设置 TensorPipe RPC 代理使用的本地设备。加工时
 CUDA RPC 请求，TensorPipe RPC 代理将正确同步
 此中所有设备的 CUDA 流 <code class="docutils literal notranslate"><span class="pre">List</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>devices</strong> (<em>List</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>, or </em><a class="reference internal" href="/tensor_attributes.html#torch.device" title="torch.device"><em>火炬设备</em></a>) – 使用的本地设备
+<dd class="field-odd"><p><strong>设备</strong> (<em>列表</em><em> of </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>， 或者 </em><a class="reference internal" href="/tensor_attributes.html#torch.device" title="torch.device"><em>火炬设备</em></a>) – 使用的本地设备
 TensorPipe RPC 代理。</p>
 </dd>
 </dl>
@@ -6701,7 +6695,7 @@ RPC 框架无法确定操作是否幂等或
 </section>
 </section>
 <section id="rref">
-<span id="id3"></span><h2>RRef<a class="headerlink" href="#rref" title="Link to this heading">#</a></h2>
+<span id="id3"></span><h2>参考值<a class="headerlink" href="#rref" title="Link to this heading">#</a></h2>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
 <p>使用 CUDA 张量时当前不支持 RRef</p>
@@ -6710,16 +6704,16 @@ RPC 框架无法确定操作是否幂等或
 (e.g. <code class="docutils literal notranslate"><span class="pre">Tensor</span></code>) on a remote worker. This handle keeps the referenced remote
 value alive on the owner, but there is no implication that the value will be
 transferred to the local worker in the future. RRefs can be used in
-multi-machine training by holding references to <a class="reference external" href="https://pytorch.org/docs/stable/nn.html#torch.nn.Module">nn.模块</a> that exist on
-other workers, and calling the appropriate 函数 to retrieve or modify their
-参数 during training. See <a class="reference internal" href="/distributed/rpc/rref.html#remote-reference-protocol"><span class="std std-ref">Remote 参考 Protocol</span></a> for more
-details.</p>
+multi-machine training by holding references to <a class="reference external" href="https://pytorch.org/docs/stable/nn.html#torch.nn.Module">nn.模块</a> 存在于
+其他工人，并调用适当的函数来检索或修改他们的
+训练期间的参数。看 <a class="reference internal" href="/distributed/rpc/rref.html#remote-reference-protocol"><span class="std std-ref">远程参考协议</span></a> 了解更多
+详细信息。</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.rpc.PyRRef">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc.</span></span><span class="sig-name descname"><span class="pre">PyRRef</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">RRef</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#torch.distributed.rpc.PyRRef" title="Link to this definition">#</a></dt>
-<dd><p>A class encapsulating a 参考 to a value of some type on a remote
-worker. This handle will keep the referenced remote value alive on the
-worker. A <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> will be deleted when 1) no references to it in
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.rpc。</span></span><span class="sig-name descname"><span class="pre">吡啶参考文献</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">参考值</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#torch.distributed.rpc.PyRRef" title="Link to this definition">#</a></dt>
+<dd><p>封装对远程某种类型值的引用的类
+工人。该句柄将使引用的远程值在
+工人。一个 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> will be deleted when 1) no references to it in
 both the application code and in the local RRef context, or 2) the
 application has called a graceful shutdown. Invoking methods on a
 deleted RRef leads to undefined behaviors. RRef implementation only
@@ -6730,21 +6724,21 @@ offers best-effort error detection, and applications should not use
 <p>RRef 只能由 RPC 模块进行序列化和反序列化。
 无需 RPC 即可序列化和反序列化 RRef（例如，Python
 泡菜、火炬 <a class="reference internal" href="/generated/torch.save.html#torch.save" title="torch.save"><code class="xref py py-meth docutils literal notranslate"><span class="pre">save()</span></code></a> / <a class="reference internal" href="/generated/torch.load.html#torch.load" title="torch.load"><code class="xref py py-meth docutils literal notranslate"><span class="pre">load()</span></code></a>,
-JIT <code class="xref py py-meth docutils literal notranslate"><span class="pre">save()</span></code> / <code class="xref py py-meth docutils literal notranslate"><span class="pre">load()</span></code>, etc.) will
+准时生产 <code class="xref py py-meth docutils literal notranslate"><span class="pre">save()</span></code> / <code class="xref py py-meth docutils literal notranslate"><span class="pre">load()</span></code>, etc.) will
 lead to errors.</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>价值</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a>) – 此 RRef 包装的值。</p></li>
-<li><p><strong>type_hint</strong> (<em>类型</em><em>, </em><em>选修的</em>) – 应传递给的 Python 类型
+<li><p><strong>价值</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>目的</em></a>) – 此 RRef 包装的值。</p></li>
+<li><p><strong>类型提示</strong> (<em>类型</em><em>, </em><em>选修的</em>) – 应传递给的 Python 类型
 <code class="docutils literal notranslate"><span class="pre">TorchScript</span></code> compiler as type hint for <code class="docutils literal notranslate"><span class="pre">value</span></code>.</p></li>
 </ul>
 </dd>
 </dl>
 <dl>
-<dt>Example::</dt><dd><p>Following 示例 skip RPC initialization and shutdown code
-for simplicity. Refer to RPC docs for those details.</p>
+<dt>例子：：</dt><dd><p>以下示例跳过 RPC 初始化和关闭代码
+为了简单起见。有关这些详细信息，请参阅 RPC 文档。</p>
 <ol class="arabic simple">
 <li><p>使用 rpc.remote 创建 RRef</p></li>
 </ol>
@@ -6786,7 +6780,7 @@ for simplicity. Refer to RPC docs for those details.</p>
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.rpc.PyRRef.backward">
-<span class="sig-name descname"><span class="pre">backward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">dist_autograd_ctx_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsInt" title="(in Python v3.15)"><span class="pre">SupportsInt</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsIndex" title="(in Python v3.15)"><span class="pre">SupportsIndex</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retain_graph</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">布尔值</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">错误的</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">没有任何</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.backward" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">落后</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">自己</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">dist_autograd_ctx_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsInt" title="(in Python v3.15)"><span class="pre">支持Int</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsIndex" title="(in Python v3.15)"><span class="pre">支持索引</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">保留图</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">布尔值</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">错误的</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">没有任何</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.backward" title="Link to this definition">#</a></dt>
 <dd><blockquote>
 <div><p>使用 RRef 作为根来运行向后传递
 向后传球。如果 <code class="docutils literal notranslate"><span class="pre">dist_autograd_ctx_id</span></code> is provided,
@@ -6805,7 +6799,7 @@ The value of the RRef is expected to be a scalar Tensor.</p>
 <li><p><strong>dist_autograd_ctx_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a><em>, </em><em>选修的</em>) – 分布式
 我们应该检索的 autograd 上下文 ID
 渐变（默认值：-1）。</p></li>
-<li><p><strong>retain_graph</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a><em>, </em><em>选修的</em>） - 如果 <code class="docutils literal notranslate"><span class="pre">False</span></code>, the graph used to
+<li><p><strong>保留图</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a><em>, </em><em>选修的</em>） - 如果 <code class="docutils literal notranslate"><span class="pre">False</span></code>, the graph used to
 compute the grad will be freed. Note that in nearly all
 cases setting this option to <code class="docutils literal notranslate"><span class="pre">True</span></code> is not needed and
 often can be worked around in a much more efficient way.
@@ -6815,7 +6809,7 @@ multiple times (default: False).</p></li>
 </dd>
 </dl>
 <dl>
-<dt>Example::</dt><dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed.autograd</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist_autograd</span>
+<dt>例子：：</dt><dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed.autograd</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist_autograd</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">dist_autograd</span><span class="o">.</span><span class="n">context</span><span class="p">()</span> <span class="k">as</span> <span class="n">context_id</span><span class="p">:</span>
 <span class="gp">&gt;&gt;&gt; </span>    <span class="n">rref</span><span class="o">.</span><span class="n">backward</span><span class="p">(</span><span class="n">context_id</span><span class="p">)</span>
 </pre></div>
@@ -6826,41 +6820,41 @@ multiple times (default: False).</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.rpc.PyRRef.confirmed_by_owner">
-<span class="sig-name descname"><span class="pre">confirmed_by_owner</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">布尔值</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.confirmed_by_owner" title="Link to this definition">#</a></dt>
-<dd><p>返回值 whether this <code class="docutils literal notranslate"><span class="pre">RRef</span></code> has been confirmed by the owner.
+<span class="sig-name descname"><span class="pre">由所有者确认</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">自己</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">布尔值</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.confirmed_by_owner" title="Link to this definition">#</a></dt>
+<dd><p>返回是否是这个 <code class="docutils literal notranslate"><span class="pre">RRef</span></code> has been confirmed by the owner.
 <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> always returns true, while <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> only
 returns true when the owner knows about this <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.rpc.PyRRef.is_owner">
-<span class="sig-name descname"><span class="pre">is_owner</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">布尔值</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.is_owner" title="Link to this definition">#</a></dt>
-<dd><p>返回值 whether or not the current node is the owner of this
+<span class="sig-name descname"><span class="pre">是_所有者</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">自己</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><span class="pre">布尔值</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.is_owner" title="Link to this definition">#</a></dt>
+<dd><p>返回当前节点是否是该节点的所有者
 <code class="docutils literal notranslate"><span class="pre">RRef</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.rpc.PyRRef.local_value">
-<span class="sig-name descname"><span class="pre">local_value</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.local_value" title="Link to this definition">#</a></dt>
-<dd><p>If the current node is the owner, 返回值 a 参考 to the
-local value. Otherwise, throws an exception.</p>
+<span class="sig-name descname"><span class="pre">本地值</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">自己</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">目的</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.local_value" title="Link to this definition">#</a></dt>
+<dd><p>如果当前节点是所有者，则返回对
+本地价值。否则，抛出异常。</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.rpc.PyRRef.owner">
-<span class="sig-name descname"><span class="pre">owner</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference internal" href="#torch.distributed.rpc.WorkerInfo" title="torch._C._distributed_rpc.WorkerInfo"><span class="pre">torch._C._distributed_rpc.WorkerInfo</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.owner" title="Link to this definition">#</a></dt>
-<dd><p>返回值 worker information of the node that owns this <code class="docutils literal notranslate"><span class="pre">RRef</span></code>.</p>
+<span class="sig-name descname"><span class="pre">所有者</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">自己</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference internal" href="#torch.distributed.rpc.WorkerInfo" title="torch._C._distributed_rpc.WorkerInfo"><span class="pre">torch._C._distributed_rpc.WorkerInfo</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.owner" title="Link to this definition">#</a></dt>
+<dd><p>返回拥有该节点的worker信息 <code class="docutils literal notranslate"><span class="pre">RRef</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.rpc.PyRRef.owner_name">
-<span class="sig-name descname"><span class="pre">owner_name</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">斯特</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.owner_name" title="Link to this definition">#</a></dt>
-<dd><p>返回值 worker name of the node that owns this <code class="docutils literal notranslate"><span class="pre">RRef</span></code>.</p>
+<span class="sig-name descname"><span class="pre">所有者名称</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">自己</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><span class="pre">斯特</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.owner_name" title="Link to this definition">#</a></dt>
+<dd><p>返回拥有此节点的工作节点名称 <code class="docutils literal notranslate"><span class="pre">RRef</span></code>.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.rpc.PyRRef.remote">
-<span class="sig-name descname"><span class="pre">remote</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsFloat" title="(in Python v3.15)"><span class="pre">SupportsFloat</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsIndex" title="(in Python v3.15)"><span class="pre">SupportsIndex</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.remote" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">偏僻的</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">自己</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">暂停</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsFloat" title="(in Python v3.15)"><span class="pre">支持浮动</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsIndex" title="(in Python v3.15)"><span class="pre">支持索引</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">目的</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.remote" title="Link to this definition">#</a></dt>
 <dd><p>创建一个帮助代理以轻松启动 <code class="docutils literal notranslate"><span class="pre">remote</span></code> using
 the owner of the RRef as the destination to run functions on
 the object referenced by this RRef. More specifically,
@@ -6874,7 +6868,7 @@ the following:</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>timeout</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a><em>, </em><em>选修的</em>) – Timeout for <code class="docutils literal notranslate"><span class="pre">rref.remote()</span></code>. If
+<dd class="field-odd"><p><strong>暂停</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a><em>, </em><em>选修的</em>) – 超时 <code class="docutils literal notranslate"><span class="pre">rref.remote()</span></code>. If
 the creation of this <code class="xref py py-class docutils literal notranslate"><span class="pre">RRef</span></code>
 is not successfully completed within the timeout, then the
 next time there is an attempt to use the RRef
@@ -6885,7 +6879,7 @@ provided, the default RPC timeout will be used. Please see
 </dd>
 </dl>
 <dl>
-<dt>Example::</dt><dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">torch.distributed</span><span class="w"> </span><span class="kn">import</span> <span class="n">rpc</span>
+<dt>例子：：</dt><dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">torch.distributed</span><span class="w"> </span><span class="kn">import</span> <span class="n">rpc</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">rref</span> <span class="o">=</span> <span class="n">rpc</span><span class="o">.</span><span class="n">remote</span><span class="p">(</span><span class="s2">"worker1"</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">add</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="mi">1</span><span class="p">))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">rref</span><span class="o">.</span><span class="n">remote</span><span class="p">()</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="o">.</span><span class="n">to_here</span><span class="p">()</span>  <span class="c1"># returns torch.Size([2, 2])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">rref</span><span class="o">.</span><span class="n">remote</span><span class="p">()</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">to_here</span><span class="p">()</span>  <span class="c1"># returns tensor([[1., 1., 1., 1.]])</span>
@@ -6897,7 +6891,7 @@ provided, the default RPC timeout will be used. Please see
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.rpc.PyRRef.rpc_async">
-<span class="sig-name descname"><span class="pre">rpc_async</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsFloat" title="(in Python v3.15)"><span class="pre">SupportsFloat</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsIndex" title="(in Python v3.15)"><span class="pre">SupportsIndex</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.rpc_async" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">rpc_异步</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">自己</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">暂停</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsFloat" title="(in Python v3.15)"><span class="pre">支持浮动</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsIndex" title="(in Python v3.15)"><span class="pre">支持索引</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">目的</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.rpc_async" title="Link to this definition">#</a></dt>
 <dd><p>创建一个帮助代理以轻松启动 <code class="docutils literal notranslate"><span class="pre">rpc_async</span></code> using
 the owner of the RRef as the destination to run functions on
 the object referenced by this RRef. More specifically,
@@ -6911,14 +6905,14 @@ the following:</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>timeout</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a><em>, </em><em>选修的</em>) – Timeout for <code class="docutils literal notranslate"><span class="pre">rref.rpc_async()</span></code>.
+<dd class="field-odd"><p><strong>暂停</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a><em>, </em><em>选修的</em>) – 超时 <code class="docutils literal notranslate"><span class="pre">rref.rpc_async()</span></code>.
 If the call does not complete within this timeframe, an
 exception indicating so will be raised. If this argument
 is not provided, the default RPC timeout will be used.</p>
 </dd>
 </dl>
 <dl>
-<dt>Example::</dt><dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">torch.distributed</span><span class="w"> </span><span class="kn">import</span> <span class="n">rpc</span>
+<dt>例子：：</dt><dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">torch.distributed</span><span class="w"> </span><span class="kn">import</span> <span class="n">rpc</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">rref</span> <span class="o">=</span> <span class="n">rpc</span><span class="o">.</span><span class="n">remote</span><span class="p">(</span><span class="s2">"worker1"</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">add</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="mi">1</span><span class="p">))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">rref</span><span class="o">.</span><span class="n">rpc_async</span><span class="p">()</span><span class="o">.</span><span class="n">size</span><span class="p">()</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>  <span class="c1"># returns torch.Size([2, 2])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">rref</span><span class="o">.</span><span class="n">rpc_async</span><span class="p">()</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span><span class="o">.</span><span class="n">wait</span><span class="p">()</span>  <span class="c1"># returns tensor([[1., 1., 1., 1.]])</span>
@@ -6930,7 +6924,7 @@ is not provided, the default RPC timeout will be used.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.rpc.PyRRef.rpc_sync">
-<span class="sig-name descname"><span class="pre">rpc_sync</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsFloat" title="(in Python v3.15)"><span class="pre">SupportsFloat</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsIndex" title="(in Python v3.15)"><span class="pre">SupportsIndex</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.rpc_sync" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">rpc_同步</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">自己</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">暂停</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsFloat" title="(in Python v3.15)"><span class="pre">支持浮动</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsIndex" title="(in Python v3.15)"><span class="pre">支持索引</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">目的</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.rpc_sync" title="Link to this definition">#</a></dt>
 <dd><p>创建一个帮助代理以轻松启动 <code class="docutils literal notranslate"><span class="pre">rpc_sync</span></code> using
 the owner of the RRef as the destination to run functions on
 the object referenced by this RRef. More specifically,
@@ -6944,14 +6938,14 @@ the following:</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>timeout</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a><em>, </em><em>选修的</em>) – Timeout for <code class="docutils literal notranslate"><span class="pre">rref.rpc_sync()</span></code>.
+<dd class="field-odd"><p><strong>暂停</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a><em>, </em><em>选修的</em>) – 超时 <code class="docutils literal notranslate"><span class="pre">rref.rpc_sync()</span></code>.
 If the call does not complete within this timeframe, an
 exception indicating so will be raised. If this argument
 is not provided, the default RPC timeout will be used.</p>
 </dd>
 </dl>
 <dl>
-<dt>Example::</dt><dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">torch.distributed</span><span class="w"> </span><span class="kn">import</span> <span class="n">rpc</span>
+<dt>例子：：</dt><dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span><span class="w"> </span><span class="nn">torch.distributed</span><span class="w"> </span><span class="kn">import</span> <span class="n">rpc</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">rref</span> <span class="o">=</span> <span class="n">rpc</span><span class="o">.</span><span class="n">remote</span><span class="p">(</span><span class="s2">"worker1"</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">add</span><span class="p">,</span> <span class="n">args</span><span class="o">=</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="mi">1</span><span class="p">))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">rref</span><span class="o">.</span><span class="n">rpc_sync</span><span class="p">()</span><span class="o">.</span><span class="n">size</span><span class="p">()</span>  <span class="c1"># returns torch.Size([2, 2])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">rref</span><span class="o">.</span><span class="n">rpc_sync</span><span class="p">()</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>  <span class="c1"># returns tensor([[1., 1., 1., 1.]])</span>
@@ -6963,13 +6957,13 @@ is not provided, the default RPC timeout will be used.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.rpc.PyRRef.to_here">
-<span class="sig-name descname"><span class="pre">to_here</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsFloat" title="(in Python v3.15)"><span class="pre">SupportsFloat</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsIndex" title="(in Python v3.15)"><span class="pre">SupportsIndex</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">object</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.to_here" title="Link to this definition">#</a></dt>
-<dd><p>Blocking call that copies the value of the RRef from the owner
-to the local node and 返回值 it. If the current node is the
-owner, 返回值 a 参考 to the local value.</p>
+<span class="sig-name descname"><span class="pre">到这里</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">自己</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#torch.distributed.rpc.PyRRef" title="torch._C._distributed_rpc.PyRRef"><span class="pre">torch._C._distributed_rpc.PyRRef</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">暂停</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsFloat" title="(in Python v3.15)"><span class="pre">支持浮动</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.SupportsIndex" title="(in Python v3.15)"><span class="pre">支持索引</span></a></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-1.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><span class="pre">目的</span></a></span></span><a class="headerlink" href="#torch.distributed.rpc.PyRRef.to_here" title="Link to this definition">#</a></dt>
+<dd><p>阻止从所有者复制 RRef 值的调用
+到本地节点并返回它。如果当前节点是
+所有者，返回对本地值的引用。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>timeout</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a><em>, </em><em>选修的</em>) – Timeout for <code class="docutils literal notranslate"><span class="pre">to_here</span></code>. If
+<dd class="field-odd"><p><strong>暂停</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a><em>, </em><em>选修的</em>) – 超时 <code class="docutils literal notranslate"><span class="pre">to_here</span></code>. If
 the call does not complete within this timeframe, an
 exception indicating so will be raised. If this
 argument is not provided, the default RPC timeout
@@ -6983,15 +6977,15 @@ argument is not provided, the default RPC timeout
 <div class="toctree-wrapper compound">
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">有关 RRef 的更多信息</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="/distributed/rpc/rref.html">Remote 参考 Protocol</a><ul>
+<li class="toctree-l1"><a class="reference internal" href="/distributed/rpc/rref.html">远程参考协议</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="/distributed/rpc/rref.html#background">背景</a></li>
-<li class="toctree-l2"><a class="reference internal" href="/distributed/rpc/rref.html#assumptions">Assumptions</a></li>
-<li class="toctree-l2"><a class="reference internal" href="/distributed/rpc/rref.html#rref-lifetime">RRef Lifetime</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="/distributed/rpc/rref.html#design-reasoning">Design Reasoning</a></li>
+<li class="toctree-l2"><a class="reference internal" href="/distributed/rpc/rref.html#assumptions">假设</a></li>
+<li class="toctree-l2"><a class="reference internal" href="/distributed/rpc/rref.html#rref-lifetime">参考寿命</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="/distributed/rpc/rref.html#design-reasoning">设计推理</a></li>
 <li class="toctree-l3"><a class="reference internal" href="/distributed/rpc/rref.html#implementation">执行</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="/distributed/rpc/rref.html#protocol-scenarios">Protocol Scenarios</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="/distributed/rpc/rref.html#protocol-scenarios">协议场景</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="/distributed/rpc/rref.html#user-share-rref-with-owner-as-return-value">用户与所有者共享 RRef 作为返回值</a></li>
 <li class="toctree-l3"><a class="reference internal" href="/distributed/rpc/rref.html#user-share-rref-with-owner-as-argument">用户与所有者共享 RRef 作为参数</a></li>
 <li class="toctree-l3"><a class="reference internal" href="/distributed/rpc/rref.html#owner-share-rref-with-user">所有者与用户共享 RRef</a></li>
@@ -7004,7 +6998,7 @@ argument is not provided, the default RPC timeout
 </div>
 </section>
 <section id="remotemodule">
-<span id="remote-module"></span><h2>RemoteModule<a class="headerlink" href="#remotemodule" title="Link to this heading">#</a></h2>
+<span id="remote-module"></span><h2>远程模块<a class="headerlink" href="#remotemodule" title="Link to this heading">#</a></h2>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
 <p>使用 CUDA 张量时当前不支持 RemoteModule</p>
@@ -7016,24 +7010,24 @@ The invocation however incurs RPC calls to the remote end and can be performed
 asynchronously if needed via additional APIs supported by RemoteModule.</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.nn.api.remote_module.RemoteModule">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.nn.api.remote_module。</span></span><span class="sig-name descname"><span class="pre">RemoteModule</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">参数</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">夸格斯</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/nn/api/remote_module.py#L604"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.nn.api.remote_module.RemoteModule" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.nn.api.remote_module。</span></span><span class="sig-name descname"><span class="pre">远程模块</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">参数</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">夸格斯</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/nn/api/remote_module.py#L604"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.nn.api.remote_module.RemoteModule" title="Link to this definition">#</a></dt>
 <dd><blockquote>
 <div><p>RemoteModule 实例只能在 RPC 初始化后创建。</p>
 <div class="deprecated">
-<p><span class="versionmodified deprecated">Deprecated since version 2.16: </span><code class="docutils literal notranslate"><span class="pre">torch.distributed.rpc</span></code> is deprecated and will be removed in a future version.
-See <a class="reference internal" href="#distributed-rpc-framework"><span class="std std-ref">Distributed RPC Framework</span></a> for alternatives.</p>
+<p><span class="versionmodified deprecated">自 2.16 版本起已弃用： </span><code class="docutils literal notranslate"><span class="pre">torch.distributed.rpc</span></code> is deprecated and will be removed in a future version.
+See <a class="reference internal" href="#distributed-rpc-framework"><span class="std std-ref">分布式RPC框架</span></a> 的替代方案。</p>
 </div>
 <p>它在指定的远程节点上创建用户指定的模块。
 它的行为就像一个普通的 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> except that the <code class="docutils literal notranslate"><span class="pre">forward</span></code> method is
 executed on the remote node.
 It takes care of autograd recording to ensure the backward pass propagates
 gradients back to the corresponding remote module.</p>
-<p>It generates two 方法 <code class="docutils literal notranslate"><span class="pre">forward_async</span></code> and <code class="docutils literal notranslate"><span class="pre">forward</span></code> based on the
+<p>它生成两个方法 <code class="docutils literal notranslate"><span class="pre">forward_async</span></code> and <code class="docutils literal notranslate"><span class="pre">forward</span></code> based on the
 signature of the <code class="docutils literal notranslate"><span class="pre">forward</span></code> method of <code class="docutils literal notranslate"><span class="pre">module_cls</span></code>. <code class="docutils literal notranslate"><span class="pre">forward_async</span></code>
 runs asynchronously and returns a Future. The arguments of <code class="docutils literal notranslate"><span class="pre">forward_async</span></code>
 and <code class="docutils literal notranslate"><span class="pre">forward</span></code> are the same as the <code class="docutils literal notranslate"><span class="pre">forward</span></code> method of the module
 returned by the <code class="docutils literal notranslate"><span class="pre">module_cls</span></code>.</p>
-<p>For example, if <code class="docutils literal notranslate"><span class="pre">module_cls</span></code> returns an instance of <code class="docutils literal notranslate"><span class="pre">nn.Linear</span></code>,
+<p>例如，如果 <code class="docutils literal notranslate"><span class="pre">module_cls</span></code> returns an instance of <code class="docutils literal notranslate"><span class="pre">nn.Linear</span></code>,
 that has <code class="docutils literal notranslate"><span class="pre">forward</span></code> method signature: <code class="docutils literal notranslate"><span class="pre">def</span> <span class="pre">forward(input:</span> <span class="pre">Tensor)</span> <span class="pre">-&gt;</span> <span class="pre">Tensor:</span></code>,
 the generated <code class="docutils literal notranslate"><span class="pre">RemoteModule</span></code> will have 2 methods with the signatures:</p>
 <div class="line-block">
@@ -7044,11 +7038,11 @@ the generated <code class="docutils literal notranslate"><span class="pre">Remot
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>remote_device</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 我们要放置此模块的目标工作人员上的设备。
+<li><p><strong>远程设备</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 我们要放置此模块的目标工作人员上的设备。
 格式应为“&lt;workername&gt;/&lt;device&gt;”，其中device字段可以解析为torch.device类型。
 例如，“trainer0/cpu”、“trainer0”、“ps0/cuda:0”。
 另外，device字段可以是可选的，默认值为“cpu”。</p></li>
-<li><p><strong>module_cls</strong> (<a class="reference internal" href="/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><em>nn.Module</em></a>) – </p><p>要远程创建的模块的类。例如，</p>
+<li><p><strong>模块_cls</strong> (<a class="reference internal" href="/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><em>nn.模块</em></a>) – </p><p>要远程创建的模块的类。例如，</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">class</span><span class="w"> </span><span class="nc">MyModule</span><span class="p">(</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
 <span class="gp">&gt;&gt;&gt; </span>    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="nb">input</span><span class="p">):</span>
 <span class="gp">&gt;&gt;&gt; </span>        <span class="k">return</span> <span class="nb">input</span> <span class="o">+</span> <span class="mi">1</span>
@@ -7057,8 +7051,8 @@ the generated <code class="docutils literal notranslate"><span class="pre">Remot
 </pre></div>
 </div>
 </li>
-<li><p><strong>参数</strong> (<em>Sequence</em><em>, </em><em>选修的</em>) – 要传递给的参数 <code class="docutils literal notranslate"><span class="pre">module_cls</span></code>.</p></li>
-<li><p><strong>夸格斯</strong> (<em>Dict</em><em>, </em><em>选修的</em>) – kwargs 被传递给 <code class="docutils literal notranslate"><span class="pre">module_cls</span></code>.</p></li>
+<li><p><strong>参数</strong> (<em>顺序</em><em>, </em><em>选修的</em>) – 要传递给的参数 <code class="docutils literal notranslate"><span class="pre">module_cls</span></code>.</p></li>
+<li><p><strong>夸格斯</strong> (<em>词典</em><em>, </em><em>选修的</em>) – kwargs 被传递给 <code class="docutils literal notranslate"><span class="pre">module_cls</span></code>.</p></li>
 </ul>
 </dd>
 <dt class="field-even">退货<span class="colon">:</span></dt>
@@ -7069,7 +7063,7 @@ on the user-provided module on the remote side.</p>
 </dd>
 </dl>
 <dl>
-<dt>Example::</dt><dd><p>在两个不同的进程中运行以下代码：</p>
+<dt>例子：：</dt><dd><p>在两个不同的进程中运行以下代码：</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="c1"># On worker 0:</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed.rpc</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">rpc</span>
@@ -7098,34 +7092,34 @@ on the user-provided module on the remote side.</p>
 </dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.nn.api.remote_module.RemoteModule.get_module_rref">
-<span class="sig-name descname"><span class="pre">get_module_rref</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/nn/api/remote_module.py#L295"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.nn.api.remote_module.RemoteModule.get_module_rref" title="Link to this definition">#</a></dt>
-<dd><p>Return an <code class="xref py py-class docutils literal notranslate"><span class="pre">RRef</span></code> (<code class="docutils literal notranslate"><span class="pre">RRef[nn.Module]</span></code>) pointing to the remote module.</p>
+<span class="sig-name descname"><span class="pre">获取模块引用</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/nn/api/remote_module.py#L295"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.nn.api.remote_module.RemoteModule.get_module_rref" title="Link to this definition">#</a></dt>
+<dd><p>返回一个 <code class="xref py py-class docutils literal notranslate"><span class="pre">RRef</span></code> (<code class="docutils literal notranslate"><span class="pre">RRef[nn.Module]</span></code>) pointing to the remote module.</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><em>RRef</em>[<a class="reference internal" href="/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.modules.module.Module"><em>Module</em></a>]</p>
+<dd class="field-odd"><p><em>参考值</em>[<a class="reference internal" href="/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.modules.module.Module"><em>模块</em></a>]</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.nn.api.remote_module.RemoteModule.remote_parameters">
-<span class="sig-name descname"><span class="pre">remote_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">recurse</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/nn/api/remote_module.py#L276"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.nn.api.remote_module.RemoteModule.remote_parameters" title="Link to this definition">#</a></dt>
-<dd><p>Return a list of <code class="xref py py-class docutils literal notranslate"><span class="pre">RRef</span></code> pointing to the remote module’s parameters.</p>
+<span class="sig-name descname"><span class="pre">远程参数</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">递归</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/nn/api/remote_module.py#L276"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.nn.api.remote_module.RemoteModule.remote_parameters" title="Link to this definition">#</a></dt>
+<dd><p>返回一个列表 <code class="xref py py-class docutils literal notranslate"><span class="pre">RRef</span></code> pointing to the remote module’s parameters.</p>
 <p>这通常可以结合使用
 与 <a class="reference internal" href="/distributed/optim.html#torch.distributed.optim.DistributedOptimizer" title="torch.distributed.optim.DistributedOptimizer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DistributedOptimizer</span></code></a>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>recurse</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – if True, then 返回值 参数 of the remote
-module and all submodules of the remote module. Otherwise,
-返回值 only 参数 that are direct members of the
-remote module.</p>
+<dd class="field-odd"><p><strong>递归</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 如果为 True，则返回远程参数
+模块和远程模块的所有子模块。否则，
+仅返回直接成员的参数
+远程模块。</p>
 </dd>
 <dt class="field-even">退货<span class="colon">:</span></dt>
-<dd class="field-even"><p>A list of <code class="xref py py-class docutils literal notranslate"><span class="pre">RRef</span></code> (<code class="docutils literal notranslate"><span class="pre">List[RRef[nn.Parameter]]</span></code>)
+<dd class="field-even"><p>清单 <code class="xref py py-class docutils literal notranslate"><span class="pre">RRef</span></code> (<code class="docutils literal notranslate"><span class="pre">List[RRef[nn.Parameter]]</span></code>)
 to remote module’s parameters.</p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">列表</a>[<em>RRef</em>[<a class="reference internal" href="/generated/torch.nn.parameter.Parameter.html#torch.nn.parameter.Parameter" title="torch.nn.parameter.Parameter"><em>Parameter</em></a>]]</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">列表</a>[<em>参考值</em>[<a class="reference internal" href="/generated/torch.nn.parameter.Parameter.html#torch.nn.parameter.Parameter" title="torch.nn.parameter.Parameter"><em>范围</em></a>]]</p>
 </dd>
 </dl>
 </dd></dl>
@@ -7134,7 +7128,7 @@ to remote module’s parameters.</p>
 
 </section>
 <section id="distributed-autograd-framework">
-<h2>Distributed Autograd Framework<a class="headerlink" href="#distributed-autograd-framework" title="Link to this heading">#</a></h2>
+<h2>分布式Autograd框架<a class="headerlink" href="#distributed-autograd-framework" title="Link to this heading">#</a></h2>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
 <p>使用 CUDA 张量时，当前不支持分布式 autograd</p>
@@ -7144,12 +7138,12 @@ to remote module’s parameters.</p>
 可以通过 RPC 发送和接收梯度记录张量。在前传中，
 我们记录梯度记录张量何时通过 RPC 发送以及在
 向后传递我们使用此信息来执行分布式向后传递
-使用 RPC。欲了解更多详情，请参阅 <a class="reference internal" href="/distributed/rpc/distributed_autograd.html#distributed-autograd-design"><span class="std std-ref">Distributed Autograd Design</span></a>.</p>
+使用 RPC。欲了解更多详情，请参阅 <a class="reference internal" href="/distributed/rpc/distributed_autograd.html#distributed-autograd-design"><span class="std std-ref">分布式Autograd设计</span></a>.</p>
 <dl class="py function" id="module-torch.distributed.autograd">
 <dt class="sig sig-object py" id="torch.distributed.autograd.backward">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.autograd.</span></span><span class="sig-name descname"><span class="pre">backward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">整数</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">roots</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><span class="pre">Tensor</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retain_graph</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">错误的</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">没有任何</span></a></span></span><a class="headerlink" href="#torch.distributed.autograd.backward" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.autograd。</span></span><span class="sig-name descname"><span class="pre">落后</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">上下文ID</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">整数</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">根</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">列表</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><span class="pre">张量</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">保留图</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">错误的</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">没有任何</span></a></span></span><a class="headerlink" href="#torch.distributed.autograd.backward" title="Link to this definition">#</a></dt>
 <dd><p>使用提供的根开始分布式向后传递。这个
-目前实施的是 <a class="reference internal" href="/distributed/rpc/distributed_autograd.html#fast-mode-algorithm"><span class="std std-ref">FAST mode algorithm</span></a> 其中
+目前实施的是 <a class="reference internal" href="/distributed/rpc/distributed_autograd.html#fast-mode-algorithm"><span class="std std-ref">FAST模式算法</span></a> 其中
 假设所有 RPC 消息都在同一分布式自动分级上下文中发送
 在向后传递过程中，跨工人将成为 autograd 图的一部分。</p>
 <p>我们使用提供的根来发现 autograd 图并计算
@@ -7161,23 +7155,23 @@ autograd 计算完成。</p>
 <a class="reference internal" href="#torch.distributed.autograd.backward" title="torch.distributed.autograd.backward"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.distributed.autograd.backward()</span></code></a> 被称为。如果没有有效的
 如果 autograd 上下文对应于给定的 ID，我们会抛出错误。你可以
 使用检索累积梯度
-<a class="reference internal" href="#torch.distributed.autograd.get_gradients" title="torch.distributed.autograd.get_gradients"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_gradients()</span></code></a> API.</p>
+<a class="reference internal" href="#torch.distributed.autograd.get_gradients" title="torch.distributed.autograd.get_gradients"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_gradients()</span></code></a> API。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>context_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 我们应该检索梯度的 autograd 上下文 ID。</p></li>
-<li><p><strong>roots</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>列表</em></a>) – 代表 autograd 根的张量
+<li><p><strong>上下文ID</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 我们应该检索梯度的 autograd 上下文 ID。</p></li>
+<li><p><strong>根</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>列表</em></a>) – 代表 autograd 根的张量
 计算。所有张量都应该是标量。</p></li>
-<li><p><strong>retain_graph</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a><em>, </em><em>选修的</em>) – If False, the graph used to compute the grad
-will be freed. 注意 that in nearly all cases setting this
-option to True is not needed and often can be worked around
-in a much more efficient way. Usually, you need to set this
-to True to run backward multiple times.</p></li>
+<li><p><strong>保留图</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a><em>, </em><em>选修的</em>) – 如果为 False，则用于计算梯度的图
+将被释放。请注意，几乎在所有情况下都设置此
+不需要 True 选项，通常可以解决
+以更有效的方式。通常，你需要设置这个
+设置为 True 可向后运行多次。</p></li>
 </ul>
 </dd>
 </dl>
 <dl>
-<dt>Example::</dt><dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed.autograd</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist_autograd</span>
+<dt>例子：：</dt><dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed.autograd</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist_autograd</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">dist_autograd</span><span class="o">.</span><span class="n">context</span><span class="p">()</span> <span class="k">as</span> <span class="n">context_id</span><span class="p">:</span>
 <span class="gp">&gt;&gt;&gt; </span>    <span class="n">pred</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">forward</span><span class="p">()</span>
 <span class="gp">&gt;&gt;&gt; </span>    <span class="n">loss</span> <span class="o">=</span> <span class="n">loss_func</span><span class="p">(</span><span class="n">pred</span><span class="p">,</span> <span class="n">loss</span><span class="p">)</span>
@@ -7190,7 +7184,7 @@ to True to run backward multiple times.</p></li>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.autograd.context">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.autograd.</span></span><span class="sig-name descname"><span class="pre">context</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/autograd/__init__.py#L37"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.autograd.context" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.autograd。</span></span><span class="sig-name descname"><span class="pre">语境</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/autograd/__init__.py#L37"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.autograd.context" title="Link to this definition">#</a></dt>
 <dd><p>使用时包装前向和后向传递的上下文对象
 分布式自动评分。这 <code class="docutils literal notranslate"><span class="pre">context_id</span></code> generated in the <code class="docutils literal notranslate"><span class="pre">with</span></code>
 statement  is required to uniquely identify a distributed backward pass
@@ -7198,7 +7192,7 @@ on all workers. Each worker stores metadata associated with this
 <code class="docutils literal notranslate"><span class="pre">context_id</span></code>, which is required to correctly execute a distributed
 autograd pass.</p>
 <dl>
-<dt>Example::</dt><dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed.autograd</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist_autograd</span>
+<dt>例子：：</dt><dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed.autograd</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist_autograd</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">dist_autograd</span><span class="o">.</span><span class="n">context</span><span class="p">()</span> <span class="k">as</span> <span class="n">context_id</span><span class="p">:</span>
 <span class="gp">&gt;&gt;&gt; </span>    <span class="n">t1</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">rand</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span>    <span class="n">t2</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">rand</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -7212,13 +7206,13 @@ autograd pass.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.autograd.get_gradients">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.autograd.</span></span><span class="sig-name descname"><span class="pre">get_gradients</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">整数</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><span class="pre">Tensor</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><span class="pre">Tensor</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#torch.distributed.autograd.get_gradients" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.autograd。</span></span><span class="sig-name descname"><span class="pre">获取梯度</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">上下文ID</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">整数</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><span class="pre">词典</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><span class="pre">张量</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><span class="pre">张量</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#torch.distributed.autograd.get_gradients" title="Link to this definition">#</a></dt>
 <dd><p>检索从张量到该张量适当梯度的映射
 在与给定相对应的提供的上下文中累积 <code class="docutils literal notranslate"><span class="pre">context_id</span></code>
 as part of the distributed autograd backward pass.</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>context_id</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 我们应该检索的 autograd 上下文 ID
+<dd class="field-odd"><p><strong>上下文ID</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 我们应该检索的 autograd 上下文 ID
 梯度。</p>
 </dd>
 <dt class="field-even">退货<span class="colon">:</span></dt>
@@ -7227,7 +7221,7 @@ as part of the distributed autograd backward pass.</p>
 </dd>
 </dl>
 <dl>
-<dt>Example::</dt><dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed.autograd</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist_autograd</span>
+<dt>例子：：</dt><dd><div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed.autograd</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist_autograd</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="k">with</span> <span class="n">dist_autograd</span><span class="o">.</span><span class="n">context</span><span class="p">()</span> <span class="k">as</span> <span class="n">context_id</span><span class="p">:</span>
 <span class="gp">&gt;&gt;&gt; </span>    <span class="n">t1</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">rand</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span>    <span class="n">t2</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">rand</span><span class="p">((</span><span class="mi">3</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -7244,7 +7238,7 @@ as part of the distributed autograd backward pass.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.autograd.is_available">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.autograd.</span></span><span class="sig-name descname"><span class="pre">可用</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/autograd/__init__.py#L12"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.autograd.is_available" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.autograd。</span></span><span class="sig-name descname"><span class="pre">可用</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/autograd/__init__.py#L12"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.autograd.is_available" title="Link to this definition">#</a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">布尔值</a></p>
@@ -7255,17 +7249,17 @@ as part of the distributed autograd backward pass.</p>
 <div class="toctree-wrapper compound">
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">有关 RPC Autograd 的更多信息</span></p>
 <ul>
-<li class="toctree-l1"><a class="reference internal" href="/distributed/rpc/distributed_autograd.html">Distributed Autograd Design</a><ul>
+<li class="toctree-l1"><a class="reference internal" href="/distributed/rpc/distributed_autograd.html">分布式Autograd设计</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="/distributed/rpc/distributed_autograd.html#background">背景</a></li>
 <li class="toctree-l2"><a class="reference internal" href="/distributed/rpc/distributed_autograd.html#autograd-recording-during-the-forward-pass">前向传播过程中的 Autograd 记录</a></li>
-<li class="toctree-l2"><a class="reference internal" href="/distributed/rpc/distributed_autograd.html#distributed-autograd-context">Distributed Autograd Context</a></li>
-<li class="toctree-l2"><a class="reference internal" href="/distributed/rpc/distributed_autograd.html#distributed-backward-pass">Distributed Backward Pass</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="/distributed/rpc/distributed_autograd.html#computing-dependencies">Computing dependencies</a></li>
-<li class="toctree-l3"><a class="reference internal" href="/distributed/rpc/distributed_autograd.html#fast-mode-algorithm">FAST mode algorithm</a></li>
-<li class="toctree-l3"><a class="reference internal" href="/distributed/rpc/distributed_autograd.html#smart-mode-algorithm">SMART mode algorithm</a></li>
+<li class="toctree-l2"><a class="reference internal" href="/distributed/rpc/distributed_autograd.html#distributed-autograd-context">分布式 Autograd 上下文</a></li>
+<li class="toctree-l2"><a class="reference internal" href="/distributed/rpc/distributed_autograd.html#distributed-backward-pass">分布式后向传递</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="/distributed/rpc/distributed_autograd.html#computing-dependencies">计算依赖关系</a></li>
+<li class="toctree-l3"><a class="reference internal" href="/distributed/rpc/distributed_autograd.html#fast-mode-algorithm">FAST模式算法</a></li>
+<li class="toctree-l3"><a class="reference internal" href="/distributed/rpc/distributed_autograd.html#smart-mode-algorithm">SMART模式算法</a></li>
 </ul>
 </li>
-<li class="toctree-l2"><a class="reference internal" href="/distributed/rpc/distributed_autograd.html#distributed-optimizer">Distributed Optimizer</a></li>
+<li class="toctree-l2"><a class="reference internal" href="/distributed/rpc/distributed_autograd.html#distributed-optimizer">分布式优化器</a></li>
 <li class="toctree-l2"><a class="reference internal" href="/distributed/rpc/distributed_autograd.html#simple-end-to-end-example">简单的端到端示例</a></li>
 </ul>
 </li>
@@ -7273,18 +7267,18 @@ as part of the distributed autograd backward pass.</p>
 </div>
 </section>
 <section id="distributed-optimizer">
-<h2>Distributed Optimizer<a class="headerlink" href="#distributed-optimizer" title="Link to this heading">#</a></h2>
-<p>请参阅 <a class="reference external" href="https://pytorch.org/docs/main/distributed.optim.html">torch.distributed.optim</a> page for 文档 on distributed optimizers.</p>
+<h2>分布式优化器<a class="headerlink" href="#distributed-optimizer" title="Link to this heading">#</a></h2>
+<p>请参阅 <a class="reference external" href="https://pytorch.org/docs/main/distributed.optim.html">火炬分布式优化</a> 有关分布式优化器的文档页面。</p>
 </section>
 <section id="design-notes">
-<h2>Design Notes<a class="headerlink" href="#design-notes" title="Link to this heading">#</a></h2>
-<p>The distributed autograd design 注意 covers the design of the RPC-based distributed autograd framework that is useful for applications such as model parallel training.</p>
+<h2>设计笔记<a class="headerlink" href="#design-notes" title="Link to this heading">#</a></h2>
+<p>分布式 autograd 设计说明涵盖了基于 RPC 的分布式 autograd 框架的设计，该框架对于模型并行训练等应用非常有用。</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="/distributed/rpc/distributed_autograd.html#distributed-autograd-design"><span class="std std-ref">Distributed Autograd Design</span></a></p></li>
+<li><p><a class="reference internal" href="/distributed/rpc/distributed_autograd.html#distributed-autograd-design"><span class="std std-ref">分布式Autograd设计</span></a></p></li>
 </ul>
-<p>The RRef design 注意 covers the design of the <a class="reference internal" href="#rref"><span class="std std-ref">RRef</span></a> (Remote 参考) protocol used to refer to values on remote workers by the framework.</p>
+<p>RRef 设计说明涵盖了 <a class="reference internal" href="#rref"><span class="std std-ref">参考值</span></a> （远程引用）协议用于通过框架引用远程工作人员的值。</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="/distributed/rpc/rref.html#remote-reference-protocol"><span class="std std-ref">Remote 参考 Protocol</span></a></p></li>
+<li><p><a class="reference internal" href="/distributed/rpc/rref.html#remote-reference-protocol"><span class="std std-ref">远程参考协议</span></a></p></li>
 </ul>
 </section>
 </section>
@@ -7722,4 +7716,4 @@ as part of the distributed autograd backward pass.</p>
      }
  </script>
   <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d00f8afb71f907',t:'MTc5Nzc4NDUzMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d00f8afb71f907',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
-</div></div></div></div></div></div></div>
+</div>

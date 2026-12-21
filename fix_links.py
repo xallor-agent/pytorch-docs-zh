@@ -65,7 +65,7 @@ def resolve(page,url):
 changed=0
 for page in sorted(pages):
     path=SITE/page
-    try: root=html.fromstring(path.read_bytes())
+    try: root=html.fromstring(path.read_text(encoding='utf-8'))
     except Exception: continue
     dirty=False
     for el in root.xpath('//*[@href]'):
@@ -100,7 +100,7 @@ for page in sorted(pages):
         if 'cdn-cgi/' in src:
             if src: el.set('src',''); dirty=True
     if dirty:
-        path.write_bytes(html.tostring(root,encoding='utf-8',doctype='html'))
+        path.write_bytes(html.tostring(root,encoding='utf-8',doctype='<!DOCTYPE html>'))
         changed+=1
 # Theme agent supplied the complete bundle after the initial build.
 assets=ROOT/'assets'/'_static'

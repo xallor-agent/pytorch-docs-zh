@@ -1,11 +1,5 @@
-html
+<!DOCTYPE html>
 <div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
 
 
   </p>
@@ -63,7 +57,7 @@ html
         DOCUMENTATION_OPTIONS.show_version_warning_banner = false;
         </script>
     <link rel="canonical" href="https://docs.pytorch.org/docs/stable/distributed/fsdp.fully_shard.html">
-    <link rel="index" title="Index" href="/genindex.html">
+    <link rel="index" title="Index" href="../genindex.html">
     <link rel="search" title="搜索" href="/search.html">
     <link rel="next" title="Tensor Parallelism - torch.distributed.tensor.parallel" href="/distributed/tensor.parallel.html">
     <link rel="prev" title="FullyShardedDataParallel" href="/distributed/fsdp.html">
@@ -5842,57 +5836,57 @@ document.write(`
 <h1>torch.distributed.fsdp.complete_shard<a class="headerlink" href="#torch-distributed-fsdp-fully-shard" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建于：2024 年 12 月 4 日 |最后更新日期：2026 年 11 月 24 日</p>
 <section id="pytorch-fsdp2-fully-shard">
-<h2>PyTorch FSDP2 (<code class="docutils literal notranslate"><span class="pre">fully_shard</span></code>)<a class="headerlink" href="#pytorch-fsdp2-fully-shard" title="Link to this heading">#</a></h2>
-<p>PyTorch FSDP2 (<a class="reference external" href="https://github.com/pytorch/pytorch/issues/114299">RFC</a>）提供
+<h2>PyTorch FSDP2（<code class="docutils literal notranslate"><span class="pre">fully_shard</span></code>)<a class="headerlink" href="#pytorch-fsdp2-fully-shard" title="Link to this heading">#</a></h2>
+<p>PyTorch FSDP2（<a class="reference external" href="https://github.com/pytorch/pytorch/issues/114299">RFC</a>）提供
 以性能为目标的完全分片数据并行性 (FSDP) 实现
 急切模式，同时使用每个参数分片来提高可用性</p>
 <ul class="simple">
 <li><p>请参阅 <a class="reference external" href="https://pytorch.org/tutorials/intermediate/FSDP_tutorial.html">FSDP2 入门</a>
 教程以获取更多信息。</p></li>
 <li><p>如果您当前使用 FSDP1，请考虑使用我们的迁移到 FSDP2
-<a class="reference external" href="https://docs.pytorch.org/tutorials/intermediate/FSDP_tutorial.html#fsdp1-to-fsdp2-migration-guide">migration guide</a>.</p></li>
+<a class="reference external" href="https://docs.pytorch.org/tutorials/intermediate/FSDP_tutorial.html#fsdp1-to-fsdp2-migration-guide">迁移指南</a>.</p></li>
 </ul>
 <p>用户合同为 <code class="docutils literal notranslate"><span class="pre">fully_shard(model)</span></code> is as follows</p>
 <ul class="simple">
-<li><p>For model initialization, fully_shard converts model.参数() from
-plain torch.Tensor to DTensor in-place. The 参数 are moved to the
-appropriate device according to the device mesh.</p></li>
-<li><p>Before forward and backward passes, pre-forward/backward hooks are
-responsible for all-gathering the 参数 and converting model.参数()
-from DTensor to plain torch.Tensor.</p></li>
-<li><p>After forward and backward passes, post-forward/backward hooks free
-the unsharded 参数 (no communication needed) and convert
-model.参数() from plain torch.Tensor back to DTensor.</p></li>
-<li><p>For the optimizer, it must be initialized with the DTensor model.参数(),
-and the optimizer step should be performed on DTensor 参数.</p></li>
-<li><p>Call <code class="docutils literal notranslate"><span class="pre">model(input)</span></code> instead of <code class="docutils literal notranslate"><span class="pre">model.forward(input)</span></code> to trigger pre-forward
+<li><p>对于模型初始化，full_shard 将 model.parameters() 从
+普通 torch.Tensor 到 DTensor 就位。参数被移动到
+根据设备网格选择合适的设备。</p></li>
+<li><p>在向前和向后传递之前，预向前/向后钩子是
+负责所有参数的收集和转换 model.parameters()
+从 DTensor 到普通 torch.Tensor。</p></li>
+<li><p>前后传球后，后前/后勾自由
+未分片的参数（无需通信）并转换
+model.parameters() 从普通 torch.Tensor 回到 DTensor。</p></li>
+<li><p>对于优化器，必须使用DTensor model.parameters()进行初始化，
+并且优化器步骤应该对 DTensor 参数执行。</p></li>
+<li><p>称呼 <code class="docutils literal notranslate"><span class="pre">model(input)</span></code> instead of <code class="docutils literal notranslate"><span class="pre">model.forward(input)</span></code> to trigger pre-forward
 hooks to all-gather parameters. To make model.forward(input) work, users must
 either call <code class="docutils literal notranslate"><span class="pre">model.unshard()</span></code> explicitly or use <code class="docutils literal notranslate"><span class="pre">register_fsdp_forward_method(model,</span> <span class="pre">"forward")</span></code>
 to register the forward method for hooking.</p></li>
-<li><p>fully_shard groups 参数 together for a single all-gather. User should apply
-fully_shard in a bottom-up manner. For example, in a Transformer model, fully_shard
-should be applied to each layer before applying it to the root model. When applied
-to the root model, fully_shard excludes model.参数() from each layer and groups
-the remaining 参数 (e.g., embeddings, output projection) into a single
-all-gather group.</p></li>
+<li><p>full_shard 将参数组合在一起以进行单个全收集。用户应申请
+以自下而上的方式完全分片。例如，在 Transformer 模型中，full_shard
+在将其应用于根模型之前应应用于每一层。应用时
+对于根模型，full_shard 从每个层和组中排除 model.parameters()
+其余参数（例如嵌入、输出投影）到单个
+全体聚集组。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">type(model)</span></code> is “unioned” with <code class="docutils literal notranslate"><span class="pre">FSDPModule</span></code> in-place. For example, if model
 is originally of type nn.Linear, then fully_shard changes <code class="docutils literal notranslate"><span class="pre">type(model)</span></code> from
 nn.Linear to <code class="docutils literal notranslate"><span class="pre">FSDPLinear</span></code> in-place. <code class="docutils literal notranslate"><span class="pre">FSDPLinear</span></code> is an instance of both
 nn.Linear and <code class="docutils literal notranslate"><span class="pre">FSDPModule</span></code>. It retains all methods of nn.Linear while also
 exposing FSDP2-specific APIs under FSDPModule, such as <code class="docutils literal notranslate"><span class="pre">reshard()</span></code> and
 <code class="docutils literal notranslate"><span class="pre">unshard()</span></code>.</p></li>
-<li><p>Fully Qualified Names (FQNs) for 参数 remain unchanged. If we call
+<li><p>参数的完全限定名称 (FQN) 保持不变。如果我们打电话
 <code class="docutils literal notranslate"><span class="pre">model.state_dict()</span></code>, the FQNs are the same before and after applying
 fully_shard. This is because fully_shard does not wrap the module but only
 registers hooks to the original module.</p></li>
 </ul>
 <section id="communication-grouping-and-scheduling">
 <h3>通信分组与调度<a class="headerlink" href="#communication-grouping-and-scheduling" title="Link to this heading">#</a></h3>
-<p>每次致电 <code class="docutils literal notranslate"><span class="pre">fully_shard</span></code> creates one <strong>communication group</strong> containing all
-参数 in the module that are not already assigned to a group from an
-earlier call on a submodule. Each group’s 参数 are all-gathered together
-in one collective before forward, and their gradients are reduce-scattered
-together in one collective after backward. Unlike DDP, FSDP2 has no
+<p>每次致电 <code class="docutils literal notranslate"><span class="pre">fully_shard</span></code> creates one <strong>交流群</strong> 包含所有
+模块中尚未分配给组的参数
+较早调用子模块。每组的参数都聚集在一起
+在前进之前的一个集合中，并且它们的梯度是减少分散的
+落后之后就团结在一个集体里。与 DDP 不同，FSDP2 没有
 <code class="docutils literal notranslate"><span class="pre">bucket_cap_mb</span></code> parameter — the communication boundaries are determined
 entirely by which modules you apply <code class="docutils literal notranslate"><span class="pre">fully_shard</span></code> to.</p>
 <p>考虑一个具有四个子模块的模型，其中 <code class="docutils literal notranslate"><span class="pre">a</span></code>, <code class="docutils literal notranslate"><span class="pre">b</span></code>, <code class="docutils literal notranslate"><span class="pre">c</span></code>, and <code class="docutils literal notranslate"><span class="pre">d</span></code>
@@ -5900,30 +5894,30 @@ denote the number of parameters in each:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="p">[</span> <span class="n">m1</span><span class="p">[</span><span class="n">a</span><span class="p">]</span> <span class="o">-&gt;</span> <span class="n">m2</span><span class="p">[</span><span class="n">b</span><span class="p">]</span> <span class="o">-&gt;</span> <span class="n">m3</span><span class="p">[</span><span class="n">c</span><span class="p">]</span> <span class="o">-&gt;</span> <span class="n">m4</span><span class="p">[</span><span class="n">d</span><span class="p">]</span> <span class="p">]</span>
 </pre></div>
 </div>
-<p><strong>If you only call</strong> <code class="docutils literal notranslate"><span class="pre">fully_shard(model)</span></code> <strong>(root only)</strong>, all 参数 are
-in a single group. This means the entire forward and backward look like:</p>
+<p><strong>如果你只打电话</strong> <code class="docutils literal notranslate"><span class="pre">fully_shard(model)</span></code> <strong>（仅限根）</strong>，所有参数都是
+在一个组中。这意味着整个向前和向后的样子：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="nb">all</span><span class="o">-</span><span class="n">gather</span><span class="p">(</span><span class="n">a</span><span class="o">+</span><span class="n">b</span><span class="o">+</span><span class="n">c</span><span class="o">+</span><span class="n">d</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">forward</span><span class="p">(</span><span class="n">m1</span><span class="p">,</span><span class="n">m2</span><span class="p">,</span><span class="n">m3</span><span class="p">,</span><span class="n">m4</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">backward</span><span class="p">(</span><span class="n">m4</span><span class="p">,</span><span class="n">m3</span><span class="p">,</span><span class="n">m2</span><span class="p">,</span><span class="n">m1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">reduce</span><span class="o">-</span><span class="n">scatter</span><span class="p">(</span><span class="n">a</span><span class="o">+</span><span class="n">b</span><span class="o">+</span><span class="n">c</span><span class="o">+</span><span class="n">d</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>所有通信都是作为两个没有重叠的大型阻塞操作发生的
 与计算。这几乎从来都不是你想要的。</p>
-<p><strong>If you apply</strong> <code class="docutils literal notranslate"><span class="pre">fully_shard</span></code> <strong>per submodule</strong> — for example, calling
+<p><strong>如果您申请</strong> <code class="docutils literal notranslate"><span class="pre">fully_shard</span></code> <strong>每个子模块</strong> — 例如，调用
 <code class="docutils literal notranslate"><span class="pre">fully_shard(m2)</span></code>, <code class="docutils literal notranslate"><span class="pre">fully_shard(m3)</span></code>, and then <code class="docutils literal notranslate"><span class="pre">fully_shard(model)</span></code> —
 the remaining parameters (<code class="docutils literal notranslate"><span class="pre">a</span></code> and <code class="docutils literal notranslate"><span class="pre">d</span></code>) form the root group, while <code class="docutils literal notranslate"><span class="pre">m2</span></code>
 and <code class="docutils literal notranslate"><span class="pre">m3</span></code> each get their own group.</p>
-<p>In <strong>forward</strong>, all-gathers run on a separate CUDA stream, so the 下一页
-module’s all-gather can overlap with the current module’s forward compute.
-Each module’s pre-forward hook issues its own all-gather and waits for it to
-complete before running the module. Because the CPU typically runs ahead of
-the GPU, the 下一页 module’s all-gather is issued on the AG stream while the
-current module’s forward is still executing on the compute stream:</p>
+<p>In <strong>向前</strong>，所有聚集在单独的 CUDA 流上运行，因此下一个
+模块的全收集可以与当前模块的前向计算重叠。
+每个模块的预转发钩子都会发出自己的全收集并等待它
+在运行模块之前完成。因为CPU通常会提前运行
+GPU 下一个模块的全收集在 AG 流上发出，而
+当前模块的转发仍在计算流上执行：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>              time ──────────────────────────────────────────────►
 
 compute:      [wait] [ fwd(m1)   | fwd(m2)    | fwd(m3,m4)     ]
 AG stream:    [AG(a,d)]  [AG(b)  |    AG(c)   ]
 </pre></div>
 </div>
-<p>While <code class="docutils literal notranslate"><span class="pre">fwd(m1)</span></code> runs on the compute stream, the CPU fires <code class="docutils literal notranslate"><span class="pre">m2</span></code>’s
+<p>尽管 <code class="docutils literal notranslate"><span class="pre">fwd(m1)</span></code> runs on the compute stream, the CPU fires <code class="docutils literal notranslate"><span class="pre">m2</span></code>’s
 pre-forward hook, which issues <code class="docutils literal notranslate"><span class="pre">AG(b)</span></code> on the AG stream. To make this
 overlap more robust (e.g. when CPU-side overhead reduces the lead), use
 <code class="docutils literal notranslate"><span class="pre">set_modules_to_forward_prefetch</span></code> to issue the next all-gather earlier —
@@ -5938,9 +5932,9 @@ buffers in that stream’s memory. The copy-in and dtype cast before each
 all-gather then run on the current stream, and forward needs
 <code class="docutils literal notranslate"><span class="pre">set_modules_to_forward_prefetch</span></code> (or <code class="docutils literal notranslate"><span class="pre">unshard(async_op=True)</span></code>) for the
 all-gathers to overlap with compute.</p>
-<p>In <strong>backward</strong>, FSDP2 additionally prefetches the 下一页 module’s all-gather
-explicitly and runs reduce-scatters on a separate CUDA stream, all without
-any additional configuration:</p>
+<p>In <strong>落后</strong>, FSDP2 另外预取下一个模块的全收集
+明确并在单独的 CUDA 流上运行减少分散，所有这些都不需要
+任何附加配置：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>              time ──────────────────────────────────────────────►
 
 compute:      [ bwd(m4,m3)     | bwd(m2)        | bwd(m1)       ]
@@ -5948,19 +5942,19 @@ AG stream:    [AG(c)] [ AG(b)  |   AG(a,d)      ]
 RS stream:                     |[RS(c)]  [ RS(b)|     RS(a,d)   ]
 </pre></div>
 </div>
-<p>While <code class="docutils literal notranslate"><span class="pre">bwd(m4,m3)</span></code> runs on the compute stream, the all-gather for <code class="docutils literal notranslate"><span class="pre">b</span></code>
+<p>尽管 <code class="docutils literal notranslate"><span class="pre">bwd(m4,m3)</span></code> runs on the compute stream, the all-gather for <code class="docutils literal notranslate"><span class="pre">b</span></code>
 (needed by <code class="docutils literal notranslate"><span class="pre">m2</span></code>) is prefetched on the AG stream. While <code class="docutils literal notranslate"><span class="pre">bwd(m2)</span></code> runs,
 both <code class="docutils literal notranslate"><span class="pre">AG(a,d)</span></code> and <code class="docutils literal notranslate"><span class="pre">RS(c)</span></code> overlap with compute. This pipelining is why
 the recommended pattern is to apply <code class="docutils literal notranslate"><span class="pre">fully_shard</span></code> bottom-up to each layer
 before applying it to the root.</p>
-<p>To control the size of each communication group, choose which 模块 to wrap:
-wrapping more fine-grained 模块 produces smaller, more overlappable groups
-(similar to smaller DDP buckets), while wrapping fewer 模块 produces larger
-groups. There is no automatic bucketing — the grouping is explicit and
-determined by the module structure.</p>
+<p>要控制每个通信组的大小，请选择要包装的模块：
+包装更细粒度的模块会产生更小、更可重叠的组
+（类似于较小的 DDP 桶），同时包装较少的模块会产生较大的
+组。没有自动分桶——分组是明确的并且
+由模块结构决定。</p>
 <p>与 PyTorch FSDP1 相比（<code class="docutils literal notranslate"><span class="pre">FullyShardedDataParallel</span></code>):</p>
 <ul class="simple">
-<li><p>FSDP2 uses <code class="docutils literal notranslate"><span class="pre">DTensor</span></code>-based dim-0 per-parameter sharding for a simpler
+<li><p>FSDP2用途 <code class="docutils literal notranslate"><span class="pre">DTensor</span></code>-based dim-0 per-parameter sharding for a simpler
 sharding representation compared to FSDP1’s flat-parameter sharding, while
 preserving similar throughput performance. More specifically, FSDP2 chunks
 each parameter on dim-0 across the data parallel workers (using
@@ -5974,43 +5968,43 @@ dicts, which otherwise require all-gathers in FSDP1.</p></li>
 避免的多流使用 <code class="docutils literal notranslate"><span class="pre">torch.Tensor.record_stream</span></code>. This ensures
 deterministic and expected memory usage and does not require blocking the CPU
 like in FSDP1’s <code class="docutils literal notranslate"><span class="pre">limit_all_gathers=True</span></code>.</p></li>
-<li><p>FSDP2 exposes APIs for manual control over prefetching and collective
-scheduling, allowing power users more customization. See the 方法 on
+<li><p>FSDP2 公开了用于手动控制预取和集体的 API
+调度，允许高级用户更多定制。请参阅上的方法
 <code class="docutils literal notranslate"><span class="pre">FSDPModule</span></code> below for details.</p></li>
 <li><p>FSDP2 简化了一些 API 表面：例如FSDP2 不直接
 支持完整的国家法令。相反，用户可以对分片状态字典进行重新分片
 含有 <code class="docutils literal notranslate"><span class="pre">DTensor</span></code> s to full state dicts themselves using <code class="docutils literal notranslate"><span class="pre">DTensor</span></code>
 APIs like <code class="docutils literal notranslate"><span class="pre">DTensor.full_tensor()</span></code> or by using higher-level APIs like
-<a class="reference external" href="https://pytorch.org/docs/stable/distributed.checkpoint.html">PyTorch Distributed Checkpoint</a> 的
+<a class="reference external" href="https://pytorch.org/docs/stable/distributed.checkpoint.html">PyTorch 分布式检查点</a> 的
 分布式状态字典 API。此外，一些其他参数已被删除；看
-<a class="reference external" href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/distributed/FSDP.md">here</a> for
-details.</p></li>
+<a class="reference external" href="https://github.com/pytorch/torchtitan/blob/main/torchtitan/distributed/FSDP.md">这里</a> 为了
+详细信息。</p></li>
 </ul>
-<p>The frontend API is <code class="docutils literal notranslate"><span class="pre">fully_shard</span></code> that can be called on a <code class="docutils literal notranslate"><span class="pre">module</span></code>:</p>
+<p>前端API是 <code class="docutils literal notranslate"><span class="pre">fully_shard</span></code> that can be called on a <code class="docutils literal notranslate"><span class="pre">module</span></code>:</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.fully_shard">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp.</span></span><span class="sig-name descname"><span class="pre">fully_shard</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">module</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mesh</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reshard_after_forward</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shard_placement_fn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mp_policy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">MixedPrecisionPolicy(param_dtype=无,</span> <span class="pre">reduce_dtype=None,</span> <span class="pre">output_dtype=None,</span> <span class="pre">cast_forward_inputs=真，</span> <span class="pre">param_dtype_override_fn=无）</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offload_policy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">OffloadPolicy()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ignored_params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dp_mesh_dims</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L107"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.fully_shard" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp。</span></span><span class="sig-name descname"><span class="pre">完全分片</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">模块</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">网</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">转发后重新分片</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shard_placement_fn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mp_策略</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">MixedPrecisionPolicy(param_dtype=无,</span> <span class="pre">reduce_dtype=无，</span> <span class="pre">输出_dtype=无，</span> <span class="pre">cast_forward_inputs=真，</span> <span class="pre">param_dtype_override_fn=无）</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">卸载策略</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">卸载策略()</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">被忽略的参数</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dp_mesh_dims</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L107"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.fully_shard" title="Link to this definition">#</a></dt>
 <dd><p>应用完全分片数据并行性 (FSDP) <code class="docutils literal notranslate"><span class="pre">module</span></code>, where FSDP
 shards module parameters, gradients, and optimizer states across data
 parallel workers to save memory at the cost of communication.</p>
-<p>At initialization, FSDP shards the module’s 参数 across the data
-parallel workers given by <code class="docutils literal notranslate"><span class="pre">mesh</span></code>. Before forward, FSDP all-gathers the
+<p>初始化时，FSDP 在数据中对模块的参数进行分片
+并行工作人员由 <code class="docutils literal notranslate"><span class="pre">mesh</span></code>. Before forward, FSDP all-gathers the
 sharded parameters across the data-parallel workers to get the unsharded
 parameters for forward computation. If <code class="docutils literal notranslate"><span class="pre">reshard_after_forward</span></code> is
 <code class="docutils literal notranslate"><span class="pre">True</span></code>, then FSDP frees the unsharded parameters after forward and
 re-all-gathers them in backward before gradient computation. After gradient
 computation, FSDP frees the unsharded parameters and reduce-scatters the
 unsharded gradients across data-parallel workers.</p>
-<p>This implementation represents the sharded 参数 as <code class="xref py py-class docutils literal notranslate"><span class="pre">DTensor</span></code> s
+<p>该实现将分片参数表示为 <code class="xref py py-class docutils literal notranslate"><span class="pre">DTensor</span></code> s
 sharded on dim-0, while the unsharded parameters will be like the original
-parameters on <code class="docutils literal notranslate"><span class="pre">module</span></code> (e.g. <a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a> if originally
-<a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a>). A module
-<a class="reference external" href="https://pytorch.org/docs/main/generated/torch.nn.Module.html#torch.nn.Module.register_forward_pre_hook">forward pre-hook</a>
+parameters on <code class="docutils literal notranslate"><span class="pre">module</span></code> (e.g. <a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a> 如果原本
+<a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a>）。一个模块
+<a class="reference external" href="https://pytorch.org/docs/main/generated/torch.nn.Module.html#torch.nn.Module.register_forward_pre_hook">前向预钩</a>
 on <code class="docutils literal notranslate"><span class="pre">module</span></code> all-gathers the parameters, and a module
-<a class="reference external" href="https://pytorch.org/docs/main/generated/torch.nn.Module.html#torch.nn.Module.register_forward_hook">forward hook</a>
+<a class="reference external" href="https://pytorch.org/docs/main/generated/torch.nn.Module.html#torch.nn.Module.register_forward_hook">前钩</a>
 on <code class="docutils literal notranslate"><span class="pre">module</span></code> frees them (if needed). Similar backward hooks all-gather
 parameters and later free parameters and reduce-scatter gradients.</p>
-<p>Parameter dtypes and <code class="docutils literal notranslate"><span class="pre">grad_dtype</span></code> may change (e.g. <code class="docutils literal notranslate"><span class="pre">module.bfloat16()</span></code>)
+<p>参数数据类型和 <code class="docutils literal notranslate"><span class="pre">grad_dtype</span></code> may change (e.g. <code class="docutils literal notranslate"><span class="pre">module.bfloat16()</span></code>)
 until lazy initialization at the first forward or
 <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.unshard" title="torch.distributed.fsdp.FSDPModule.unshard"><code class="xref py py-meth docutils literal notranslate"><span class="pre">FSDPModule.unshard()</span></code></a>;不支持以后的更改。明确的
 <code class="docutils literal notranslate"><span class="pre">grad_dtype</span></code> survives dtype conversions and is inherited by a parameter
@@ -6022,11 +6016,11 @@ original device.</p>
 类。呼唤 <a class="reference internal" href="#torch.distributed.fsdp.fully_shard" title="torch.distributed.fsdp.fully_shard"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fully_shard()</span></code></a> on <code class="docutils literal notranslate"><span class="pre">module</span></code> constructs one group that
 includes the parameters in <code class="docutils literal notranslate"><span class="pre">module.parameters()</span></code> except those already
 assigned to a group from an earlier call on a submodule. This means that
-<a class="reference internal" href="#torch.distributed.fsdp.fully_shard" title="torch.distributed.fsdp.fully_shard"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fully_shard()</span></code></a> should be called bottom-up on your model. Each group’s
-参数 are all-gathered in one collective, and its gradients are
-reduce-scattered in one collective. Partitioning the model into multiple
-groups (“layer by layer”) allows for peak memory savings and communication/computation
-overlap. Users generally should <em>not</em> call <a class="reference internal" href="#torch.distributed.fsdp.fully_shard" title="torch.distributed.fsdp.fully_shard"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fully_shard()</span></code></a> 仅在
+<a class="reference internal" href="#torch.distributed.fsdp.fully_shard" title="torch.distributed.fsdp.fully_shard"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fully_shard()</span></code></a> 应该在您的模型上称为自下而上。各组的
+参数全部聚集在一个集合中，其梯度为
+减少分散在一个集体中。将模型划分为多个
+组（“逐层”）允许峰值内存节省和通信/计算
+重叠。用户一般应该 <em>不是</em> 称呼 <a class="reference internal" href="#torch.distributed.fsdp.fully_shard" title="torch.distributed.fsdp.fully_shard"><code class="xref py py-meth docutils literal notranslate"><span class="pre">fully_shard()</span></code></a> 仅在
 最顶层的根模块。</p>
 <p>当使用列表调用时（<code class="docutils literal notranslate"><span class="pre">fully_shard([a,</span> <span class="pre">b,</span> <span class="pre">...])</span></code>), the model’s
 forward may run only a subset of the grouped modules, with the rest
@@ -6056,17 +6050,17 @@ state.</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>module</strong> (<em>Union</em><em>[</em><a class="reference internal" href="/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><em>nn.Module</em></a><em>, </em><em>List</em><em>[</em><a class="reference internal" href="/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><em>nn.Module</em></a><em>]</em><em>]</em>) – The module or 模块 to
-shard with FSDP and group together for communication.</p></li>
-<li><p><strong>mesh</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="/distributed.html#torch.distributed.device_mesh.DeviceMesh" title="torch.distributed.device_mesh.DeviceMesh"><em>DeviceMesh</em></a><em>]</em>) – This data parallel mesh defines the
-sharding and device. If 1D, then 参数 are fully sharded
-across the 1D mesh (FSDP) with <code class="docutils literal notranslate"><span class="pre">(Shard(0),)</span></code> placement. If 2D,
+<li><p><strong>模块</strong> (<em>联盟</em><em>[</em><a class="reference internal" href="/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><em>nn.模块</em></a><em>, </em><em>列表</em><em>[</em><a class="reference internal" href="/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><em>nn.模块</em></a><em>]</em><em>]</em>) – 一个或多个模块
+与 FSDP 分片并组合在一起进行通信。</p></li>
+<li><p><strong>网</strong> (<em>选修的</em><em>[</em><a class="reference internal" href="/distributed.html#torch.distributed.device_mesh.DeviceMesh" title="torch.distributed.device_mesh.DeviceMesh"><em>设备网格</em></a><em>]</em>) – 该数据并行网格定义了
+分片和设备。如果是 1D，则参数完全分片
+穿过一维网格 (FSDP) <code class="docutils literal notranslate"><span class="pre">(Shard(0),)</span></code> placement. If 2D,
 then parameters are sharded across the 1st dim and replicated
 across the 0th dim (HSDP) with <code class="docutils literal notranslate"><span class="pre">(Replicate(),</span> <span class="pre">Shard(0))</span></code>
 placement. The mesh’s device type gives the device type used for
 communication; if a CUDA or CUDA-like device type, then we use the
 current device.</p></li>
-<li><p><strong>reshard_after_forward</strong> (<em>Optional</em><em>[</em><em>Union</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a><em>]</em><em>]</em>) – </p><p>这个控制参数
+<li><p><strong>转发后重新分片</strong> (<em>选修的</em><em>[</em><em>联盟</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a><em>]</em><em>]</em>) – </p><p>这个控制参数
 转发后的行为可以权衡内存和通信：</p>
 <ul>
 <li><p>如果 <code class="docutils literal notranslate"><span class="pre">True</span></code>, then this reshards parameters after forward and
@@ -6077,7 +6071,7 @@ we usually set <code class="docutils literal notranslate"><span class="pre">Fals
 is typically required immediately when the backward pass begins.</p></li>
 <li><p>如果 <code class="docutils literal notranslate"><span class="pre">None</span></code>, it is set to <code class="docutils literal notranslate"><span class="pre">True</span></code> for non-root modules and <code class="docutils literal notranslate"><span class="pre">False</span></code>
 for root modules.</p></li>
-<li><p>If an <code class="docutils literal notranslate"><span class="pre">int</span></code>, then this represents the world size to reshard to
+<li><p>如果一个 <code class="docutils literal notranslate"><span class="pre">int</span></code>, then this represents the world size to reshard to
 after forward. It should be a non-trivial divisor of the <code class="docutils literal notranslate"><span class="pre">mesh</span></code>
 shard dim size (i.e. excluding 1 and the dim size itself). A
 choice may be the intra-node size (e.g. <code class="docutils literal notranslate"><span class="pre">torch.cuda.device_count()</span></code>).
@@ -6089,12 +6083,12 @@ to this: The registered 参数 are the sharded 参数 if
 resharded to the smaller mesh otherwise. For <code class="docutils literal notranslate"><span class="pre">False</span></code> or an
 <code class="docutils literal notranslate"><span class="pre">int</span></code>, the sharded parameters can be registered by manually
 resharding via <code class="xref py py-meth docutils literal notranslate"><span class="pre">reshard()</span></code>.</p></li>
-<li><p>Modifying the 参数 between forward and backward is not
-supported: the backward all-gather is not ordered after such
-writes, so backward may see the old values.</p></li>
+<li><p>修改向前和向后之间的参数不是
+支持：向后全收集在此类之后不排序
+写入，因此向后可能会看到旧值。</p></li>
 </ul>
 </li>
-<li><p><strong>shard_placement_fn</strong> (<em>Optional</em><em>[</em><em>Callable</em><em>[</em><em>[</em><em>nn.Parameter</em><em>]</em><em>, </em><em>Optional</em><em>[</em><a class="reference internal" href="/distributed/tensor.html#torch.distributed.tensor.placement_types.Shard" title="torch.distributed.tensor.placement_types.Shard"><em>Shard</em></a><em> | </em><em>ShardPlacementResult</em><em>]</em><em>]</em><em>]</em>) – </p><p>此可调用可用于覆盖分片放置和/或
+<li><p><strong>shard_placement_fn</strong> (<em>选修的</em><em>[</em><em>可调用</em><em>[</em><em>[</em><em>nn.参数</em><em>]</em><em>, </em><em>选修的</em><em>[</em><a class="reference internal" href="/distributed/tensor.html#torch.distributed.tensor.placement_types.Shard" title="torch.distributed.tensor.placement_types.Shard"><em>碎片</em></a><em> | </em><em>分片放置结果</em><em>]</em><em>]</em><em>]</em>) – </p><p>此可调用可用于覆盖分片放置和/或
 网格作为参数。它可以返回：</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">None</span></code>: Use default sharding (Shard(0)) on the mesh passed to
@@ -6117,18 +6111,18 @@ must drop the padding in <code class="docutils literal notranslate"><span class=
 未填充的输入仅在这些等级上加注，而其他等级
 在全体聚集中等待。
 <a class="reference internal" href="#torch.distributed.fsdp.experimental.reduce_scatter_input_fn_with_native_copy" title="torch.distributed.fsdp.experimental.reduce_scatter_input_fn_with_native_copy"><code class="xref py py-func docutils literal notranslate"><span class="pre">reduce_scatter_input_fn_with_native_copy()</span></code></a>
-does not support such 参数.</p>
+不支持此类参数。</p>
 </li>
-<li><p><strong>mp_policy</strong> (<a class="reference internal" href="#torch.distributed.fsdp.MixedPrecisionPolicy" title="torch.distributed.fsdp.MixedPrecisionPolicy"><em>MixedPrecisionPolicy</em></a>) – 这控制混合精度
+<li><p><strong>mp_策略</strong> (<a class="reference internal" href="#torch.distributed.fsdp.MixedPrecisionPolicy" title="torch.distributed.fsdp.MixedPrecisionPolicy"><em>混合精度策略</em></a>) – 这控制混合精度
 策略，为此提供参数/归约混合精度
 模块。看 <a class="reference internal" href="#torch.distributed.fsdp.MixedPrecisionPolicy" title="torch.distributed.fsdp.MixedPrecisionPolicy"><code class="xref py py-class docutils literal notranslate"><span class="pre">MixedPrecisionPolicy</span></code></a> 了解详情。</p></li>
-<li><p><strong>offload_policy</strong> (<a class="reference internal" href="#torch.distributed.fsdp.OffloadPolicy" title="torch.distributed.fsdp.OffloadPolicy"><em>OffloadPolicy</em></a>) – 这控制卸载策略，
+<li><p><strong>卸载策略</strong> (<a class="reference internal" href="#torch.distributed.fsdp.OffloadPolicy" title="torch.distributed.fsdp.OffloadPolicy"><em>卸载策略</em></a>) – 这控制卸载策略，
 它提供参数/梯度/优化器状态卸载。看
 <a class="reference internal" href="#torch.distributed.fsdp.OffloadPolicy" title="torch.distributed.fsdp.OffloadPolicy"><code class="xref py py-class docutils literal notranslate"><span class="pre">OffloadPolicy</span></code></a> 及其子类的详细信息。</p></li>
-<li><p><strong>ignored_params</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#set" title="(in Python v3.15)"><em>set</em></a><em>[</em><em>nn.Parameter</em><em>] </em><em>| </em><em>没有任何</em>) – Optional(Set[nn.Parameter]): The set of 参数 to be
-ignored by FSDP. They will not be sharded, nor moved to the device
-during init, nor have their gradients reduced in backward.</p></li>
-<li><p><strong>dp_mesh_dims</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="#torch.distributed.fsdp.DataParallelMeshDims" title="torch.distributed.fsdp.DataParallelMeshDims"><em>DataParallelMeshDims</em></a><em>]</em>) – When provided,
+<li><p><strong>被忽略的参数</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#set" title="(in Python v3.15)"><em>放</em></a><em>[</em><em>nn.参数</em><em>] </em><em>| </em><em>没有任何</em>) – 可选(Set[nn.Parameter])：要设置的参数集
+被 FSDP 忽略。它们不会被分片，也不会移动到设备上
+在初始化期间，它们的梯度也不会向后减小。</p></li>
+<li><p><strong>dp_mesh_dims</strong> (<em>选修的</em><em>[</em><a class="reference internal" href="#torch.distributed.fsdp.DataParallelMeshDims" title="torch.distributed.fsdp.DataParallelMeshDims"><em>数据并行网格尺寸</em></a><em>]</em>) – 当提供时，
 <code class="docutils literal notranslate"><span class="pre">mesh</span></code> is treated as the full SPMD mesh, and parameters should be
 DTensors on this mesh with <code class="docutils literal notranslate"><span class="pre">Replicate()</span></code> on all DP dimensions.
 The <code class="docutils literal notranslate"><span class="pre">shard</span></code> field names which dim(s) FSDP shards on (multiple
@@ -6140,24 +6134,24 @@ replication dim(s) (multiple dims are flattened).</p></li>
 <dd class="field-even"><p>应用了 FSDP 的模块（就地）。</p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#torch.distributed.fsdp.FSDPModule" title="torch.distributed.fsdp.FSDPModule">FSDPModule</a></p>
+<dd class="field-odd"><p><a class="reference internal" href="#torch.distributed.fsdp.FSDPModule" title="torch.distributed.fsdp.FSDPModule">FSDP模块</a></p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp.</span></span><span class="sig-name descname"><span class="pre">FSDPModule</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">参数</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">夸格斯</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp。</span></span><span class="sig-name descname"><span class="pre">FSDP模块</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">参数</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">夸格斯</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule" title="Link to this definition">#</a></dt>
 <dd><dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.finalize_backward">
-<span class="sig-name descname"><span class="pre">finalize_backward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">async_op</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">错误的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L531"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.finalize_backward" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">完成后退</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">异步操作</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">错误的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L531"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.finalize_backward" title="Link to this definition">#</a></dt>
 <dd><p>在调用线程上向后完成。</p>
-<p>Enable manual finalization before forward, then call this after all
-backward passes in the logical backward operation. This completes
-pending gradient reduction and resharding according to their current
-settings. Calling this before the root module’s first forward is a no-op.
-It is also safe after a completed backward that did not reach any
-FSDP-managed 参数. Do not call it between forward and backward.</p>
+<p>在转发之前启用手动完成，然后调用此方法
+向后传递逻辑向后操作。这样就完成了
+根据当前的情况进行梯度减少和重新分片
+设置。在根模块第一次转发之前调用此函数是无操作的。
+完成后退但未达到任何目标后也是安全的
+FSDP 管理的参数。不要在前进和后退之间调用它。</p>
 <p>如果在一次最终确定之前进行了多次向后传递，则禁用梯度
 同步那些向后传递并在之前重新启用它
 最终确定。</p>
@@ -6190,7 +6184,7 @@ supported. Enable all-reduce before finalization.</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>async_op</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>） - 如果 <code class="docutils literal notranslate"><span class="pre">True</span></code>, return a
+<dd class="field-odd"><p><strong>异步操作</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>） - 如果 <code class="docutils literal notranslate"><span class="pre">True</span></code>, return a
 <a class="reference internal" href="#torch.distributed.fsdp.GradientReductionHandle" title="torch.distributed.fsdp.GradientReductionHandle"><code class="xref py py-class docutils literal notranslate"><span class="pre">GradientReductionHandle</span></code></a> 无需等待梯度
 减少。呼叫者必须呼叫 <code class="xref py py-meth docutils literal notranslate"><span class="pre">wait()</span></code> before using the
 gradients or starting more work on this FSDP module or another
@@ -6198,7 +6192,7 @@ FSDP root that shares its communication context. If <code class="docutils litera
 wait before returning.</p>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="#torch.distributed.fsdp.GradientReductionHandle" title="torch.distributed.fsdp.GradientReductionHandle"><em>GradientReductionHandle</em></a> |没有任何</p>
+<dd class="field-even"><p><a class="reference internal" href="#torch.distributed.fsdp.GradientReductionHandle" title="torch.distributed.fsdp.GradientReductionHandle"><em>梯度缩小手柄</em></a> |没有任何</p>
 </dd>
 </dl>
 </dd></dl>
@@ -6206,39 +6200,39 @@ wait before returning.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.get_all_gather_copy_in_stream">
 <span class="sig-name descname"><span class="pre">get_all_gather_copy_in_stream</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L1205"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.get_all_gather_copy_in_stream" title="Link to this definition">#</a></dt>
-<dd><p>返回值 the stream FSDP issues its all-gather copy-ins on. A copy-in
-copies the parameter shards into the all-gather input; under
+<dd><p>返回 FSDP 发出其全收集复制的流。抄入一份
+将参数分片复制到全收集输入中；在下面
 <a class="reference internal" href="#torch.distributed.fsdp.CPUOffloadPolicy" title="torch.distributed.fsdp.CPUOffloadPolicy"><code class="xref py py-class docutils literal notranslate"><span class="pre">CPUOffloadPolicy</span></code></a>，它首先将它们复制到主机到设备。</p>
-<p>Waiting on this stream orders work after the copy-ins issued so far.
-For example, FSDP issues the 上一页 module’s prefetch in each
-pre-backward hook, so other host-to-device copies issued after that
-hook can wait on this stream to load after FSDP’s parameter shards
-instead of sharing the bandwidth with them.</p>
+<p>等待此流订单在迄今为止发布的复制后工作。
+例如，FSDP 在每个中发出前一个模块的预取
+前向后挂钩，因此在此之后发布其他主机到设备的副本
+钩子可以在 FSDP 的参数分片之后等待此流加载
+而不是与他们共享带宽。</p>
 <p>FSDP 使用此流进行预前向和预后向取消分片
 和他们的预取。和 <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.set_unshard_in_current_stream" title="torch.distributed.fsdp.FSDPModule.set_unshard_in_current_stream"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_unshard_in_current_stream()</span></code></a>, 或
 对于单个排名，这些复制在当前流上运行，
 而这条溪流却没有携带它们。</p>
-<p>The stream is shared by the FSDP 模块 under one root, and created
-at lazy initialization, in the root module’s first forward.</p>
+<p>该流由同一根下的 FSDP 模块共享，并创建
+在延迟初始化时，在根模块的第一个转发中。</p>
 <dl class="field-list simple">
 <dt class="field-odd">提高<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>运行时错误</strong></a> – 如果在延迟初始化之前调用。</p>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
-<dd class="field-even"><p></p><p id="torch.Stream"></p><p id="torch.Stream"></p><a class="reference internal" href="/generated/torch.Stream.html#torch.Stream" title="torch.Stream"><em>Stream</em></a>
+<dd class="field-even"><p></p><p id="torch.Stream"></p><p id="torch.Stream"></p><a class="reference internal" href="/generated/torch.Stream.html#torch.Stream" title="torch.Stream"><em>溪流</em></a>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.reset_iter_state">
-<span class="sig-name descname"><span class="pre">reset_iter_state</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L439"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.reset_iter_state" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">重置迭代器状态</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L439"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.reset_iter_state" title="Link to this definition">#</a></dt>
 <dd><p>异常中止后重置 FSDP 的每次迭代状态
 飞行途中向前或向后。支持的恢复工作流程是：</p>
 <ol class="arabic simple">
 <li><p>捕获异常 <code class="docutils literal notranslate"><span class="pre">forward()</span></code> or <code class="docutils literal notranslate"><span class="pre">backward()</span></code>.</p></li>
-<li><p>Call <code class="docutils literal notranslate"><span class="pre">reset_iter_state()</span></code> on the <em>root</em> FSDP module.</p></li>
-<li><p>Run the 下一页 iteration normally.</p></li>
+<li><p>称呼 <code class="docutils literal notranslate"><span class="pre">reset_iter_state()</span></code> on the <em>根</em> FSDP 模块。</p></li>
+<li><p>正常运行下一次迭代。</p></li>
 </ol>
 <p>重置等待任何正在进行的全收集/减少分散事件，
 重新分片每个参数组，并清除迭代跟踪器
@@ -6264,26 +6258,26 @@ module first forwarded. Calling on a non-root module raises
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.reshard">
-<span class="sig-name descname"><span class="pre">reshard</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L375"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.reshard" title="Link to this definition">#</a></dt>
-<dd><p>Reshards the module’s 参数 and registers the sharded 参数
-to the module. This method is <em>not</em> 递归的。默认情况下，这会释放
+<span class="sig-name descname"><span class="pre">重新分片</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L375"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.reshard" title="Link to this definition">#</a></dt>
+<dd><p>对模块参数进行重新分片并注册分片参数
+到模块。这个方法是 <em>不是</em> 递归的。默认情况下，这会释放
 非分片参数存储；称呼 <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.set_keep_unsharded_storage" title="torch.distributed.fsdp.FSDPModule.set_keep_unsharded_storage"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_keep_unsharded_storage()</span></code></a>
-to preserve it.</p>
+来保存它。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_all_reduce_hook">
-<span class="sig-name descname"><span class="pre">set_all_reduce_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">钩</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stream</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L852"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_all_reduce_hook" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">设置所有reduce_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">钩</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">溪流</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L852"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_all_reduce_hook" title="Link to this definition">#</a></dt>
 <dd><dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>钩</strong> (<em>Callable</em><em>[</em><em>[</em><a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><em>torch.Tensor</em></a><em>]</em><em>, </em><em>没有任何</em><em>]</em>) – 用户定义的all-reduce钩子
+<li><p><strong>钩</strong> (<em>可调用</em><em>[</em><em>[</em><a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><em>火炬张量</em></a><em>]</em><em>, </em><em>没有任何</em><em>]</em>) – 用户定义的all-reduce钩子
 带有预期签名 <code class="docutils literal notranslate"><span class="pre">hook(reduce_output:</span> <span class="pre">torch.Tensor)</span> <span class="pre">-&gt;</span> <span class="pre">None</span></code>
 where <code class="docutils literal notranslate"><span class="pre">reduce_output</span></code> is the reduce-scatter output if only
 using FSDP or the all-reduce output if using native HSDP.</p></li>
-<li><p><strong>stream</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="/generated/torch.cuda.Stream_class.html#torch.cuda.Stream" title="torch.cuda.Stream"><em>torch.cuda.Stream</em></a><em>]</em>) – 流式运行 all-reduce
+<li><p><strong>溪流</strong> (<em>选修的</em><em>[</em><a class="reference internal" href="/generated/torch.cuda.Stream_class.html#torch.cuda.Stream" title="torch.cuda.Stream"><em>火炬.cuda.Stream</em></a><em>]</em>) – 流式运行 all-reduce
 仅当不使用本机 HSDP 时才应设置此项。如果
 使用本机 HSDP，该挂钩将在内部定义的
 本机 HSDP all-reduce 使用的 all-reduce 流。</p></li>
@@ -6314,27 +6308,27 @@ ProcessGroup 本身提供的优化分配器（如果有）。这个
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_custom_all_gather">
-<span class="sig-name descname"><span class="pre">设置自定义全部聚集</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">comm</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L781"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_custom_all_gather" title="Link to this definition">#</a></dt>
-<dd><p>Overrides the default <code class="docutils literal notranslate"><span class="pre">all_gather</span></code> communication behavior,
+<span class="sig-name descname"><span class="pre">设置自定义全部聚集</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">通讯</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L781"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_custom_all_gather" title="Link to this definition">#</a></dt>
+<dd><p>覆盖默认值 <code class="docutils literal notranslate"><span class="pre">all_gather</span></code> communication behavior,
 to have better control over the communication and memory usage.
-See <cite>Comm</cite> and <cite>ReduceScatter</cite> 了解详情。</p>
+See <cite>通讯</cite> and <cite>减少分散</cite> 了解详情。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>comm</strong> (<em>AllGather</em>) – 自定义全收集通信。</p>
+<dd class="field-odd"><p><strong>通讯</strong> (<em>齐聚</em>) – 自定义全收集通信。</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_custom_all_reduce">
-<span class="sig-name descname"><span class="pre">设置自定义全部减少</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">comm</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L819"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_custom_all_reduce" title="Link to this definition">#</a></dt>
-<dd><p>Override HSDP or <code class="docutils literal notranslate"><span class="pre">replicate_with_fsdp</span></code> all-reduce communication.</p>
+<span class="sig-name descname"><span class="pre">设置自定义全部减少</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">通讯</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L819"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_custom_all_reduce" title="Link to this definition">#</a></dt>
+<dd><p>覆盖 HSDP 或 <code class="docutils literal notranslate"><span class="pre">replicate_with_fsdp</span></code> all-reduce communication.</p>
 <p>看 <code class="docutils literal notranslate"><span class="pre">AllReduce</span></code> for the in-place reduction and stream contract. The
 primitive runs on FSDP’s internal all-reduce stream, which is distinct
 from the compute stream. FSDP handles gradient scaling, accumulation,
 and buffer lifetime, and runs the optional all-reduce hook afterward.
 <code class="docutils literal notranslate"><span class="pre">set_requires_all_reduce(False)</span></code> suppresses this collective.</p>
-<p>This applies to this module’s parameter group, not child FSDP 模块.</p>
+<p>这适用于该模块的参数组，而不是子 FSDP 模块。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
 <p>此 API 是实验性的，可能会更改而不会向后更改
@@ -6342,7 +6336,7 @@ and buffer lifetime, and runs the optional all-reduce hook afterward.
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>comm</strong> (<em>Optional</em><em>[</em><em>AllReduce</em><em>]</em>) – 自定义 all-reduce 通信。
+<dd class="field-odd"><p><strong>通讯</strong> (<em>选修的</em><em>[</em><em>全部归约</em><em>]</em>) – 自定义 all-reduce 通信。
 <code class="docutils literal notranslate"><span class="pre">None</span></code> restores <code class="docutils literal notranslate"><span class="pre">DefaultAllReduce</span></code>.</p>
 </dd>
 </dl>
@@ -6350,13 +6344,13 @@ and buffer lifetime, and runs the optional all-reduce hook afterward.
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_custom_reduce_scatter">
-<span class="sig-name descname"><span class="pre">set_custom_reduce_scatter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">comm</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L800"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_custom_reduce_scatter" title="Link to this definition">#</a></dt>
-<dd><p>Overrides the default <code class="docutils literal notranslate"><span class="pre">reduce_scatter</span></code> communication behavior,
+<span class="sig-name descname"><span class="pre">set_custom_reduce_scatter</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">通讯</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L800"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_custom_reduce_scatter" title="Link to this definition">#</a></dt>
+<dd><p>覆盖默认值 <code class="docutils literal notranslate"><span class="pre">reduce_scatter</span></code> communication behavior,
 to have better control over the communication and memory usage.
-See <cite>Comm</cite> and <cite>ReduceScatter</cite> 了解详情。</p>
+See <cite>通讯</cite> and <cite>减少分散</cite> 了解详情。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>comm</strong> (<em>ReduceScatter</em>) – 自定义reduce_scatter通信。</p>
+<dd class="field-odd"><p><strong>通讯</strong> (<em>减少分散</em>) – 自定义reduce_scatter通信。</p>
 </dd>
 </dl>
 </dd></dl>
@@ -6370,7 +6364,7 @@ See <cite>Comm</cite> and <cite>ReduceScatter</cite> 了解详情。</p>
 例如，这是必需的，因为 NCCL 目前支持零拷贝
 仅针对此类集体进行转移。</p>
 <p>注意：对于 MTIA 设备，这始终是隐式启用的。</p>
-<p>NB: if <cite>set_all_reduce_hook</cite> 在 FSDP 设置下使用，调用者需要
+<p>注意：如果 <cite>设置所有reduce_hook</cite> 在 FSDP 设置下使用，调用者需要
 确保跨 FSDP 单元的定制 all-reduce 遵循此策略
 同样，因为 FSDP 无法再自动处理该问题。</p>
 <dl class="field-list simple">
@@ -6382,13 +6376,13 @@ See <cite>Comm</cite> and <cite>ReduceScatter</cite> 了解详情。</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_gradient_divide_factor">
-<span class="sig-name descname"><span class="pre">设置梯度除法因子</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">factor</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L907"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_gradient_divide_factor" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">设置梯度除法因子</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">因素</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L907"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_gradient_divide_factor" title="Link to this definition">#</a></dt>
 <dd><p>设置梯度减少的自定义划分因子。这可能会使用
 使用 NCCL 的 PreMulSum 的自定义归约运算，允许乘以
 减少前的因子。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>factor</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a>) – Custom divide factor.</p>
+<dd class="field-odd"><p><strong>因素</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><em>漂浮</em></a>) – 自定义除法因子。</p>
 </dd>
 </dl>
 </dd></dl>
@@ -6396,17 +6390,17 @@ See <cite>Comm</cite> and <cite>ReduceScatter</cite> 了解详情。</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_is_last_backward">
 <span class="sig-name descname"><span class="pre">set_is_last_backward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">is_last_backward</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L473"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_is_last_backward" title="Link to this definition">#</a></dt>
-<dd><p>Sets whether the 下一页 backward is the last one. On the last backward,
-FSDP waits on pending gradient reduction and clears internal data
-data structures for backward prefetching. This can be useful for
-microbatching.</p>
+<dd><p>设置下一个向后是否是最后一个。在最后的倒退时，
+FSDP 等待待处理的梯度减少并清除内部数据
+用于向后预取的数据结构。这对于
+微批处理。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_keep_unsharded_storage">
-<span class="sig-name descname"><span class="pre">设置_keep_unsharded_storage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">keep</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">recurse</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L386"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_keep_unsharded_storage" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">设置_keep_unsharded_storage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">保持</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">递归</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L386"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_keep_unsharded_storage" title="Link to this definition">#</a></dt>
 <dd><p>设置重新分片后是否保留未分片的参数存储。
 保留存储可以在重新分片时保留其数据指针
 unshard，这对于 CUDA 图形捕获很有用，但代价是更高
@@ -6415,9 +6409,9 @@ unshard，这对于 CUDA 图形捕获很有用，但代价是更高
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>keep</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 之后是否保留未分片的参数存储
+<li><p><strong>保持</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 之后是否保留未分片的参数存储
 重新分片。</p></li>
-<li><p><strong>recurse</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否为所有 FSDP 子模块设置或仅设置
+<li><p><strong>递归</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否为所有 FSDP 子模块设置或仅设置
 传入的模块。</p></li>
 </ul>
 </dd>
@@ -6429,7 +6423,7 @@ unshard，这对于 CUDA 图形捕获很有用，但代价是更高
 <span class="sig-name descname"><span class="pre">set_manual_backward_finalization</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">已启用</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L483"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_manual_backward_finalization" title="Link to this definition">#</a></dt>
 <dd><p>设置调用者是否必须向后完成。</p>
 <p>这必须在根 FSDP 模块上调用。启用后，手动
-最终确定取代 <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.set_is_last_backward" title="torch.distributed.fsdp.FSDPModule.set_is_last_backward"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_is_last_backward()</span></code></a>. Call
+最终确定取代 <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.set_is_last_backward" title="torch.distributed.fsdp.FSDPModule.set_is_last_backward"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_is_last_backward()</span></code></a>。称呼
 <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.finalize_backward" title="torch.distributed.fsdp.FSDPModule.finalize_backward"><code class="xref py py-meth docutils literal notranslate"><span class="pre">finalize_backward()</span></code></a> 在逻辑中所有向后传递之后
 向后操作以及读取或清除梯度之前。否则，
 梯度可能保持不变，并且保留向后迭代状态。
@@ -6444,17 +6438,17 @@ unshard，这对于 CUDA 图形捕获很有用，但代价是更高
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_modules_to_backward_prefetch">
 <span class="sig-name descname"><span class="pre">设置模块到向后预取</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">模块</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L761"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_modules_to_backward_prefetch" title="Link to this definition">#</a></dt>
-<dd><p>Sets the FSDP 模块 for which this FSDP module should explicitly
-prefetch all-gathers in backward. This overrides the default backward
-pretching implementation that prefetches the 下一页 FSDP module based on
-the reverse post-forward order.</p>
-<p>Passing a singleton list containing the 上一页 FSDP module gives the
-same all-gather overlap behavior as the default overlap behavior.
-Passing a list with at least length two is required for more aggressive
-overlap and will use more reserved memory.</p>
+<dd><p>设置此 FSDP 模块应显式设置的 FSDP 模块
+预取全部向后聚集。这会覆盖默认的向后
+pretching 实现，根据以下内容预取下一个 FSDP 模块
+反向后转发顺序。</p>
+<p>传递包含先前 FSDP 模块的单例列表给出
+与默认重叠行为相同的全聚集重叠行为。
+为了更激进，需要传递一个至少长度为 2 的列表
+重叠并将使用更多保留内存。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>模块</strong> (<em>List</em><em>[</em><a class="reference internal" href="#torch.distributed.fsdp.FSDPModule" title="torch.distributed.fsdp.FSDPModule"><em>FSDPModule</em></a><em>]</em>) – FSDP 模块 to prefetch.</p>
+<dd class="field-odd"><p><strong>模块</strong> (<em>列表</em><em>[</em><a class="reference internal" href="#torch.distributed.fsdp.FSDPModule" title="torch.distributed.fsdp.FSDPModule"><em>FSDP模块</em></a><em>]</em>) – 要预取的 FSDP 模块。</p>
 </dd>
 </dl>
 </dd></dl>
@@ -6462,24 +6456,24 @@ overlap and will use more reserved memory.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_modules_to_forward_prefetch">
 <span class="sig-name descname"><span class="pre">设置模块到转发预取</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">模块</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L741"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_modules_to_forward_prefetch" title="Link to this definition">#</a></dt>
-<dd><p>Sets the FSDP 模块 for which this FSDP module should explicitly
-prefetch all-gathers in forward. The prefetching runs after this
-module’s all-gather copy-out.</p>
-<p>Passing a singleton list containing the 下一页 FSDP module gives the same
-all-gather overlap behavior as the default overlap behavior, except the
-prefetched all-gather is issued earlier from the CPU. Passing a list
-with at least length two is required for more aggressive overlap and
-will use more reserved memory.</p>
+<dd><p>设置此 FSDP 模块应显式设置的 FSDP 模块
+预取全部向前收集。预取在此之后运行
+模块的全收集复制输出。</p>
+<p>传递包含下一个 FSDP 模块的单例列表给出相同的结果
+所有聚集重叠行为作为默认重叠行为，除了
+预取的全收集是较早从 CPU 发出的。传递一个列表
+至少需要长度为 2 才能实现更积极的重叠，并且
+将使用更多保留内存。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>模块</strong> (<em>List</em><em>[</em><a class="reference internal" href="#torch.distributed.fsdp.FSDPModule" title="torch.distributed.fsdp.FSDPModule"><em>FSDPModule</em></a><em>]</em>) – FSDP 模块 to prefetch.</p>
+<dd class="field-odd"><p><strong>模块</strong> (<em>列表</em><em>[</em><a class="reference internal" href="#torch.distributed.fsdp.FSDPModule" title="torch.distributed.fsdp.FSDPModule"><em>FSDP模块</em></a><em>]</em>) – 要预取的 FSDP 模块。</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_post_optim_event">
-<span class="sig-name descname"><span class="pre">set_post_optim_event</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">event</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L883"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_post_optim_event" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">设置后优化事件</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">事件</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L883"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_post_optim_event" title="Link to this definition">#</a></dt>
 <dd><p>为根 FSDP 模块设置优化器步骤后事件以等待
 所有聚集的流。</p>
 <p>默认情况下，根 FSDP 模块等待
@@ -6491,7 +6485,7 @@ will use more reserved memory.</p>
 每次迭代都会调用一个新事件。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>event</strong> (<a class="reference internal" href="/generated/torch.Event.html#torch.Event" title="torch.Event"><em>torch.Event</em></a>) – 优化器步骤后记录的事件
+<dd class="field-odd"><p><strong>事件</strong> (<a class="reference internal" href="/generated/torch.Event.html#torch.Event" title="torch.Event"><em>火炬事件</em></a>) – 优化器步骤后记录的事件
 等待所有收集流。</p>
 </dd>
 </dl>
@@ -6499,15 +6493,15 @@ will use more reserved memory.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_reduce_scatter_divide_factor">
-<span class="sig-name descname"><span class="pre">set_reduce_scatter_divide_factor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">factor</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L902"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_reduce_scatter_divide_factor" title="Link to this definition">#</a></dt>
-<dd><p>使用 <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.set_gradient_divide_factor" title="torch.distributed.fsdp.FSDPModule.set_gradient_divide_factor"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_gradient_divide_factor()</span></code></a> instead</p>
+<span class="sig-name descname"><span class="pre">set_reduce_scatter_divide_factor</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">因素</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L902"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_reduce_scatter_divide_factor" title="Link to this definition">#</a></dt>
+<dd><p>使用 <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.set_gradient_divide_factor" title="torch.distributed.fsdp.FSDPModule.set_gradient_divide_factor"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_gradient_divide_factor()</span></code></a> 反而</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_reduce_scatter_input_fn">
-<span class="sig-name descname"><span class="pre">set_reduce_scatter_input_fn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">号</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">recurse</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L941"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_reduce_scatter_input_fn" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">set_reduce_scatter_input_fn</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">号</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">/</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">递归</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L941"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_reduce_scatter_input_fn" title="Link to this definition">#</a></dt>
 <dd><p>设置准备减少分散输入的函数。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
@@ -6523,15 +6517,15 @@ viewed as <code class="docutils literal notranslate"><span class="pre">(world_si
 shard <code class="docutils literal notranslate"><span class="pre">r</span></code> in order, cast from any gradient dtype to the buffer’s. Both
 run under <code class="docutils literal notranslate"><span class="pre">torch.no_grad()</span></code> on the current stream, also when
 <code class="docutils literal notranslate"><span class="pre">world_size</span></code> is 1. FSDP frees <code class="docutils literal notranslate"><span class="pre">copy_in</span></code> and the gradients afterward,
-so keep neither. See <a class="reference internal" href="#module-torch.distributed.fsdp.experimental" title="torch.distributed.fsdp.experimental"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch.distributed.fsdp.experimental</span></code></a> for a
-native implementation.</p>
+so keep neither. See <a class="reference internal" href="#module-torch.distributed.fsdp.experimental" title="torch.distributed.fsdp.experimental"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch.distributed.fsdp.experimental</span></code></a> 对于一个
+本机实现。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>号</strong> (<em>Optional</em><em>[</em><em>Callable</em><em>]</em>) – 返回复制函数的函数，或者
+<li><p><strong>号</strong> (<em>选修的</em><em>[</em><em>可调用</em><em>]</em>) – 返回复制函数的函数，或者
 <code class="docutils literal notranslate"><span class="pre">None</span></code> to restore the default.</p></li>
-<li><p><strong>recurse</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – Whether to also set the function for all nested FSDP
-模块. Defaults to <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
+<li><p><strong>递归</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否也为所有嵌套的 FSDP 设置该功能
+模块。默认为 <code class="docutils literal notranslate"><span class="pre">True</span></code>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -6539,22 +6533,22 @@ native implementation.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_reduce_scatter_max_input_buffers">
-<span class="sig-name descname"><span class="pre">set_reduce_scatter_max_input_buffers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">max_input_buffers</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">recurse</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L1008"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_reduce_scatter_max_input_buffers" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">set_reduce_scatter_max_input_buffers</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">最大输入缓冲区</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">递归</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L1008"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_reduce_scatter_max_input_buffers" title="Link to this definition">#</a></dt>
 <dd><p>设置可以运行的梯度减少分散输入缓冲区的数量
 一次 – 复制（<code class="docutils literal notranslate"><span class="pre">chunk_cat</span></code>) buffer cap-K (experimental).</p>
-<p>FSDP keeps <strong>1</strong> such buffer in flight by default, so the compute stream
-must wait on the 上一页 reduce-scatter before the 下一页 copy-in can
-reuse that buffer. When the reduce-scatter is exposed (communication
-slower than the backward compute meant to hide it), that recycle wait
-stalls the compute stream. Raising the cap lets the 下一页 copy-in write a
-<strong>fresh</strong> 缓冲而不是等待——消除停滞——代价是
+<p>FSDP保持 <strong>1</strong> 默认情况下，此类缓冲区处于飞行状态，因此计算流
+必须等待上一个reduce-scatter，然后才能进行下一次copy-in
+重用该缓冲区。当减少分散暴露时（通信
+比向后计算要慢（意味着隐藏它），回收等待
+停止计算流。提高上限可以让下一个拷入写入
+<strong>新鲜的</strong> 缓冲而不是等待——消除停滞——代价是
 保留缓冲区的额外峰值内存。拷入保留在
 计算流；没有额外的流，也没有 <code class="docutils literal notranslate"><span class="pre">record_stream</span></code>. This
 helps only when the reduce-scatter is exposed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>max_input_buffers</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 保留的最大减少分散输入缓冲区
+<li><p><strong>最大输入缓冲区</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 保留的最大减少分散输入缓冲区
 飞行（内存&lt;-&gt;重叠表盘）；必须是 <code class="docutils literal notranslate"><span class="pre">&gt;=</span> <span class="pre">1</span></code>. <code class="docutils literal notranslate"><span class="pre">1</span></code> is
 FSDP’s default behavior (single buffer; the exposed-RS stall). A
 small value (e.g. <code class="docutils literal notranslate"><span class="pre">2</span></code>) bounds peak memory and adds no stall as
@@ -6562,7 +6556,7 @@ long as it is <code class="docutils literal notranslate"><span class="pre">&gt;=
 an exposed reduce-scatter trades back a tail stall); a larger
 value retains more buffers for deeper overlap at higher peak
 memory.</p></li>
-<li><p><strong>recurse</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否为所有 FSDP 子模块设置或仅设置
+<li><p><strong>递归</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否为所有 FSDP 子模块设置或仅设置
 传入的模块。</p></li>
 </ul>
 </dd>
@@ -6571,22 +6565,22 @@ memory.</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_reduce_scatter_unused_params">
-<span class="sig-name descname"><span class="pre">set_reduce_scatter_unused_pa​​rams</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reduce_scatter_unused_pa​​rams</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">recurse</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L977"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_reduce_scatter_unused_params" title="Link to this definition">#</a></dt>
-<dd><p>Sets whether to include zero gradients for 参数 that did not
-receive a gradient in backward. This is needed when different ranks
-use different 参数 due to conditional control flow (e.g.
-multi-modal models, mixture of experts), causing mismatched
-reduce-scatter collectives. Similar to DDP’s
+<span class="sig-name descname"><span class="pre">set_reduce_scatter_unused_pa​​rams</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reduce_scatter_unused_pa​​rams</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">递归</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L977"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_reduce_scatter_unused_params" title="Link to this definition">#</a></dt>
+<dd><p>设置是否包含不包含零梯度的参数
+接收向后的梯度。当不同等级时需要这样做
+由于条件控制流而使用不同的参数（例如
+多模态模型、专家混合），导致不匹配
+减少分散集体。与DDP类似
 <code class="docutils literal notranslate"><span class="pre">find_unused_parameters</span></code>.</p>
-<p>参数 requiring gradients with explicit <code class="docutils literal notranslate"><span class="pre">grad_dtype=None</span></code>
+<p>需要显式梯度的参数 <code class="docutils literal notranslate"><span class="pre">grad_dtype=None</span></code>
 require a non-<code class="docutils literal notranslate"><span class="pre">None</span></code> <code class="docutils literal notranslate"><span class="pre">reduce_dtype</span></code> so zero gradients have the
 same dtype on every rank; otherwise, backward raises an error.</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>reduce_scatter_unused_pa​​rams</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – Whether to include zero
-gradients for unused 参数 in gradient reduction.</p></li>
-<li><p><strong>recurse</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否为所有 FSDP 子模块设置或仅设置
+<li><p><strong>reduce_scatter_unused_pa​​rams</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否包含零
+梯度减少中未使用参数的梯度。</p></li>
+<li><p><strong>递归</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否为所有 FSDP 子模块设置或仅设置
 传入的模块。</p></li>
 </ul>
 </dd>
@@ -6595,7 +6589,7 @@ gradients for unused 参数 in gradient reduction.</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_requires_all_reduce">
-<span class="sig-name descname"><span class="pre">set_requires_all_reduce</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">requires_all_reduce</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">recurse</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L662"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_requires_all_reduce" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">set_requires_all_reduce</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">需要全部减少</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">递归</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L662"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_requires_all_reduce" title="Link to this definition">#</a></dt>
 <dd><p>设置模块是否应全部减少梯度。这可以用来
 仅使用reduce-scatter实现梯度累积，但不使用
 HSDP 的全归约。</p>
@@ -6605,12 +6599,12 @@ HSDP 的全归约。</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_requires_gradient_sync">
-<span class="sig-name descname"><span class="pre">set_requires_gradient_sync</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">requires_gradient_sync</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">recurse</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L625"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_requires_gradient_sync" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">set_requires_gradient_sync</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">需要梯度同步</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">递归</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L625"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_requires_gradient_sync" title="Link to this definition">#</a></dt>
 <dd><p>设置模块是否应同步渐变。这可以用来实现
-梯度累积 <em>without communication</em>。对于 HSDP，这控制
+梯度累积 <em>没有沟通</em>。对于 HSDP，这控制
 减少分散和全部减少一起。这相当于
-<cite>no_sync</cite> in FSDP1.</p>
-<p>Unsynchronized gradients accumulate on unsharded 参数 in
+<cite>无同步</cite> 在 FSDP1 中。</p>
+<p>不同步的梯度在未分片的参数上累积
 <code class="docutils literal notranslate"><span class="pre">MixedPrecisionPolicy.reduce_dtype</span></code> if set, and otherwise as the
 parameter’s <code class="docutils literal notranslate"><span class="pre">grad_dtype</span></code> specifies (the original dtype if unset). Sharded gradients and HSDP
 buffers awaiting all-reduce remain separate. CPU offload moves only
@@ -6623,9 +6617,9 @@ Reshard before updating parameters.</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>requires_gradient_sync</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – Whether to reduce gradients for the
-module’s 参数.</p></li>
-<li><p><strong>recurse</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否为所有 FSDP 子模块设置或仅设置
+<li><p><strong>需要梯度同步</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否减少梯度
+模块的参数。</p></li>
+<li><p><strong>递归</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否为所有 FSDP 子模块设置或仅设置
 传入的模块。</p></li>
 </ul>
 </dd>
@@ -6634,19 +6628,19 @@ module’s 参数.</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_reshard_after_backward">
-<span class="sig-name descname"><span class="pre">设置_reshard_after_backward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reshard_after_backward</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">recurse</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L715"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_reshard_after_backward" title="Link to this definition">#</a></dt>
-<dd><p>Sets if the module should reshard 参数 after backward. This can
-be used during gradient accumulation to trade off higher memory for
-reduced communication since the unsharded 参数 do not need to be
-re-all-gathered before the 下一页 forward.</p>
-<p>Call <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.reshard" title="torch.distributed.fsdp.FSDPModule.reshard"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reshard()</span></code></a> on each FSDP module on every rank before updating
-its sharded 参数.</p>
+<span class="sig-name descname"><span class="pre">设置_reshard_after_backward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">向后重新分片</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">递归</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L715"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_reshard_after_backward" title="Link to this definition">#</a></dt>
+<dd><p>设置模块是否应在后退后重新分片参数。这个可以
+在梯度累积期间使用以牺牲更高的内存
+减少通信，因为不需要分片参数
+众人重新聚集，才下前行。</p>
+<p>称呼 <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.reshard" title="torch.distributed.fsdp.FSDPModule.reshard"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reshard()</span></code></a> 更新前每个等级的每个 FSDP 模块上
+它的分片参数。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>reshard_after_backward</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – Whether to reshard 参数 after
-backward.</p></li>
-<li><p><strong>recurse</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否为所有 FSDP 子模块设置或仅设置
+<li><p><strong>向后重新分片</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 之后是否重新分片参数
+落后。</p></li>
+<li><p><strong>递归</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否为所有 FSDP 子模块设置或仅设置
 传入的模块。</p></li>
 </ul>
 </dd>
@@ -6655,9 +6649,9 @@ backward.</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_reshard_after_forward">
-<span class="sig-name descname"><span class="pre">set_reshard_after_forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">reshard_after_forward</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">recurse</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L678"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_reshard_after_forward" title="Link to this definition">#</a></dt>
-<dd><p>Sets if the module should reshard 参数 after forward. This can be
-used to change the <code class="docutils literal notranslate"><span class="pre">reshard_after_forward</span></code> FSDP arg at runtime. For
+<span class="sig-name descname"><span class="pre">set_reshard_after_forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">转发后重新分片</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">递归</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L678"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_reshard_after_forward" title="Link to this definition">#</a></dt>
+<dd><p>设置模块在转发后是否应重新分片参数。这可以是
+用于改变 <code class="docutils literal notranslate"><span class="pre">reshard_after_forward</span></code> FSDP arg at runtime. For
 example, this can be used to set the FSDP root module’s value to
 <code class="docutils literal notranslate"><span class="pre">True</span></code> (since it is otherwise specially set to <code class="docutils literal notranslate"><span class="pre">False</span></code>), or it can
 set an FSDP module’s value to <code class="docutils literal notranslate"><span class="pre">False</span></code> for running evals and set back
@@ -6665,9 +6659,9 @@ to <code class="docutils literal notranslate"><span class="pre">True</span></cod
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>reshard_after_forward</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – Whether to reshard 参数 after
-forward.</p></li>
-<li><p><strong>recurse</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否为所有 FSDP 子模块设置或仅设置
+<li><p><strong>转发后重新分片</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 之后是否重新分片参数
+向前。</p></li>
+<li><p><strong>递归</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否为所有 FSDP 子模块设置或仅设置
 传入的模块。</p></li>
 </ul>
 </dd>
@@ -6676,12 +6670,12 @@ forward.</p></li>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_separate_reduce_scatter_group">
-<span class="sig-name descname"><span class="pre">set_separate_reduce_scatter_group</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">使能够</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">recurse</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L1059"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_separate_reduce_scatter_group" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">set_separate_reduce_scatter_group</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">使能够</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">递归</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L1059"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_separate_reduce_scatter_group" title="Link to this definition">#</a></dt>
 <dd><p>启用（或禁用）在其自己的进程上运行梯度减少分散
 组，以便它可以与向后传递中的所有聚集重叠
 （实验性）。</p>
 <p>默认情况下，FSDP 在单独的 CUDA 上运行全收集和减少分散
-流，但通过 <strong>same</strong> 流程组 – 一个 NCCL 通讯器，
+流，但通过 <strong>相同的</strong> 流程组 – 一个 NCCL 通讯器，
 它一次处理一个集合，然后将它们序列化
 电线。启用后，FSDP 会在分片上创建专用进程组
 排名（<code class="docutils literal notranslate"><span class="pre">dist.new_group(...,</span> <span class="pre">use_local_synchronization=True)</span></code>) – one
@@ -6695,7 +6689,7 @@ comm setup, call it consistently across ranks using this FSDP mesh.</p>
 <li><p><strong>使能够</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – <code class="docutils literal notranslate"><span class="pre">True</span></code> (default) gives reduce-scatter its own
 process group; <code class="docutils literal notranslate"><span class="pre">False</span></code> resets it to the shared shard/all-gather
 group.</p></li>
-<li><p><strong>recurse</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否为所有 FSDP 子模块设置或仅设置
+<li><p><strong>递归</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否为所有 FSDP 子模块设置或仅设置
 传入的模块。</p></li>
 </ul>
 </dd>
@@ -6718,7 +6712,7 @@ All-Gather may be used.</p>
 <span class="pre">opts.config.cta_policy</span> <span class="pre">=</span> <span class="pre">dist.ProcessGroupNCCL.NCCL_CTA_POLICY_ZERO</span>
 <span class="pre">dist.init_process_group(backend="nccl",</span> <span class="pre">pg_options=opts,</span> <span class="pre">device_id=device)</span>
 <span class="pre">`</span></code>
-Alternatively, you can set the environment variable <cite>NCCL_CTA_POLICY</cite> to 2.
+Alternatively, you can set the environment variable <cite>NCCL_CTA_POLICY</cite> 至 2.
 <code class="docutils literal notranslate"><span class="pre">`bash</span>
 <span class="pre">export</span> <span class="pre">NCCL_CTA_POLICY=2</span>
 <span class="pre">`</span></code>
@@ -6736,25 +6730,25 @@ Collectives](<a class="reference external" href="https://docs.pytorch.org/docs/2
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_unshard_in_backward">
-<span class="sig-name descname"><span class="pre">set_unshard_in_backward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">unshard_in_backward</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L1097"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_unshard_in_backward" title="Link to this definition">#</a></dt>
-<dd><p>Sets whether the FSDP module’s 参数 need to be unsharded in
-backward. This can be used in expert cases when the user knows that all
-参数 in this FSDP module’s parameter group are not needed for
-backward computation (e.g. embedding).</p>
+<span class="sig-name descname"><span class="pre">set_unshard_in_backward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">向后取消分片</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L1097"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_unshard_in_backward" title="Link to this definition">#</a></dt>
+<dd><p>设置FSDP模块的参数是否需要取消分片
+落后。当用户知道所有情况时，这可以在专家案例中使用
+不需要此 FSDP 模块参数组中的参数
+向后计算（例如嵌入）。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.set_unshard_in_current_stream">
-<span class="sig-name descname"><span class="pre">set_unshard_in_current_stream</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">unshard_in_current_stream</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">recurse</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L1163"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_unshard_in_current_stream" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">set_unshard_in_current_stream</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">unshard_in_current_stream</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">递归</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L1163"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.set_unshard_in_current_stream" title="Link to this definition">#</a></dt>
 <dd><p>设置 FSDP 是否发出其预前向和预后向全收集
 在当前流上而不是在其单独的全收集流上。
 当前流是 FSDP 发出
 unshard，通常是模块正向和反向运行的分片，所以
 所有收集缓冲区共享该流的内存。默认为
 <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p>
-<p>Setting this to <code class="docutils literal notranslate"><span class="pre">True</span></code> avoids inter-stream memory fragmentation: the
+<p>将其设置为 <code class="docutils literal notranslate"><span class="pre">True</span></code> avoids inter-stream memory fragmentation: the
 CUDA caching allocator does not reuse memory freed on one stream for
 allocations on another. In return, the copy-in and dtype cast before
 each all-gather run on the current stream and do not overlap with
@@ -6765,7 +6759,7 @@ compute.</p>
 <code class="docutils literal notranslate"><span class="pre">unshard(async_op=True)</span></code>.</p>
 <p>当前流上发出的全收集仅与计算重叠
 如果提前发出。在forward中，配置显式
-预取 <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.set_modules_to_forward_prefetch" title="torch.distributed.fsdp.FSDPModule.set_modules_to_forward_prefetch"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_modules_to_forward_prefetch()</span></code></a> or call
+预取 <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.set_modules_to_forward_prefetch" title="torch.distributed.fsdp.FSDPModule.set_modules_to_forward_prefetch"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_modules_to_forward_prefetch()</span></code></a> 或致电
 <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.unshard" title="torch.distributed.fsdp.FSDPModule.unshard"><code class="xref py py-meth docutils literal notranslate"><span class="pre">unshard()</span></code></a> with <code class="docutils literal notranslate"><span class="pre">async_op=True</span></code>; otherwise each module’s
 all-gather is exposed. Backward prefetching needs no configuration.</p>
 <dl class="field-list simple">
@@ -6773,7 +6767,7 @@ all-gather is exposed. Backward prefetching needs no configuration.</p>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>unshard_in_current_stream</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否发出全集
 在当前流上。</p></li>
-<li><p><strong>recurse</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否为所有 FSDP 子模块设置或仅设置
+<li><p><strong>递归</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否为所有 FSDP 子模块设置或仅设置
 传入的模块。</p></li>
 </ul>
 </dd>
@@ -6782,20 +6776,20 @@ all-gather is exposed. Backward prefetching needs no configuration.</p>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FSDPModule.unshard">
-<span class="sig-name descname"><span class="pre">unshard</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">async_op</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">错误的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L409"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.unshard" title="Link to this definition">#</a></dt>
-<dd><p>Unshards the module’s 参数 by allocating memory and all-gathering
-the 参数. This method is <em>not</em> 递归的。取消分片遵循
+<span class="sig-name descname"><span class="pre">取消分片</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">异步操作</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">错误的</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L409"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.FSDPModule.unshard" title="Link to this definition">#</a></dt>
+<dd><p>通过分配内存和全部收集来对模块的参数进行分片
+参数。这个方法是 <em>不是</em> 递归的。取消分片遵循
 <a class="reference internal" href="#torch.distributed.fsdp.MixedPrecisionPolicy" title="torch.distributed.fsdp.MixedPrecisionPolicy"><code class="xref py py-class docutils literal notranslate"><span class="pre">MixedPrecisionPolicy</span></code></a>，所以它会聚集以下
 <code class="docutils literal notranslate"><span class="pre">param_dtype</span></code> if set.</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>async_op</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>） - 如果 <code class="docutils literal notranslate"><span class="pre">True</span></code>, then returns a <a class="reference internal" href="#torch.distributed.fsdp.UnshardHandle" title="torch.distributed.fsdp.UnshardHandle"><code class="xref py py-class docutils literal notranslate"><span class="pre">UnshardHandle</span></code></a>
-that has a <code class="xref py py-meth docutils literal notranslate"><span class="pre">wait()</span></code> method to wait on the unshard op. If
+<dd class="field-odd"><p><strong>异步操作</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>） - 如果 <code class="docutils literal notranslate"><span class="pre">True</span></code>, then returns a <a class="reference internal" href="#torch.distributed.fsdp.UnshardHandle" title="torch.distributed.fsdp.UnshardHandle"><code class="xref py py-class docutils literal notranslate"><span class="pre">UnshardHandle</span></code></a>
+有一个 <code class="xref py py-meth docutils literal notranslate"><span class="pre">wait()</span></code> method to wait on the unshard op. If
 <code class="docutils literal notranslate"><span class="pre">False</span></code>, then returns <code class="docutils literal notranslate"><span class="pre">None</span></code> and waits on the handle inside
 this function.</p>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
-<dd class="field-even"><p><a class="reference internal" href="#torch.distributed.fsdp.UnshardHandle" title="torch.distributed.fsdp.UnshardHandle"><em>UnshardHandle</em></a> |没有任何</p>
+<dd class="field-even"><p><a class="reference internal" href="#torch.distributed.fsdp.UnshardHandle" title="torch.distributed.fsdp.UnshardHandle"><em>取消分片句柄</em></a> |没有任何</p>
 </dd>
 </dl>
 <div class="admonition note">
@@ -6811,13 +6805,13 @@ before pre-forward.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.UnshardHandle">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp.</span></span><span class="sig-name descname"><span class="pre">UnshardHandle</span></span><a class="headerlink" href="#torch.distributed.fsdp.UnshardHandle" title="Link to this definition">#</a></dt>
-<dd><p>等待的句柄 <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.unshard" title="torch.distributed.fsdp.FSDPModule.unshard"><code class="xref py py-meth docutils literal notranslate"><span class="pre">FSDPModule.unshard()</span></code></a> op.</p>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp。</span></span><span class="sig-name descname"><span class="pre">取消分片句柄</span></span><a class="headerlink" href="#torch.distributed.fsdp.UnshardHandle" title="Link to this definition">#</a></dt>
+<dd><p>等待的句柄 <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.unshard" title="torch.distributed.fsdp.FSDPModule.unshard"><code class="xref py py-meth docutils literal notranslate"><span class="pre">FSDPModule.unshard()</span></code></a> 作品。</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.UnshardHandle.wait">
-<span class="sig-name descname"><span class="pre">wait</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L1329"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.UnshardHandle.wait" title="Link to this definition">#</a></dt>
-<dd><p>Waits on the unshard op. This ensures that the current stream can use
-the unsharded 参数, which are now registered to the module.</p>
+<span class="sig-name descname"><span class="pre">等待</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L1329"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.UnshardHandle.wait" title="Link to this definition">#</a></dt>
+<dd><p>等待取消分片操作。这确保当前流可以使用
+未分片的参数，现在已注册到模块中。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -6826,16 +6820,16 @@ the unsharded 参数, which are now registered to the module.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.GradientReductionHandle">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp.</span></span><span class="sig-name descname"><span class="pre">GradientReductionHandle</span></span><a class="headerlink" href="#torch.distributed.fsdp.GradientReductionHandle" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp。</span></span><span class="sig-name descname"><span class="pre">梯度缩小手柄</span></span><a class="headerlink" href="#torch.distributed.fsdp.GradientReductionHandle" title="Link to this definition">#</a></dt>
 <dd><p>用于异步向后终止的句柄。</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.GradientReductionHandle.wait">
-<span class="sig-name descname"><span class="pre">wait</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L1296"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.GradientReductionHandle.wait" title="Link to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">等待</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L1296"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.GradientReductionHandle.wait" title="Link to this definition">#</a></dt>
 <dd><p>等待梯度减小并释放其保留的缓冲区。</p>
 <dl class="field-list simple">
 <dt class="field-odd">提高<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>运行时错误</strong></a> – If <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.reset_iter_state" title="torch.distributed.fsdp.FSDPModule.reset_iter_state"><code class="xref py py-meth docutils literal notranslate"><span class="pre">FSDPModule.reset_iter_state()</span></code></a> invalidated
-    this handle.</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#RuntimeError" title="(in Python v3.15)"><strong>运行时错误</strong></a> - 如果 <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.reset_iter_state" title="torch.distributed.fsdp.FSDPModule.reset_iter_state"><code class="xref py py-meth docutils literal notranslate"><span class="pre">FSDPModule.reset_iter_state()</span></code></a> 无效的
+    这个手柄。</p>
 </dd>
 </dl>
 </dd></dl>
@@ -6844,11 +6838,11 @@ the unsharded 参数, which are now registered to the module.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.register_fsdp_forward_method">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp.</span></span><span class="sig-name descname"><span class="pre">注册_fsdp_forward_method</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">module</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method_name</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L1349"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.register_fsdp_forward_method" title="Link to this definition">#</a></dt>
-<dd><p>Registers a method on <code class="docutils literal notranslate"><span class="pre">module</span></code> to be considered a forward method for
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp。</span></span><span class="sig-name descname"><span class="pre">注册_fsdp_forward_method</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">模块</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">方法名</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L1349"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.register_fsdp_forward_method" title="Link to this definition">#</a></dt>
+<dd><p>注册一个方法 <code class="docutils literal notranslate"><span class="pre">module</span></code> to be considered a forward method for
 FSDP.</p>
-<p>FSDP all-gathers 参数 pre-forward and optionally frees 参数
-post-forward (depending on <code class="docutils literal notranslate"><span class="pre">reshard_after_forward</span></code>). FSDP only knows to
+<p>FSDP 预转发全部收集参数并可选择释放参数
+后转发（取决于 <code class="docutils literal notranslate"><span class="pre">reshard_after_forward</span></code>). FSDP only knows to
 do this for <code class="xref py py-meth docutils literal notranslate"><span class="pre">nn.Module.forward()</span></code> by default. This function patches a
 user-specified method to run the pre/post-forward hooks before/after the
 method, respectively. If <code class="docutils literal notranslate"><span class="pre">module</span></code> is not an <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule" title="torch.distributed.fsdp.FSDPModule"><code class="xref py py-class docutils literal notranslate"><span class="pre">FSDPModule</span></code></a>，那么
@@ -6856,8 +6850,8 @@ method, respectively. If <code class="docutils literal notranslate"><span class=
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>module</strong> (<a class="reference internal" href="/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><em>nn.Module</em></a>) – 注册转发方法的模块。</p></li>
-<li><p><strong>method_name</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 转发方法的名称。</p></li>
+<li><p><strong>模块</strong> (<a class="reference internal" href="/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><em>nn.模块</em></a>) – 注册转发方法的模块。</p></li>
+<li><p><strong>方法名</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a>) – 转发方法的名称。</p></li>
 </ul>
 </dd>
 </dl>
@@ -6865,16 +6859,16 @@ method, respectively. If <code class="docutils literal notranslate"><span class=
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.MixedPrecisionPolicy">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp.</span></span><span class="sig-name descname"><span class="pre">MixedPrecisionPolicy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">param_dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reduce_dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cast_forward_inputs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_dtype_override_fn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#torch.distributed.fsdp.MixedPrecisionPolicy" title="Link to this definition">#</a></dt>
-<dd><p>This configures FSDP’s mixed precision. Unlike autocast, parameter casting
-happens when 参数 are all-gathered, while optional input and output
-casting happens at module boundaries. This means low-precision activations
-are saved for backward and high-to-low-precision casts are incurred only at
-those boundaries.</p>
-<p>FSDP works well with module-level mixed precision since it keeps the
-high-precision sharded 参数 in memory anyway. In other words, FSDP
-does not require any extra memory to keep a high-precision copy of the
-参数 for the optimizer step.</p>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp。</span></span><span class="sig-name descname"><span class="pre">混合精度策略</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">参数类型</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">减少数据类型</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">输出数据类型</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">投射前向输入</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">param_dtype_override_fn</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#torch.distributed.fsdp.MixedPrecisionPolicy" title="Link to this definition">#</a></dt>
+<dd><p>这配置了 FSDP 的混合精度。与自动转换不同，参数转换
+当参数全部收集时发生，而可选输入和输出
+转换发生在模块边界。这意味着低精度激活
+被保存用于向后，并且高到低精度的转换仅在
+那些界限。</p>
+<p>FSDP 与模块级混合精度配合良好，因为它保持了
+无论如何，内存中的高精度分片参数。换句话说，FSDP
+不需要任何额外的内存来保存高精度的副本
+优化器步骤的参数。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
 <p><code class="docutils literal notranslate"><span class="pre">param_dtype_override_fn</span></code> must return the same result for each logical parameter
@@ -6882,19 +6876,19 @@ on every rank. Rank-dependent results may cause ranks to build incompatible
 collective buffers, which can fail or hang.</p>
 </div>
 <dl class="field-list simple">
-<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dt class="field-odd">变量<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>param_dtype</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="/tensor_attributes.html#torch.dtype" title="torch.dtype"><em>torch.dtype</em></a><em>]</em>) – This specifies the default dtype
-for the unsharded 参数 and hence the dtype for
-forward/backward computation and the parameter all-gather. Forward
-input casting also uses this dtype. If this is <code class="docutils literal notranslate"><span class="pre">None</span></code>, then the
+<li><p><strong>参数类型</strong> (<em>选修的</em><em>[</em><a class="reference internal" href="/tensor_attributes.html#torch.dtype" title="torch.dtype"><em>火炬.dtype</em></a><em>]</em>) – 这指定了默认的数据类型
+对于未分片的参数以及因此的数据类型
+前向/后向计算和参数全收集。前进
+输入转换也使用此数据类型。如果这是 <code class="docutils literal notranslate"><span class="pre">None</span></code>, then the
 unsharded parameters use their original dtype. The optimizer step
 uses the sharded parameters in the original dtype. (Default:
 <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p></li>
-<li><p><strong>reduce_dtype</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="/tensor_attributes.html#torch.dtype" title="torch.dtype"><em>torch.dtype</em></a><em>]</em>) – </p><p>梯度下降的 dtype
+<li><p><strong>减少数据类型</strong> (<em>选修的</em><em>[</em><a class="reference internal" href="/tensor_attributes.html#torch.dtype" title="torch.dtype"><em>火炬.dtype</em></a><em>]</em>) – </p><p>梯度下降的 dtype
 （减少分散或全部减少）并用于累积梯度
-通过禁用减少 <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.set_requires_gradient_sync" title="torch.distributed.fsdp.FSDPModule.set_requires_gradient_sync"><code class="xref py py-meth docutils literal notranslate"><span class="pre">FSDPModule.set_requires_gradient_sync()</span></code></a>.
-If <code class="docutils literal notranslate"><span class="pre">None</span></code>, follows the parameter’s <code class="docutils literal notranslate"><span class="pre">grad_dtype</span></code> configured before
+通过禁用减少 <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.set_requires_gradient_sync" title="torch.distributed.fsdp.FSDPModule.set_requires_gradient_sync"><code class="xref py py-meth docutils literal notranslate"><span class="pre">FSDPModule.set_requires_gradient_sync()</span></code></a>。
+如果 <code class="docutils literal notranslate"><span class="pre">None</span></code>, follows the parameter’s <code class="docutils literal notranslate"><span class="pre">grad_dtype</span></code> configured before
 lazy initialization (the first forward or <a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.unshard" title="torch.distributed.fsdp.FSDPModule.unshard"><code class="xref py py-meth docutils literal notranslate"><span class="pre">FSDPModule.unshard()</span></code></a>）：
 unset使用原始参数dtype；
 明确的 <code class="docutils literal notranslate"><span class="pre">None</span></code> accepts any incoming gradient dtype. This fallback
@@ -6903,7 +6897,7 @@ in one communication group are reduced in their promoted dtype
 (e.g. fp32 for bf16 and fp32). Reduced shards retain the input
 <code class="docutils literal notranslate"><span class="pre">grad_dtype</span></code> policy. (Default: <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p>
 <div class="versionchanged">
-<p><span class="versionmodified changed">Changed in version 2.15: </span>With <code class="docutils literal notranslate"><span class="pre">reduce_dtype=None</span></code>, gradients were previously reduced
+<p><span class="versionmodified changed">2.15版本更改： </span>With <code class="docutils literal notranslate"><span class="pre">reduce_dtype=None</span></code>, gradients were previously reduced
 in <code class="docutils literal notranslate"><span class="pre">param_dtype</span></code> when it was set. They now follow the
 parameter’s <code class="docutils literal notranslate"><span class="pre">grad_dtype</span></code> as described above, e.g. fp32 for fp32
 parameters with <code class="docutils literal notranslate"><span class="pre">param_dtype=torch.bfloat16</span></code>. Set
@@ -6911,15 +6905,15 @@ parameters with <code class="docutils literal notranslate"><span class="pre">par
 FSDP1 still reduces in <code class="docutils literal notranslate"><span class="pre">param_dtype</span></code>.</p>
 </div>
 </li>
-<li><p><strong>output_dtype</strong> (<em>Optional</em><em>[</em><a class="reference internal" href="/tensor_attributes.html#torch.dtype" title="torch.dtype"><em>torch.dtype</em></a><em>]</em>) – This specifies the dtype for
-casting floating-point forward outputs. This can be used to
-help implement cases where different 模块 have different mixed
-precision policies. (Default: <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p></li>
-<li><p><strong>cast_forward_inputs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 这指定 FSDP 是否应该投射
+<li><p><strong>输出数据类型</strong> (<em>选修的</em><em>[</em><a class="reference internal" href="/tensor_attributes.html#torch.dtype" title="torch.dtype"><em>火炬.dtype</em></a><em>]</em>) – 这指定了数据类型
+转换浮点正向输出。这可以用来
+帮助实现不同模块有不同混合的情况
+精准施策。 （默认： <code class="docutils literal notranslate"><span class="pre">None</span></code>)</p></li>
+<li><p><strong>投射前向输入</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 这指定 FSDP 是否应该投射
 向前的浮点输入张量为 <code class="docutils literal notranslate"><span class="pre">param_dtype</span></code> or not.
 For grouped <code class="docutils literal notranslate"><span class="pre">fully_shard([a,</span> <span class="pre">b,</span> <span class="pre">...])</span></code>, the cast is applied per
 module, before each module’s forward.</p></li>
-<li><p><strong>param_dtype_override_fn</strong> (<em>Optional</em><em>[</em><em>Callable</em><em>[</em><em>[</em><em>nn.Parameter</em><em>]</em><em>, </em><em>Optional</em><em>[</em><a class="reference internal" href="/tensor_attributes.html#torch.dtype" title="torch.dtype"><em>torch.dtype</em></a><em>]</em><em>]</em><em>]</em>) – 可选的每个参数覆盖 <code class="docutils literal notranslate"><span class="pre">param_dtype</span></code>. The callable
+<li><p><strong>param_dtype_override_fn</strong> (<em>选修的</em><em>[</em><em>可调用</em><em>[</em><em>[</em><em>nn.参数</em><em>]</em><em>, </em><em>选修的</em><em>[</em><a class="reference internal" href="/tensor_attributes.html#torch.dtype" title="torch.dtype"><em>火炬.dtype</em></a><em>]</em><em>]</em><em>]</em>) – 可选的每个参数覆盖 <code class="docutils literal notranslate"><span class="pre">param_dtype</span></code>. The callable
 is evaluated once for each managed parameter when FSDP is applied.
 Returning the parameter’s original dtype preserves that parameter
 in its original dtype; returning <code class="docutils literal notranslate"><span class="pre">None</span></code> or <code class="docutils literal notranslate"><span class="pre">param_dtype</span></code> uses
@@ -6933,7 +6927,7 @@ Forward input casting continues to use <code class="docutils literal notranslate
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.OffloadPolicy">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp.</span></span><span class="sig-name descname"><span class="pre">OffloadPolicy</span></span><a class="headerlink" href="#torch.distributed.fsdp.OffloadPolicy" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp。</span></span><span class="sig-name descname"><span class="pre">卸载策略</span></span><a class="headerlink" href="#torch.distributed.fsdp.OffloadPolicy" title="Link to this definition">#</a></dt>
 <dd><p>该基类代表不卸载的策略，仅用作
 默认值 <code class="docutils literal notranslate"><span class="pre">offload_policy</span></code> arg.</p>
 <dl class="field-list simple">
@@ -6942,14 +6936,14 @@ Forward input casting continues to use <code class="docutils literal notranslate
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.CPUOffloadPolicy">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp.</span></span><span class="sig-name descname"><span class="pre">CPUOffloadPolicy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">引脚内存</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#torch.distributed.fsdp.CPUOffloadPolicy" title="Link to this definition">#</a></dt>
-<dd><p>This offload policy offloads 参数, gradients, and optimizer states to
-CPU. Sharded 参数 are copied host-to-device before all-gather. The
-all-gathered 参数 are freed according to <code class="docutils literal notranslate"><span class="pre">reshard_after_forward</span></code>.
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp。</span></span><span class="sig-name descname"><span class="pre">CPU卸载策略</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">引脚内存</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">真的</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#torch.distributed.fsdp.CPUOffloadPolicy" title="Link to this definition">#</a></dt>
+<dd><p>该卸载策略将参数、梯度和优化器状态卸载到
+中央处理器。分片参数在全部收集之前从主机复制到设备。的
+所有收集的参数都根据 <code class="docutils literal notranslate"><span class="pre">reshard_after_forward</span></code>.
 Sharded gradients are copied device-to-host in backward, and the optimizer
 step runs on CPU with CPU optimizer states.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dt class="field-odd">变量<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>引脚内存</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>布尔值</em></a>) – 是否固定分片参数和梯度
 记忆。固定内存可实现更高效的 H2D/D2H 复制
 并使副本与计算重叠。然而，固定的
@@ -6961,10 +6955,10 @@ you have insufficient CPU memory. (Default: <code class="docutils literal notran
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.share_comm_ctx">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp.</span></span><span class="sig-name descname"><span class="pre">share_comm_ctx</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">模块</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L1387"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.share_comm_ctx" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp。</span></span><span class="sig-name descname"><span class="pre">共享通信_ctx</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">模块</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/_fully_shard/_fully_shard.py#L1387"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.share_comm_ctx" title="Link to this definition">#</a></dt>
 <dd><p>为多个 FSDPModule 共享 cuda 流</p>
 <dl class="simple">
-<dt>Example usage:</dt><dd><p>从 torch.distributed.fsdp 导入 share_comm_ctx
+<dt>用法示例：</dt><dd><p>从 torch.distributed.fsdp 导入 share_comm_ctx
 share_comm_ctx([fsdp_model_1, fsdp_model_2, …])</p>
 </dd>
 </dl>
@@ -6973,25 +6967,25 @@ share_comm_ctx([fsdp_model_1, fsdp_model_2, …])</p>
 这避免了分配流间内存碎片</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>模块</strong> (<em>List</em><em>[</em><a class="reference internal" href="#torch.distributed.fsdp.FSDPModule" title="torch.distributed.fsdp.FSDPModule"><em>FSDPModule</em></a><em>]</em>) – 模块 to share cuda streams</p>
+<dd class="field-odd"><p><strong>模块</strong> (<em>列表</em><em>[</em><a class="reference internal" href="#torch.distributed.fsdp.FSDPModule" title="torch.distributed.fsdp.FSDPModule"><em>FSDP模块</em></a><em>]</em>) – 共享 cuda 流的模块</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.DataParallelMeshDims">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp.</span></span><span class="sig-name descname"><span class="pre">DataParallelMeshDims</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shard</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">replicate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#torch.distributed.fsdp.DataParallelMeshDims" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp。</span></span><span class="sig-name descname"><span class="pre">数据并行网格尺寸</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">碎片</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">复制</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">没有任何</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#torch.distributed.fsdp.DataParallelMeshDims" title="Link to this definition">#</a></dt>
 <dd><p>指定完整 SPMD 的尺寸 <code class="xref py py-class docutils literal notranslate"><span class="pre">DeviceMesh</span></code> correspond to
-data parallelism when using <a class="reference internal" href="#torch.distributed.fsdp.fully_shard" title="torch.distributed.fsdp.fully_shard"><code class="xref py py-func docutils literal notranslate"><span class="pre">fully_shard()</span></code></a> whose 参数 are already
-DTensors on that mesh.</p>
+data parallelism when using <a class="reference internal" href="#torch.distributed.fsdp.fully_shard" title="torch.distributed.fsdp.fully_shard"><code class="xref py py-func docutils literal notranslate"><span class="pre">fully_shard()</span></code></a> 其参数已经
+该网格上的 D 张量。</p>
 <dl class="field-list simple">
-<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dt class="field-odd">变量<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>shard</strong> (<em>Optional</em><em>[</em><em>Union</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>元组</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>, </em><em>...</em><em>]</em><em>]</em><em>]</em>) – Mesh dimension name(s)
-that FSDP shards 参数 on. If a tuple of names, those dims
-are flattened into a single shard dimension. At least one of
+<li><p><strong>碎片</strong> (<em>选修的</em><em>[</em><em>联盟</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>元组</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>, </em><em>...</em><em>]</em><em>]</em><em>]</em>) – 网格尺寸名称
+FSDP 分片参数。如果是一个名字元组，那些会变暗
+被扁平化为单个分片维度。至少其中之一
 <code class="docutils literal notranslate"><span class="pre">shard</span></code> and <code class="docutils literal notranslate"><span class="pre">replicate</span></code> must be set.</p></li>
-<li><p><strong>replicate</strong> (<em>Optional</em><em>[</em><em>Union</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>元组</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>, </em><em>...</em><em>]</em><em>]</em><em>]</em>) – 网格尺寸
+<li><p><strong>复制</strong> (<em>选修的</em><em>[</em><em>联盟</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>元组</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>斯特</em></a><em>, </em><em>...</em><em>]</em><em>]</em><em>]</em>) – 网格尺寸
 HSDP 或 DDP 复制的名称。如果是一个名字元组，那些
 暗淡被展平为单个复制维度。</p></li>
 </ul>
@@ -7002,7 +6996,7 @@ HSDP 或 DDP 复制的名称。如果是一个名字元组，那些
 </section>
 </section>
 <section id="module-torch.distributed.fsdp.experimental">
-<span id="experimental-apis"></span><h2>Experimental APIs<a class="headerlink" href="#module-torch.distributed.fsdp.experimental" title="Link to this heading">#</a></h2>
+<span id="experimental-apis"></span><h2>实验性 API<a class="headerlink" href="#module-torch.distributed.fsdp.experimental" title="Link to this heading">#</a></h2>
 <p>实验性 FSDP2 定制 API。</p>
 <p>FSDP 默认通过中间缓冲区复制非零维分片。
 这 <code class="docutils literal notranslate"><span class="pre">with_native_copy</span></code> functions copy directly between parameter layouts and
@@ -7030,37 +7024,37 @@ parameter. Existing hooks returning tensors remain supported.</p>
 </div>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.experimental.all_gather_output_fn_with_native_copy">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp.experimental。</span></span><span class="sig-name descname"><span class="pre">all_gather_output_fn_with_native_copy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">all_gather_output</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outputs</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">split_sizes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outer_sizes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">world_size</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/experimental/__init__.py#L47"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.experimental.all_gather_output_fn_with_native_copy" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp.experimental。</span></span><span class="sig-name descname"><span class="pre">all_gather_output_fn_with_native_copy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">所有收集输出</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">输出</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">分割大小</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">外部尺寸</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">世界大小</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/experimental/__init__.py#L47"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.experimental.all_gather_output_fn_with_native_copy" title="Link to this definition">#</a></dt>
 <dd><p>将收集的有效负载直接复制到其最终布局中。</p>
-<p>See the module 文档 for the performance tradeoffs. Groups with a
-tensor payload smaller than its cached output, or with an output smaller than
-its gathered chunks, as of 参数 sharded unevenly on a nonzero dim, use
-the default copy-out.</p>
+<p>有关性能权衡，请参阅模块文档。团体有
+张量有效负载小于其缓存的输出，或者输出小于
+其收集的块，从在非零暗淡上不均匀分片的参数开始，使用
+默认复制输出。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.experimental.reduce_scatter_input_fn_with_native_copy">
-<span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp.experimental。</span></span><span class="sig-name descname"><span class="pre">reduce_scatter_input_fn_with_native_copy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">unsharded_grads</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">shard_dims</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">world_size</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/experimental/__init__.py#L83"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.experimental.reduce_scatter_input_fn_with_native_copy" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp.experimental。</span></span><span class="sig-name descname"><span class="pre">reduce_scatter_input_fn_with_native_copy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">未分片的_grads</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">碎片尺寸</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">世界大小</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/fsdp/experimental/__init__.py#L83"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.fsdp.experimental.reduce_scatter_input_fn_with_native_copy" title="Link to this definition">#</a></dt>
 <dd><p>将本机副本的梯度准备到减少分散缓冲区中。</p>
-<p>Register with
-<a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.set_reduce_scatter_input_fn" title="torch.distributed.fsdp.FSDPModule.set_reduce_scatter_input_fn"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.distributed.fsdp.FSDPModule.set_reduce_scatter_input_fn()</span></code></a>.
-See the module 文档 for the performance tradeoffs.</p>
+<p>注册
+<a class="reference internal" href="#torch.distributed.fsdp.FSDPModule.set_reduce_scatter_input_fn" title="torch.distributed.fsdp.FSDPModule.set_reduce_scatter_input_fn"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.distributed.fsdp.FSDPModule.set_reduce_scatter_input_fn()</span></code></a>。
+有关性能权衡，请参阅模块文档。</p>
 <p>连续的非零维分片直接复制到集体缓冲区中。
 在非零暗淡上分片的非连续梯度使用现有的
 块并连接重新排序。梯度在非零暗淡处不均匀地分片
 提高 <code class="docutils literal notranslate"><span class="pre">NotImplementedError</span></code>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>Callable</em></a>[[<a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>], None]</p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable" title="(in Python v3.15)"><em>可调用</em></a>[[<a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><em>张量</em></a>]， 没有任何]</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.experimental.AllGatherInput">
-<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp.experimental。</span></span><span class="sig-name descname"><span class="pre">AllGatherInput</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">张量</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dim</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#torch.distributed.fsdp.experimental.AllGatherInput" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.fsdp.experimental。</span></span><span class="sig-name descname"><span class="pre">全部收集输入</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">张量</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">暗淡</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#torch.distributed.fsdp.experimental.AllGatherInput" title="Link to this definition">#</a></dt>
 <dd><p>描述 FSDP 全收集扩展返回的一个有效负载。</p>
 <p>将这些返回到所有收集输入中 <code class="docutils literal notranslate"><span class="pre">fsdp_pre_all_gather</span></code>. FSDP
 concatenates each rank’s <code class="docutils literal notranslate"><span class="pre">tensor</span></code> along <code class="docutils literal notranslate"><span class="pre">dim</span></code> and passes the result to
@@ -7082,11 +7076,11 @@ ones need the padded sharded parameter’s element count or dims before its shar
 of an unevenly sharded parameter to have the padded sharded size, so return
 payloads of other shapes, such as scales, as records.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dt class="field-odd">变量<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>张量</strong> (<a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><em>Tensor</em></a>) – 本地有效负载，扁平化为 <code class="docutils literal notranslate"><span class="pre">view(-1)</span></code>. Scalars count
+<li><p><strong>张量</strong> (<a class="reference internal" href="/tensors.html#torch.Tensor" title="torch.Tensor"><em>张量</em></a>) – 本地有效负载，扁平化为 <code class="docutils literal notranslate"><span class="pre">view(-1)</span></code>. Scalars count
 as shape <code class="docutils literal notranslate"><span class="pre">(1,)</span></code>.</p></li>
-<li><p><strong>dim</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 连接的维度；可能是负数。</p></li>
+<li><p><strong>暗淡</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>整数</em></a>) – 连接的维度；可能是负数。</p></li>
 </ul>
 </dd>
 </dl>
@@ -7514,4 +7508,4 @@ as shape <code class="docutils literal notranslate"><span class="pre">(1,)</span
      }
  </script>
   <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d00f850d336049',t:'MTc5Nzc4NDUzMA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d00f850d336049',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
-</div></div></div></div></div></div></div>
+</div>

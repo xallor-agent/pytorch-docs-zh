@@ -1,11 +1,5 @@
-html
+<!DOCTYPE html>
 <div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
-</p><div><p>html
 
 
   </p>
@@ -63,7 +57,7 @@ html
         DOCUMENTATION_OPTIONS.show_version_warning_banner = false;
         </script>
     <link rel="canonical" href="https://docs.pytorch.org/docs/stable/distributed/custom_backends.html">
-    <link rel="index" title="Index" href="/genindex.html">
+    <link rel="index" title="Index" href="../genindex.html">
     <link rel="search" title="搜索" href="/search.html">
     <link rel="next" title="torch.distributed.tensor" href="/distributed/tensor.html">
     <link rel="prev" title="Distributed communication package - torch.distributed" href="/distributed.html">
@@ -5839,20 +5833,20 @@ document.write(`
                 <article class="bd-article">
                   
   <p class="translation-status">本页基于 PyTorch 2.16 官方页面重新翻译，已进入独立人工审校队列。</p><section class="tex2jax_ignore mathjax_ignore" id="custom-backends">
-<h1>Custom backends<a class="headerlink" href="#custom-backends" title="Link to this heading">#</a></h1>
+<h1>自定义后端<a class="headerlink" href="#custom-backends" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建于：2026 年 10 月 15 日 |最后更新日期：2026 年 11 月 11 日</p>
-<p>Besides the 内置 backends listed under <a class="reference internal" href="/distributed.html#distributed-backends"><span class="std std-ref">Backends</span></a>,
+<p>除了下面列出的内置后端之外 <a class="reference internal" href="/distributed.html#distributed-backends"><span class="std std-ref">后端</span></a>,
 <code class="docutils literal notranslate"><span class="pre">torch.distributed</span></code> supports backends registered at run time.</p>
 <section id="c-backends">
-<h2>C++ backends<a class="headerlink" href="#c-backends" title="Link to this heading">#</a></h2>
+<h2>C++ 后端<a class="headerlink" href="#c-backends" title="Link to this heading">#</a></h2>
 <p>有关如何通过C++ Extension开发第三方后端的参考，
-请参考 <a class="reference external" href="https://pytorch.org/tutorials/advanced/cpp_extension.html">教程 - Custom C++ and CUDA Extensions</a> and
+请参考 <a class="reference external" href="https://pytorch.org/tutorials/advanced/cpp_extension.html">教程 - 自定义 C++ 和 CUDA 扩展</a> and
 <code class="docutils literal notranslate"><span class="pre">test/cpp_extensions/cpp_c10d_extension.cpp</span></code>. The capability of third-party
 backends are decided by their own implementations.</p>
 <p>新的后端源自 <code class="docutils literal notranslate"><span class="pre">c10d::Backend</span></code> (<code class="docutils literal notranslate"><span class="pre">cpp_c10d_extension.cpp</span></code> uses the
 older <code class="docutils literal notranslate"><span class="pre">c10d::ProcessGroup</span></code> base) and registers the backend
 name and the instantiating interface through <a class="reference internal" href="/distributed.html#torch.distributed.Backend.register_backend" title="torch.distributed.Backend.register_backend"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.distributed.Backend.register_backend()</span></code></a>
-when imported.</p>
+导入时。</p>
 <p>手动导入该后端并调用时 <a class="reference internal" href="/distributed.html#torch.distributed.init_process_group" title="torch.distributed.init_process_group"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.distributed.init_process_group()</span></code></a>
 与相应的后端名称， <code class="docutils literal notranslate"><span class="pre">torch.distributed</span></code> package runs on
 the new backend.</p>
@@ -5862,7 +5856,7 @@ the new backend.</p>
 </div>
 </section>
 <section id="python-backends">
-<h2>Python backends<a class="headerlink" href="#python-backends" title="Link to this heading">#</a></h2>
+<h2>Python 后端<a class="headerlink" href="#python-backends" title="Link to this heading">#</a></h2>
 <p>后端也可以通过子类化用 Python 编写 <code class="docutils literal notranslate"><span class="pre">dist.BackendBase</span></code>. Each
 overridden method is called from C++ in place of the corresponding
 <code class="docutils literal notranslate"><span class="pre">c10d::Backend</span></code> virtual, so the backend plugs into <code class="docutils literal notranslate"><span class="pre">torch.distributed</span></code>,
@@ -5915,12 +5909,12 @@ overridden method is called from C++ in place of the corresponding
 1
 </pre></div>
 </div>
-<p>创作者传递给 <a class="reference internal" href="/distributed.html#torch.distributed.Backend.register_backend" title="torch.distributed.Backend.register_backend"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_backend()</span></code></a> is
-called with <code class="docutils literal notranslate"><span class="pre">(store,</span> <span class="pre">group_rank,</span> <span class="pre">group_size,</span> <span class="pre">timeout)</span></code>, or with
+<p>创作者传递给 <a class="reference internal" href="/distributed.html#torch.distributed.Backend.register_backend" title="torch.distributed.Backend.register_backend"><code class="xref py py-func docutils literal notranslate"><span class="pre">register_backend()</span></code></a> 是
+打电话给 <code class="docutils literal notranslate"><span class="pre">(store,</span> <span class="pre">group_rank,</span> <span class="pre">group_size,</span> <span class="pre">timeout)</span></code>, or with
 <code class="docutils literal notranslate"><span class="pre">(dist_backend_opts,</span> <span class="pre">pg_options)</span></code> when <code class="docutils literal notranslate"><span class="pre">extended_api=True</span></code>. It runs for every
 process group created with the backend, including subgroups from
 <a class="reference internal" href="/distributed.html#torch.distributed.new_group" title="torch.distributed.new_group"><code class="xref py py-func docutils literal notranslate"><span class="pre">new_group()</span></code></a>.</p>
-<p><strong>Entry points.</strong> Instead of calling <code class="docutils literal notranslate"><span class="pre">register_backend</span></code> on import, a package
+<p><strong>切入点。</strong> 而不是打电话 <code class="docutils literal notranslate"><span class="pre">register_backend</span></code> on import, a package
 can declare a <code class="docutils literal notranslate"><span class="pre">torch.distributed.backends</span></code> entry point naming a zero-argument
 function that calls <code class="docutils literal notranslate"><span class="pre">register_backend</span></code>. It is loaded the first time the backend
 name is used, for example by <code class="docutils literal notranslate"><span class="pre">init_process_group("my_backend")</span></code>. The entry
@@ -5929,7 +5923,7 @@ point name must match the registered backend name.</p>
 <span class="n">my_backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"my_package:register_backend"</span>
 </pre></div>
 </div>
-<p><strong>方法.</strong> 覆盖后端支持的集合体；其余的提出
+<p><strong>方法。</strong> 覆盖后端支持的集合体；其余的提出
 命名后端时出错。参数与 C++ 虚函数匹配，带有选项
 对象如 <code class="docutils literal notranslate"><span class="pre">AllreduceOptions</span></code>:</p>
 <div class="pst-scrollable-table-container"><table class="table">
@@ -5979,7 +5973,7 @@ point name must match the registered backend name.</p>
 <td><p><a class="reference internal" href="/distributed.html#torch.distributed.reduce_scatter_single" title="torch.distributed.reduce_scatter_single"><code class="xref py py-func docutils literal notranslate"><span class="pre">reduce_scatter_single()</span></code></a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reduce_scatter_single_coalesced(outputs,</span> <span class="pre">inputs,</span> <span class="pre">opts)</span></code></p></td>
-<td><p>coalesced reduce-scatter</p></td>
+<td><p>合并减少分散</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">all_to_all_single(output,</span> <span class="pre">input,</span> <span class="pre">output_splits,</span> <span class="pre">input_splits,</span> <span class="pre">opts)</span></code></p></td>
 <td><p><a class="reference internal" href="/distributed.html#torch.distributed.all_to_all_single" title="torch.distributed.all_to_all_single"><code class="xref py py-func docutils literal notranslate"><span class="pre">all_to_all_single()</span></code></a></p></td>
@@ -5988,7 +5982,7 @@ point name must match the registered backend name.</p>
 <td><p><a class="reference internal" href="/distributed.html#torch.distributed.all_to_all" title="torch.distributed.all_to_all"><code class="xref py py-func docutils literal notranslate"><span class="pre">all_to_all()</span></code></a></p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">send(tensors,</span> <span class="pre">dst,</span> <span class="pre">tag)</span></code>, <code class="docutils literal notranslate"><span class="pre">recv(tensors,</span> <span class="pre">src,</span> <span class="pre">tag)</span></code>, <code class="docutils literal notranslate"><span class="pre">recv_anysource(tensors,</span> <span class="pre">tag)</span></code></p></td>
-<td><p>point-to-point ops</p></td>
+<td><p>点对点操作</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">barrier(opts)</span></code>, <code class="docutils literal notranslate"><span class="pre">monitored_barrier(opts,</span> <span class="pre">wait_all_ranks)</span></code></p></td>
 <td><p><a class="reference internal" href="/distributed.html#torch.distributed.barrier" title="torch.distributed.barrier"><code class="xref py py-func docutils literal notranslate"><span class="pre">barrier()</span></code></a>, <a class="reference internal" href="/distributed.html#torch.distributed.monitored_barrier" title="torch.distributed.monitored_barrier"><code class="xref py py-func docutils literal notranslate"><span class="pre">monitored_barrier()</span></code></a></p></td>
@@ -5996,42 +5990,42 @@ point name must match the registered backend name.</p>
 </tbody>
 </table>
 </div>
-<p><strong>Work.</strong> Collectives return a <code class="docutils literal notranslate"><span class="pre">Work</span></code>, except <code class="docutils literal notranslate"><span class="pre">monitored_barrier</span></code>;
+<p><strong>工作。</strong> 集体返还一个 <code class="docutils literal notranslate"><span class="pre">Work</span></code>, except <code class="docutils literal notranslate"><span class="pre">monitored_barrier</span></code>;
 <code class="docutils literal notranslate"><span class="pre">recv_anysource</span></code> and <code class="docutils literal notranslate"><span class="pre">end_coalescing</span></code> may return <code class="docutils literal notranslate"><span class="pre">None</span></code>. Subclass
 <code class="docutils literal notranslate"><span class="pre">dist.Work</span></code> and override <code class="docutils literal notranslate"><span class="pre">wait(timeout)</span></code> and <code class="docutils literal notranslate"><span class="pre">get_future()</span></code>, as with <code class="docutils literal notranslate"><span class="pre">MyWork</span></code>
 above. <code class="docutils literal notranslate"><span class="pre">is_completed()</span></code>, <code class="docutils literal notranslate"><span class="pre">synchronize()</span></code>, <code class="docutils literal notranslate"><span class="pre">source_rank()</span></code> (used by
 <code class="docutils literal notranslate"><span class="pre">recv(src=None)</span></code>), <code class="docutils literal notranslate"><span class="pre">result()</span></code>, <code class="docutils literal notranslate"><span class="pre">block_current_stream()</span></code> and
 <code class="docutils literal notranslate"><span class="pre">get_future_result()</span></code> can also be overridden. Other <code class="docutils literal notranslate"><span class="pre">Work</span></code> methods can’t be
 overridden from Python.</p>
-<p>FlightRecorder calls <code class="docutils literal notranslate"><span class="pre">get_future_result()</span></code> once per op as it is issued, so an
+<p>FlightRecorder 调用 <code class="docutils literal notranslate"><span class="pre">get_future_result()</span></code> once per op as it is issued, so an
 override must be cheap and must not block. FlightRecorder records the op as
 completed when the returned future completes successfully; if it fails (e.g.
 <code class="docutils literal notranslate"><span class="pre">set_exception()</span></code>), the op stays un-retired. Ops whose Work doesn’t override
 it, or whose override raises, are retired at issue.</p>
-<p><strong>Capabilities.</strong> Features are opted into with read-only 属性, for
-example <code class="docutils literal notranslate"><span class="pre">supports_splitting</span></code>, <code class="docutils literal notranslate"><span class="pre">supports_coalescing</span></code> and <code class="docutils literal notranslate"><span class="pre">supports_shrinking</span></code>,
+<p><strong>能力。</strong> 选择具有只读属性的功能，用于
+例子 <code class="docutils literal notranslate"><span class="pre">supports_splitting</span></code>, <code class="docutils literal notranslate"><span class="pre">supports_coalescing</span></code> and <code class="docutils literal notranslate"><span class="pre">supports_shrinking</span></code>,
 paired with the corresponding methods (<code class="docutils literal notranslate"><span class="pre">split(store,</span> <span class="pre">ranks,</span> <span class="pre">opts)</span></code>,
 <code class="docutils literal notranslate"><span class="pre">start_coalescing()</span></code>/<code class="docutils literal notranslate"><span class="pre">end_coalescing()</span></code>,
 <code class="docutils literal notranslate"><span class="pre">shrink(ranks_to_exclude,</span> <span class="pre">shrink_flags,</span> <span class="pre">opts_override)</span></code>). <code class="docutils literal notranslate"><span class="pre">split</span></code> backs
-<a class="reference internal" href="/distributed.html#torch.distributed.split_group" title="torch.distributed.split_group"><code class="xref py py-func docutils literal notranslate"><span class="pre">split_group()</span></code></a> and 返回值 the child backend, or <code class="docutils literal notranslate"><span class="pre">None</span></code>
+<a class="reference internal" href="/distributed.html#torch.distributed.split_group" title="torch.distributed.split_group"><code class="xref py py-func docutils literal notranslate"><span class="pre">split_group()</span></code></a> 并返回子后端，或者 <code class="docutils literal notranslate"><span class="pre">None</span></code>
 on ranks outside the new group. Define the <code class="docutils literal notranslate"><span class="pre">options</span></code> property if <code class="docutils literal notranslate"><span class="pre">split_group</span></code>
 is called without <code class="docutils literal notranslate"><span class="pre">pg_options</span></code>.</p>
-<p><strong>Name.</strong> Override <code class="docutils literal notranslate"><span class="pre">getBackendName()</span></code>, not <code class="docutils literal notranslate"><span class="pre">name()</span></code>; C++ calls the former and
+<p><strong>姓名。</strong> 覆盖 <code class="docutils literal notranslate"><span class="pre">getBackendName()</span></code>, not <code class="docutils literal notranslate"><span class="pre">name()</span></code>; C++ calls the former and
 <code class="docutils literal notranslate"><span class="pre">name()</span></code> returns it.</p>
-<p><strong>Custom 方法.</strong> Attributes and 方法 beyond the <code class="docutils literal notranslate"><span class="pre">Backend</span></code> interface are
-reached through <a class="reference internal" href="/distributed.html#torch.distributed.get_backend_impl" title="torch.distributed.get_backend_impl"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_backend_impl()</span></code></a>, as with
-<code class="docutils literal notranslate"><span class="pre">num_allreduces</span></code> above. See <a class="reference internal" href="#backend-specific-collectives"><span class="std std-ref">Backend-specific collectives</span></a>.</p>
-<p><strong>Testing.</strong> <code class="docutils literal notranslate"><span class="pre">test/distributed/c10d_backend_common.py</span></code> defines <code class="docutils literal notranslate"><span class="pre">python-gloo</span></code>, a
+<p><strong>自定义方法。</strong> 超出范围的属性和方法 <code class="docutils literal notranslate"><span class="pre">Backend</span></code> interface are
+reached through <a class="reference internal" href="/distributed.html#torch.distributed.get_backend_impl" title="torch.distributed.get_backend_impl"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_backend_impl()</span></code></a>，与
+<code class="docutils literal notranslate"><span class="pre">num_allreduces</span></code> above. See <a class="reference internal" href="#backend-specific-collectives"><span class="std std-ref">后端特定集体</span></a>.</p>
+<p><strong>测试。</strong> <code class="docutils literal notranslate"><span class="pre">test/distributed/c10d_backend_common.py</span></code> defines <code class="docutils literal notranslate"><span class="pre">python-gloo</span></code>, a
 Python backend that forwards to Gloo and runs the shared c10d suites. A new
 backend can be added to <code class="docutils literal notranslate"><span class="pre">C10D_BACKENDS</span></code> there to run the same tests.</p>
 </section>
 <section id="backend-specific-collectives">
-<span id="id1"></span><h2>Backend-specific collectives<a class="headerlink" href="#backend-specific-collectives" title="Link to this heading">#</a></h2>
+<span id="id1"></span><h2>后端特定集体<a class="headerlink" href="#backend-specific-collectives" title="Link to this heading">#</a></h2>
 <p>后端可以公开以下集合： <code class="docutils literal notranslate"><span class="pre">torch.distributed</span></code> doesn’t have as
-ordinary methods. <a class="reference internal" href="/distributed.html#torch.distributed.get_backend_impl" title="torch.distributed.get_backend_impl"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_backend_impl()</span></code></a> 返回值 the
-backend object of a process group for a device, so callers can use such a
-method when the group runs on that backend and fall back to a standard
-collective otherwise. This example adds an int8-quantized all-reduce to
+ordinary methods. <a class="reference internal" href="/distributed.html#torch.distributed.get_backend_impl" title="torch.distributed.get_backend_impl"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_backend_impl()</span></code></a> 返回
+设备进程组的后端对象，因此调用者可以使用这样的
+当组在该后端运行并回退到标准时的方法
+否则集体。此示例添加了一个 int8 量化的全归约
 <code class="docutils literal notranslate"><span class="pre">MyBackend</span></code>:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">MyQuantBackend</span><span class="p">(</span><span class="n">MyBackend</span><span class="p">):</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">getBackendName</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
@@ -6063,7 +6057,7 @@ collective otherwise. This example adds an int8-quantized all-reduce to
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>tensor([   1., -127.])
 </pre></div>
 </div>
-<p>Backend-specific 方法 bypass <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> tracing and other
+<p>后端特定方法绕过 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> tracing and other
 <code class="docutils literal notranslate"><span class="pre">torch.distributed</span></code> hooks, and must be called in the same order on every rank
 of the group, like any collective.</p>
 </section>
@@ -6431,4 +6425,4 @@ of the group, like any collective.</p>
      }
  </script>
   <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d00f6c5bbd4ea5',t:'MTc5Nzc4NDUyNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d00f6c5bbd4ea5',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
-</div></div></div></div></div></div></div>
+</div>
