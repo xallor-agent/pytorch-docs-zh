@@ -97,7 +97,7 @@ def google(s):
     return val
 
 def translate_page(p):
-    root=html.fromstring(read('en',p))
+    root=html.fromstring(read('en',p).decode('utf-8'))
     # Translate text nodes independently to preserve every tag and API token.
     nodes=[]
     for node in root.xpath('//article//text()'):
@@ -131,7 +131,7 @@ def translate_page(p):
         note.text='本页基于 PyTorch 2.16 官方页面重新翻译，已进入独立人工审校队列。'
         article[0].insert(0,note)
     out=SITE/p; out.parent.mkdir(parents=True,exist_ok=True)
-    out.write_bytes(html.tostring(root,encoding='utf-8',doctype='html'))
+    out.write_bytes(html.tostring(root,encoding='utf-8',doctype='<!DOCTYPE html>'))
     return p
 
 def main():
