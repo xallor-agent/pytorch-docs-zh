@@ -2331,18 +2331,9 @@ document.write(`
 <span class="sig-prename descclassname"><span class="pre">torch.cuda.graph_annotations.</span></span><span class="sig-name descname"><span class="pre">clear_kernel_annotations</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><span class="pre">None</span></a></span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/cuda/_graph_annotations.py#L1364"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.cuda.graph_annotations.clear_kernel_annotations" title="Link to this definition">#</a></dt>
 <dd><p>清除所有已记录的内核标注（kernel annotations）。</p>
 <div class="deprecated">
-<p><span class="versionmodified deprecated">Deprecated since version 2.15: </span>The registry is self-bounding, so nothing needs to call this. Annotations are
-rekeyed to the exec graph id on instantiation and dropped when that graph is
-destroyed; in a long-running workload – where graphs are captured once and
-replayed for the whole run – a global wipe instead discards annotations for
-graphs that are still live and still being joined against.</p>
+<p><span class="versionmodified deprecated">自 2.15 版本起弃用：</span>注册表会自动限制大小，因此无需调用此方法。实例化时，注释会重新关联到执行图 ID；图销毁时会删除注释。在长时间运行的工作负载中（图只捕获一次并在整个运行期间重放），全局清除会丢弃仍存活且仍在连接的图的注释。</p>
 </div>
-<p>Forgets everything recorded so far. It does not stop anything from recording:
-the backward hooks <a class="reference internal" href="torch.cuda.graph_annotations.mark_kernels.html#torch.cuda.graph_annotations.mark_kernels" title="torch.cuda.graph_annotations.mark_kernels"><code class="xref py py-func docutils literal notranslate"><span class="pre">mark_kernels()</span></code></a> attached to live autograd nodes cannot be
-detached and go on writing into the emptied registry, and a forward scope open
-across the clear registers on exit as usual. In particular this breaks backward
-projection across a forward/backward capture pair – the forward graph’s entries
-are gone and its scope no longer names the backward graph’s kernels.</p>
+<p>清除目前记录的所有内容。但这不会停止记录：<a class="reference internal" href="torch.cuda.graph_annotations.mark_kernels.html#torch.cuda.graph_annotations.mark_kernels" title="torch.cuda.graph_annotations.mark_kernels"><code class="xref py py-func docutils literal notranslate"><span class="pre">mark_kernels()</span></code></a> 附加到仍然有效的 autograd 节点上的反向钩子 无法分离，仍会写入已清空的注册表；跨越清除操作而打开的前向作用域会照常在退出时注册。尤其是，这会破坏前向/反向捕获对之间的反向投影：前向图条目已消失，其作用域也不再命名反向图的内核。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
 <p>此 API 处于原型（prototype）阶段，在未来的版本中可能会发生变化。</p>

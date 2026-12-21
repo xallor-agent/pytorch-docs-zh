@@ -2344,28 +2344,8 @@ document.write(`
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>keep_graph</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – If <code class="docutils literal notranslate"><span class="pre">keep_graph=False</span></code>, the
-cudaGraphExec_t will be instantiated on GPU at the end of
-<code class="docutils literal notranslate"><span class="pre">capture_end</span></code> and the underlying cudaGraph_t will be
-destroyed. Users who want to query or otherwise modify the
-underlying cudaGraph_t before instantiation can set
-<code class="docutils literal notranslate"><span class="pre">keep_graph=True</span></code> and access it via <code class="docutils literal notranslate"><span class="pre">raw_cuda_graph</span></code> after
-<code class="docutils literal notranslate"><span class="pre">capture_end</span></code>. Note that the cudaGraphExec_t will not be
-instantiated at the end of <code class="docutils literal notranslate"><span class="pre">capture_end</span></code> in this
-case. Instead, it will be instantiated via an explicit call
-to <code class="docutils literal notranslate"><span class="pre">instantiate</span></code> or automatically on the first call to
-<code class="docutils literal notranslate"><span class="pre">replay</span></code> if <code class="docutils literal notranslate"><span class="pre">instantiate</span></code> was not already called. Calling
-<code class="docutils literal notranslate"><span class="pre">instantiate</span></code> manually before <code class="docutils literal notranslate"><span class="pre">replay</span></code> is recommended to
-prevent increased latency on the first call to <code class="docutils literal notranslate"><span class="pre">replay</span></code>. It
-is allowed to modify the raw cudaGraph_t after first calling
-<code class="docutils literal notranslate"><span class="pre">instantiate</span></code>, but the user must call <code class="docutils literal notranslate"><span class="pre">instantiate</span></code> again
-manually to make sure the instantiated graph has these
-changes. Pytorch has no means of tracking these changes.</p></li>
-<li><p><strong>num_rng_states</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>可选</em>) – Number of RNG seed/offset pairs to
-allocate before capture. Each distinct generator state first used
-during capture takes one pair; repeated use shares that pair.
-Exceeding this count raises an error. Unused pairs are released
-after capture. Default: <code class="docutils literal notranslate"><span class="pre">8</span></code>. Set to <code class="docutils literal notranslate"><span class="pre">0</span></code> for non-RNG graphs.</p></li>
+<li><p><strong>keep_graph</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>） – 如果 <code class="docutils literal notranslate"><span class="pre">keep_graph=False</span></code>，将在 <code class="docutils literal notranslate"><span class="pre">capture_end</span></code> 结束时于 GPU 上实例化 cudaGraphExec_t，并销毁底层 cudaGraph_t。若要在实例化前查询或修改底层 cudaGraph_t，可设置 <code class="docutils literal notranslate"><span class="pre">keep_graph=True</span></code>，通过 <code class="docutils literal notranslate"><span class="pre">raw_cuda_graph</span></code> 访问它，访问时机为 <code class="docutils literal notranslate"><span class="pre">capture_end</span></code> 结束后。此时不会在 <code class="docutils literal notranslate"><span class="pre">capture_end</span></code> 结束时实例化 cudaGraphExec_t，而是由显式调用 <code class="docutils literal notranslate"><span class="pre">instantiate</span></code> 触发实例化，或在首次调用 <code class="docutils literal notranslate"><span class="pre">replay</span></code> 时自动实例化（前提是尚未调用 <code class="docutils literal notranslate"><span class="pre">instantiate</span></code>）。建议手动调用 <code class="docutils literal notranslate"><span class="pre">instantiate</span></code>，并将其安排在 <code class="docutils literal notranslate"><span class="pre">replay</span></code> 之前，以避免首次调用 <code class="docutils literal notranslate"><span class="pre">replay</span></code> 时延迟增加。首次调用 <code class="docutils literal notranslate"><span class="pre">instantiate</span></code> 后可以修改原始 cudaGraph_t，但必须再次手动调用 <code class="docutils literal notranslate"><span class="pre">instantiate</span></code>，确保实例化图包含这些更改。PyTorch 无法跟踪这些更改。</p></li>
+<li><p><strong>num_rng_states</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>可选</em>） – 在捕获前分配的 RNG 种子/偏移对数量。捕获期间首次使用的每个不同生成器状态占用一对；重复使用共享该对。超过此数量会引发错误。捕获后会释放未使用的对。默认值：<code class="docutils literal notranslate"><span class="pre">8</span></code>。对于非 RNG 图设置为 <code class="docutils literal notranslate"><span class="pre">0</span></code>。</p></li>
 </ul>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
@@ -2418,7 +2398,7 @@ after capture. Default: <code class="docutils literal notranslate"><span class="
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.cuda.graphs.CUDAGraph.capture_end_pre">
 <span class="sig-name descname"><span class="pre">capture_end_pre</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/cuda/graphs.py#L656"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.cuda.graphs.CUDAGraph.capture_end_pre" title="Link to this definition">#</a></dt>
-<dd><p>结束捕获但不进行最终化：使捕获的 <code class="docutils literal notranslate"><span class="pre">cudaGraph_t</span></code> 保持存活状态（对两种 <code class="docutils literal notranslate"><span class="pre">keep_graph</span></code> 模式皆然），以便在 <a class="reference internal" href="#torch.cuda.graphs.CUDAGraph.capture_end_post" title="torch.cuda.graphs.CUDAGraph.capture_end_post"><code class="xref py py-meth docutils literal notranslate"><span class="pre">capture_end_post()</span></code></a> 将其实例化和/或销毁之前进行检查。</p>
+<dd><p>结束捕获但不完成最终化：让捕获的 <code class="docutils literal notranslate"><span class="pre">cudaGraph_t</span></code> 保持活动状态（对于两种 <code class="docutils literal notranslate"><span class="pre">keep_graph</span></code> 模式均如此），以便在 <a class="reference internal" href="#torch.cuda.graphs.CUDAGraph.capture_end_post" title="torch.cuda.graphs.CUDAGraph.capture_end_post"><code class="xref py py-meth docutils literal notranslate"><span class="pre">capture_end_post()</span></code></a> 实例化和/或销毁它之前检查。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -2450,9 +2430,7 @@ after capture. Default: <code class="docutils literal notranslate"><span class="
 <dt class="sig sig-object py" id="torch.cuda.graphs.CUDAGraph.get_graph_data">
 <span class="sig-name descname"><span class="pre">get_graph_data</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/cuda/graphs.py#L865"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.cuda.graphs.CUDAGraph.get_graph_data" title="Link to this definition">#</a></dt>
 <dd><p>返回一个描述图的拓扑结构和节点元数据的字典。</p>
-<p><code class="docutils literal notranslate"><span class="pre">keep_graph</span></code> must be True. An executable must be available through
-<a class="reference internal" href="#torch.cuda.graphs.CUDAGraph.instantiate" title="torch.cuda.graphs.CUDAGraph.instantiate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">instantiate()</span></code></a> or <a class="reference internal" href="#torch.cuda.graphs.CUDAGraph.set_raw_cuda_graph_exec" title="torch.cuda.graphs.CUDAGraph.set_raw_cuda_graph_exec"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_raw_cuda_graph_exec()</span></code></a> before this call.
-Requires the <code class="docutils literal notranslate"><span class="pre">cuda.bindings</span></code> package.</p>
+<p><code class="docutils literal notranslate"><span class="pre">keep_graph</span></code> 必须为 True。调用此方法前，必须通过 <a class="reference internal" href="#torch.cuda.graphs.CUDAGraph.instantiate" title="torch.cuda.graphs.CUDAGraph.instantiate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">instantiate()</span></code></a> 或 <a class="reference internal" href="#torch.cuda.graphs.CUDAGraph.set_raw_cuda_graph_exec" title="torch.cuda.graphs.CUDAGraph.set_raw_cuda_graph_exec"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_raw_cuda_graph_exec()</span></code></a> 提供可执行对象。需要 <code class="docutils literal notranslate"><span class="pre">cuda.bindings</span></code> 软件包。</p>
 <p>返回一个结构如下的字典：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">{</span>
     <span class="s2">"exec_graph_id"</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span>
@@ -2490,26 +2468,11 @@ Requires the <code class="docutils literal notranslate"><span class="pre">cuda.b
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">event_ptr</span></code> 是一个 <code class="docutils literal notranslate"><span class="pre">cudaEvent_t</span></code> 句柄（表示为整型），即事件记录或事件等待节点执行记录或等待的对象——这些节点不会产生带时间戳的 CUPTI 记录，因此将等待与触发它的记录进行匹配是推导其编码的跨流同步的唯一方法。对于其他节点类型，其值为 <code class="docutils literal notranslate"><span class="pre">0</span></code>。</p>
 <p><code class="docutils literal notranslate"><span class="pre">host_fn_addr</span></code> / <code class="docutils literal notranslate"><span class="pre">host_fn_name</span></code> 填充了主机节点（作为图节点运行的 CPU 回调函数）的信息：回调地址以及为其尽力而为还原（demangled）的符号名称（如果没有解析出导出的符号，则为 <code class="docutils literal notranslate"><span class="pre">None</span></code>）。对于其他节点类型，它们的值分别为 <code class="docutils literal notranslate"><span class="pre">0</span></code> / <code class="docutils literal notranslate"><span class="pre">None</span></code>。</p>
-<p><code class="docutils literal notranslate"><span class="pre">grid_dim</span></code> / <code class="docutils literal notranslate"><span class="pre">block_dim</span></code> are the kernel launch dimensions
-<code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y,</span> <span class="pre">z)</span></code> read from the kernel node’s params, populated for kernel
-nodes (<code class="docutils literal notranslate"><span class="pre">None</span></code> when the params query fails). <code class="docutils literal notranslate"><span class="pre">shared_mem_bytes</span></code> is
-that launch’s <em>dynamic</em> shared memory, read from the same params. All
-three are <code class="docutils literal notranslate"><span class="pre">None</span></code> for other node types.</p>
+<p><code class="docutils literal notranslate"><span class="pre">grid_dim</span></code> / <code class="docutils literal notranslate"><span class="pre">block_dim</span></code> 是从内核节点参数读取的内核启动维度 <code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y,</span> <span class="pre">z)</span></code>；对于内核节点会填充这些值（参数查询失败时为 <code class="docutils literal notranslate"><span class="pre">None</span></code>）。<code class="docutils literal notranslate"><span class="pre">shared_mem_bytes</span></code> 是该启动的 <em>dynamic</em> 共享内存，也从相同参数读取。对于其他节点类型，三者均为 <code class="docutils literal notranslate"><span class="pre">None</span></code>。</p>
 <p>每个节点的 <code class="docutils literal notranslate"><span class="pre">graph_id</span></code> 会重新映射到执行图 id，以便 <code class="docutils literal notranslate"><span class="pre">tools_id</span></code> 值与基于 CUPTI 的分析器报告的值相匹配。<code class="docutils literal notranslate"><span class="pre">dependencies</span></code> 和 <code class="docutils literal notranslate"><span class="pre">dependents</span></code> 是 <code class="docutils literal notranslate"><span class="pre">nodes</span></code> 列表中节点索引的列表。</p>
-<p><code class="docutils literal notranslate"><span class="pre">edges</span></code> lists every dependency once, with <code class="docutils literal notranslate"><span class="pre">from</span></code> / <code class="docutils literal notranslate"><span class="pre">to</span></code> naming
-node indices into <code class="docutils literal notranslate"><span class="pre">nodes</span></code> (the same relation <code class="docutils literal notranslate"><span class="pre">dependencies</span></code> /
-<code class="docutils literal notranslate"><span class="pre">dependents</span></code> encode per node) plus the raw <code class="docutils literal notranslate"><span class="pre">cudaGraphEdgeData</span></code>
-annotation: <code class="docutils literal notranslate"><span class="pre">from_port</span></code> / <code class="docutils literal notranslate"><span class="pre">to_port</span></code> / <code class="docutils literal notranslate"><span class="pre">type</span></code> as ints. All zero
-is an ordinary full-serialization edge. A nonzero <code class="docutils literal notranslate"><span class="pre">from_port</span></code> or a
-<code class="docutils literal notranslate"><span class="pre">type</span></code> of 1 (<code class="docutils literal notranslate"><span class="pre">cudaGraphDependencyTypeProgrammatic</span></code>) marks a
-programmatic edge whose semantics reachability alone cannot express,
-so passes that rewrite the graph must leave such edges alone.</p>
+<p><code class="docutils literal notranslate"><span class="pre">edges</span></code> 列出所有依赖关系，每项只出现一次，其中 <code class="docutils literal notranslate"><span class="pre">from</span></code> / <code class="docutils literal notranslate"><span class="pre">to</span></code> 指定 <code class="docutils literal notranslate"><span class="pre">nodes</span></code> 中的节点索引（每个节点的相同关系由 <code class="docutils literal notranslate"><span class="pre">dependencies</span></code> / <code class="docutils literal notranslate"><span class="pre">dependents</span></code> 编码），并附带原始 <code class="docutils literal notranslate"><span class="pre">cudaGraphEdgeData</span></code> 注释：<code class="docutils literal notranslate"><span class="pre">from_port</span></code> / <code class="docutils literal notranslate"><span class="pre">to_port</span></code> / <code class="docutils literal notranslate"><span class="pre">type</span></code> 为整数。全部为零表示普通的完全串行边。若 <code class="docutils literal notranslate"><span class="pre">from_port</span></code> 非零或 <code class="docutils literal notranslate"><span class="pre">type</span></code> 为 1（<code class="docutils literal notranslate"><span class="pre">cudaGraphDependencyTypeProgrammatic</span></code>），则表示这是一条仅凭可达性无法表达语义的程序化边，因此重写图的过程必须保留这些边。</p>
 <p>此结构有助于检查性能分析器跟踪信息，并确定在性能分析中观察到的特定依赖项是真实依赖项（已编码在图中），还是由于将独立流映射到同一硬件通道而引起的虚假依赖项。</p>
-<p>Child-graph and conditional nodes are reported as nodes in their own
-right, but this walk does not descend into their bodies (those are
-separate <code class="docutils literal notranslate"><span class="pre">cudaGraph_t</span></code> objects), so the work inside them is absent
-from <code class="docutils literal notranslate"><span class="pre">nodes</span></code> and a warning is issued. The ids that <em>are</em> reported
-stay valid: the exec graph preserves top-level node ids.</p>
+<p>子图和条件节点会作为独立节点报告，但此遍历不会进入其主体（主体是独立的 <code class="docutils literal notranslate"><span class="pre">cudaGraph_t</span></code> 对象），因此 <code class="docutils literal notranslate"><span class="pre">nodes</span></code> 中不包含其中的工作，并会发出警告。<em>被</em>报告的 ID 仍然有效：执行图保留顶层节点 ID。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>
@@ -2520,11 +2483,7 @@ stay valid: the exec graph preserves top-level node ids.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.cuda.graphs.CUDAGraph.instantiate">
 <span class="sig-name descname"><span class="pre">instantiate</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/cuda/graphs.py#L698"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.cuda.graphs.CUDAGraph.instantiate" title="Link to this definition">#</a></dt>
-<dd><p>Instantiate the CUDA graph. Will be called by
-<code class="docutils literal notranslate"><span class="pre">capture_end</span></code> if <code class="docutils literal notranslate"><span class="pre">keep_graph=False</span></code>, or by <code class="docutils literal notranslate"><span class="pre">replay</span></code> if
-<code class="docutils literal notranslate"><span class="pre">keep_graph=True</span></code> and <code class="docutils literal notranslate"><span class="pre">instantiate</span></code> has not already been
-explicitly called. Does not destroy the cudaGraph_t returned
-by <code class="docutils literal notranslate"><span class="pre">raw_cuda_graph</span></code>.</p>
+<dd><p>实例化 CUDA 图。<code class="docutils literal notranslate"><span class="pre">capture_end</span></code> 会在 <code class="docutils literal notranslate"><span class="pre">keep_graph=False</span></code> 时调用此方法；<code class="docutils literal notranslate"><span class="pre">replay</span></code> 会在 <code class="docutils literal notranslate"><span class="pre">keep_graph=True</span></code> 且尚未显式调用 <code class="docutils literal notranslate"><span class="pre">instantiate</span></code> 时调用此方法。不会销毁 <code class="docutils literal notranslate"><span class="pre">raw_cuda_graph</span></code> 返回的 cudaGraph_t。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -2556,7 +2515,7 @@ by <code class="docutils literal notranslate"><span class="pre">raw_cuda_graph</
 <dt class="sig sig-object py" id="torch.cuda.graphs.CUDAGraph.raw_cuda_graph">
 <span class="sig-name descname"><span class="pre">raw_cuda_graph</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/cuda/graphs.py#L843"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.cuda.graphs.CUDAGraph.raw_cuda_graph" title="Link to this definition">#</a></dt>
 <dd><p>返回底层的 cudaGraph_t。模板必须处于存活状态：这需要 <code class="docutils literal notranslate"><span class="pre">keep_graph=True</span></code>（在 <code class="docutils literal notranslate"><span class="pre">capture_end</span></code> 之后继续存在），或者从 capture-end 钩子内部访问（在 <code class="docutils literal notranslate"><span class="pre">keep_graph=False</span></code> 时模板被销毁之前）。</p>
-<p>See the following for APIs for how to manipulate this object: <a class="reference external" href="https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__GRAPH.html">图管理（Graph Management）</a> and <a class="reference external" href="https://nvidia.github.io/cuda-python/cuda-bindings/latest/module/runtime.html#graph-management">cuda-python 图管理绑定</a></p>
+<p>有关操作此对象的 API，请参阅 <a class="reference external" href="https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__GRAPH.html">图管理（Graph Management）</a> 和 <a class="reference external" href="https://nvidia.github.io/cuda-python/cuda-bindings/latest/module/runtime.html#graph-management">cuda-python 图管理绑定</a>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
@@ -2567,12 +2526,9 @@ by <code class="docutils literal notranslate"><span class="pre">raw_cuda_graph</
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.cuda.graphs.CUDAGraph.raw_cuda_graph_exec">
 <span class="sig-name descname"><span class="pre">raw_cuda_graph_exec</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/cuda/graphs.py#L853"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.cuda.graphs.CUDAGraph.raw_cuda_graph_exec" title="Link to this definition">#</a></dt>
-<dd><p>Return the currently installed cudaGraphExec_t.</p>
-<p>An executable must have been instantiated or installed through
-<a class="reference internal" href="#torch.cuda.graphs.CUDAGraph.set_raw_cuda_graph_exec" title="torch.cuda.graphs.CUDAGraph.set_raw_cuda_graph_exec"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_raw_cuda_graph_exec()</span></code></a>. Calling <code class="docutils literal notranslate"><span class="pre">instantiate()</span></code> afterwards
-destroys the previously returned executable; do not use it after
-destruction.</p>
-<p>See the following for APIs for how to manipulate this object: <a class="reference external" href="https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__GRAPH__EXEC.html">图执行（Graph Execution）</a> and <a class="reference external" href="https://nvidia.github.io/cuda-python/cuda-bindings/latest/module/runtime.html#graph-execution">cuda-python 图执行绑定</a></p>
+<dd><p>返回当前安装的 cudaGraphExec_t。</p>
+<p>必须已通过 <a class="reference internal" href="#torch.cuda.graphs.CUDAGraph.set_raw_cuda_graph_exec" title="torch.cuda.graphs.CUDAGraph.set_raw_cuda_graph_exec"><code class="xref py py-meth docutils literal notranslate"><span class="pre">set_raw_cuda_graph_exec()</span></code></a> 实例化或安装可执行对象。之后调用 <code class="docutils literal notranslate"><span class="pre">instantiate()</span></code> 会销毁之前返回的可执行对象；销毁后不要再使用它。</p>
+<p>有关操作此对象的 API，请参阅 <a class="reference external" href="https://docs.nvidia.com/cuda/cuda-runtime-api/group__CUDART__GRAPH__EXEC.html">图执行（Graph Execution）</a> 和 <a class="reference external" href="https://nvidia.github.io/cuda-python/cuda-bindings/latest/module/runtime.html#graph-execution">cuda-python 图执行绑定</a>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
@@ -2583,17 +2539,8 @@ destruction.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.cuda.graphs.CUDAGraph.register_capture_end_hook">
 <span class="sig-name descname"><span class="pre">register_capture_end_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hook</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/cuda/graphs.py#L424"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.cuda.graphs.CUDAGraph.register_capture_end_hook" title="Link to this definition">#</a></dt>
-<dd><p>Register <code class="docutils literal notranslate"><span class="pre">hook(graph)</span></code> to run when capture ends, after capture
-completes but before the graph is finalized. The captured <code class="docutils literal notranslate"><span class="pre">cudaGraph_t</span></code>
-is live (via <a class="reference internal" href="#torch.cuda.graphs.CUDAGraph.raw_cuda_graph" title="torch.cuda.graphs.CUDAGraph.raw_cuda_graph"><code class="xref py py-meth docutils literal notranslate"><span class="pre">raw_cuda_graph()</span></code></a>) for both <code class="docutils literal notranslate"><span class="pre">keep_graph</span></code> modes. Hooks
-fire in registration order. Returns a handle whose <code class="docutils literal notranslate"><span class="pre">remove()</span></code>
-deregisters the hook.</p>
-<p>These hooks are best-effort: they do not run if ending the capture itself
-fails (a mid-capture error typically leaves a forked stream unjoined, so
-<code class="docutils literal notranslate"><span class="pre">cudaStreamEndCapture</span></code> raises), and a hook that raises prevents the ones
-registered after it from running. Anything that must happen exactly once
-per capture – disarming a callback, releasing a subscription – needs its
-own cleanup on the capture’s error path rather than relying on this hook.</p>
+<dd><p>注册 <code class="docutils literal notranslate"><span class="pre">hook(graph)</span></code>，使其在捕获结束时运行，即捕获完成但图最终化之前。捕获的 <code class="docutils literal notranslate"><span class="pre">cudaGraph_t</span></code> 仍可通过 <a class="reference internal" href="#torch.cuda.graphs.CUDAGraph.raw_cuda_graph" title="torch.cuda.graphs.CUDAGraph.raw_cuda_graph"><code class="xref py py-meth docutils literal notranslate"><span class="pre">raw_cuda_graph()</span></code></a> 访问，两种 <code class="docutils literal notranslate"><span class="pre">keep_graph</span></code> 模式均如此。钩子按注册顺序触发。返回一个句柄，其 <code class="docutils literal notranslate"><span class="pre">remove()</span></code> 会注销钩子。</p>
+<p>不能保证这些钩子一定会运行：如果结束捕获本身失败，它们不会运行（捕获中途出错通常会留下未汇合的分支流，因此 <code class="docutils literal notranslate"><span class="pre">cudaStreamEndCapture</span></code> 会引发异常）；引发异常的钩子还会阻止其后注册的钩子运行。每次捕获必须恰好执行一次的操作（例如解除回调、释放订阅）应在捕获错误路径中自行清理，不要依赖此钩子。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p>RemovableHandle</p>
@@ -2620,13 +2567,7 @@ own cleanup on the capture’s error path rather than relying on this hook.</p>
 <dt class="sig sig-object py" id="torch.cuda.graphs.CUDAGraph.register_destroy_callback">
 <span class="sig-name descname"><span class="pre">register_destroy_callback</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cb</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">synchronize_before_release</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/cuda/graphs.py#L500"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.cuda.graphs.CUDAGraph.register_destroy_callback" title="Link to this definition">#</a></dt>
 <dd><p>注册 <code class="docutils literal notranslate"><span class="pre">cb()</span></code>，以便在此图被销毁（最终化）或显式调用 <a class="reference internal" href="#torch.cuda.graphs.CUDAGraph.reset" title="torch.cuda.graphs.CUDAGraph.reset"><code class="xref py py-meth docutils literal notranslate"><span class="pre">reset()</span></code></a> 时，就在释放其 CUDA 资源之前运行。回调每个捕获周期仅触发一次，且按照注册顺序触发；异常会被吞掉，因此一个失败不会中止其他回调的执行。<code class="docutils literal notranslate"><span class="pre">cb</span></code> 绝不能引用此图：因为触发它的最终器由全局注册表持有，因此可访问此图的回调将使此图保持存活，直到解释器退出（它永远不会被回收，因此永远不会触发）。返回一个句柄，其 <code class="docutils literal notranslate"><span class="pre">remove()</span></code> 可以注销该回调。</p>
-<p>Teardown may synchronize CUDA to release retained RNG buffers, but
-callbacks must not rely on this. <code class="docutils literal notranslate"><span class="pre">cudaGraphExecDestroy</span></code> frees an
-in-flight graph only asynchronously, so a callback that frees device
-memory the graph reads/writes is a use-after-free if a replay is still
-in flight. Pass <code class="docutils literal notranslate"><span class="pre">synchronize_before_release=True</span></code> to synchronize every
-stream this graph was replayed on before firing. Otherwise callbacks
-must not free anything the graph references.</p>
+<p>清理时可能同步 CUDA 以释放保留的 RNG 缓冲区，但回调不应依赖这一点。<code class="docutils literal notranslate"><span class="pre">cudaGraphExecDestroy</span></code> 只会异步释放正在执行的图，因此若重放仍在进行，释放图读写的设备内存会导致释放后使用。传入 <code class="docutils literal notranslate"><span class="pre">synchronize_before_release=True</span></code>，可在触发回调前同步重放此图的每个流。否则回调不得释放图引用的任何对象。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p>RemovableHandle</p>
@@ -2648,12 +2589,7 @@ must not free anything the graph references.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.cuda.graphs.CUDAGraph.register_replay_end_hook">
 <span class="sig-name descname"><span class="pre">register_replay_end_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hook</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/cuda/graphs.py#L480"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.cuda.graphs.CUDAGraph.register_replay_end_hook" title="Link to this definition">#</a></dt>
-<dd><p>Register <code class="docutils literal notranslate"><span class="pre">hook(graph)</span></code> to run at the end of every <a class="reference internal" href="#torch.cuda.graphs.CUDAGraph.replay" title="torch.cuda.graphs.CUDAGraph.replay"><code class="xref py py-meth docutils literal notranslate"><span class="pre">replay()</span></code></a>,
-just after the graph is launched. The launch is asynchronous, so the hook
-runs once the replay is <em>enqueued</em>, not once the GPU work completes. Hooks
-fire in registration order. Returns a handle whose <code class="docutils literal notranslate"><span class="pre">remove()</span></code>
-deregisters the hook. See the hot-path note on
-<a class="reference internal" href="#torch.cuda.graphs.CUDAGraph.register_replay_start_hook" title="torch.cuda.graphs.CUDAGraph.register_replay_start_hook"><code class="xref py py-meth docutils literal notranslate"><span class="pre">register_replay_start_hook()</span></code></a>.</p>
+<dd><p>注册 <code class="docutils literal notranslate"><span class="pre">hook(graph)</span></code>，使其在每次 <a class="reference internal" href="#torch.cuda.graphs.CUDAGraph.replay" title="torch.cuda.graphs.CUDAGraph.replay"><code class="xref py py-meth docutils literal notranslate"><span class="pre">replay()</span></code></a> 结束时运行，即图启动后立即运行。启动是异步的，因此钩子会在重放 <em>enqueued</em> 后运行，而不是 GPU 工作完成后运行。钩子按注册顺序触发。返回一个句柄，其 <code class="docutils literal notranslate"><span class="pre">remove()</span></code> 会注销钩子。请参阅 <a class="reference internal" href="#torch.cuda.graphs.CUDAGraph.register_replay_start_hook" title="torch.cuda.graphs.CUDAGraph.register_replay_start_hook"><code class="xref py py-meth docutils literal notranslate"><span class="pre">register_replay_start_hook()</span></code></a> 的热路径说明。</p>
 <p>即使启动引发了异常，结束钩子也仍会触发——因此启动钩子始终与结束钩子保持平衡——然后启动错误会向上传播。（引发异常的启动钩子会在启动前中止重放，且不会触发任何结束钩子。）</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
@@ -2681,8 +2617,7 @@ deregisters the hook. See the hot-path note on
 <dt class="sig sig-object py" id="torch.cuda.graphs.CUDAGraph.replay">
 <span class="sig-name descname"><span class="pre">replay</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/cuda/graphs.py#L747"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.cuda.graphs.CUDAGraph.replay" title="Link to this definition">#</a></dt>
 <dd><p>重放该图捕获的 CUDA 工作。</p>
-<p>When replaying on a different stream, first make that stream wait for
-any work queued on the capture stream before capture began.</p>
+<p>在不同流上重放时，先让该流等待捕获开始前已排入捕获流的所有工作。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -2710,21 +2645,9 @@ any work queued on the capture stream before capture began.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.cuda.graphs.CUDAGraph.set_raw_cuda_graph_exec">
 <span class="sig-name descname"><span class="pre">set_raw_cuda_graph_exec</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">graph_exec</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/cuda/graphs.py#L708"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.cuda.graphs.CUDAGraph.set_raw_cuda_graph_exec" title="Link to this definition">#</a></dt>
-<dd><p>Adopt an externally instantiated executable for this CUDA graph.</p>
-<p>Requires <code class="docutils literal notranslate"><span class="pre">keep_graph=True</span></code> and a completed capture. <code class="docutils literal notranslate"><span class="pre">graph_exec</span></code> must
-be a live executable created from this instance’s <code class="docutils literal notranslate"><span class="pre">raw_cuda_graph()</span></code>.
-To match PyTorch’s CUDA instantiation, create it with
-<code class="docutils literal notranslate"><span class="pre">cudaGraphInstantiateFlagAutoFreeOnLaunch</span></code> and
-<code class="docutils literal notranslate"><span class="pre">cudaGraphInstantiateFlagUseNodePriority</span></code>.
-This object owns the installed executable and destroys it on reset or
-collection. The replaced executable is not destroyed: save its handle
-before this call and manage its lifetime in caller code. Finish outstanding
-work and destroy detached executables before resetting or collecting this
-object, since they still reference its captured resources.</p>
-<p>Passing <code class="docutils literal notranslate"><span class="pre">0</span></code> clears the installed executable without destroying it;
-a subsequent <code class="docutils literal notranslate"><span class="pre">replay()</span></code> uses the usual on-demand instantiation.
-Nonzero handles run annotation remapping and instantiate hooks.
-Ownership transfers before hooks run, even if a hook raises.</p>
+<dd><p>采用此 CUDA 图的外部实例化可执行对象。</p>
+<p>需要 <code class="docutils literal notranslate"><span class="pre">keep_graph=True</span></code> 和已完成的捕获。<code class="docutils literal notranslate"><span class="pre">graph_exec</span></code> 必须是由此实例的 <code class="docutils literal notranslate"><span class="pre">raw_cuda_graph()</span></code> 创建的活动可执行对象。要匹配 PyTorch 的 CUDA 实例化，请使用 <code class="docutils literal notranslate"><span class="pre">cudaGraphInstantiateFlagAutoFreeOnLaunch</span></code> 和 <code class="docutils literal notranslate"><span class="pre">cudaGraphInstantiateFlagUseNodePriority</span></code> 创建它。此对象拥有已安装的可执行对象，并在重置或回收时销毁它。被替换的可执行对象不会销毁：请在调用前保存其句柄，并在调用方代码中管理其生命周期。重置或回收此对象前，请完成未完成的工作并销毁已分离的可执行对象，因为它们仍引用捕获资源。</p>
+<p>传入 <code class="docutils literal notranslate"><span class="pre">0</span></code> 会清除已安装的可执行对象但不销毁它；后续 <code class="docutils literal notranslate"><span class="pre">replay()</span></code> 使用通常的按需实例化。非零句柄会执行注释重映射和实例化钩子。即使钩子引发异常，所有权也会在钩子运行前转移。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>

@@ -2347,26 +2347,17 @@ document.write(`
 <p>图化可调用对象的正向传播还会在 autograd 图中追加一个反向（backward）节点。在反向传播期间，该节点会将可调用对象的反向工作作为一个 CUDA 图运行。</p>
 <p>因此，在启用自动求导的训练循环中，每个图化可调用对象都应是其源可调用对象的即插即用替代。</p>
 <p>详细用法和限制请参阅<a class="reference internal" href="../notes/cuda.html#partial-network-capture"><span class="std std-ref">部分网络捕获</span></a>。</p>
-<p>If you pass a tuple of several callables, their captures will use the same memory pool.
-See <a class="reference internal" href="../notes/cuda.html#graph-memory-management"><span class="std std-ref">图内存管理</span></a> for when this is appropriate.</p>
+<p>如果传入多个可调用对象的元组，它们的捕获将使用同一个内存池。请参阅 <a class="reference internal" href="../notes/cuda.html#graph-memory-management"><span class="std std-ref">图内存管理</span></a> 了解适用情况。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>callables</strong> (<a class="reference internal" href="torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><em>torch.nn.Module</em></a><em> 或 </em><em>Python 函数</em><em>, or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em> of </em><em>these</em>) – Callable or callables to graph.
-See <a class="reference internal" href="../notes/cuda.html#graph-memory-management"><span class="std std-ref">图内存管理</span></a> for when passing a tuple of callables
-is appropriate.  If you pass a tuple of callables, their order in the tuple must be the same order
-they’ll run in the live workload.</p></li>
+<li><p><strong>callables</strong>（<a class="reference internal" href="torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><em>torch.nn.Module</em></a><em> 或 </em><em>Python 函数</em><em>, or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em> of </em><em>these</em>） – 要构建图的可调用对象。若传入可调用对象元组，其顺序必须与实际工作负载中的运行顺序相同。请参阅 <a class="reference internal" href="../notes/cuda.html#graph-memory-management"><span class="std std-ref">图内存管理</span></a> 了解何时适合传入元组。</p></li>
 <li><p><strong>sample_args</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em> of </em><em>Tensors</em><em>, or </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em> of </em><em>tuples</em><em> of </em><em>Tensors</em>） – 每个可调用对象的示例参数。若传入的是单个可调用对象，<code class="docutils literal notranslate"><span class="pre">sample_args</span></code> 必须是由参数张量组成的单个元组。若传入的是可调用对象元组，<code class="docutils literal notranslate"><span class="pre">sample_args</span></code> 必须是由多个参数张量元组组成的元组。</p></li>
 <li><p><strong>num_warmup_iters</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – 热身迭代的次数。目前，<code class="docutils literal notranslate"><span class="pre">DataDistributedParallel</span></code> 需要 11 次迭代进行热身。默认值：<code class="docutils literal notranslate"><span class="pre">3</span></code>。</p></li>
 <li><p><strong>allow_unused_input</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 如果为 False，指定在计算输出时未使用的输入（因此它们的梯度始终为零）将引发错误。默认值为 False。</p></li>
 <li><p><strong>pool</strong>（<em>可选</em>） – 一个令牌（由 <a class="reference internal" href="torch.cuda.graph_pool_handle.html#torch.cuda.graph_pool_handle" title="torch.cuda.graph_pool_handle"><code class="xref py py-func docutils literal notranslate"><span class="pre">graph_pool_handle()</span></code></a> 或 <a class="reference internal" href="torch.cuda.CUDAGraph.html#torch.cuda.CUDAGraph.pool" title="torch.cuda.CUDAGraph.pool"><code class="xref py py-meth docutils literal notranslate"><span class="pre">other_Graph_instance.pool()</span></code></a> 返回）或 <code class="xref py py-class docutils literal notranslate"><span class="pre">MemPool</span></code>，提示此图可以与指定的池共享内存。参见<a class="reference internal" href="../notes/cuda.html#graph-memory-management"><span class="std std-ref">图内存管理</span></a>。</p></li>
-<li><p><strong>enable_annotations</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – If <code class="docutils literal notranslate"><span class="pre">True</span></code>, the forward and backward
-captures record kernel annotations from
-<a class="reference internal" href="torch.cuda.graph_annotations.mark_kernels.html#torch.cuda.graph_annotations.mark_kernels" title="torch.cuda.graph_annotations.mark_kernels"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cuda.graph_annotations.mark_kernels()</span></code></a> scopes inside the
-callables (backward kernels are tagged via the scopes’ autograd node
-hooks). See <a class="reference internal" href="../cuda.html#module-torch.cuda.graph_annotations" title="torch.cuda.graph_annotations"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch.cuda.graph_annotations</span></code></a>. Default: <code class="docutils literal notranslate"><span class="pre">False</span></code>.</p></li>
-<li><p><strong>num_rng_states</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>可选</em>) – Maximum number of distinct generator states
-used by each forward or backward graph. Default: <code class="docutils literal notranslate"><span class="pre">8</span></code>.</p></li>
+<li><p><strong>enable_annotations</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>） – 如果 <code class="docutils literal notranslate"><span class="pre">True</span></code>，前向和反向捕获会记录可调用对象中 <a class="reference internal" href="torch.cuda.graph_annotations.mark_kernels.html#torch.cuda.graph_annotations.mark_kernels" title="torch.cuda.graph_annotations.mark_kernels"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cuda.graph_annotations.mark_kernels()</span></code></a> 作用域的内核注释（反向内核通过作用域的 autograd 节点钩子标记）。请参阅 <a class="reference internal" href="../cuda.html#module-torch.cuda.graph_annotations" title="torch.cuda.graph_annotations"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch.cuda.graph_annotations</span></code></a>。默认值：<code class="docutils literal notranslate"><span class="pre">False</span></code>。</p></li>
+<li><p><strong>num_rng_states</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>可选</em>） – 每个前向或反向图使用的不同生成器状态的最大数量。默认值：<code class="docutils literal notranslate"><span class="pre">8</span></code>。</p></li>
 </ul>
 </dd>
 </dl>
@@ -2392,7 +2383,7 @@ used by each forward or backward graph. Default: <code class="docutils literal n
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>将 <a class="reference internal" href="torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a> 传递给 <a class="reference internal" href="#torch.cuda.graphs.make_graphed_callables" title="torch.cuda.graphs.make_graphed_callables"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_graphed_callables()</span></code></a> 后，您不得添加或删除该模块的任何参数或缓冲区。</p>
+<p>将 <a class="reference internal" href="torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.Module</span></code></a> 传递给 <a class="reference internal" href="#torch.cuda.graphs.make_graphed_callables" title="torch.cuda.graphs.make_graphed_callables"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_graphed_callables()</span></code></a> 后，不得添加或删除该模块的任何参数或缓冲区。</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
@@ -2404,7 +2395,7 @@ used by each forward or backward graph. Default: <code class="docutils literal n
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p><a class="reference internal" href="torch.cuda.make_graphed_callables.html#torch.cuda.make_graphed_callables" title="torch.cuda.make_graphed_callables"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_graphed_callables()</span></code></a> 仅在禁用缓存时支持自动混合精度（automatic mixed precision）。上下文管理器 <cite>torch.cuda.amp.autocast()</cite> 必须设置 <cite>cache_enabled=False</cite>。</p>
+<p><a class="reference internal" href="torch.cuda.make_graphed_callables.html#torch.cuda.make_graphed_callables" title="torch.cuda.make_graphed_callables"><code class="xref py py-func docutils literal notranslate"><span class="pre">make_graphed_callables()</span></code></a> 仅在禁用缓存时支持自动混合精度。上下文管理器 <cite>torch.cuda.amp.autocast()</cite> 必须设置 <cite>cache_enabled=False</cite>。</p>
 </div>
 </dd></dl>
 

@@ -2346,10 +2346,8 @@ document.write(`
 <p>内存池类型</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">all</span></code>: 所有内存池的组合统计信息。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">large_pool</span></code>: statistics for the large allocation pool
-(as of June 2025, for size &gt;= 1MB allocations).</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">small_pool</span></code>: statistics for the small allocation pool
-(as of June 2025, for size &lt; 1MB allocations).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">large_pool</span></code>：大块内存分配池的统计信息（截至 2025 年六月，用于大小 &gt;= 1MB 的分配）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">small_pool</span></code>：小块内存分配池的统计信息（截至 2025 年六月，用于大小 &lt; 1MB 的分配）。</p></li>
 </ul>
 <p>指标类型</p>
 <ul class="simple">
@@ -2380,18 +2378,11 @@ document.write(`
 <p>缓存分配器可以通过环境变量进行配置，对内存分配进行取整（rounding）以减少碎片。有时，取整带来的开销可能高于它所帮助减少的碎片。以下统计信息可用于检查取整是否增加了过多的开销：</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">"requested_bytes.{all,large_pool,small_pool}.{current,peak,allocated,freed}"</span></code>: 客户端代码请求的内存，将其与 allocated_bytes 进行比较，以检查分配取整是否增加了过多的开销。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">"reserved_bytes_by_private_pools"</span></code>: nested dictionary keyed by
-<code class="docutils literal notranslate"><span class="pre">torch.cuda.MemPool.id</span></code> tuples. Each value has the same
-<code class="docutils literal notranslate"><span class="pre">{all,large_pool,small_pool}.{current,peak,allocated,freed}</span></code> structure
-as <code class="docutils literal notranslate"><span class="pre">reserved_bytes</span></code>, but scoped to a single private pool. In
-<code class="xref py py-func docutils literal notranslate"><span class="pre">memory_stats()</span></code>, tuple keys are flattened by joining
-their stringified elements with <code class="docutils literal notranslate"><span class="pre">"_"</span></code>, so <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">1)</span></code> becomes <code class="docutils literal notranslate"><span class="pre">"0_1"</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">"reserved_bytes_by_private_pools"</span></code>：以 <code class="docutils literal notranslate"><span class="pre">torch.cuda.MemPool.id</span></code> 元组为键的嵌套字典。每个值都采用 <code class="docutils literal notranslate"><span class="pre">{all,large_pool,small_pool}.{current,peak,allocated,freed}</span></code> 结构，与 <code class="docutils literal notranslate"><span class="pre">reserved_bytes</span></code> 相同，但作用域限定为单个私有池。在 <code class="xref py py-func docutils literal notranslate"><span class="pre">memory_stats()</span></code> 中，元组键通过使用 <code class="docutils literal notranslate"><span class="pre">"_"</span></code> 连接其字符串化元素而展平，因此 <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">1)</span></code> 变为 <code class="docutils literal notranslate"><span class="pre">"0_1"</span></code>。</p></li>
 </ul>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>device</strong> (<a class="reference internal" href="../tensor_attributes.html#torch.device" title="torch.device"><em>torch.device</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>可选</em>) – selected device. Returns
-statistics for the current device, given by <a class="reference internal" href="torch.cuda.current_device.html#torch.cuda.current_device" title="torch.cuda.current_device"><code class="xref py py-func docutils literal notranslate"><span class="pre">current_device()</span></code></a>,
-if <code class="xref py py-attr docutils literal notranslate"><span class="pre">device</span></code> is <code class="docutils literal notranslate"><span class="pre">None</span></code> (default).</p>
+<dd class="field-odd"><p><strong>device</strong>（<a class="reference internal" href="../tensor_attributes.html#torch.device" title="torch.device"><em>torch.device</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><em>可选</em>） – 选定设备。返回由 <a class="reference internal" href="torch.cuda.current_device.html#torch.cuda.current_device" title="torch.cuda.current_device"><code class="xref py py-func docutils literal notranslate"><span class="pre">current_device()</span></code></a> 指定的当前设备的统计信息（当 <code class="xref py py-attr docutils literal notranslate"><span class="pre">device</span></code> 为 <code class="docutils literal notranslate"><span class="pre">None</span></code> 时，即默认情况）。</p>
 </dd>
 <dt class="field-even">返回类型<span class="colon">:</span></dt>
 <dd class="field-even"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a>]</p>

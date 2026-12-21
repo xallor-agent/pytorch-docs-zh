@@ -2330,26 +2330,11 @@ document.write(`
 <dt class="sig sig-object py" id="torch.cuda.graph_annotations.get_kernel_annotations">
 <span class="sig-prename descclassname"><span class="pre">torch.cuda.graph_annotations.</span></span><span class="sig-name descname"><span class="pre">get_kernel_annotations</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">→</span> <span class="sig-return-typehint"><span class="pre">Mapping</span><span class="p"><span class="pre">[</span></span><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><span class="pre">int</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><span class="pre">list</span></a><span class="p"><span class="pre">]</span></span></span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/cuda/_graph_annotations.py#L1237"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.cuda.graph_annotations.get_kernel_annotations" title="Link to this definition">#</a></dt>
 <dd><p>返回已记录内核（kernel）注解的实时注册表。</p>
-<p>Keys are opaque integers matching the <code class="docutils literal notranslate"><span class="pre">graph</span> <span class="pre">node</span> <span class="pre">id</span></code> field that
-CUPTI-based profilers attach to kernel events; values are one-element
-lists holding the annotation dict recorded for that node – annotations
-from overlapping scopes are merged into that single dict. The registry
-accumulates across captures and is global to the process.</p>
-<p>The returned mapping is a <strong>实时视图</strong>: it is updated in place when a
-graph is instantiated (annotation keys are rekeyed to the executable
-graph’s ids), so a reference obtained early stays current. Keys are
-valid for joining against a profiler trace once the corresponding
-graphs have been instantiated. The mapping is read-only; snapshot it
-with <code class="docutils literal notranslate"><span class="pre">dict(...)</span></code> if isolation is needed.</p>
+<p>键是不透明整数，与基于 CUPTI 的分析器附加到内核事件的 <code class="docutils literal notranslate"><span class="pre">graph</span> <span class="pre">node</span> <span class="pre">id</span></code> 字段匹配；值是包含该节点所记录注释字典的单元素列表，重叠作用域的注释会合并到该字典中。注册表会跨捕获累积，并且对进程全局有效。</p>
+<p>返回的映射是一个 <strong>实时视图</strong>：实例化图时会原地更新（注释键会重新关联到执行图的 ID），因此提前获取的引用仍保持最新。相应图实例化后，键可用于与分析器跟踪连接。映射为只读；如需隔离，请使用 <code class="docutils literal notranslate"><span class="pre">dict(...)</span></code> 创建快照。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>Keep graphs alive until all profiles using their annotations have been
-exported. For asynchronous Cuspy exports, also call
-<a class="reference internal" href="../profiler.html#torch.profiler.profile.wait_for_exports" title="torch.profiler.profile.wait_for_exports"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wait_for_exports()</span></code></a> before resetting or
-destroying the graphs. Stopping the profiler or synchronizing CUDA alone
-does not guarantee that buffered profiling records have been processed.
-Graph cleanup removes entries from this live view; it can leave pending
-profiles without annotations.</p>
+<p>保持图存活，直到使用其注释的所有分析结果都导出。对于异步 Cuspy 导出，还要在重置或销毁图之前调用 <a class="reference internal" href="../profiler.html#torch.profiler.profile.wait_for_exports" title="torch.profiler.profile.wait_for_exports"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wait_for_exports()</span></code></a>。仅停止分析器或同步 CUDA 不能保证已处理缓冲的分析记录。图清理会从此活动视图中删除条目，可能导致待处理分析结果没有注释。</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>

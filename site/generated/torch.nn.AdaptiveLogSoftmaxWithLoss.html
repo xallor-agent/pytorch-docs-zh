@@ -2429,19 +2429,9 @@ document.write(`
 <dt class="sig sig-object py" id="torch.nn.AdaptiveLogSoftmaxWithLoss">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.nn.</span></span><span class="sig-name descname"><span class="pre">AdaptiveLogSoftmaxWithLoss</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">in_features</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_classes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cutoffs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">div_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">4.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">head_bias</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">device</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/modules/adaptive.py#L21"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.nn.AdaptiveLogSoftmaxWithLoss" title="Link to this definition">#</a></dt>
 <dd><p>高效的 softmax 近似。</p>
-<p>正如 <a class="reference external" href="https://arxiv.org/abs/1609.04309">Efficient softmax approximation for GPUs by Edouard Grave, Armand Joulin,
-Moustapha Cissé, David Grangier, and Hervé Jégou</a> 中所描述的一样。</p>
-<p>Adaptive softmax is an approximate strategy for training models with large
-output spaces. It is most effective when the label distribution is highly
-imbalanced, for example in natural language modelling, where the word
-frequency distribution approximately follows the <a class="reference external" href="https://en.wikipedia.org/wiki/Zipf%27s_law">齐普夫定律（Zipf's law）</a>.</p>
-<p>Adaptive softmax partitions the labels into several clusters, according to
-their frequency. These clusters may contain a different number of targets
-each.
-Additionally, clusters containing less frequent labels assign lower
-dimensional embeddings to those labels, which speeds up the computation.
-For each minibatch, only clusters for which at least one target is
-present are evaluated.</p>
+<p>正如 <a class="reference external" href="https://arxiv.org/abs/1609.04309">由 Edouard Grave、Armand Joulin、Moustapha Cissé、David Grangier 和 Hervé Jégou 提出的高效 softmax 近似方法</a> 中所描述的一样。</p>
+<p>自适应 softmax 是一种近似计算方法，用于训练输出空间很大的模型。当标签分布高度不均衡时，这种方法最有效。例如，在自然语言建模中，词频分布近似服从 <a class="reference external" href="https://en.wikipedia.org/wiki/Zipf%27s_law">齐普夫定律（Zipf's law）</a>。</p>
+<p>自适应 softmax 按出现频率将标签划分为若干簇，各簇的目标数量可以不同。低频标签所在的簇会为这些标签分配维度较低的嵌入，以加快计算。对于每个小批次，只计算至少包含其中一个目标的簇。</p>
 <p>其核心思想是，经常被访问的聚类（如包含最频繁标签的第一聚类）的计算成本也应该更低——也就是说，其中只包含少量分配的标签。</p>
 <p>我们强烈建议阅读原论文以了解更多细节。</p>
 <ul class="simple">
@@ -2455,8 +2445,7 @@ present are evaluated.</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>This module returns a <code class="docutils literal notranslate"><span class="pre">NamedTuple</span></code> with <code class="docutils literal notranslate"><span class="pre">output</span></code>
-and <code class="docutils literal notranslate"><span class="pre">loss</span></code> fields. See further documentation for details.</p>
+<p>此模块返回一个 <code class="docutils literal notranslate"><span class="pre">NamedTuple</span></code>，包含 <code class="docutils literal notranslate"><span class="pre">output</span></code> 和 <code class="docutils literal notranslate"><span class="pre">loss</span></code> 字段。详见下文。</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
@@ -2480,7 +2469,7 @@ and <code class="docutils literal notranslate"><span class="pre">loss</span></co
 
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">NamedTuple</span></code> with <code class="docutils literal notranslate"><span class="pre">output</span></code> and <code class="docutils literal notranslate"><span class="pre">loss</span></code> fields</p>
+<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">NamedTuple</span></code>，包含 <code class="docutils literal notranslate"><span class="pre">output</span></code> 和 <code class="docutils literal notranslate"><span class="pre">loss</span></code> 字段</p>
 </dd>
 </dl>
 <dl class="simple">
@@ -2495,7 +2484,7 @@ and <code class="docutils literal notranslate"><span class="pre">loss</span></co
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.nn.AdaptiveLogSoftmaxWithLoss.forward">
 <span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/nn/modules/adaptive.py#L186"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.nn.AdaptiveLogSoftmaxWithLoss.forward" title="Link to this definition">#</a></dt>
-<dd><p>执行前向传播。</p>
+<dd><p>Runs 该 forward pass.</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><em>_ASMoutput</em></p>
