@@ -5848,7 +5848,7 @@ document.write(`
 <p>本节介绍如何根据您的需求自定义 TorchElastic。</p>
 <section id="launcher">
 <h2>启动器<a class="headerlink" href="#launcher" title="Link to this heading">#</a></h2>
-<p>TorchElastic 附带的启动器程序应该足以满足大多数用例（请参阅 <a class="reference internal" href="run.html#launcher-api"><span class="std std-ref">torchrun (Elastic Launch)</span></a>）。您可以通过编程方式创建 Agent 并向其传递 Worker 的规范来实现自定义启动器，如下所示。</p>
+<p>TorchElastic 附带的启动器程序应该足以满足大多数用例（请参阅 <a class="reference internal" href="run.html#launcher-api"><span class="std std-ref">torchrun（弹性启动）</span></a>）。您可以通过编程方式创建 Agent 并向其传递 Worker 的规范来实现自定义启动器，如下所示。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># my_launcher.py</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">uuid</span>
@@ -5913,14 +5913,8 @@ document.write(`
 <span class="n">elastic_agent</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">spec</span><span class="o">.</span><span class="n">role</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>To create it by name with <code class="docutils literal notranslate"><span class="pre">get_rendezvous_handler</span></code>, register a <code class="docutils literal notranslate"><span class="pre">creator</span></code>
-that takes a <code class="docutils literal notranslate"><span class="pre">RendezvousParameters</span></code> and returns the handler with
-<code class="docutils literal notranslate"><span class="pre">torch.distributed.elastic.rendezvous.rendezvous_handler_registry.register(name,</span> <span class="pre">creator)</span></code>.
-The handler’s <code class="docutils literal notranslate"><span class="pre">get_backend()</span></code> must return <code class="docutils literal notranslate"><span class="pre">name</span></code>.</p>
-<p><code class="docutils literal notranslate"><span class="pre">torchrun</span></code> runs in its own process, so to make the backend available to
-<code class="docutils literal notranslate"><span class="pre">torchrun</span> <span class="pre">--rdzv-backend=&lt;name&gt;</span></code>, expose it through the <code class="docutils literal notranslate"><span class="pre">torchrun.handlers</span></code>
-entry-point group of an installed package. The entry point is a zero-argument
-function that returns the <code class="docutils literal notranslate"><span class="pre">creator</span></code>:</p>
+<p>要使用 <code class="docutils literal notranslate"><span class="pre">get_rendezvous_handler</span></code> 按名称创建处理程序，请注册一个 <code class="docutils literal notranslate"><span class="pre">creator</span></code>，它接受 <code class="docutils literal notranslate"><span class="pre">RendezvousParameters</span></code> 并返回处理程序。注册时调用 <code class="docutils literal notranslate"><span class="pre">torch.distributed.elastic.rendezvous.rendezvous_handler_registry.register(name,</span> <span class="pre">creator)</span></code>。处理程序的 <code class="docutils literal notranslate"><span class="pre">get_backend()</span></code> 必须返回 <code class="docutils literal notranslate"><span class="pre">name</span></code>。</p>
+<p><code class="docutils literal notranslate"><span class="pre">torchrun</span></code> 在独立进程中运行，因此要让 <code class="docutils literal notranslate"><span class="pre">torchrun</span> <span class="pre">--rdzv-backend=&lt;name&gt;</span></code> 能够使用该后端，请通过已安装包的 <code class="docutils literal notranslate"><span class="pre">torchrun.handlers</span></code> 入口点组公开该后端。入口点是一个无参数函数，返回 <code class="docutils literal notranslate"><span class="pre">creator</span></code>：</p>
 <div class="highlight-toml notranslate"><div class="highlight"><pre><span></span><span class="c1"># pyproject.toml</span>
 <span class="k">[project.entry-points.</span><span class="s2">"torchrun.handlers"</span><span class="k">]</span>
 <span class="n">my_backend</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"my_package.rendezvous:get_creator"</span>
@@ -5951,17 +5945,7 @@ function that returns the <code class="docutils literal notranslate"><span class
 </section>
 <section id="events-handler">
 <h2>事件处理器<a class="headerlink" href="#events-handler" title="Link to this heading">#</a></h2>
-<p>TorchElastic records events (see <a class="reference internal" href="events.html#events-api"><span class="std std-ref">Events</span></a>) through Python <code class="docutils literal notranslate"><span class="pre">logging</span></code>.
-The destination is chosen by name with <code class="docutils literal notranslate"><span class="pre">torchrun</span> <span class="pre">--event-log-handler</span></code> or
-<code class="docutils literal notranslate"><span class="pre">WorkerSpec.event_log_handler</span></code>; <code class="docutils literal notranslate"><span class="pre">null</span></code> (default) drops events and <code class="docutils literal notranslate"><span class="pre">console</span></code>
-prints them. Each event is logged as a JSON string to the logger
-<code class="docutils literal notranslate"><span class="pre">torchelastic-events-&lt;destination&gt;</span></code>, so you can forward events elsewhere
-(e.g. AWS CloudWatch) by attaching a <code class="docutils literal notranslate"><span class="pre">logging.Handler</span></code> to that logger in
-your custom launcher. Rendezvous events (<code class="docutils literal notranslate"><span class="pre">RdzvEvent</span></code>) ignore the destination
-and always go to the <code class="docutils literal notranslate"><span class="pre">torchelastic-events-dynamic_rendezvous</span></code> logger. They
-are not recorded at all while the <code class="docutils literal notranslate"><span class="pre">dynamic_rendezvous</span></code> entry in
-<code class="docutils literal notranslate"><span class="pre">torch.distributed.elastic.events.handlers</span></code> is a <code class="docutils literal notranslate"><span class="pre">logging.NullHandler</span></code> (the
-default); attaching a handler to the logger alone is not enough.</p>
+<p>TorchElastic 记录事件（见<a class="reference internal" href="events.html#events-api"><span class="std std-ref">Events</span></a>）时使用 Python 的 <code class="docutils literal notranslate"><span class="pre">logging</span></code> 模块。可用 <code class="docutils literal notranslate"><span class="pre">torchrun</span> <span class="pre">--event-log-handler</span></code> 或 <code class="docutils literal notranslate"><span class="pre">WorkerSpec.event_log_handler</span></code> 按名称选择目标；<code class="docutils literal notranslate"><span class="pre">null</span></code>（默认值）会丢弃事件，<code class="docutils literal notranslate"><span class="pre">console</span></code> 则会打印事件。每个事件都以 JSON 字符串的形式写入日志记录器 <code class="docutils literal notranslate"><span class="pre">torchelastic-events-&lt;destination&gt;</span></code>。因此，你可以在自定义启动器中为该日志记录器添加 <code class="docutils literal notranslate"><span class="pre">logging.Handler</span></code>，将事件转发到其他位置（例如 AWS CloudWatch）。会合事件（<code class="docutils literal notranslate"><span class="pre">RdzvEvent</span></code>）会忽略目标设置，始终发往 <code class="docutils literal notranslate"><span class="pre">torchelastic-events-dynamic_rendezvous</span></code> 日志记录器。如果 <code class="docutils literal notranslate"><span class="pre">dynamic_rendezvous</span></code> 条目在 <code class="docutils literal notranslate"><span class="pre">torch.distributed.elastic.events.handlers</span></code> 中的值为 <code class="docutils literal notranslate"><span class="pre">logging.NullHandler</span></code>（默认值），就完全不会记录会合事件；仅向日志记录器添加处理程序并不足以启用记录。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># my_launcher.py</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>

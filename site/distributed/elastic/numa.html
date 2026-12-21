@@ -5847,12 +5847,11 @@ document.write(`
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Jul 25, 2025 | 更新日期： Oct 15, 2026</p>
 <p id="module-torch.numa.binding">在 NUMA（非一致存储访问）系统中，访问远程 NUMA 节点上的内存会带来额外的延迟。PyTorch 提供了 NUMA 绑定工具，通过将工作进程绑定到靠近其分配的加速器设备的 CPU，从而提高内存局部性。</p>
 <p>在实践中，NUMA 绑定通常会带来 1-10% 的整体性能提升，但某些工作负载可能会获得大得多的收益，或者根本没有收益。</p>
-<p>To enable NUMA binding, use the <code class="docutils literal notranslate"><span class="pre">--numa-binding</span></code> flag with <a class="reference internal" href="run.html#launcher-api"><span class="std std-ref">torchrun</span></a>, e.g.:</p>
+<p>要启用 NUMA 绑定，请将 <code class="docutils literal notranslate"><span class="pre">--numa-binding</span></code> 标志传给 <a class="reference internal" href="run.html#launcher-api"><span class="std std-ref">torchrun</span></a>，例如：</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>torchrun<span class="w"> </span>--numa-binding<span class="o">=</span>node<span class="w"> </span>--nproc_per_node<span class="o">=</span><span class="m">8</span><span class="w"> </span>train.py
 </pre></div>
 </div>
-<p>Alternatively, pass <a class="reference internal" href="#torch.numa.binding.NumaOptions" title="torch.numa.binding.NumaOptions"><code class="xref py py-class docutils literal notranslate"><span class="pre">NumaOptions</span></code></a> to <code class="docutils literal notranslate"><span class="pre">LaunchConfig</span></code>
-when using <code class="docutils literal notranslate"><span class="pre">elastic_launch</span></code>.</p>
+<p>也可以将 <a class="reference internal" href="#torch.numa.binding.NumaOptions" title="torch.numa.binding.NumaOptions"><code class="xref py py-class docutils literal notranslate"><span class="pre">NumaOptions</span></code></a> 传给 <code class="docutils literal notranslate"><span class="pre">LaunchConfig</span></code>（使用 <code class="docutils literal notranslate"><span class="pre">elastic_launch</span></code> 时）。</p>
 <p>有关可用的绑定模式，请参见 <a class="reference internal" href="#torch.numa.binding.AffinityMode" title="torch.numa.binding.AffinityMode"><code class="xref py py-class docutils literal notranslate"><span class="pre">AffinityMode</span></code></a>。</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.numa.binding.AffinityMode">
@@ -5861,16 +5860,14 @@ when using <code class="docutils literal notranslate"><span class="pre">elastic_
 <dt class="sig sig-object py" id="torch.numa.binding.AffinityMode.NODE">
 <span class="sig-name descname"><span class="pre">NODE</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'node'</span></em><a class="headerlink" href="#torch.numa.binding.AffinityMode.NODE" title="Link to this definition">#</a></dt>
 <dd><p>每个工作进程及其线程将被绑定到包含加速器设备（其本地索引等于该工作进程的本地 rank）的 NUMA 节点上的所有 CPU。如有疑问，请优先使用此选项。</p>
-<p><strong>示例：</strong> If device 3 lives on NUMA node 1, then the worker whose local rank is 3 will
-only be able to run on the CPUs of NUMA node 1.</p>
+<p><strong>示例：</strong> 如果设备 3 位于 NUMA 节点 1 上，则本地秩为 3 的工作进程只能在 NUMA 节点 1 的 CPU 上运行。</p>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="torch.numa.binding.AffinityMode.SOCKET">
 <span class="sig-name descname"><span class="pre">SOCKET</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'socket'</span></em><a class="headerlink" href="#torch.numa.binding.AffinityMode.SOCKET" title="Link to this definition">#</a></dt>
 <dd><p>每个工作进程及其线程将被绑定到包含加速器设备（其本地索引等于该工作进程的本地 rank）的插槽（socket）上所有 NUMA 节点的所有 CPU。</p>
-<p><strong>示例：</strong> If socket 0 contains device 3 and NUMA nodes 0-1, then the worker whose
-local rank is 3 will be bound to the CPUs of NUMA nodes 0-1.</p>
+<p><strong>示例：</strong> 如果 CPU 插槽 0 包含设备 3 和 NUMA 节点 0-1，则本地秩为 3 的工作进程将绑定到 NUMA 节点 0-1 的 CPU。</p>
 <p>对于在任何情况下每个插槽只有一个 NUMA 节点的情况，这等同于 NODE。</p>
 </dd></dl>
 
@@ -5878,18 +5875,14 @@ local rank is 3 will be bound to the CPUs of NUMA nodes 0-1.</p>
 <dt class="sig sig-object py" id="torch.numa.binding.AffinityMode.EXCLUSIVE">
 <span class="sig-name descname"><span class="pre">EXCLUSIVE</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'exclusive'</span></em><a class="headerlink" href="#torch.numa.binding.AffinityMode.EXCLUSIVE" title="Link to this definition">#</a></dt>
 <dd><p>每个工作进程及其线程将被绑定到包含加速器设备（其本地索引等于该工作进程的本地 rank）的 NUMA 节点上的一个独占 CPU 子集。该 NUMA 节点上的 CPU 会均匀分配给该节点上的所有设备，因此没有两个工作进程会共享相同的 CPU 核心。</p>
-<p><strong>示例：</strong> If NUMA node 1 has 16 physical cores and devices 2 and 3, then the worker whose
-local rank is 2 will be bound to cores 0-7, and the worker whose local rank is 3 will
-be bound to cores 8-15.</p>
+<p><strong>示例：</strong> 如果 NUMA 节点 1 包含 16 个物理核心以及设备 2 和 3，则本地秩为 2 的工作进程将绑定到核心 0-7，本地秩为 3 的工作进程将绑定到核心 8-15。</p>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="torch.numa.binding.AffinityMode.CORE_COMPLEX">
 <span class="sig-name descname"><span class="pre">CORE_COMPLEX</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'core-complex'</span></em><a class="headerlink" href="#torch.numa.binding.AffinityMode.CORE_COMPLEX" title="Link to this definition">#</a></dt>
 <dd><p>每个工作进程及其线程将被绑定到包含加速器设备（其本地索引等于该工作进程的本地 rank）的 NUMA 节点上的单个核心复合物（core complex，即共享同一 L3 缓存的一组核心）。在可能的情况下，每个工作进程都会绑定到不同的核心复合物。</p>
-<p><strong>示例：</strong> If NUMA node 1 has two core complexes (cores 0-7 sharing one L3 cache, cores 8-15
-sharing another) and devices 2 and 3, then the worker whose local rank is 2 will be bound to
-cores 0-7, and the worker whose local rank is 3 will be bound to cores 8-15.</p>
+<p><strong>示例：</strong> 如果 NUMA 节点 1 包含两个核心复合体（核心 0-7 共享一个 L3 缓存，核心 8-15 共享另一个缓存）以及设备 2 和 3，则本地秩为 2 的工作进程将绑定到核心 0-7，本地秩为 3 的工作进程将绑定到核心 8-15。</p>
 </dd></dl>
 
 </dd></dl>

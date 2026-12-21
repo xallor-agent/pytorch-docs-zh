@@ -5863,9 +5863,7 @@ document.write(`
 <p>Torch Distributed Elastic rendezvous 旨在容忍 rendezvous 过程中的节点故障。如果一个进程在加入 rendezvous 和它完成之间发生崩溃（或失去网络连接等），则其余健康节点将自动开始重新 rendezvous（re-rendezvous）。</p>
 <p>节点也可能在 rendezvous 完成<em>之后</em>后发生故障（或被其他节点<em>之后</em>完成）。这种情况将由 Torch Distributed Elastic 的 <code class="docutils literal notranslate"><span class="pre">train_loop</span></code> 处理，并在那里触发重新 rendezvous。</p>
 <p><strong>共享键值存储 (Shared key-value store)</strong>:</p>
-<p>When the rendezvous is completed, a shared key-value store is created and
-returned. This store implements a <code class="docutils literal notranslate"><span class="pre">torch.distributed.Store</span></code> API (see
-<a class="reference external" href="https://pytorch.org/docs/stable/distributed.html">分布式通信文档</a>).</p>
+<p>会合完成后，系统会创建并返回一个共享键值存储。此存储实现了 <code class="docutils literal notranslate"><span class="pre">torch.distributed.Store</span></code> API（见<a class="reference external" href="https://pytorch.org/docs/stable/distributed.html">分布式通信文档</a>）。</p>
 <p>此存储仅由已完成 rendezvous 的成员共享。它旨在由 Torch Distributed Elastic 用于交换初始化任务控制面和数据面所需的信息。</p>
 <p><strong>等待的工作者与 rendezvous 关闭</strong>:</p>
 <p>Torch Distributed Elastic rendezvous 处理程序对象提供了额外功能，这些功能在技术上不属于 rendezvous 过程的一部分</p>
@@ -5877,10 +5875,7 @@ returned. This store implements a <code class="docutils literal notranslate"><sp
 <p>Torch Distributed Elastic 附带了 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamicRendezvousHandler</span></code></a> 类，该类实现了上述 rendezvous 机制。它是一个与后端无关的类型，要求在构造期间指定一个特定的 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.RendezvousBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">RendezvousBackend</span></code></a> 实例。</p>
 <p>Torch 分布式用户既可以实现他们自己的后端类型，也可以使用以下 PyTorch 自带的实现之一</p>
 <ul>
-<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend" title="torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">C10dRendezvousBackend</span></code></a>: Uses a C10d store (by default
-<code class="docutils literal notranslate"><span class="pre">TCPStore</span></code>) as the rendezvous backend. The main advantage of using a C10d
-store is that it requires no 3rd-party dependency (such as etcd) to establish
-a rendezvous.</p></li>
+<li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend" title="torch.distributed.elastic.rendezvous.c10d_rendezvous_backend.C10dRendezvousBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">C10dRendezvousBackend</span></code></a>：使用 C10d 存储（默认为 <code class="docutils literal notranslate"><span class="pre">TCPStore</span></code>）作为会合后端。使用 C10d 存储的主要优点是建立会合时不需要任何第 3 方依赖项（如 etcd）。</p></li>
 <li><p><a class="reference internal" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend" title="torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">EtcdRendezvousBackend</span></code></a>：取代了旧版的 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous.EtcdRendezvousHandler" title="torch.distributed.elastic.rendezvous.etcd_rendezvous.EtcdRendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">EtcdRendezvousHandler</span></code></a> 类。将 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend" title="torch.distributed.elastic.rendezvous.etcd_rendezvous_backend.EtcdRendezvousBackend"><code class="xref py py-class docutils literal notranslate"><span class="pre">EtcdRendezvousBackend</span></code></a> 实例传递给 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler" title="torch.distributed.elastic.rendezvous.dynamic_rendezvous.DynamicRendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">DynamicRendezvousHandler</span></code></a> 在功能上等同于实例化一个 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous.EtcdRendezvousHandler" title="torch.distributed.elastic.rendezvous.etcd_rendezvous.EtcdRendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">EtcdRendezvousHandler</span></code></a>。</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">store</span> <span class="o">=</span> <span class="n">TCPStore</span><span class="p">(</span><span class="s2">"localhost"</span><span class="p">)</span>
 
@@ -5917,7 +5912,7 @@ a rendezvous.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.RendezvousParameters.get">
 <span class="sig-name descname"><span class="pre">get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L292"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousParameters.get" title="Link to this definition">#</a></dt>
-<dd><p>Return the value for <code class="docutils literal notranslate"><span class="pre">key</span></code> if <code class="docutils literal notranslate"><span class="pre">key</span></code> exists, else <code class="docutils literal notranslate"><span class="pre">default</span></code>.</p>
+<dd><p>返回 <code class="docutils literal notranslate"><span class="pre">key</span></code> 对应的值（如果 <code class="docutils literal notranslate"><span class="pre">key</span></code> 存在），否则返回 <code class="docutils literal notranslate"><span class="pre">default</span></code>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a></p>
@@ -5928,7 +5923,7 @@ a rendezvous.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.RendezvousParameters.get_as_bool">
 <span class="sig-name descname"><span class="pre">get_as_bool</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L296"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousParameters.get_as_bool" title="Link to this definition">#</a></dt>
-<dd><p>Return the value for <code class="docutils literal notranslate"><span class="pre">key</span></code> as a <code class="docutils literal notranslate"><span class="pre">bool</span></code>.</p>
+<dd><p>返回 <code class="docutils literal notranslate"><span class="pre">key</span></code> 对应的值，类型为 <code class="docutils literal notranslate"><span class="pre">bool</span></code>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a> | None</p>
@@ -5939,7 +5934,7 @@ a rendezvous.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.RendezvousParameters.get_as_int">
 <span class="sig-name descname"><span class="pre">get_as_int</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">key</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/api.py#L315"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.RendezvousParameters.get_as_int" title="Link to this definition">#</a></dt>
-<dd><p>Return the value for <code class="docutils literal notranslate"><span class="pre">key</span></code> as an <code class="docutils literal notranslate"><span class="pre">int</span></code>.</p>
+<dd><p>返回 <code class="docutils literal notranslate"><span class="pre">key</span></code> 对应的值，类型为 <code class="docutils literal notranslate"><span class="pre">int</span></code>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> | None</p>
@@ -6534,13 +6529,7 @@ a rendezvous.</p></li>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.etcd_rendezvous.EtcdRendezvousHandler">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.rendezvous.etcd_rendezvous.</span></span><span class="sig-name descname"><span class="pre">EtcdRendezvousHandler</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rdzv_impl</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">local_addr</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/rendezvous/etcd_rendezvous.py#L91"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.rendezvous.etcd_rendezvous.EtcdRendezvousHandler" title="Link to this definition">#</a></dt>
-<dd><p>Implements a
-<a class="reference internal" href="#torch.distributed.elastic.rendezvous.RendezvousHandler" title="torch.distributed.elastic.rendezvous.RendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.elastic.rendezvous.RendezvousHandler</span></code></a> interface
-backed by
-<code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.elastic.rendezvous.etcd_rendezvous.EtcdRendezvous</span></code>.
-<code class="docutils literal notranslate"><span class="pre">EtcdRendezvousHandler</span></code> uses a URL to configure the type of rendezvous to
-use and to pass implementation specific configurations to the rendezvous
-module. The basic etcd rendezvous configuration URL looks like the following</p>
+<dd><p>实现 <a class="reference internal" href="#torch.distributed.elastic.rendezvous.RendezvousHandler" title="torch.distributed.elastic.rendezvous.RendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.elastic.rendezvous.RendezvousHandler</span></code></a> 接口，底层使用 <code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.elastic.rendezvous.etcd_rendezvous.EtcdRendezvous</span></code>。<code class="docutils literal notranslate"><span class="pre">EtcdRendezvousHandler</span></code> 通过 URL 配置会合类型，并向会合模块传递特定于实现的配置。基本的 etcd 会合配置 URL 如下所示</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>etcd://&lt;etcd_address&gt;:&lt;port&gt;/&lt;job_id&gt;?min_workers=&lt;min_workers&gt;&amp;max_workers=&lt;max_workers&gt;  # noqa: W605
 
 -- example --
@@ -6587,7 +6576,7 @@ etcd://localhost:2379/1234?min_workers=1&amp;max_workers=3
 
 </section>
 <section id="etcd-store">
-<h3>Etcd Store<a class="headerlink" href="#etcd-store" title="Link to this heading">#</a></h3>
+<h3>Etcd 存储<a class="headerlink" href="#etcd-store" title="Link to this heading">#</a></h3>
 <p><code class="docutils literal notranslate"><span class="pre">EtcdStore</span></code> 是 C10d <code class="docutils literal notranslate"><span class="pre">Store</span></code> 实例类型，由 <code class="docutils literal notranslate"><span class="pre">next_rendezvous()</span></code> 在使用 etcd 作为 rendezvous 后端时返回。</p>
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.rendezvous.etcd_store.EtcdStore">
@@ -6681,7 +6670,7 @@ etcd://localhost:2379/1234?min_workers=1&amp;max_workers=3
 <ol class="arabic simple">
 <li><p>使用环境变量 TORCHELASTIC_ETCD_BINARY_PATH</p></li>
 <li><p>如果存在，使用 <code class="docutils literal notranslate"><span class="pre">&lt;this</span> <span class="pre">file</span> <span class="pre">root&gt;/bin/etcd</span></code></p></li>
-<li><p>Uses <code class="docutils literal notranslate"><span class="pre">etcd</span></code> from <code class="docutils literal notranslate"><span class="pre">PATH</span></code></p></li>
+<li><p>使用的 <code class="docutils literal notranslate"><span class="pre">etcd</span></code> 来自 <code class="docutils literal notranslate"><span class="pre">PATH</span></code></p></li>
 </ol>
 <p>用法</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">server</span> <span class="o">=</span> <span class="n">EtcdServer</span><span class="p">()</span>
@@ -6693,9 +6682,7 @@ etcd://localhost:2379/1234?min_workers=1&amp;max_workers=3
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>data_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>) – directory for the etcd server data. If not provided, a
-temporary directory is created with <code class="docutils literal notranslate"><span class="pre">tempfile.mkdtemp()</span></code> and
-deleted when the server stops (or on process exit).</p>
+<dd class="field-odd"><p><strong>data_dir</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>）– etcd 服务器的数据目录。若未指定，则使用 <code class="docutils literal notranslate"><span class="pre">tempfile.mkdtemp()</span></code> 创建临时目录，并在服务器停止或进程退出时将其删除。</p>
 </dd>
 </dl>
 </dd></dl>

@@ -5848,9 +5848,7 @@ compressed elements.</p>
 <section id="functionality-overview">
 <h2>功能概述<a class="headerlink" href="#functionality-overview" title="Link to this heading">#</a></h2>
 <p>我们希望通过为每种布局提供转换程序，从而可以直观地从给定的稠密张量构建稀疏张量。</p>
-<p>In the next example we convert a 2D Tensor with default dense (strided)
-layout to a 2D Tensor backed by the COO memory layout. Only values and
-indices of non-zero elements are stored in this case.</p>
+<p>在下一个示例中，我们将默认稠密（步幅）布局的 2D Tensor 转换为由 COO 内存布局支持的 2D Tensor。本例只存储非零元素的值和索引。</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; a = torch.tensor([[0, 2.], [3, 0]])
 &gt;&gt;&gt; a.to_sparse()
 tensor(indices=tensor([[0, 1],
@@ -5864,9 +5862,7 @@ tensor(indices=tensor([[0, 1],
 Please see the references for more details.</p>
 <p>请注意，我们对这些格式提供了轻微的推广。</p>
 <p>批处理（Batching）：GPU 等设备需要批处理来实现最佳性能，因此我们支持批处理维度。</p>
-<p>We currently offer a very simple version of batching where each component of a sparse format
-itself is batched. This also requires the same number of specified elements per batch entry.
-In this example we construct a 3D (batched) CSR Tensor from a 3D dense Tensor.</p>
+<p>目前，我们提供一种非常简单的批处理方式：稀疏格式的每个组成部分本身都进行批处理。这还要求每个批次条目包含相同数量的指定元素。本例中，我们从 3D 稠密 Tensor 构造一个 3D（批处理）CSR Tensor。</p>
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>&gt;&gt;&gt; t = torch.tensor([[[1., 0], [2., 3.]], [[4., 0], [5., 6.]]])
 &gt;&gt;&gt; t.dim()
 3
@@ -5939,10 +5935,10 @@ tensor([[0., 3.],
 <p>稀疏半结构化张量目前是一项原型功能，可能会有所变动。如果您有任何反馈或想报告 Bug，请随时提交 issue。</p>
 </div>
 <p>Semi-Structured sparsity is a sparse data layout that was first introduced in NVIDIA’s Ampere architecture. It is also referred to as <strong>细粒度结构化稀疏</strong> or <strong>2:4 结构化稀疏</strong>.</p>
-<p>This sparse layout stores <code class="docutils literal notranslate"><span class="pre">n</span></code> elements out of every <code class="docutils literal notranslate"><span class="pre">2n</span></code> elements, with <code class="docutils literal notranslate"><span class="pre">n</span></code> being determined by the width of the Tensor’s data type (dtype). The most frequently used dtype is float16, where <code class="docutils literal notranslate"><span class="pre">n=2</span></code>, thus the term “2:4 structured sparsity.”</p>
+<p>此稀疏布局存储 <code class="docutils literal notranslate"><span class="pre">n</span></code> 个元素（每 <code class="docutils literal notranslate"><span class="pre">2n</span></code> 个元素），其中 <code class="docutils literal notranslate"><span class="pre">n</span></code> 由 Tensor 数据类型（dtype）的位宽决定。最常用的 dtype 是 float16，此时 <code class="docutils literal notranslate"><span class="pre">n=2</span></code>，因此称为 2:4 结构化稀疏。</p>
 <p>Semi-structured sparsity is explained in greater detail in <a class="reference external" href="https://developer.nvidia.com/blog/exploiting-ampere-structured-sparsity-with-cusparselt">这篇 NVIDIA 博客文章</a>.</p>
 <p>在 PyTorch 中，半结构化稀疏是通过 Tensor 子类实现的。通过划分子类，我们可以重写 <code class="docutils literal notranslate"><span class="pre">__torch_dispatch__</span></code>，从而允许我们在执行矩阵乘法时使用更快的稀疏内核。我们还可以在子类内部以压缩形式存储张量，以减少内存开销。</p>
-<p>In this compressed form, the sparse tensor is stored by retaining only the <em>specified</em> elements and some metadata, which encodes the mask.</p>
+<p>在这种压缩形式中，稀疏张量只保留 <em>specified</em> 元素以及编码掩码的元数据。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
 <p>半结构化稀疏张量的指定元素和元数据掩码一起存储在单个扁平的压缩张量中。它们相互拼接以形成一块连续的内存。</p>
@@ -5951,7 +5947,7 @@ tensor([[0., 3.],
 <p>为了使用户更容易查看指定的元素和掩码，可以使用 <code class="docutils literal notranslate"><span class="pre">.indices()</span></code> 和 <code class="docutils literal notranslate"><span class="pre">.values()</span></code> 分别访问掩码和指定的元素。</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">.values()</span></code> 返回大小为 <code class="docutils literal notranslate"><span class="pre">(r,</span> <span class="pre">c//2)</span></code> 且与稠密矩阵具有相同 dtype 的张量中的指定元素。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">.indices()</span></code> returns the metadata_mask in a tensor of size <code class="docutils literal notranslate"><span class="pre">(r,</span> <span class="pre">c//2</span> <span class="pre">)</span></code> and with element type <code class="docutils literal notranslate"><span class="pre">torch.int16</span></code> if dtype is torch.float16 or torch.bfloat16, and element type <code class="docutils literal notranslate"><span class="pre">torch.int32</span></code> if dtype is torch.int8.</p></li>
+<li><p>当 dtype 为 torch.float16 或 torch.bfloat16 时，<code class="docutils literal notranslate"><span class="pre">.indices()</span></code> 返回大小为 <code class="docutils literal notranslate"><span class="pre">(r,</span> <span class="pre">c//2</span> <span class="pre">)</span></code> 且元素类型为 <code class="docutils literal notranslate"><span class="pre">torch.int16</span></code> 的 metadata_mask 张量；当 dtype 为 torch.int8 时，元素类型为 <code class="docutils literal notranslate"><span class="pre">torch.int32</span></code>。</p></li>
 </ul>
 </div>
 <p>对于 2:4 稀疏张量，元数据开销非常小——每个指定元素只需 2 位。</p>
@@ -5960,7 +5956,7 @@ tensor([[0., 3.],
 <p>需要特别注意的是，<code class="docutils literal notranslate"><span class="pre">torch.float32</span></code> 仅支持 1:2 稀疏性。因此，它不遵循与上述相同的公式。</p>
 </div>
 <p>在这里，我们详细解析如何计算 2:4 稀疏张量的压缩比（稠密大小 / 稀疏大小）。</p>
-<p>Let <code class="docutils literal notranslate"><span class="pre">(r,</span> <span class="pre">c)</span> <span class="pre">=</span> <span class="pre">tensor.shape</span></code> and <code class="docutils literal notranslate"><span class="pre">e</span> <span class="pre">=</span> <span class="pre">bitwidth(tensor.dtype)</span></code>, so <code class="docutils literal notranslate"><span class="pre">e</span> <span class="pre">=</span> <span class="pre">16</span></code> for <code class="docutils literal notranslate"><span class="pre">torch.float16</span></code> and <code class="docutils literal notranslate"><span class="pre">torch.bfloat16</span></code> and <code class="docutils literal notranslate"><span class="pre">e</span> <span class="pre">=</span> <span class="pre">8</span></code> for <code class="docutils literal notranslate"><span class="pre">torch.int8</span></code>.</p>
+<p>设 <code class="docutils literal notranslate"><span class="pre">(r,</span> <span class="pre">c)</span> <span class="pre">=</span> <span class="pre">tensor.shape</span></code>，且 <code class="docutils literal notranslate"><span class="pre">e</span> <span class="pre">=</span> <span class="pre">bitwidth(tensor.dtype)</span></code>，<code class="docutils literal notranslate"><span class="pre">e</span> <span class="pre">=</span> <span class="pre">16</span></code>；上述关系适用于 <code class="docutils literal notranslate"><span class="pre">torch.float16</span></code> 和 <code class="docutils literal notranslate"><span class="pre">torch.bfloat16</span></code>，另有 <code class="docutils literal notranslate"><span class="pre">e</span> <span class="pre">=</span> <span class="pre">8</span></code> 适用于 <code class="docutils literal notranslate"><span class="pre">torch.int8</span></code>。</p>
 <div class="math">
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msub><mi>M</mi><mrow><mi>d</mi><mi>e</mi><mi>n</mi><mi>s</mi><mi>e</mi></mrow></msub><mo>=</mo><mi>r</mi><mo>×</mo><mi>c</mi><mo>×</mo><mi>e</mi><mspace linebreak="newline"></mspace><msub><mi>M</mi><mrow><mi>s</mi><mi>p</mi><mi>a</mi><mi>r</mi><mi>s</mi><mi>e</mi></mrow></msub><mo>=</mo><msub><mi>M</mi><mrow><mi>s</mi><mi>p</mi><mi>e</mi><mi>c</mi><mi>i</mi><mi>f</mi><mi>i</mi><mi>e</mi><mi>d</mi></mrow></msub><mo>+</mo><msub><mi>M</mi><mrow><mi>m</mi><mi>e</mi><mi>t</mi><mi>a</mi><mi>d</mi><mi>a</mi><mi>t</mi><mi>a</mi></mrow></msub><mo>=</mo><mi>r</mi><mo>×</mo><mfrac><mi>c</mi><mn>2</mn></mfrac><mo>×</mo><mi>e</mi><mo>+</mo><mi>r</mi><mo>×</mo><mfrac><mi>c</mi><mn>2</mn></mfrac><mo>×</mo><mn>2</mn><mo>=</mo><mfrac><mrow><mi>r</mi><mi>c</mi><mi>e</mi></mrow><mn>2</mn></mfrac><mo>+</mo><mi>r</mi><mi>c</mi><mo>=</mo><mi>r</mi><mi>c</mi><mi>e</mi><mo stretchy="false">(</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mi>e</mi></mfrac><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">M_{dense} = r \times c \times e \\
 M_{sparse} = M_{specified} + M_{metadata} = r \times \frac{c}{2} \times e + r \times \frac{c}{2} \times 2 = \frac{rce}{2} + rc =rce(\frac{1}{2} +\frac{1}{e})
@@ -5992,12 +5988,12 @@ M_{sparse} = M_{specified} + M_{metadata} = r \times \frac{c}{2} \times e + r \t
 </thead>
 <tbody>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">torch.float16</span></code></p></td>
-<td><p>Tensor must be 2D and (r, c) must both be a positive multiple of 64</p></td>
+<td><p>Tensor 必须是 2D，且 (r, c) 都必须是 64 的正整数倍。</p></td>
 <td><p>9/16</p></td>
 <td><p>2:4</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">torch.bfloat16</span></code></p></td>
-<td><p>Tensor must be 2D and (r, c) must both be a positive multiple of 64</p></td>
+<td><p>Tensor 必须是 2D，且 (r, c) 都必须是 64 的正整数倍。</p></td>
 <td><p>9/16</p></td>
 <td><p>2:4</p></td>
 </tr>

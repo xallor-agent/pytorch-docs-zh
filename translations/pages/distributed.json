@@ -25,7 +25,11 @@
     "p: Training iteration i.e., in one forward pass, backward pass, and optimizer step.": "训练迭代，即在一个前向传播、反向传播和优化器步骤中。",
     "p: Call hook after all processes have joined.": "在所有进程均加入后调用此钩子。",
     "p: It is passed an additional {0} argument {1}, which indicates if the rank is one of the last to join. | bool | is_last_joiner": "它会被传入一个额外的 {0} 参数 {1}，指示该 rank 是否是最后一批加入的成员之一。",
-    "p: {0} ({1}) – {2} if the rank is one of the last to join; {3} otherwise. | is_last_joiner | bool | True | False": "{0} ({1}) – 如果该 rank 是最后一批加入的进程之一，则为 {2}；否则为 {3}。"
+    "p: {0} ({1}) – {2} if the rank is one of the last to join; {3} otherwise. | is_last_joiner | bool | True | False": "{0} ({1}) – 如果该 rank 是最后一批加入的进程之一，则为 {2}；否则为 {3}。",
+    "p: The generic join context manager facilitates distributed training on uneven inputs. This page outlines the API of the relevant classes: {0}, {1}, and {2}. For a tutorial, see {3}. | Join | Joinable | JoinHook | Distributed Training with Uneven Inputs Using the Join Context Manager": "通用 join 上下文管理器便于在输入不均衡时进行分布式训练。本页概述相关类的 API：{0}、{1} 和 {2}。教程见{3}。",
+    "p: The context manager requires that all {0} attributes in the {1} objects are the same. If there are multiple {2} objects, then the {3} of the first is used. The process group and device information is used for checking for non- joined processes and for notifying processes to throw an exception if {4} is enabled, both of which using an all- reduce. | process_group | JoinHook | JoinHook | device | throw_on_early_termination": "上下文管理器要求所有 {0} 属性在各个 {1} 对象中都相同。若有多个 {2} 对象，则使用第一个对象的 {3}。系统通过进程组和设备信息检查是否仍有进程未加入，并在启用 {4} 时通知进程抛出异常。这两项操作都使用 all-reduce。",
+    "p: A joinable class (inheriting from {0}) should implement {1}, which returns a {2} instance, in addition to {3} and {4} that return device and process group information, respectively. | Joinable | join_hook() | JoinHook | join_device() | join_process_group()": "可加入的类（继承自 {0}）除了要实现 {1} 并返回 {2} 实例外，还应实现 {3} 和 {4}，分别返回设备和进程组信息。",
+    "p: Return a {0} instance for the given {1}. | JoinHook | Joinable": "返回 {0} 实例，对应于给定的 {1}。"
   },
   "distributed/checkpoint.html": {
     "h1: Distributed Checkpoint - torch.distributed.checkpoint{0} | #": "分布式检查点 - torch.distributed.checkpoint{0}",
@@ -582,7 +586,11 @@
     "p: Once implemented you can pass your custom rendezvous handler to the worker spec when creating the agent.": "实现后，您可以在创建 Agent 时将自定义 rendezvous 处理器传递给 Worker 规范。",
     "h2: Metric Handler{0} | #": "指标处理器{0}",
     "p: TorchElastic emits platform level metrics (see {0}). By default metrics are emitted to {1} so you will not see them. To have the metrics pushed to a metric handling service in your infrastructure, implement a {2} and {3} it in your custom launcher. | Metrics | /dev/null | torch.distributed.elastic.metrics.MetricHandler | configure": "TorchElastic 会发送平台级的指标（请参阅 {0}）。默认情况下，指标会发送到 {1}，因此您不会看到它们。要将指标推送至您基础设施中的指标处理服务，请实现一个 {2} 并在您的自定义启动器中对其进行 {3}。",
-    "h2: Events Handler{0} | #": "事件处理器{0}"
+    "h2: Events Handler{0} | #": "事件处理器{0}",
+    "span: torchrun (Elastic Launch)": "torchrun（弹性启动）",
+    "p: To create it by name with {0}, register a {1} that takes a {2} and returns the handler with {3}. The handler’s {4} must return {5}. | get_rendezvous_handler | creator | RendezvousParameters | torch.distributed.elastic.rendezvous.rendezvous_handler_registry.register(name, creator) | get_backend() | name": "要使用 {0} 按名称创建处理程序，请注册一个 {1}，它接受 {2} 并返回处理程序。注册时调用 {3}。处理程序的 {4} 必须返回 {5}。",
+    "p: {0} runs in its own process, so to make the backend available to {1}, expose it through the {2} entry-point group of an installed package. The entry point is a zero-argument function that returns the {3}: | torchrun | torchrun --rdzv-backend=<name> | torchrun.handlers | creator": "{0} 在独立进程中运行，因此要让 {1} 能够使用该后端，请通过已安装包的 {2} 入口点组公开该后端。入口点是一个无参数函数，返回 {3}：",
+    "p: TorchElastic records events (see {0}) through Python {1}. The destination is chosen by name with {2} or {3}; {4} (default) drops events and {5} prints them. Each event is logged as a JSON string to the logger {6}, so you can forward events elsewhere (e.g. AWS CloudWatch) by attaching a {7} to that logger in your custom launcher. Rendezvous events ({8}) ignore the destination and always go to the {9} logger. They are not recorded at all while the {10} entry in {11} is a {12} (the default); attaching a handler to the logger alone is not enough. | Events | logging | torchrun --event-log-handler | WorkerSpec.event_log_handler | null | console | torchelastic-events-<destination> | logging.Handler | RdzvEvent | torchelastic-events-dynamic_rendezvous | dynamic_rendezvous | torch.distributed.elastic.events.handlers | logging.NullHandler": "TorchElastic 记录事件（见{0}）时使用 Python 的 {1} 模块。可用 {2} 或 {3} 按名称选择目标；{4}（默认值）会丢弃事件，{5} 则会打印事件。每个事件都以 JSON 字符串的形式写入日志记录器 {6}。因此，你可以在自定义启动器中为该日志记录器添加 {7}，将事件转发到其他位置（例如 AWS CloudWatch）。会合事件（{8}）会忽略目标设置，始终发往 {9} 日志记录器。如果 {10} 条目在 {11} 中的值为 {12}（默认值），就完全不会记录会合事件；仅向日志记录器添加处理程序并不足以启用记录。"
   },
   "distributed/elastic/errors.html": {
     "h1: Error Propagation{0} | #": "错误传播{0}",
@@ -619,7 +627,8 @@
     "p: Represent the failed process result. When the worker process fails, it may record failure root cause into the file.": "表示失败进程的结果。当工作进程失败时，它可能会将失败的根本原因记录到文件中。",
     "p: Tries to read the failure timestamp from the provided {0}, if the {1} does not exist, the timestamp is the current timestamp (seconds since epoch). | error_file | error_file": "尝试从提供的 {0} 中读取失败时间戳，如果 {1} 不存在，则时间戳为当前时间戳（自纪元以来的秒数）。",
     "p: The {0} field is a concise explanation of the failure. If the error file exists then the message is obtained from the error file. Otherwise one is generated based on the failure signature. | message": "{0} 字段是对失败的简明解释。如果错误文件存在，则从错误文件中获取该消息。否则，会根据失败特征生成一个。",
-    "p: It is assumed that the {0} is written by {1}. Otherwise the behavior is undefined. | error_file | torch.distributed.elastic.multiprocessing.errors.error_handler.ErrorHandler": "假设 {0} 是由 {1} 写入的。否则，行为是未定义的。"
+    "p: It is assumed that the {0} is written by {1}. Otherwise the behavior is undefined. | error_file | torch.distributed.elastic.multiprocessing.errors.error_handler.ErrorHandler": "假设 {0} 是由 {1} 写入的。否则，行为是未定义的。",
+    "p: Any function or binary entrypoint decorated with {0} will write uncaught exceptions (with the trace information) to a file specified by the environment variable {1}. The parent process (e.g. agent) sets this env var on each child it launches, then aggregates the error files for all children, and propagates the one with the {2} timestamp (e.g. the {3} error). | record() | TORCHELASTIC_ERROR_FILE | smallest | first": "使用 {0} 装饰的任何函数或二进制程序入口点，都会将未捕获的异常（含跟踪信息）写入环境变量 {1} 指定的文件。父进程（例如代理）为它启动的每个子进程设置此环境变量，然后汇总所有子进程的错误文件，并传播时间戳{2}的错误（即{3}个错误）。"
   },
   "distributed/elastic/events.html": {
     "h1: Events{0} | #": "事件{0}",
@@ -646,7 +655,21 @@
     "p: {0} ({1}{2}{3}{4}{5}{6}{7}{8}{9}{10}{11}{12}{13}{14}) – additional data that is associated with the event. | metadata | dict | [ | str | , | str | | | int | | | float | | | bool | | | None | ]": "{0} ({1}{2}{3}{4}{5}{6}{7}{8}{9}{10}{11}{12}{13}{14}) – 与事件关联的附加数据。",
     "p: Known identifiers of the event producers.": "已知的事件产生者标识符。",
     "p: alias of {0} | {1} | {2} | {3} | {4} | str | int | float | bool | None": "{0} | {1} | {2} | {3} | {4} 的别名",
-    "p: The states that a node can be in rendezvous.": "节点在会合（rendezvous）中可以处于的状态。"
+    "p: The states that a node can be in rendezvous.": "节点在会合（rendezvous）中可以处于的状态。",
+    "p: Return a {0} from a JSON string; {1} inputs are returned as is. | Event | Event": "从 JSON 字符串还原并返回 {0}；如果输入是 {1}，则原样返回。",
+    "p: Return the event as a JSON string.": "将事件作为 JSON 字符串返回。",
+    "p: Dataclass to represent any rendezvous event.": "用于表示任意会合事件的数据类。",
+    "p: {0} ({1}) – Event name. (E.g. Current action being performed) | name | str": "{0}（{1}）– 事件名称（例如当前正在执行的操作）。",
+    "p: {0} ({1}) – The run id of the rendezvous | run_id | str": "{0}（{1}）– 会合的运行 ID。",
+    "p: {0} ({1}) – The message describing the event | message | str": "{0}（{1}）– 描述事件的消息。",
+    "p: {0} ({1}) – Hostname of the node | hostname | str": "{0}（{1}）– 节点的主机名。",
+    "p: {0} ({1}) – The process id of the node | pid | int": "{0}（{1}）– 节点的进程 ID。",
+    "p: {0} ({1}) – The state of the node (INIT, RUNNING, SUCCEEDED, FAILED) | node_state | NodeState": "{0}（{1}）– 节点状态（INIT、RUNNING、SUCCEEDED、FAILED）。",
+    "p: {0} ({1}) – The master endpoint for the rendezvous store, if known | master_endpoint | str": "{0}（{1}）– 会合存储的主端点（若已知）。",
+    "p: {0} ({1}{2}{3}) – The rank of the node, if known | rank | int | | | None": "{0}（{1}{2}{3}）– 节点的秩（若已知）。",
+    "p: {0} ({1}{2}{3}) – The local_id of the node, if defined in dynamic_rendezvous.py | local_id | int | | | None": "{0}（{1}{2}{3}）– 节点的 local_id（若已在 dynamic_rendezvous.py 中定义）。",
+    "p: {0} ({1}) – Error stack trace, if this is an error event. | error_trace | str": "{0}（{1}）– 如果是错误事件，则为错误堆栈跟踪。",
+    "p: Return a {0} from a JSON string; {1} inputs are returned as is. | RdzvEvent | RdzvEvent": "从 JSON 字符串还原并返回 {0}；如果输入是 {1}，则原样返回。"
   },
   "distributed/elastic/multiprocessing.html": {
     "h1: Multiprocessing{0} | #": "多进程{0}",
@@ -709,7 +732,13 @@
     "p: Each worker process and its threads will be bound to an exclusive subset of CPUs on the NUMA node containing the accelerator device whose local index equals the worker’s local rank. The CPUs on the NUMA node are divided evenly among all devices on that node, so no two workers share the same CPU cores.": "每个工作进程及其线程将被绑定到包含加速器设备（其本地索引等于该工作进程的本地 rank）的 NUMA 节点上的一个独占 CPU 子集。该 NUMA 节点上的 CPU 会均匀分配给该节点上的所有设备，因此没有两个工作进程会共享相同的 CPU 核心。",
     "p: Each worker process and its threads will be bound to a single core complex (a group of cores sharing the same L3 cache) on the NUMA node containing the accelerator device whose local index equals the worker’s local rank. Each worker is bound to a different core complex when possible.": "每个工作进程及其线程将被绑定到包含加速器设备（其本地索引等于该工作进程的本地 rank）的 NUMA 节点上的单个核心复合物（core complex，即共享同一 L3 缓存的一组核心）。在可能的情况下，每个工作进程都会绑定到不同的核心复合物。",
     "p: If {0}, we will silence any exceptions that occur during NUMA binding itself rather than raising them. | True": "如果为 {0}，我们将静默在 NUMA 绑定过程中发生的任何异常，而不是将其抛出。",
-    "p: There are no expected exceptions, so avoid using this option. Its purpose is simply to mitigate crash risk while conducting mass rollouts of NUMA binding.": "没有预期的异常，因此请避免使用此选项。其目的仅仅是在大规模推广 NUMA 绑定时降低崩溃风险。"
+    "p: There are no expected exceptions, so avoid using this option. Its purpose is simply to mitigate crash risk while conducting mass rollouts of NUMA binding.": "没有预期的异常，因此请避免使用此选项。其目的仅仅是在大规模推广 NUMA 绑定时降低崩溃风险。",
+    "p: To enable NUMA binding, use the {0} flag with {1}, e.g.: | --numa-binding | torchrun": "要启用 NUMA 绑定，请将 {0} 标志传给 {1}，例如：",
+    "p: Alternatively, pass {0} to {1} when using {2}. | NumaOptions | LaunchConfig | elastic_launch": "也可以将 {0} 传给 {1}（使用 {2} 时）。",
+    "p: {0} If device 3 lives on NUMA node 1, then the worker whose local rank is 3 will only be able to run on the CPUs of NUMA node 1. | Ex.:": "{0} 如果设备 3 位于 NUMA 节点 1 上，则本地秩为 3 的工作进程只能在 NUMA 节点 1 的 CPU 上运行。",
+    "p: {0} If socket 0 contains device 3 and NUMA nodes 0-1, then the worker whose local rank is 3 will be bound to the CPUs of NUMA nodes 0-1. | Ex.:": "{0} 如果 CPU 插槽 0 包含设备 3 和 NUMA 节点 0-1，则本地秩为 3 的工作进程将绑定到 NUMA 节点 0-1 的 CPU。",
+    "p: {0} If NUMA node 1 has 16 physical cores and devices 2 and 3, then the worker whose local rank is 2 will be bound to cores 0-7, and the worker whose local rank is 3 will be bound to cores 8-15. | Ex.:": "{0} 如果 NUMA 节点 1 包含 16 个物理核心以及设备 2 和 3，则本地秩为 2 的工作进程将绑定到核心 0-7，本地秩为 3 的工作进程将绑定到核心 8-15。",
+    "p: {0} If NUMA node 1 has two core complexes (cores 0-7 sharing one L3 cache, cores 8-15 sharing another) and devices 2 and 3, then the worker whose local rank is 2 will be bound to cores 0-7, and the worker whose local rank is 3 will be bound to cores 8-15. | Ex.:": "{0} 如果 NUMA 节点 1 包含两个核心复合体（核心 0-7 共享一个 L3 缓存，核心 8-15 共享另一个缓存）以及设备 2 和 3，则本地秩为 2 的工作进程将绑定到核心 0-7，本地秩为 3 的工作进程将绑定到核心 8-15。"
   },
   "distributed/elastic/rendezvous.html": {
     "strong: distributed synchronization": "分布式同步",
@@ -896,7 +925,16 @@
     "p: Maximum random delay after a failed state write, in seconds. Defaults to 0.0, which disables backoff. Must be finite and non-negative.": "状态写入失败后的最大随机延迟（秒）。默认值为 0.0，表示禁用退避。该值必须是有限的非负数。",
     "p: {0} ({1}) – The maximum random delay in seconds after a failed state write. | cas_backoff_max_seconds | float": "{0} ({1}) – 状态写入失败后的最大随机延迟（秒）。",
     "p: Distributed Torch users normally {0} need to implement their own {1}. An implementation based on C10d Store is already provided, and is recommended for most users. | do not | RendezvousHandler": "Distributed Torch 用户通常{0}需要自行实现 {1}。系统已经提供了基于 C10d Store 的实现，并建议大多数用户使用该实现。",
-    "p: The {0} is the C10d {1} instance type returned by {2} when etcd is used as the rendezvous backend. | EtcdStore | Store | next_rendezvous()": "{0} 是 C10d {1} 实例类型，由 {2} 在使用 etcd 作为 rendezvous 后端时返回。"
+    "p: The {0} is the C10d {1} instance type returned by {2} when etcd is used as the rendezvous backend. | EtcdStore | Store | next_rendezvous()": "{0} 是 C10d {1} 实例类型，由 {2} 在使用 etcd 作为 rendezvous 后端时返回。",
+    "p: When the rendezvous is completed, a shared key-value store is created and returned. This store implements a {0} API (see {1}). | torch.distributed.Store | distributed communication docs": "会合完成后，系统会创建并返回一个共享键值存储。此存储实现了 {0} API（见{1}）。",
+    "p: {0}: Uses a C10d store (by default {1}) as the rendezvous backend. The main advantage of using a C10d store is that it requires no 3rd-party dependency (such as etcd) to establish a rendezvous. | C10dRendezvousBackend | TCPStore": "{0}：使用 C10d 存储（默认为 {1}）作为会合后端。使用 C10d 存储的主要优点是建立会合时不需要任何第 3 方依赖项（如 etcd）。",
+    "p: Return the value for {0} if {1} exists, else {2}. | key | key | default": "返回 {0} 对应的值（如果 {1} 存在），否则返回 {2}。",
+    "p: Return the value for {0} as a {1}. | key | bool": "返回 {0} 对应的值，类型为 {1}。",
+    "p: Return the value for {0} as an {1}. | key | int": "返回 {0} 对应的值，类型为 {1}。",
+    "p: Implements a {0} interface backed by {1}. {2} uses a URL to configure the type of rendezvous to use and to pass implementation specific configurations to the rendezvous module. The basic etcd rendezvous configuration URL looks like the following | torch.distributed.elastic.rendezvous.RendezvousHandler | torch.distributed.elastic.rendezvous.etcd_rendezvous.EtcdRendezvous | EtcdRendezvousHandler": "实现 {0} 接口，底层使用 {1}。{2} 通过 URL 配置会合类型，并向会合模块传递特定于实现的配置。基本的 etcd 会合配置 URL 如下所示",
+    "h3: Etcd Store{0} | #": "Etcd 存储{0}",
+    "p: Uses {0} from {1} | etcd | PATH": "使用的 {0} 来自 {1}",
+    "p: {0} ({1}{2}{3}) – directory for the etcd server data. If not provided, a temporary directory is created with {4} and deleted when the server stops (or on process exit). | data_dir | str | | | None | tempfile.mkdtemp()": "{0}（{1}{2}{3}）– etcd 服务器的数据目录。若未指定，则使用 {4} 创建临时目录，并在服务器停止或进程退出时将其删除。"
   },
   "distributed/elastic/run.html": {
     "p: Module {0}. | torch.distributed.run": "模块 {0}。",

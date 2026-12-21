@@ -5876,11 +5876,7 @@ document.write(`
 <p>除“工作进程失败”之外的所有错误，要么按规范从代理进程中抛出，要么隐式或显式地导致代理进程崩溃。因此，适用标准语言（Python）提供的异常处理策略。</p>
 <p>工作进程失败比较特殊，因为异常/失败起源于与代理不同的进程，因此需要跨进程传播错误（例如，代理不能简单地通过 <code class="docutils literal notranslate"><span class="pre">try-catch</span></code> 捕获工作进程抛出的异常）。</p>
 <p>TorchElastic 代理使用 <a class="reference internal" href="multiprocessing.html#torch.distributed.elastic.multiprocessing.start_processes" title="torch.distributed.elastic.multiprocessing.start_processes"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.distributed.elastic.multiprocessing.start_processes()</span></code></a> 来启动工作进程，该方法内置了简单的基于文件的进程间错误传播机制。</p>
-<p>Any function or binary entrypoint decorated with <a class="reference internal" href="#torch.distributed.elastic.multiprocessing.errors.record" title="torch.distributed.elastic.multiprocessing.errors.record"><code class="xref py py-func docutils literal notranslate"><span class="pre">record()</span></code></a>
-will write uncaught exceptions (with the trace information) to a file specified by the
-environment variable <code class="docutils literal notranslate"><span class="pre">TORCHELASTIC_ERROR_FILE</span></code>. The parent process (e.g. agent)
-sets this env var on each child it launches, then aggregates the error files for all
-children, and propagates the one with the <strong>最小</strong> timestamp (e.g. the <strong>首个</strong> error).</p>
+<p>使用 <a class="reference internal" href="#torch.distributed.elastic.multiprocessing.errors.record" title="torch.distributed.elastic.multiprocessing.errors.record"><code class="xref py py-func docutils literal notranslate"><span class="pre">record()</span></code></a> 装饰的任何函数或二进制程序入口点，都会将未捕获的异常（含跟踪信息）写入环境变量 <code class="docutils literal notranslate"><span class="pre">TORCHELASTIC_ERROR_FILE</span></code> 指定的文件。父进程（例如代理）为它启动的每个子进程设置此环境变量，然后汇总所有子进程的错误文件，并传播时间戳<strong>最小</strong>的错误（即<strong>首个</strong>个错误）。</p>
 <section id="methods-and-classes">
 <h2>方法和类<a class="headerlink" href="#methods-and-classes" title="Link to this heading">#</a></h2>
 <dl class="py function">
