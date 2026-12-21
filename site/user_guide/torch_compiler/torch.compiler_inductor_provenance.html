@@ -2348,33 +2348,31 @@ document.write(`
   <section class="tex2jax_ignore mathjax_ignore" id="torchinductor-and-aotinductor-provenance-tracking">
 <span id="torchinductor-provenance"></span><h1>TorchInductor 和 AOTInductor 溯源追踪<a class="headerlink" href="#torchinductor-and-aotinductor-provenance-tracking" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： May 06, 2026 | 更新日期： May 06, 2026</p>
-<p>本节介绍如何在 <code class="docutils literal notranslate"><span class="pre">tlparse</span></code> 中为 TorchInductor 和 AOTInductor 使用溯源追踪（provenance tracking）功能。溯源追踪可帮助您可视化输入到 (AOT)Inductor 的 GraphModule 与生成的优化代码之间的关系。此功能允许您跟踪原始操作在编译过程中的转换方式。</p>
-<p>下面显示了溯源追踪工具的一些示例截图。该工具可视化了输入图（面板 1）、后梯度图（面板 2）和 Inductor 生成的代码（面板 3）中的节点之间的映射关系。</p>
-<p>The <strong>加粗</strong> lines represent nodes/kernels covered by the current provenance tracing functionality.
-We currently cover triton kernels, cpp kernels, and combo kernels.
-The yellow highlighting shows the provenance of the nodes/kernels.</p>
-<p>TorchInductor 溯源追踪工具的示例截图</p>
+<p>本节介绍如何在 <code class="docutils literal notranslate"><span class="pre">tlparse</span></code> 中使用 TorchInductor 和 AOTInductor 的溯源追踪功能。溯源追踪可以直观地展示传入 (AOT)Inductor 的 GraphModule 与生成的优化代码之间的关系，让您追踪原始操作在编译过程中如何转换。</p>
+<p>以下是溯源追踪工具的一些示例截图。该工具直观地展示了输入图（面板 1）中的节点、梯度计算后的图（面板 2）中的节点以及 Inductor 生成的代码（面板 3）之间的映射关系。</p>
+<p><strong>加粗</strong>的行表示当前溯源追踪功能所覆盖的节点或内核。目前支持 Triton 内核、C++ 内核和组合内核。黄色高亮部分显示了节点或内核的来源。</p>
+<p>TorchInductor 溯源追踪工具的示例截图：</p>
 <img alt="../../_images/provenance_jit_inductor.png" src="../../_images/provenance_jit_inductor.png">
-<p>AOTInductor 溯源追踪工具的示例截图</p>
+<p>AOTInductor 溯源追踪工具的示例截图：</p>
 <img alt="../../_images/provenance_aot_inductor.png" src="../../_images/provenance_aot_inductor.png">
 <section id="using-the-provenance-tracking-highlighter">
 <h2>使用溯源追踪高亮器<a class="headerlink" href="#using-the-provenance-tracking-highlighter" title="Link to this heading">#</a></h2>
-<p>按照以下步骤在您的 PyTorch 项目中启用和使用溯源追踪</p>
+<p>请按以下步骤在 PyTorch 项目中启用并使用溯源追踪：</p>
 <ol class="arabic">
-<li><p>Install <code class="docutils literal notranslate"><span class="pre">tlparse</span></code> by <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">install</span> <span class="pre">tlparse</span></code>. If you don’t have <code class="docutils literal notranslate"><span class="pre">cargo</span></code>, see <a class="reference external" href="https://doc.rust-lang.org/cargo/getting-started/installation.html">The Cargo Book</a> for instructions to install.</p></li>
-<li><p>运行带有必要标志（flags）的程序</p>
+<li><p>要安装 <code class="docutils literal notranslate"><span class="pre">tlparse</span></code>，请运行 <code class="docutils literal notranslate"><span class="pre">cargo</span> <span class="pre">install</span> <span class="pre">tlparse</span></code>。如果尚未安装 <code class="docutils literal notranslate"><span class="pre">cargo</span></code>，请参阅<a class="reference external" href="https://doc.rust-lang.org/cargo/getting-started/installation.html">《Cargo 手册》</a>中的安装说明。</p></li>
+<li><p>使用所需的标志运行程序：</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">TORCH_TRACE</span><span class="o">=</span>~/my_trace_log_dir<span class="w"> </span><span class="nv">INDUCTOR_PROVENANCE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span>python<span class="w"> </span>your_program.py
 </pre></div>
 </div>
 <p>这将在 <code class="docutils literal notranslate"><span class="pre">~/my_trace_log_dir</span></code> 中生成一个日志文件。该日志文件将被 tlparse 用于生成溯源追踪高亮器。</p>
 </li>
-<li><p>Run <code class="docutils literal notranslate"><span class="pre">tlparse</span></code> on the log with <code class="docutils literal notranslate"><span class="pre">--inductor-provenance</span></code> flag. For example:</p>
+<li><p>对日志运行 <code class="docutils literal notranslate"><span class="pre">tlparse</span></code>，并指定 <code class="docutils literal notranslate"><span class="pre">--inductor-provenance</span></code> 标志。例如：</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>tlparse<span class="w"> </span>log_file_name.log<span class="w"> </span>--inductor-provenance
 </pre></div>
 </div>
 <ul class="simple">
-<li><p>Even if you don’t add the <code class="docutils literal notranslate"><span class="pre">--inductor-provenance</span></code> flag, you should be able to see the mapping in json format in the <code class="docutils literal notranslate"><span class="pre">inductor_provenance_tracking_node_mappings_&lt;number&gt;.json</span></code> file in the <code class="docutils literal notranslate"><span class="pre">index.html</span></code> tlparse output.</p></li>
-<li><p>Run <code class="docutils literal notranslate"><span class="pre">tlpare</span></code> directly on the log file. It might not work if you run “tlparse parse &lt;folder_name&gt;  –inductor-provenance”.</p></li>
+<li><p>即使不添加 <code class="docutils literal notranslate"><span class="pre">--inductor-provenance</span></code> 标志，您也应该能在 <code class="docutils literal notranslate"><span class="pre">inductor_provenance_tracking_node_mappings_&lt;number&gt;.json</span></code> 文件中看到 JSON 格式的映射关系。该文件可在 tlparse 输出的 <code class="docutils literal notranslate"><span class="pre">index.html</span></code> 中找到。</p></li>
+<li><p>请直接对日志文件运行 <code class="docutils literal notranslate"><span class="pre">tlpare</span></code>。运行“tlparse parse &lt;folder_name&gt;  –inductor-provenance”可能不起作用。</p></li>
 <li><p>溯源追踪高亮器所使用的 <code class="docutils literal notranslate"><span class="pre">tlparse</span></code> 产物包括：</p>
 <ul>
 <li><p><code class="docutils literal notranslate"><span class="pre">before_pre_grad_graph.txt</span></code></p></li>
@@ -2405,7 +2403,7 @@ The yellow highlighting shows the provenance of the nodes/kernels.</p>
 <p><code class="docutils literal notranslate"><span class="pre">tlparse</span></code> 是一个用 Rust 编写的工具。</p>
 <ul class="simple">
 <li><p>tlparse GitHub 仓库链接：https://github.com/pytorch/tlparse</p></li>
-<li><p>Learn more about <code class="docutils literal notranslate"><span class="pre">tlparse</span></code> at <a class="reference internal" href="torch.compiler_troubleshooting.html#torch-compiler-troubleshooting"><span class="std std-ref">torch.compile 故障排除</span></a></p></li>
+<li><p>要进一步了解 <code class="docutils literal notranslate"><span class="pre">tlparse</span></code>，请参阅 <a class="reference internal" href="torch.compiler_troubleshooting.html#torch-compiler-troubleshooting"><span class="std std-ref">torch.compile 故障排除</span></a>。</p></li>
 </ul>
 </section>
 </section>

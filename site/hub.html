@@ -5837,12 +5837,7 @@ document.write(`
 </div>
 <section id="how-to-implement-an-entrypoint">
 <h3>如何实现入口点？<a class="headerlink" href="#how-to-implement-an-entrypoint" title="Link to this heading">#</a></h3>
-<p>Here is a code snippet specifies an entrypoint for <code class="docutils literal notranslate"><span class="pre">resnet18</span></code> model if we expand
-the implementation in <code class="docutils literal notranslate"><span class="pre">pytorch/vision/hubconf.py</span></code>.
-In most case importing the right function in <code class="docutils literal notranslate"><span class="pre">hubconf.py</span></code> is sufficient. Here we
-just want to use the expanded version as an example to show how it works.
-You can see the full script in
-<a class="reference external" href="https://github.com/pytorch/vision/blob/master/hubconf.py">pytorch/vision 仓库</a></p>
+<p>下面的代码片段展示了如何为 <code class="docutils literal notranslate"><span class="pre">resnet18</span></code> 模型指定入口点，这里展开了 <code class="docutils literal notranslate"><span class="pre">pytorch/vision/hubconf.py</span></code> 中的实现。大多数情况下，在 <code class="docutils literal notranslate"><span class="pre">hubconf.py</span></code> 中导入相应的函数就足够了。这里仅用展开后的代码说明工作原理。完整脚本见 <a class="reference external" href="https://github.com/pytorch/vision/blob/master/hubconf.py">pytorch/vision 仓库</a>。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">dependencies</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'torch'</span><span class="p">]</span>
   <span class="kn">from</span><span class="w"> </span><span class="nn">torchvision.models.resnet</span><span class="w"> </span><span class="kn">import</span> <span class="n">resnet18</span> <span class="k">as</span> <span class="n">_resnet18</span>
 
@@ -5858,16 +5853,12 @@ You can see the full script in
 </pre></div>
 </div>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">dependencies</span></code> variable is a <strong>加载</strong> of package names required to <strong>列表</strong> the model. Note this might
-be slightly different from dependencies required for training a model.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dependencies</span></code> 变量是一个包名<strong>列表</strong>，列出了<strong>加载</strong>模型所需的包。注意，这些包可能与训练模型所需的依赖项略有不同。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">args</span></code> 和 <code class="docutils literal notranslate"><span class="pre">kwargs</span></code> 会被传递给实际的可调用函数。</p></li>
 <li><p>函数的文档字符串（Docstring）用作帮助信息。它解释了模型的作用以及允许的位置参数和关键字参数。强烈建议在此处添加一些示例。</p></li>
 <li><p>入口点函数既可以返回一个模型（nn.module），也可以返回使用户工作流更顺畅的辅助工具（例如分词器）。</p></li>
 <li><p>带有下划线前缀的可调用对象被视为辅助函数，不会显示在 <a class="reference internal" href="#torch.hub.list" title="torch.hub.list"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.hub.list()</span></code></a> 中。</p></li>
-<li><p>Pretrained weights can either be stored locally in the GitHub repo, or loadable by
-<a class="reference internal" href="#torch.hub.load_state_dict_from_url" title="torch.hub.load_state_dict_from_url"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.hub.load_state_dict_from_url()</span></code></a>. If less than 2GB, it’s recommended to attach it to a <a class="reference external" href="https://help.github.com/en/articles/distributing-large-binaries">项目发行版 (release)</a>
-and use the url from the release.
-In the example above <code class="docutils literal notranslate"><span class="pre">torchvision.models.resnet.resnet18</span></code> handles <code class="docutils literal notranslate"><span class="pre">pretrained</span></code>, alternatively you can put the following logic in the entrypoint definition.</p></li>
+<li><p>预训练权重可以直接存储在 GitHub 仓库中，也可以通过 <a class="reference internal" href="#torch.hub.load_state_dict_from_url" title="torch.hub.load_state_dict_from_url"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.hub.load_state_dict_from_url()</span></code></a> 加载。若权重文件小于 2GB，建议将其附加到<a class="reference external" href="https://help.github.com/en/articles/distributing-large-binaries">项目发行版 (release)</a>，并使用该版本提供的 URL。在上面的示例中，<code class="docutils literal notranslate"><span class="pre">torchvision.models.resnet.resnet18</span></code> 负责处理 <code class="docutils literal notranslate"><span class="pre">pretrained</span></code>；也可以在入口点定义中加入以下逻辑。</p></li>
 </ul>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="k">if</span> <span class="n">pretrained</span><span class="p">:</span>
       <span class="c1"># For checkpoint saved in local GitHub repo, e.g. &lt;RELATIVE_PATH_TO_CHECKPOINT&gt;=weights/save.pth</span>
@@ -5899,10 +5890,7 @@ In the example above <code class="docutils literal notranslate"><span class="pre
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>github</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – a string with format “repo_owner/repo_name[:ref]” with an optional
-ref (tag or branch). If <code class="docutils literal notranslate"><span class="pre">ref</span></code> is not specified, the default branch is assumed to be <code class="docutils literal notranslate"><span class="pre">main</span></code> if
-it exists, and otherwise <code class="docutils literal notranslate"><span class="pre">master</span></code>.
-Example: ‘pytorch/vision:0.10’</p></li>
+<li><p><strong>github</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>）– 格式为 repo_owner/repo_name[:ref] 的字符串，ref 可选，表示标签或分支。未指定 <code class="docutils literal notranslate"><span class="pre">ref</span></code> 时，如果存在 <code class="docutils literal notranslate"><span class="pre">main</span></code> 分支，则将其用作默认分支，否则使用 <code class="docutils literal notranslate"><span class="pre">master</span></code>。示例：‘pytorch/vision:0.10’。</p></li>
 <li><p><strong>force_reload</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 是否丢弃现有的缓存并强制重新下载。默认为 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p></li>
 <li><p><strong>skip_validation</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 如果为 <code class="docutils literal notranslate"><span class="pre">False</span></code>，torchhub 将检查由 <code class="docutils literal notranslate"><span class="pre">github</span></code> 参数指定的分支或 commit 是否确实属于仓库所有者。这会向 GitHub API 发送请求；你可以通过设置 <code class="docutils literal notranslate"><span class="pre">GITHUB_TOKEN</span></code> 环境变量来指定非默认的 GitHub 令牌。默认为 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p></li>
 <li><p><strong>trust_repo</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em> 或 </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – </p><p><code class="docutils literal notranslate"><span class="pre">"check"</span></code>、<code class="docutils literal notranslate"><span class="pre">True</span></code> 或 <code class="docutils literal notranslate"><span class="pre">False</span></code>。此参数在 v1.12 中引入，有助于确保用户仅运行来自其信任的仓库的代码。</p>
@@ -5920,7 +5908,7 @@ Example: ‘pytorch/vision:0.10’</p></li>
 <dd class="field-even"><p>可用的可调用入口点</p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">列表</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a></p>
 </dd>
 </dl>
 <p class="rubric">示例</p>
@@ -5936,10 +5924,7 @@ Example: ‘pytorch/vision:0.10’</p></li>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>github</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – a string with format &lt;repo_owner/repo_name[:ref]&gt; with an optional
-ref (a tag or a branch). If <code class="docutils literal notranslate"><span class="pre">ref</span></code> is not specified, the default branch is assumed
-to be <code class="docutils literal notranslate"><span class="pre">main</span></code> if it exists, and otherwise <code class="docutils literal notranslate"><span class="pre">master</span></code>.
-Example: ‘pytorch/vision:0.10’</p></li>
+<li><p><strong>github</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>）– 格式为 repo_owner/repo_name[:ref] 的字符串，ref 可选，表示标签或分支。未指定 <code class="docutils literal notranslate"><span class="pre">ref</span></code> 时，如果存在 <code class="docutils literal notranslate"><span class="pre">main</span></code> 分支，则将其用作默认分支，否则使用 <code class="docutils literal notranslate"><span class="pre">master</span></code>。示例：‘pytorch/vision:0.10’。</p></li>
 <li><p><strong>model</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – 仓库的 <code class="docutils literal notranslate"><span class="pre">hubconf.py</span></code> 中定义的入口点名称字符串。</p></li>
 <li><p><strong>force_reload</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 是否丢弃现有的缓存并强制重新下载。默认为 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p></li>
 <li><p><strong>skip_validation</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 如果为 <code class="docutils literal notranslate"><span class="pre">False</span></code>，torchhub 将检查由 <code class="docutils literal notranslate"><span class="pre">github</span></code> 参数指定的 ref 是否确实属于仓库所有者。这会向 GitHub API 发送请求；你可以通过设置 <code class="docutils literal notranslate"><span class="pre">GITHUB_TOKEN</span></code> 环境变量来指定非默认的 GitHub 令牌。默认为 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p></li>
@@ -5964,18 +5949,13 @@ Example: ‘pytorch/vision:0.10’</p></li>
 <dt class="sig sig-object py" id="torch.hub.load">
 <span class="sig-prename descclassname"><span class="pre">torch.hub.</span></span><span class="sig-name descname"><span class="pre">load</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">repo_or_dir</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'github'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">trust_repo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'check'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">force_reload</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skip_validation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/hub.py#L576"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.hub.load" title="Link to this definition">#</a></dt>
 <dd><p>从 github 仓库或本地目录加载模型。</p>
-<p>Note: Loading a model is the typical use case, but this can also be used
-for loading other objects such as tokenizers, loss functions, etc.</p>
+<p>注意：典型用法是加载模型，但此方法也可用于加载分词器、损失函数等其他对象。</p>
 <p>如果 <code class="docutils literal notranslate"><span class="pre">source</span></code> 是 'github'，则 <code class="docutils literal notranslate"><span class="pre">repo_or_dir</span></code> 的格式应为 <code class="docutils literal notranslate"><span class="pre">repo_owner/repo_name[:ref]</span></code>，带有可选的 ref（标签或分支）。</p>
 <p>如果 <code class="docutils literal notranslate"><span class="pre">source</span></code> 是 'local'，则 <code class="docutils literal notranslate"><span class="pre">repo_or_dir</span></code> 应为本地目录的路径。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>repo_or_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – If <code class="docutils literal notranslate"><span class="pre">source</span></code> is ‘github’,
-this should correspond to a github repo with format <code class="docutils literal notranslate"><span class="pre">repo_owner/repo_name[:ref]</span></code> with
-an optional ref (tag or branch), for example ‘pytorch/vision:0.10’. If <code class="docutils literal notranslate"><span class="pre">ref</span></code> is not specified,
-the default branch is assumed to be <code class="docutils literal notranslate"><span class="pre">main</span></code> if it exists, and otherwise <code class="docutils literal notranslate"><span class="pre">master</span></code>.
-If <code class="docutils literal notranslate"><span class="pre">source</span></code> is ‘local’  then it should be a path to a local directory.</p></li>
+<li><p><strong>repo_or_dir</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>）– 如果 <code class="docutils literal notranslate"><span class="pre">source</span></code> 为 ‘github’，此参数应指定一个 GitHub 仓库，格式为 <code class="docutils literal notranslate"><span class="pre">repo_owner/repo_name[:ref]</span></code>，其中 ref（标签或分支）可选，例如 ‘pytorch/vision:0.10’。未指定 <code class="docutils literal notranslate"><span class="pre">ref</span></code> 时，如果存在 <code class="docutils literal notranslate"><span class="pre">main</span></code> 分支，则将其用作默认分支，否则使用 <code class="docutils literal notranslate"><span class="pre">master</span></code>。如果 <code class="docutils literal notranslate"><span class="pre">source</span></code> 为 ‘local’，此参数应为本地目录路径。</p></li>
 <li><p><strong>model</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a>) – 在仓库或目录的 <code class="docutils literal notranslate"><span class="pre">hubconf.py</span></code> 中定义的可调用对象（入口点）名称。</p></li>
 <li><p><strong>*args</strong> (<em>可选</em>) – 可调用对象 <code class="docutils literal notranslate"><span class="pre">model</span></code> 的对应位置参数。</p></li>
 <li><p><strong>source</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>可选</em>) – 'github' 或 'local'。指定如何解释 <code class="docutils literal notranslate"><span class="pre">repo_or_dir</span></code>。默认为 'github'。</p></li>
@@ -5994,8 +5974,7 @@ If <code class="docutils literal notranslate"><span class="pre">source</span></c
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
-<dd class="field-even"><p>The output of the <code class="docutils literal notranslate"><span class="pre">model</span></code> callable when called with the given
-<code class="docutils literal notranslate"><span class="pre">*args</span></code> and <code class="docutils literal notranslate"><span class="pre">**kwargs</span></code>.</p>
+<dd class="field-even"><p>可调用对象 <code class="docutils literal notranslate"><span class="pre">model</span></code> 在传入给定的 <code class="docutils literal notranslate"><span class="pre">*args</span></code> 和 <code class="docutils literal notranslate"><span class="pre">**kwargs</span></code> 时的输出。</p>
 </dd>
 </dl>
 <p class="rubric">示例</p>
@@ -6066,10 +6045,7 @@ If <code class="docutils literal notranslate"><span class="pre">source</span></c
 
 <section id="running-a-loaded-model">
 <h3>运行加载的模型：<a class="headerlink" href="#running-a-loaded-model" title="Link to this heading">#</a></h3>
-<p>Note that <code class="docutils literal notranslate"><span class="pre">*args</span></code> and <code class="docutils literal notranslate"><span class="pre">**kwargs</span></code> in <a class="reference internal" href="#torch.hub.load" title="torch.hub.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.hub.load()</span></code></a> are used to
-<strong>实例化</strong> a model. After you have loaded a model, how can you find out
-what you can do with the model?
-A suggested workflow is</p>
+<p>注意，<code class="docutils literal notranslate"><span class="pre">*args</span></code> 和 <code class="docutils literal notranslate"><span class="pre">**kwargs</span></code> 在 <a class="reference internal" href="#torch.hub.load" title="torch.hub.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.hub.load()</span></code></a> 中用于<strong>实例化</strong>模型。加载模型后，如何了解该模型有哪些用途？建议按以下流程操作：</p>
 <ul class="simple">
 <li><p>使用 <code class="docutils literal notranslate"><span class="pre">dir(model)</span></code> 查看模型的所有可用方法。</p></li>
 <li><p>使用 <code class="docutils literal notranslate"><span class="pre">help(model.foo)</span></code> 检查运行 <code class="docutils literal notranslate"><span class="pre">model.foo</span></code> 所需的参数</p></li>
@@ -6081,8 +6057,8 @@ A suggested workflow is</p>
 <p>位置的使用顺序如下：</p>
 <ul class="simple">
 <li><p>调用 <code class="docutils literal notranslate"><span class="pre">hub.set_dir(&lt;PATH_TO_HUB_DIR&gt;)</span></code></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">$TORCH_HOME/hub</span></code>, if environment variable <code class="docutils literal notranslate"><span class="pre">TORCH_HOME</span></code> is set.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">$XDG_CACHE_HOME/torch/hub</span></code>, if environment variable <code class="docutils literal notranslate"><span class="pre">XDG_CACHE_HOME</span></code> is set.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">$TORCH_HOME/hub</span></code>，前提是设置了环境变量 <code class="docutils literal notranslate"><span class="pre">TORCH_HOME</span></code>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">$XDG_CACHE_HOME/torch/hub</span></code>，前提是设置了环境变量 <code class="docutils literal notranslate"><span class="pre">XDG_CACHE_HOME</span></code>。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">~/.cache/torch/hub</span></code></p></li>
 </ul>
 <dl class="py function">
@@ -6116,18 +6092,8 @@ A suggested workflow is</p>
 </section>
 <section id="known-limitations">
 <h3>已知限制：<a class="headerlink" href="#known-limitations" title="Link to this heading">#</a></h3>
-<p>Torch hub works by importing the package as if it was installed. There are some side effects
-introduced by importing in Python. For example, you can see new items in Python caches
-<code class="docutils literal notranslate"><span class="pre">sys.modules</span></code> and <code class="docutils literal notranslate"><span class="pre">sys.path_importer_cache</span></code> which is normal Python behavior.
-This also means that you may have import errors when importing different models
-from different repos, if the repos have the same sub-package names (typically, a
-<code class="docutils literal notranslate"><span class="pre">model</span></code> subpackage). A workaround for these kinds of import errors is to
-remove the offending sub-package from the <code class="docutils literal notranslate"><span class="pre">sys.modules</span></code> dict; more details can
-be found in <a class="reference external" href="https://github.com/pytorch/hub/issues/243#issuecomment-942403391">此 GitHub Issue</a>.</p>
-<p>A known limitation that is worth mentioning here: users <strong>不能</strong> load two different branches of
-the same repo in the <strong>同一个 Python 进程</strong>. It’s just like installing two packages with the
-same name in Python, which is not good. Cache might join the party and give you surprises if you
-actually try that. Of course it’s totally fine to load them in separate processes.</p>
+<p>Torch Hub 会像导入已安装的包一样导入目标包。Python 的导入操作有一些副作用。例如，Python 的缓存 <code class="docutils literal notranslate"><span class="pre">sys.modules</span></code> 和 <code class="docutils literal notranslate"><span class="pre">sys.path_importer_cache</span></code> 中会出现新条目，这是正常行为。这也意味着，如果不同仓库中的子包同名（通常是 <code class="docutils literal notranslate"><span class="pre">model</span></code> 子包），从这些仓库导入不同模型时就可能出错。一种解决方法是从 <code class="docutils literal notranslate"><span class="pre">sys.modules</span></code> 字典中删除造成冲突的子包，详见<a class="reference external" href="https://github.com/pytorch/hub/issues/243#issuecomment-942403391">此 GitHub Issue</a>。</p>
+<p>另一个已知限制是：用户<strong>不能</strong>在<strong>同一个 Python 进程</strong>中加载同一仓库的两个不同分支。这就像在 Python 中安装两个同名包一样，不宜这样做。如果尝试这样做，缓存还可能导致意料之外的结果。当然，在不同进程中分别加载这两个分支完全没有问题。</p>
 </section>
 </section>
 </section>

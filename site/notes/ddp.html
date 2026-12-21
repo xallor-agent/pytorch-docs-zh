@@ -2389,7 +2389,7 @@ document.write(`
     <span class="n">main</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>DDP 可以与 TorchDynamo 配合使用。当与 TorchDynamo 一起使用时，请在编译模型之前应用 DDP 模型包装器，以便 torchdynamo 可以根据 DDP 存储桶（bucket）大小应用 <code class="docutils literal notranslate"><span class="pre">DDPOptimizer</span></code>（图断开优化）。（有关更多信息，请参见 <a class="reference internal" href="#torchdynamo-ddpoptimizer"><span class="std std-ref">TorchDynamo DDPOptimizer</span></a>。）</p>
+<p>DDP 可以与 TorchDynamo 配合使用。当与 TorchDynamo 一起使用时，请在编译模型之前应用 DDP 模型包装器，以便 torchdynamo 可以根据 DDP 存储桶（bucket）大小应用 <code class="docutils literal notranslate"><span class="pre">DDPOptimizer</span></code>（图断开优化）。（有关更多信息，请参见 <a class="reference internal" href="#torchdynamo-ddpoptimizer"><span class="std std-ref">TorchDynamo 的 DDPOptimizer</span></a>。）</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ddp_model</span> <span class="o">=</span> <span class="n">DDP</span><span class="p">(</span><span class="n">model</span><span class="p">,</span> <span class="n">device_ids</span><span class="o">=</span><span class="p">[</span><span class="n">rank</span><span class="p">])</span>
 <span class="n">ddp_model</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">ddp_model</span><span class="p">)</span>
 </pre></div>
@@ -2399,58 +2399,11 @@ document.write(`
 <h2>内部设计<a class="headerlink" href="#internal-design" title="Link to this heading">#</a></h2>
 <p>本节通过深入探讨单次迭代中每个步骤的细节，揭示了 <a class="reference internal" href="../generated/torch.nn.parallel.DistributedDataParallel.html#torch.nn.parallel.DistributedDataParallel" title="torch.nn.parallel.DistributedDataParallel"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.nn.parallel.DistributedDataParallel</span></code></a> 的幕后工作原理。</p>
 <ul class="simple">
-<li><p><strong>前提条件</strong>: DDP relies on c10d <code class="docutils literal notranslate"><span class="pre">ProcessGroup</span></code> for communications.
-Hence, applications must create <code class="docutils literal notranslate"><span class="pre">ProcessGroup</span></code> instances before constructing
-DDP.</p></li>
-<li><p><strong>构建阶段</strong>: The DDP constructor takes a reference to the local module,
-and broadcasts <code class="docutils literal notranslate"><span class="pre">state_dict()</span></code> from the process with rank 0 to all other
-processes in the group to make sure that all model replicas start from the
-exact same state. Then, each DDP process creates a local <code class="docutils literal notranslate"><span class="pre">Reducer</span></code>, which
-later will take care of the gradients synchronization during the backward
-pass. To improve communication efficiency, the <code class="docutils literal notranslate"><span class="pre">Reducer</span></code> organizes parameter
-gradients into buckets, and reduces one bucket at a time. Bucket size can be
-configured by setting the <code class="docutils literal notranslate"><span class="pre">bucket_cap_mb</span></code> argument in DDP constructor. The
-mapping from parameter gradients to buckets is determined at the construction
-time, based on the bucket size limit and parameter sizes. Model parameters are
-allocated into buckets in (roughly) the reverse order of
-<code class="docutils literal notranslate"><span class="pre">Model.parameters()</span></code> from the given model. The reason for using the reverse
-order is because DDP expects gradients to become ready during the backward
-pass in approximately that order. The figure below shows an example. Note
-that, the <code class="docutils literal notranslate"><span class="pre">grad0</span></code> and <code class="docutils literal notranslate"><span class="pre">grad1</span></code> are in <code class="docutils literal notranslate"><span class="pre">bucket1</span></code>, and the other two
-gradients are in <code class="docutils literal notranslate"><span class="pre">bucket0</span></code>. Of course, this assumption might not always
-be true, and when that happens it could hurt DDP backward speed as the
-<code class="docutils literal notranslate"><span class="pre">Reducer</span></code> cannot kick off the communication at the earliest possible time.
-Besides bucketing, the <code class="docutils literal notranslate"><span class="pre">Reducer</span></code> also registers autograd hooks during
-construction, one hook per parameter. These hooks will be triggered during
-the backward pass when the gradient becomes ready.</p></li>
-<li><p><strong>前向传播</strong>: The DDP takes the input and passes it to the local model,
-and then analyzes the output from the local model if
-<code class="docutils literal notranslate"><span class="pre">find_unused_parameters</span></code> is set to <code class="docutils literal notranslate"><span class="pre">True</span></code>. This mode allows running
-backward on a subgraph of the model, and DDP finds out which parameters are
-involved in the backward pass by traversing the autograd graph from the model
-output and marking all unused parameters as ready for reduction. During the
-backward pass, the <code class="docutils literal notranslate"><span class="pre">Reducer</span></code> would only wait for unready parameters, but it
-would still reduce all buckets. Marking a parameter gradient as ready does not
-help DDP skip buckets as for now, but it will prevent DDP from waiting for
-absent gradients forever during the backward pass. Note that traversing the
-autograd graph introduces extra overheads, so applications should only set
-<code class="docutils literal notranslate"><span class="pre">find_unused_parameters</span></code> to <code class="docutils literal notranslate"><span class="pre">True</span></code> when necessary.</p></li>
-<li><p><strong>反向传播</strong>: The <code class="docutils literal notranslate"><span class="pre">backward()</span></code> function is directly invoked on the loss
-<code class="docutils literal notranslate"><span class="pre">Tensor</span></code>, which is out of DDP’s control, and DDP uses autograd hooks
-registered at construction time to trigger gradients synchronizations. When
-one gradient becomes ready, its corresponding DDP hook on that grad
-accumulator will fire, and DDP will then mark that parameter gradient as
-ready for reduction. When gradients in one bucket are all ready, the
-<code class="docutils literal notranslate"><span class="pre">Reducer</span></code> kicks off an asynchronous <code class="docutils literal notranslate"><span class="pre">allreduce</span></code> on that bucket to
-calculate mean of gradients across all processes. When all buckets are ready,
-the <code class="docutils literal notranslate"><span class="pre">Reducer</span></code> will block waiting for all <code class="docutils literal notranslate"><span class="pre">allreduce</span></code> operations to finish.
-When this is done, averaged gradients are written to the <code class="docutils literal notranslate"><span class="pre">param.grad</span></code> field
-of all parameters. So after the backward pass, the <code class="docutils literal notranslate"><span class="pre">grad</span></code> field on the same
-corresponding parameter across different DDP processes should be the same.</p></li>
-<li><p><strong>优化器步骤</strong>: From the optimizer’s perspective, it is optimizing a local
-model. Model replicas on all DDP processes can keep in sync because they all
-start from the same state and they have the same averaged gradients in
-every iteration.</p></li>
+<li><p><strong>前提条件</strong>：DDP 依靠 c10d 的 <code class="docutils literal notranslate"><span class="pre">ProcessGroup</span></code> 进行通信。因此，应用程序必须先创建 <code class="docutils literal notranslate"><span class="pre">ProcessGroup</span></code> 实例，再构造 DDP。</p></li>
+<li><p><strong>构建阶段</strong>：DDP 构造函数接收对本地模块的引用，并将 <code class="docutils literal notranslate"><span class="pre">state_dict()</span></code> 从秩为 0 的进程广播到组内所有其他进程，确保所有模型副本的初始状态完全相同。随后，每个 DDP 进程都会创建一个本地 <code class="docutils literal notranslate"><span class="pre">Reducer</span></code>，负责在反向传播期间同步梯度。为了提高通信效率，<code class="docutils literal notranslate"><span class="pre">Reducer</span></code> 将参数梯度分桶，每次归约一个桶。可以通过设置 DDP 构造函数的 <code class="docutils literal notranslate"><span class="pre">bucket_cap_mb</span></code> 参数来配置桶的大小。参数梯度到桶的映射在构造时根据桶的大小上限和参数大小确定。模型参数分配到各个桶的顺序与给定模型的 <code class="docutils literal notranslate"><span class="pre">Model.parameters()</span></code> 返回的顺序大致相反。采用逆序是因为 DDP 预计在反向传播期间，梯度大致会按这个顺序就绪。下图给出了一个示例。注意，<code class="docutils literal notranslate"><span class="pre">grad0</span></code> 和 <code class="docutils literal notranslate"><span class="pre">grad1</span></code> 位于 <code class="docutils literal notranslate"><span class="pre">bucket1</span></code> 中，另外两个梯度位于 <code class="docutils literal notranslate"><span class="pre">bucket0</span></code> 中。当然，这一假设并非总是成立。如果假设不成立，<code class="docutils literal notranslate"><span class="pre">Reducer</span></code> 就无法尽早启动通信，可能会拖慢 DDP 的反向传播。除了分桶，<code class="docutils literal notranslate"><span class="pre">Reducer</span></code> 还会在构造时为每个参数注册一个 autograd 钩子。在反向传播期间，梯度就绪时会触发相应的钩子。</p></li>
+<li><p><strong>前向传播</strong>：DDP 将接收到的输入传给本地模型，如果 <code class="docutils literal notranslate"><span class="pre">find_unused_parameters</span></code> 设为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，还会分析本地模型的输出。此模式允许在模型的子图上执行反向传播。DDP 从模型输出开始遍历 autograd 图，确定哪些参数参与了反向传播，并将所有未使用的参数标记为可归约。在反向传播期间，<code class="docutils literal notranslate"><span class="pre">Reducer</span></code> 只会等待尚未就绪的参数，但仍会归约所有桶。目前，将参数梯度标记为就绪并不能让 DDP 跳过某些桶，但可以避免 DDP 在反向传播期间一直等待不会出现的梯度。注意，遍历 autograd 图会引入额外开销，因此应用程序只应在必要时将 <code class="docutils literal notranslate"><span class="pre">find_unused_parameters</span></code> 设为 <code class="docutils literal notranslate"><span class="pre">True</span></code>。</p></li>
+<li><p><strong>反向传播</strong>：<code class="docutils literal notranslate"><span class="pre">backward()</span></code> 函数直接在损失 <code class="docutils literal notranslate"><span class="pre">Tensor</span></code> 上调用，这一调用不受 DDP 控制。DDP 使用构造时注册的 autograd 钩子触发梯度同步。当某个梯度就绪时，相应梯度累加器上的 DDP 钩子就会触发，随后 DDP 将该参数梯度标记为可归约。当一个桶中的梯度全部就绪时，<code class="docutils literal notranslate"><span class="pre">Reducer</span></code> 就会对该桶启动异步 <code class="docutils literal notranslate"><span class="pre">allreduce</span></code>，计算所有进程的梯度均值。当所有桶都就绪时，<code class="docutils literal notranslate"><span class="pre">Reducer</span></code> 将阻塞，等待所有 <code class="docutils literal notranslate"><span class="pre">allreduce</span></code> 操作完成。完成后，平均梯度将写入各个参数的 <code class="docutils literal notranslate"><span class="pre">param.grad</span></code> 字段。因此，反向传播结束后，不同 DDP 进程中相应参数的 <code class="docutils literal notranslate"><span class="pre">grad</span></code> 字段应当相同。</p></li>
+<li><p><strong>优化器步骤</strong>：从优化器的角度来看，它优化的是本地模型。所有 DDP 进程上的模型副本能够保持同步，因为它们的初始状态相同，且在每次迭代中得到的平均梯度也相同。</p></li>
 </ul>
 <a class="reference internal image-reference" href="https://user-images.githubusercontent.com/16999635/72401724-d296d880-371a-11ea-90ab-737f86543df9.png"><img alt="ddp_grad_sync.png" src="https://user-images.githubusercontent.com/16999635/72401724-d296d880-371a-11ea-90ab-737f86543df9.png" style="width: 700px;"></a>
 <div class="admonition note">
@@ -2471,14 +2424,7 @@ every iteration.</p></li>
 <section id="distributeddataparallel">
 <h3>DistributedDataParallel<a class="headerlink" href="#distributeddataparallel" title="Link to this heading">#</a></h3>
 <ul class="simple">
-<li><p><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v1.7.0/torch/nn/parallel/distributed.py">distributed.py</a>:
-is the Python entry point for DDP. It implements the initialization steps and
-the <code class="docutils literal notranslate"><span class="pre">forward</span></code> function for the <code class="docutils literal notranslate"><span class="pre">nn.parallel.DistributedDataParallel</span></code>
-module which call into C++ libraries. Its <code class="docutils literal notranslate"><span class="pre">_sync_param</span></code> function performs
-intra-process parameter synchronization when one DDP process works on multiple
-devices, and it also broadcasts model buffers from the process with rank 0 to
-all other processes. The inter-process parameter synchronization happens in
-<code class="docutils literal notranslate"><span class="pre">Reducer.cpp</span></code>.</p></li>
+<li><p><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v1.7.0/torch/nn/parallel/distributed.py">distributed.py</a>：这是 DDP 的 Python 入口。它实现了初始化步骤和 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 函数，供 <code class="docutils literal notranslate"><span class="pre">nn.parallel.DistributedDataParallel</span></code> 模块使用，二者都会调用 C++ 库。当一个 DDP 进程使用多个设备时，其中的 <code class="docutils literal notranslate"><span class="pre">_sync_param</span></code> 函数会在进程内同步参数，还会将模型缓冲区从秩为 0 的进程广播到所有其他进程。进程间的参数同步在 <code class="docutils literal notranslate"><span class="pre">Reducer.cpp</span></code> 中进行。</p></li>
 <li><p><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v1.7.0/torch/csrc/distributed/c10d/comm.h">comm.h</a>：实现合并广播（coalesced broadcast）辅助函数，该函数在初始化期间被调用以广播模型状态，并在前向传播之前同步模型缓冲区。</p></li>
 <li><p><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v1.7.0/torch/csrc/distributed/c10d/reducer.h">reducer.h</a>：提供反向传播中梯度同步的核心实现。它有三个入口点函数：</p>
 <ul>
@@ -2491,12 +2437,10 @@ all other processes. The inter-process parameter synchronization happens in
 <a class="reference internal image-reference" href="https://github.com/user-attachments/assets/b6fe5258-f1f1-4c73-8e1d-6fd96406faa2"><img alt="ddp_code.png" src="https://github.com/user-attachments/assets/b6fe5258-f1f1-4c73-8e1d-6fd96406faa2" style="width: 400px;"></a>
 </section>
 <section id="torchdynamo-ddpoptimizer">
-<span id="id1"></span><h3>TorchDynamo DDPOptimizer<a class="headerlink" href="#torchdynamo-ddpoptimizer" title="Link to this heading">#</a></h3>
+<span id="id1"></span><h3>TorchDynamo 的 DDPOptimizer<a class="headerlink" href="#torchdynamo-ddpoptimizer" title="Link to this heading">#</a></h3>
 <p>DDP 的性能优势来自于在反向传播过程中将 allreduce 集合通信操作与计算相重叠。当 AotAutograd 与 TorchDynamo 配合用于编译整个前向和整个反向图时，会阻止这种重叠，因为 allreduce 操作是由自动求导挂钩在整个优化后的反向计算完成<em>之后</em>启动的。</p>
 <p>TorchDynamo 的 DDPOptimizer 通过在反向传播期间的 DDP allreduce 存储桶的逻辑边界处断开前向图来提供帮助。注意：目标是在反向传播期间断开图，而最简单的实现是断开前向图，然后对每个部分调用 AotAutograd 并进行编译。这使得 DDP 的 allreduce 挂钩能够在反向传播的不同部分之间触发，并调度通信以与计算重叠。</p>
-<p>See <a class="reference external" href="https://dev-discuss.pytorch.org/t/torchdynamo-update-9-making-ddp-work-with-torchdynamo/860/1">此博文</a> for
-a more in-depth explanation and experimental results, or read the docs and code at
-<a class="reference external" href="https://github.com/pytorch/pytorch/blob/bbc39b7bb48d28d67e3253a89cc82df3687ddd1b/torch/_dynamo/backends/distributed.py#L124">torch/_dynamo/optimizations/distributed.py</a></p>
+<p>更深入的说明和实验结果请参阅<a class="reference external" href="https://dev-discuss.pytorch.org/t/torchdynamo-update-9-making-ddp-work-with-torchdynamo/860/1">此博文</a>，也可以阅读 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/bbc39b7bb48d28d67e3253a89cc82df3687ddd1b/torch/_dynamo/backends/distributed.py#L124">torch/_dynamo/optimizations/distributed.py</a> 中的文档和代码。</p>
 <p>要调试 DDPOptimizer，请设置 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS='ddp_graphs'</span></code> 以进行完整的图转储。对于不含图的日志，可将 'dynamo'、'distributed' 或 'dist_ddp' 中的任何一个添加到 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS</span></code> 中（用于获取有关存储桶边界的基本信息）。要禁用 DDPOptimizer，请设置 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.optimize_ddp=False</span></code>。在没有 DDPOptimizer 的情况下，DDP 和 TorchDynamo 仍应正常工作，但性能会有所下降。</p>
 </section>
 </section>

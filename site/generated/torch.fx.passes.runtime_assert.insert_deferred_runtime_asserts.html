@@ -2256,8 +2256,10 @@ document.write(`
 w = z.repeat(y.shape[0])  # 2*s0*s1
 _w = w.shape[0]
 # something with _w, but not w …</p>
-<p># 转换为 -&gt; _w0 = 2 * s0 _w = _w0 * s1</p>
-<p># 其中 s0、s1 既可以是 SymInt 图输入，也可以是新增尺寸调用的结果</p>
+<p># turns into -&gt;
+_w0 = 2 * s0
+_w = _w0 * s1</p>
+<p># where s0, s1 are either SymInt graph inputs, or the result of added size calls</p>
 </div></blockquote>
 <p>对断言相同表达式的冗余编译器生成断言以及冗余的 constrain_range 调用也会进行去重。此外，由于单符号边界检查（例如 u0 &gt;= 0, u0 &lt;= 5）会在 ShapeEnv 中累积信息，ShapeEnv 包含每个符号的最小/最大边界，我们会在该 pass 的末尾添加边界检查，如果图中尚未存在等效的显式断言。</p>
 <div class="admonition note">

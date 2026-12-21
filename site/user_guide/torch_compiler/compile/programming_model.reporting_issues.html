@@ -2386,14 +2386,10 @@ document.write(`
 <p>编写可复现代码是一项繁重的工作，如果你没有时间去做，这完全可以理解。然而，如果你是一位积极主动但对 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 内部机制不熟悉的普通用户，创建一个独立的可复现代码可以对我们修复 Bug 的效率产生巨大影响。如果没有可复现代码，你的 Bug 报告必须包含足够的信息，以便我们识别问题的根本原因并从头编写可复现代码。</p>
 <p>以下是推荐的可复现代码形式列表，按推荐程度从高到低排序：</p>
 <ol class="arabic simple">
-<li><p><strong>独立且简短的可复现代码：</strong> A script with no external dependencies, under 100 lines of code, that reproduces the problem when run.</p></li>
-<li><p><strong>独立但较长的可复现代码：</strong> Even if it’s large, being self-contained is a huge advantage!</p></li>
-<li><p><strong>非独立但依赖可控的可复现代码：</strong>
-For example, if you can reproduce the problem by running a script after <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">transformers</span></code>,
-that’s manageable. We can likely run it and investigate.</p></li>
-<li><p><strong>非独立且需要繁琐配置的可复现代码：</strong> This might involve downloading datasets,
-multiple environment setup steps, or specific system library versions requiring a Docker image.
-The more complex the setup, the harder it is for us to recreate the environment.</p></li>
+<li><p><strong>独立且简短的可复现代码：</strong>脚本无需任何外部依赖，代码少于 100 行，运行后即可复现问题。</p></li>
+<li><p><strong>独立但较长的可复现代码：</strong>即使代码量很大，能独立运行也是很大的优势！</p></li>
+<li><p><strong>非独立但依赖可控的可复现代码：</strong>例如，如果执行 <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">transformers</span></code> 后运行一个脚本就能复现问题，这样的依赖就可以接受。我们很可能可以运行该脚本并展开调查。</p></li>
+<li><p><strong>非独立且需要繁琐配置的可复现代码：</strong>这可能涉及下载数据集、执行多个环境配置步骤，或使用需要 Docker 镜像的特定版本的系统库。配置越复杂，我们就越难重建相同的环境。</p></li>
 </ol>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
@@ -2402,17 +2398,12 @@ The more complex the setup, the harder it is for us to recreate the environment.
 <p>如果可能的话，尽量让你的复现代码采用单进程，因为单进程比多进程更容易调试。</p>
 <p>此外，下面列出了可以检查的问题方面的非详尽清单，你可以尝试在复现代码中模拟这些方面：</p>
 <ul class="simple">
-<li><p><strong>Autograd（自动求导）</strong>. Did you have tensor inputs with <code class="docutils literal notranslate"><span class="pre">requires_grad=True</span></code>? Did you call <code class="docutils literal notranslate"><span class="pre">backward()</span></code> on the output?</p></li>
-<li><p><strong>动态形状</strong>. Did you set <code class="docutils literal notranslate"><span class="pre">dynamic=True</span></code>? Or did you run the test code multiple times with varying shapes?</p></li>
-<li><p><strong>自定义算子</strong>. Is there a custom operator involved in the real workflow?
-Can you replicate some of its important characteristics using the Python custom operator API?</p></li>
-<li><p><strong>配置</strong>. Did you set all the same configuration?
-This includes <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config</span></code> and <code class="docutils literal notranslate"><span class="pre">torch._inductor.config</span></code> settings,
-as well as arguments to <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> like <code class="docutils literal notranslate"><span class="pre">backend</span></code> / <code class="docutils literal notranslate"><span class="pre">mode</span></code>.</p></li>
-<li><p><strong>上下文管理器</strong>. Did you replicate any active context managers?
-This could be <code class="docutils literal notranslate"><span class="pre">torch.no_grad</span></code>, automatic mixed precision, <code class="docutils literal notranslate"><span class="pre">TorchFunctionMode</span></code> / <code class="docutils literal notranslate"><span class="pre">TorchDispatchMode</span></code>,
-activation checkpointing, compiled autograd etc.</p></li>
-<li><p><strong>张量子类</strong>. Is there a tensor subclass involved?</p></li>
+<li><p><strong>Autograd（自动求导）</strong>。是否有输入张量设置了 <code class="docutils literal notranslate"><span class="pre">requires_grad=True</span></code>？您是否对输出调用了 <code class="docutils literal notranslate"><span class="pre">backward()</span></code>？</p></li>
+<li><p><strong>动态形状</strong>。您是否设置了 <code class="docutils literal notranslate"><span class="pre">dynamic=True</span></code>？或者是否使用不同的形状多次运行了测试代码？</p></li>
+<li><p><strong>自定义算子</strong>。实际工作流程中是否涉及自定义算子？能否使用 Python 自定义算子 API 复现该算子的一些重要特性？</p></li>
+<li><p><strong>配置</strong>。您是否采用了完全相同的配置？这包括 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config</span></code> 和 <code class="docutils literal notranslate"><span class="pre">torch._inductor.config</span></code> 的设置，以及传给 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的参数，例如 <code class="docutils literal notranslate"><span class="pre">backend</span></code> / <code class="docutils literal notranslate"><span class="pre">mode</span></code>。</p></li>
+<li><p><strong>上下文管理器</strong>。您是否复现了当时生效的上下文管理器？这可能包括 <code class="docutils literal notranslate"><span class="pre">torch.no_grad</span></code>、自动混合精度、<code class="docutils literal notranslate"><span class="pre">TorchFunctionMode</span></code> / <code class="docutils literal notranslate"><span class="pre">TorchDispatchMode</span></code>、激活检查点、编译式自动求导等。</p></li>
+<li><p><strong>张量子类</strong>。是否涉及张量子类？</p></li>
 </ul>
 </section>
 </section>

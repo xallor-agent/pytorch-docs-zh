@@ -2317,7 +2317,7 @@ document.write(`
 <dt>关于 functionalize，有几种值得注意的“失败模式”</dt><dd><ol class="arabic simple">
 <li><p>与其他 torch.func 变换一样，<cite>functionalize()</cite> 不适用于直接使用 <cite>.backward()</cite> 的函数。torch.autograd.grad 也是如此。如果您想使用 autograd，可以直接通过 <cite>functionalize(grad(f))</cite> 来计算梯度。</p></li>
 <li><p>与其他 torch.func 变换一样，<cite>functionalize()</cite> 不适用于全局状态。如果您对一个会获取非局部状态视图/原地修改的函数调用 <cite>functionalize(f)</cite>，函数化处理将简单地执行空操作（no-op），并将视图/原地修改调用直接传递给后端。解决此问题的一种方法是确保所有非局部状态的创建都封装在一个更大的函数中，然后对该函数调用 functionalize。</p></li>
-<li><p><cite>resize_()</cite> 有一些局限性：只要被调整大小的张量不是视图，functionalize 就可以在使用 resize_() 的程序上运行。</p></li>
+<li><p><cite>resize_()</cite> 有一些限制：对于使用 resize_() 的程序，只有当被调整大小的张量不是视图时，functionalize 才能正常工作。</p></li>
 <li><p><cite>as_strided()</cite> 有一些局限性：functionalize 将不适用于导致产生内存重叠张量的 <cite>as_strided()</cite> 调用。</p></li>
 </ol>
 </dd>

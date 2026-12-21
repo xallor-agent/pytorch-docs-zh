@@ -1,0 +1,44 @@
+{
+  "distributed/ddp_comm_hooks.html": {
+    "decision": "pass",
+    "comment": "复核非交错与交错钩子分别适合通信相对较慢、较快的情形。FP16 压缩先转换再除以进程组大小。PowerSGD 已区分热启动和预热，启用误差反馈或预热时起始迭代数最小为 2。保存时排除不可序列化的属性、恢复时初始化这些属性的含义准确。",
+    "source_sha256": "3740c6fe9aa420b56f30121fc83b16f9ab988c78c7595c8bf27b751cb356a4eb",
+    "target_sha256": "aa77e3d2623664c2b371057c2991a0adbb67d990be890379f85affa1bf5af311"
+  },
+  "distributed/elastic/agent.html": {
+    "decision": "pass",
+    "comment": "复审确认故障时重启所有工作进程，对组的操作仅部分生效时进入 UNKNOWN，健康检查判断 Agent 是否存活。退出屏障默认为 300 秒，D 状态检查默认禁用，设为正数秒后单个进程持续超时即可令整组变为 UNHEALTHY，构造函数参数优先。",
+    "source_sha256": "2818f3841aecd83cc35dc1a49cfcd8a445ee7a68a93d6a75bc88ec3de12bf694",
+    "target_sha256": "1cd16b6b804198754624ba97ef168ba64b86f56db6367b298bd2024594424051"
+  },
+  "distributed/elastic/multiprocessing.html": {
+    "decision": "pass",
+    "comment": "核对 args 与 envs 键集须相同且覆盖全部本地 rank。二进制程序收到非字符串参数会先转换，失败时仅装饰主函数才写 error.json，函数入口默认处理。redirects 与 tee 的文件和控制台行为、未列出 rank 默认 Std.NONE、任一过滤串命中即可的条件均准确。",
+    "source_sha256": "ed2593b6bd47e4e8e01f3a87df0aef0b249ecf0964d7bbf00c17a8cd4b6cfd55",
+    "target_sha256": "8f06e3140b94ce084baf72316af2784285a8ca140729920856e03858bf6d8331"
+  },
+  "distributed/elastic/run.html": {
+    "decision": "pass",
+    "comment": "确认 torchrun 通过环境变量设置 LOCAL_RANK，不传 --local-rank；仅旧启动器未设置 --use-env 时传该参数。切换到 localhost:0 上的 c10d 须同时满足 static、未设置端点和主端口、节点数上限为 1。每节点进程数限制、日志流掩码及各节点按时间戳选首错的含义无误。",
+    "source_sha256": "2964f6f4f02d15acc3973e60310bc02e8c5bb8e03db7a851772594ff2d726505",
+    "target_sha256": "b133dbe2714cb3e8d17923cc9e3bbd7235c54425a27898bce2ddb0804a85f43c"
+  },
+  "distributed/elastic/timer.html": {
+    "decision": "pass",
+    "comment": "示例保留超过 60 秒终止该进程并重试整组的条件。倒计时到期只表示可被清理，时机和方式由 TimerServer 决定。已核对过期判断包含截止时间相等的情况、负 expiration_time 表示释放、非正 signal 不终止进程，以及同一服务器可接收多个命名管道客户端的请求。",
+    "source_sha256": "8b50e608ae825c64f1119c51ca968a1f487e25f4efa3e515025f7575c3c4d657",
+    "target_sha256": "22312d2b655cf884949ab52a93a46566dabbfc4929522512404eec618a433319"
+  },
+  "distributed/rpc/distributed_autograd.html": {
+    "decision": "pass",
+    "comment": "已明确前向传播记录目标工作进程 ID，反向传播时 recv 发送梯度和上下文、消息两种 ID。FAST 假定每个 send 的依赖数为 1，SMART 仍属提案。梯度按上下文分别累积，DistributedOptimizer.step() 须接收对应的 context_id，首句英文冠词已消除。",
+    "source_sha256": "6f0f2b2f05328c758c08734fa616a143304265f711c8f830c4a24e89c5e93c6d",
+    "target_sha256": "b864e46ba6f5a675646004648f93e83d6f1bf85d967623b0900f43ee6ebcc6f0"
+  },
+  "distributed/rpc/rref.html": {
+    "decision": "pass",
+    "comment": "复核 G1 的删除通知和 G2 的父引用保留条件，已知分叉仍在时即使 OwnerRRef 离开作用域也由映射持有，重复字已修正。非幂等用户函数不能重试，内部幂等控制消息失败可重试；最终删除还要求全局无存活 UserRRef 且所有者不再持有本地引用。",
+    "source_sha256": "8934ebc9038b3c25d2bd1c5f195368efde6fc8dbec41266760014fb68589ccd5",
+    "target_sha256": "fbfcc25ed5370993f84952ca0fe450fcfe73912b10e603d495777c364c2e3131"
+  }
+}

@@ -5829,18 +5829,12 @@ document.write(`
 <p>接着可以将生成的快照拖放到托管在 <a class="reference external" href="https://pytorch.org/memory_viz">pytorch.org/memory_viz</a> 的交互式查看器中，该查看器可用于探索快照。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>By default, the memory profiler only has visibility into CUDA device memory allocated and managed through the
-PyTorch allocator (e.g., <code class="docutils literal notranslate"><span class="pre">torch.empty(...,</span> <span class="pre">device='cuda')</span></code>, :func:<code class="docutils literal notranslate"><span class="pre">torch.cuda.memory.CUDAPluggableAllocator</span></code>).
-CPU pinned memory (host memory) can optionally be included by passing <code class="docutils literal notranslate"><span class="pre">record_pinned_host_memory=True</span></code>
-to :func:<code class="docutils literal notranslate"><span class="pre">~torch.cuda.memory._record_memory_history</span></code>; see <a class="reference internal" href="#pinned-host-memory"><span class="std std-ref">包含锁页（主机）内存</span></a> below.</p>
-<p>Any memory allocated directly from CUDA APIs in C++ (e.g., <code class="docutils literal notranslate"><span class="pre">cudaMalloc</span></code>, <code class="docutils literal notranslate"><span class="pre">cuMemCreate</span></code>) or via third-party
-Python bindings such as <code class="docutils literal notranslate"><span class="pre">cuda-python</span> <span class="pre">&lt;https://github.com/NVIDIA/cuda-python&gt;</span></code>_ will not be visible in the
-PyTorch memory profiler. NCCL (used for distributed communication on CUDA devices) is a common example of a
-library that allocates GPU memory outside of PyTorch’s allocator.  See <a class="reference internal" href="#non-pytorch-alloc"><span class="std std-ref">识别非 PyTorch 分配</span></a> for more info.</p>
+<p>默认情况下，内存分析器只能看到由 PyTorch 分配器分配和管理的 CUDA 设备内存（例如 <code class="docutils literal notranslate"><span class="pre">torch.empty(...,</span> <span class="pre">device='cuda')</span></code>、:func:<code class="docutils literal notranslate"><span class="pre">torch.cuda.memory.CUDAPluggableAllocator</span></code>）。也可将 <code class="docutils literal notranslate"><span class="pre">record_pinned_host_memory=True</span></code> 传给 :func:<code class="docutils literal notranslate"><span class="pre">~torch.cuda.memory._record_memory_history</span></code>，以便同时记录 CPU 锁页内存（主机内存）；见下文的<a class="reference internal" href="#pinned-host-memory"><span class="std std-ref">包含锁页（主机）内存</span></a>。</p>
+<p>在 C++ 中直接通过 CUDA API（例如 <code class="docutils literal notranslate"><span class="pre">cudaMalloc</span></code>、<code class="docutils literal notranslate"><span class="pre">cuMemCreate</span></code>）或通过第三方 Python 绑定（例如 <code class="docutils literal notranslate"><span class="pre">cuda-python</span> <span class="pre">&lt;https://github.com/NVIDIA/cuda-python&gt;</span></code>_）分配的内存，在 PyTorch 内存分析器中不可见。用于 CUDA 设备分布式通信的 NCCL 就是绕过 PyTorch 分配器来分配 GPU 内存的常见示例。详见<a class="reference internal" href="#non-pytorch-alloc"><span class="std std-ref">识别非 PyTorch 分配</span></a>。</p>
 </div>
 <section id="generating-a-snapshot">
 <h2>生成快照<a class="headerlink" href="#generating-a-snapshot" title="Link to this heading">#</a></h2>
-<p>记录快照的常见模式是启用内存历史记录、运行要观察的代码，然后将 pickled 快照保存到文件中</p>
+<p>记录快照的常见模式是启用内存历史记录、运行要观察的代码，然后将 经 pickle 序列化的快照保存到文件中</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># enable memory history, which will</span>
 <span class="c1"># add tracebacks and event history to snapshots</span>
 <span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">memory</span><span class="o">.</span><span class="n">_record_memory_history</span><span class="p">()</span>
@@ -5852,8 +5846,7 @@ library that allocates GPU memory outside of PyTorch’s allocator.  See <a clas
 </section>
 <section id="using-the-visualizer">
 <h2>使用可视化工具<a class="headerlink" href="#using-the-visualizer" title="Link to this heading">#</a></h2>
-<p>Open <a class="reference external" href="https://pytorch.org/memory_viz">https://pytorch.org/memory_viz</a> and drag/drop the pickled snapshot file into the visualizer.
-The visualizer is a javascript application that runs locally on your computer. It does not upload any snapshot data.</p>
+<p>打开 <a class="reference external" href="https://pytorch.org/memory_viz">https://pytorch.org/memory_viz</a>，将用 pickle 序列化的快照文件拖入可视化工具。该工具是一个在本机运行的 JavaScript 应用程序，不会上传任何快照数据。</p>
 </section>
 <section id="including-pinned-host-memory">
 <span id="pinned-host-memory"></span><h2>包含锁页（主机）内存<a class="headerlink" href="#including-pinned-host-memory" title="Link to this heading">#</a></h2>
@@ -5872,7 +5865,7 @@ The visualizer is a javascript application that runs locally on your computer. I
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>The <a class="reference external" href="https://pytorch.org/memory_viz">pytorch.org/memory_viz</a> 可视化工具尚不支持显示主机内存数据。您可以通过编程方式从快照字典中检查 <code class="docutils literal notranslate"><span class="pre">host_segments</span></code> 和 <code class="docutils literal notranslate"><span class="pre">host_traces</span></code>。</p>
+<p><a class="reference external" href="https://pytorch.org/memory_viz">pytorch.org/memory_viz</a> 可视化工具尚不支持显示主机内存数据。您可以通过编程方式从快照字典中检查 <code class="docutils literal notranslate"><span class="pre">host_segments</span></code> 和 <code class="docutils literal notranslate"><span class="pre">host_traces</span></code>。</p>
 </div>
 </section>
 <section id="active-memory-timeline">
@@ -5905,7 +5898,7 @@ The visualizer is a javascript application that runs locally on your computer. I
 <p>除了保留每次当前分配和释放的堆栈轨迹外，这还将启用记录所有分配/释放事件的历史记录。</p>
 <p>使用 <a class="reference internal" href="#torch.cuda.memory._snapshot" title="torch.cuda.memory._snapshot"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cuda.memory._snapshot()</span></code></a> 获取此信息，并使用 <cite>_memory_viz.py</cite> 中的工具使快照可视化。</p>
 <section id="buffer-behavior">
-<h3>Buffer behavior<a class="headerlink" href="#buffer-behavior" title="Link to this heading">#</a></h3>
+<h3>缓冲区行为<a class="headerlink" href="#buffer-behavior" title="Link to this heading">#</a></h3>
 <p>启用后，这最多将存储 <cite>max_entries</cite> 个 <cite>TraceEntry</cite> 实例。Python 轨迹收集默认为 <cite>sys.maxsize</cite>，这意味着长期运行或无限期运行的任务应该设置一个合理的限制以避免过度使用内存。预计每个条目的大小为几 KB。</p>
 <p>运行时间较长的工作流，或具有较小 <cite>max_entries</cite> 值的工作流，将只存储最后累积的 <cite>max_entries</cite> 个条目，这意味着新条目会覆盖旧条目。</p>
 <p>C++ 实现可参考环形缓冲区实现</p>
@@ -5923,41 +5916,41 @@ The visualizer is a javascript application that runs locally on your computer. I
 </div>
 </section>
 <section id="latency-impact">
-<h3>Latency impact<a class="headerlink" href="#latency-impact" title="Link to this heading">#</a></h3>
+<h3>对延迟的影响<a class="headerlink" href="#latency-impact" title="Link to this heading">#</a></h3>
 <p>Python 轨迹收集非常快（每个轨迹 2us），因此如果您预计将来可能需要调试内存问题，可以考虑在生产任务中启用此功能。</p>
 <p>C++ 轨迹收集同样很快（每帧约 50ns），对于许多典型程序，这相当于每个轨迹约 2us，但可能会根据堆栈深度而有所不同。</p>
 <dl class="field-list">
-<dt class="field-odd">param enabled<span class="colon">:</span></dt>
+<dt class="field-odd">参数 enabled<span class="colon">:</span></dt>
 <dd class="field-odd"><p><cite>None</cite>，禁用记录内存历史。<cite>“state”</cite>，保留当前已分配内存的信息。<cite>“all”</cite>，额外保留所有分配/释放调用的历史记录。默认为 “all”。</p>
 </dd>
-<dt class="field-even">type enabled<span class="colon">:</span></dt>
+<dt class="field-even">enabled 的类型<span class="colon">:</span></dt>
 <dd class="field-even"><p>Literal[None, “state”, “all”], 可选</p>
 </dd>
-<dt class="field-odd">param context<span class="colon">:</span></dt>
+<dt class="field-odd">参数 context<span class="colon">:</span></dt>
 <dd class="field-odd"><p><cite>None</cite>，不记录任何回溯。<cite>“state”</cite>，记录当前已分配内存的回溯。<cite>“alloc”</cite>，另外保留分配调用的回溯。<cite>“all”</cite>，另外保留释放调用的回溯。默认为 “all”。</p>
 </dd>
-<dt class="field-even">type context<span class="colon">:</span></dt>
+<dt class="field-even">context 的类型<span class="colon">:</span></dt>
 <dd class="field-even"><p>Literal[None, “state”, “alloc”, “all”], 可选</p>
 </dd>
-<dt class="field-odd">param stacks<span class="colon">:</span></dt>
+<dt class="field-odd">参数 stacks<span class="colon">:</span></dt>
 <dd class="field-odd"><p><cite>“python”</cite>，在回溯中包括 Python、TorchScript 和 inductor 帧。<cite>“all”</cite>，另外包括 C++ 帧。默认为 “all”。</p>
 </dd>
-<dt class="field-even">type stacks<span class="colon">:</span></dt>
+<dt class="field-even">stacks 的类型<span class="colon">:</span></dt>
 <dd class="field-even"><p>Literal[“python”, “all”], 可选</p>
 </dd>
-<dt class="field-odd">param max_entries<span class="colon">:</span></dt>
+<dt class="field-odd">参数 max_entries<span class="colon">:</span></dt>
 <dd class="field-odd"><p>在记录的历史记录中最多保留 <cite>max_entries</cite> 个分配/释放事件。</p>
 </dd>
-<dt class="field-even">type max_entries<span class="colon">:</span></dt>
+<dt class="field-even">max_entries 的类型<span class="colon">:</span></dt>
 <dd class="field-even"><p>int, 可选</p>
 </dd>
-<dt class="field-odd">param clear_history<span class="colon">:</span></dt>
+<dt class="field-odd">参数 clear_history<span class="colon">:</span></dt>
 <dd class="field-odd"><p>启用时清除历史记录，默认为 False。</p>
 </dd>
-<dt class="field-even">type clear_history<span class="colon">:</span></dt>
+<dt class="field-even">clear_history 的类型<span class="colon">:</span></dt>
 <dd class="field-even"><p>bool, 可选</p>
 </dd>
-<dt class="field-odd">param skip_actions<span class="colon">:</span></dt>
+<dt class="field-odd">参数 skip_actions<span class="colon">:</span></dt>
 <dd class="field-odd"><p>记录内存历史时要跳过的操作类型列表。这可用于通过排除记录某些类型的事件来减少内存开销。有效的操作类型包括</p>
 <ul class="simple">
 <li><p><cite>“alloc”</cite>：内存分配事件</p></li>
@@ -5971,22 +5964,19 @@ The visualizer is a javascript application that runs locally on your computer. I
 <p>例如，要跳过记录 free_requested 事件：<cite>skip_actions=[“free_requested”]</cite></p>
 <p>默认为 None（记录所有操作）。</p>
 </dd>
-<dt class="field-even">type skip_actions<span class="colon">:</span></dt>
+<dt class="field-even">skip_actions 的类型<span class="colon">:</span></dt>
 <dd class="field-even"><p>list[str], 可选</p>
 </dd>
-<dt class="field-odd">param record_pinned_host_memory<span class="colon">:</span></dt>
-<dd class="field-odd"><p>If True, also record memory history for
-the CPU pinned memory (host) allocator. Host allocator traces will
-appear in the <code class="docutils literal notranslate"><span class="pre">host_segments</span></code> and <code class="docutils literal notranslate"><span class="pre">host_traces</span></code> keys of the
-snapshot returned by <a class="reference internal" href="#torch.cuda.memory._snapshot" title="torch.cuda.memory._snapshot"><code class="xref py py-func docutils literal notranslate"><span class="pre">_snapshot()</span></code></a>. Defaults to False.</p>
+<dt class="field-odd">参数 record_pinned_host_memory<span class="colon">:</span></dt>
+<dd class="field-odd"><p>若为 True，还会记录 CPU 锁页内存（主机内存）分配器的内存历史。主机分配器的跟踪记录位于 <code class="docutils literal notranslate"><span class="pre">host_segments</span></code> 和 <code class="docutils literal notranslate"><span class="pre">host_traces</span></code> 键下，这两个键属于 <a class="reference internal" href="#torch.cuda.memory._snapshot" title="torch.cuda.memory._snapshot"><code class="xref py py-func docutils literal notranslate"><span class="pre">_snapshot()</span></code></a> 返回的快照。默认为 False。</p>
 </dd>
-<dt class="field-even">type record_pinned_host_memory<span class="colon">:</span></dt>
+<dt class="field-even">record_pinned_host_memory 的类型<span class="colon">:</span></dt>
 <dd class="field-even"><p>bool, 可选</p>
 </dd>
-<dt class="field-odd">param record_cuda<span class="colon">:</span></dt>
+<dt class="field-odd">参数 record_cuda<span class="colon">:</span></dt>
 <dd class="field-odd"><p>如果为 True，记录 CUDA 设备分配器的内存历史。设置为 False（并结合 <code class="docutils literal notranslate"><span class="pre">record_pinned_host_memory=True</span></code>）可仅记录主机锁页内存。默认为 True。</p>
 </dd>
-<dt class="field-even">type record_cuda<span class="colon">:</span></dt>
+<dt class="field-even">record_cuda 的类型<span class="colon">:</span></dt>
 <dd class="field-even"><p>bool, 可选</p>
 </dd>
 </dl>
@@ -6105,7 +6095,7 @@ snapshot returned by <a class="reference internal" href="#torch.cuda.memory._sna
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.cuda.memory._dump_snapshot">
 <span class="sig-prename descclassname"><span class="pre">torch.cuda.memory.</span></span><span class="sig-name descname"><span class="pre">_dump_snapshot</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'dump_snapshot.pickle'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">augment_with_fx_traces</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/cuda/memory.py#L1254"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.cuda.memory._dump_snapshot" title="Link to this definition">#</a></dt>
-<dd><p>将 <cite>torch.memory._snapshot()</cite> 字典的 pickled 版本保存到文件中。</p>
+<dd><p>用 pickle 序列化 <cite>torch.memory._snapshot()</cite> 字典并保存到文件中。</p>
 <p>此文件可以通过位于 pytorch.org/memory_viz 的交互式快照查看器打开。</p>
 <p>快照文件的大小随着 <cite>max_entries</cite> 和每个条目的堆栈轨迹深度按比例增加，每个条目大约几 KB。对于那些具有较大 <cite>max_entries</cite> 且运行时间较长的工作流，文件大小很容易达到 GB 级别。</p>
 <dl class="field-list simple">

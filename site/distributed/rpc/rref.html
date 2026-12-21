@@ -5847,45 +5847,21 @@ document.write(`
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： May 07, 2026 | 更新日期： Nov 04, 2026</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p><code class="docutils literal notranslate"><span class="pre">torch.distributed.rpc</span></code> is deprecated since 2.16 and will be removed in a future
-version. See <a class="reference internal" href="../rpc.html#distributed-rpc-framework"><span class="std std-ref">分布式 RPC 框架</span></a> for alternatives.</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.distributed.rpc</span></code> 自 2.16 起已弃用，将在未来版本中移除。有关替代方案，请参阅<a class="reference internal" href="../rpc.html#distributed-rpc-framework"><span class="std std-ref">分布式 RPC 框架</span></a>。</p>
 </div>
-<p>This note describes the design details of Remote Reference protocol and walks
-through message flows in different scenarios. Make sure you’re familiar with the
-<a class="reference internal" href="../rpc.html#distributed-rpc-framework"><span class="std std-ref">分布式 RPC 框架</span></a> before proceeding.</p>
+<p>本文介绍远程引用协议的设计细节，并逐步讲解不同场景下的消息流。继续阅读前，请确保您已熟悉<a class="reference internal" href="../rpc.html#distributed-rpc-framework"><span class="std std-ref">分布式 RPC 框架</span></a>。</p>
 <section id="background">
 <h2>背景<a class="headerlink" href="#background" title="Link to this heading">#</a></h2>
 <p>RRef 代表远程引用（Remote REFerence）。它是对位于本地或远程工作节点（worker）上对象的引用，并在后台透明地处理引用计数。在概念上，它可以被视为一个分布式共享指针。应用程序可以通过调用 <a class="reference internal" href="../rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> 来创建 RRef。每个 RRef 由 <a class="reference internal" href="../rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> 调用的被调用方节点（即所有者，owner）所拥有，并可以被多个用户（user）使用。所有者存储真实数据并跟踪全局引用计数。每个 RRef 都可以通过全局唯一的 <code class="docutils literal notranslate"><span class="pre">RRefId</span></code> 进行唯一标识，该 ID 是在 <a class="reference internal" href="../rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> 调用的调用方创建时分配的。</p>
-<p>On the owner worker, there is only one <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> instance, which contains
-the real data, while on user workers, there can be as many <code class="docutils literal notranslate"><span class="pre">UserRRefs</span></code> as
-necessary, and <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> does not hold the data. All usage on the owner will
-retrieve the unique <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> instance using the globally unique <code class="docutils literal notranslate"><span class="pre">RRefId</span></code>.
-A <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> will be created when it is used as an argument or return value in
-<a class="reference internal" href="../rpc.html#torch.distributed.rpc.rpc_sync" title="torch.distributed.rpc.rpc_sync"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_sync()</span></code></a>,
-<a class="reference internal" href="../rpc.html#torch.distributed.rpc.rpc_async" title="torch.distributed.rpc.rpc_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_async()</span></code></a> or
-<a class="reference internal" href="../rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> invocation, and the owner will be notified
-according to update the reference count. An <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> and its data will be
-deleted when there is no <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> instances globally and there are no
-reference to the <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> on the owner as well.</p>
+<p>在所有者工作节点上，只有一个 <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> 实例，其中包含真实数据。在用户工作节点上，可以根据需要创建任意多个 <code class="docutils literal notranslate"><span class="pre">UserRRefs</span></code>，且 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> 并不持有数据。所有者每次使用时都会获取同一个 <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> 实例，使用的是全局唯一的 <code class="docutils literal notranslate"><span class="pre">RRefId</span></code>。当 RRef 用作以下调用的参数或返回值时，会创建一个 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code>：<a class="reference internal" href="../rpc.html#torch.distributed.rpc.rpc_sync" title="torch.distributed.rpc.rpc_sync"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_sync()</span></code></a>、<a class="reference internal" href="../rpc.html#torch.distributed.rpc.rpc_async" title="torch.distributed.rpc.rpc_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_async()</span></code></a> 或 <a class="reference internal" href="../rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a>，并通知所有者相应地更新引用计数。删除 <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> 及其数据的条件是：全局范围内不再有任何 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> 实例，且所有者上也没有对 <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> 的引用。</p>
 </section>
 <section id="assumptions">
 <h2>基本假设<a class="headerlink" href="#assumptions" title="Link to this heading">#</a></h2>
 <p>RRef 协议的设计基于以下假设。</p>
 <ul class="simple">
-<li><p><strong>瞬态网络故障</strong>: The RRef design handles transient
-network failures by retrying messages. It cannot handle node crashes or
-permanent network partitions. When those incidents occur, the application
-should take down all workers, revert to the previous checkpoint, and resume
-training.</p></li>
-<li><p><strong>非幂等用户自定义函数（UDF）</strong>: We assume the user functions (UDF) provided to
-<a class="reference internal" href="../rpc.html#torch.distributed.rpc.rpc_sync" title="torch.distributed.rpc.rpc_sync"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_sync()</span></code></a>,
-<a class="reference internal" href="../rpc.html#torch.distributed.rpc.rpc_async" title="torch.distributed.rpc.rpc_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_async()</span></code></a> or
-<a class="reference internal" href="../rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> are not idempotent and therefore
-cannot be retried. However, internal RRef control messages are idempotent and
-retried upon message failure.</p></li>
-<li><p><strong>消息乱序到达</strong>: We do not assume message delivery order
-between any pair of nodes, because both sender and receiver are using multiple
-threads. There is no guarantee on which message will be processed first.</p></li>
+<li><p><strong>瞬态网络故障</strong>：RRef 的设计通过重发消息来处理瞬态网络故障。它无法处理节点崩溃或永久性网络分区。发生这些情况时，应用程序应关闭所有工作节点，回退到上一个检查点并恢复训练。</p></li>
+<li><p><strong>非幂等用户自定义函数（UDF）</strong>：我们假定传给 <a class="reference internal" href="../rpc.html#torch.distributed.rpc.rpc_sync" title="torch.distributed.rpc.rpc_sync"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_sync()</span></code></a>、<a class="reference internal" href="../rpc.html#torch.distributed.rpc.rpc_async" title="torch.distributed.rpc.rpc_async"><code class="xref py py-meth docutils literal notranslate"><span class="pre">rpc_async()</span></code></a> 或 <a class="reference internal" href="../rpc.html#torch.distributed.rpc.remote" title="torch.distributed.rpc.remote"><code class="xref py py-meth docutils literal notranslate"><span class="pre">remote()</span></code></a> 的用户自定义函数（UDF）不具备幂等性，因此不能重试。不过，RRef 内部控制消息具有幂等性，消息发送失败时会重试。</p></li>
+<li><p><strong>消息乱序到达</strong>：由于发送方和接收方都使用多个线程，我们不对任意两个节点之间的消息传递顺序作任何假设。无法保证哪条消息会先得到处理。</p></li>
 </ul>
 </section>
 <section id="rref-lifetime">
@@ -5909,12 +5885,7 @@ threads. There is no guarantee on which message will be processed first.</p></li
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="mi">1</span><span class="p">)</span> <span class="n">unknown</span> <span class="o">-&gt;</span> <span class="mi">2</span><span class="p">)</span> <span class="n">known</span> <span class="o">-&gt;</span> <span class="mi">3</span><span class="p">)</span> <span class="n">deleted</span><span class="o">.</span>
 </pre></div>
 </div>
-<p>The owner’s view of the entire tree keeps changing. The owner deletes its
-<code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> instance when it thinks there are no living <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code>
-instances, i.e.,
-when <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> is deleted, all <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> instances could be either indeed
-deleted or unknown. The dangerous case is when some forks are unknown and others
-are deleted.</p>
+<p>所有者看到的整棵树的状态不断变化。所有者删除自身 <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> 实例的时机是它认为已没有存活的 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> 实例时。也就是说，删除 <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> 时，每个 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> 实例都可能确实已被删除，也可能尚不为所有者所知。危险的情况是部分分支尚不为所有者所知，而其他分支已被删除。</p>
 <p><strong>G2</strong> 显而易见地保证了在所有者了解其所有子 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> 实例之前，父 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> 不会被删除。然而，子 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> 有可能在所有者知道其父 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code> 之前就被删除。</p>
 <p>考虑以下示例，其中 <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> 分叉到 A，然后 A 分叉到 Y，Y 分叉到 Z：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">OwnerRRef</span> <span class="o">-&gt;</span> <span class="n">A</span> <span class="o">-&gt;</span> <span class="n">Y</span> <span class="o">-&gt;</span> <span class="n">Z</span>
@@ -5928,14 +5899,7 @@ are deleted.</p>
     <span class="n">A</span> <span class="o">-&gt;</span> <span class="n">Y</span> <span class="o">-&gt;</span> <span class="n">Z</span>
 </pre></div>
 </div>
-<p>If Z calls <code class="xref py py-meth docutils literal notranslate"><span class="pre">to_here()</span></code> on the <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code>, the
-owner at least knows A when Z is deleted, because otherwise,
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">to_here()</span></code> wouldn’t finish. If Z does not call
-<code class="xref py py-meth docutils literal notranslate"><span class="pre">to_here()</span></code>, it is possible that the owner
-receives all messages from Z before any message from A and Y. In this case, as
-the real data of the <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> has not been created yet, there is nothing to
-be deleted either. It is the same as Z does not exist at all. Hence, it’s still
-OK.</p>
+<p>如果 Z 调用了 <code class="xref py py-meth docutils literal notranslate"><span class="pre">to_here()</span></code> 方法，调用对象为 <code class="docutils literal notranslate"><span class="pre">UserRRef</span></code>，那么当 Z 被删除时，所有者至少已知道 A 的存在，否则 <code class="xref py py-meth docutils literal notranslate"><span class="pre">to_here()</span></code> 就无法完成。如果 Z 未调用 <code class="xref py py-meth docutils literal notranslate"><span class="pre">to_here()</span></code>，所有者可能在收到来自 A 和 Y 的任何消息之前就收到了来自 Z 的所有消息。这种情况下，由于尚未创建 <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> 的真实数据，也就没有什么可删除的。这就如同 Z 从未存在过一样，因此仍然没有问题。</p>
 </section>
 <section id="implementation">
 <h3>实现<a class="headerlink" href="#implementation" title="Link to this heading">#</a></h3>
@@ -6001,7 +5965,7 @@ OK.</p>
 </pre></div>
 </div>
 <a class="reference internal image-reference" href="https://user-images.githubusercontent.com/16999635/69164921-c990de80-0abe-11ea-9250-d32ad00cf4ae.png"><img alt="owner_to_user.png" src="https://user-images.githubusercontent.com/16999635/69164921-c990de80-0abe-11ea-9250-d32ad00cf4ae.png" style="width: 500px;"></a>
-<p>上图展示了消息流。请注意，当 <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> 在 rpc_async 调用后超出作用域时，它不会被删除，因为在内部有一个映射机制来保持其存活，只要存在任何已知的的分叉，在此例中即为 <code class="docutils literal notranslate"><span class="pre">UserRRef</span> <span class="pre">{100,</span> <span class="pre">1}</span></code>。(<strong>G2</strong>)</p>
+<p>上图展示了消息流。请注意，当 <code class="docutils literal notranslate"><span class="pre">OwnerRRef</span></code> 在 rpc_async 调用后超出作用域时，它不会被删除，因为在内部有一个映射机制来保持其存活，只要存在任何已知的分叉，在此例中即为 <code class="docutils literal notranslate"><span class="pre">UserRRef</span> <span class="pre">{100,</span> <span class="pre">1}</span></code>。(<strong>G2</strong>)</p>
 </section>
 <section id="user-share-rref-with-user">
 <h3>用户与用户分享 RRef<a class="headerlink" href="#user-share-rref-with-user" title="Link to this heading">#</a></h3>

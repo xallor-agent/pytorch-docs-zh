@@ -5838,8 +5838,7 @@ document.write(`
 <dt class="sig sig-object py" id="torch.utils.benchmark.Timer">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.utils.benchmark.</span></span><span class="sig-name descname"><span class="pre">Timer</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stmt='pass'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">setup='pass'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">global_setup=''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timer=&lt;function</span> <span class="pre">timer&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">globals=None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label=None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sub_label=None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">description=None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">env=None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_threads=1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">language=Language.PYTHON</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/utils/benchmark/utils/timer.py#L66"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.utils.benchmark.Timer" title="Link to this definition">#</a></dt>
 <dd><p>用于测量 PyTorch 语句执行时间的辅助类。</p>
-<p>For a full tutorial on how to use this class, see:
-<a class="reference external" href="https://pytorch.org/tutorials/recipes/recipes/benchmark.html">https://pytorch.org/tutorials/recipes/recipes/benchmark.html</a></p>
+<p>有关如何使用此类的完整教程，请参阅 <a class="reference external" href="https://pytorch.org/tutorials/recipes/recipes/benchmark.html">https://pytorch.org/tutorials/recipes/recipes/benchmark.html</a>。</p>
 <p>PyTorch Timer 基于 <cite>timeit.Timer</cite>（实际上内部使用了 <cite>timeit.Timer</cite>），但有以下几个关键区别：</p>
 <ol class="arabic simple">
 <li><dl class="simple">
@@ -5848,15 +5847,7 @@ document.write(`
 </dl>
 </li>
 <li><dl class="simple">
-<dt>关注重复试验</dt><dd><p>When measuring code, and particularly complex kernels / models,
-run-to-run variation is a significant confounding factor. It is
-expected that all measurements should include replicates to quantify
-noise and allow median computation, which is more robust than mean.
-To that effect, this class deviates from the <cite>timeit</cite> API by
-conceptually merging <cite>timeit.Timer.repeat</cite> and <cite>timeit.Timer.autorange</cite>.
-(Exact algorithms are discussed in method docstrings.) The <cite>timeit</cite>
-method is replicated for cases where an adaptive strategy is not
-desired.</p>
+<dt>关注重复试验</dt><dd><p>测量代码性能时，尤其是测量复杂内核或模型时，不同次运行之间的波动会显著干扰结果。每项测量都应重复多次，以量化噪声并计算中位数。中位数比均值更稳健。为此，此类与 <cite>timeit</cite> API 有所不同：它在概念上合并了 <cite>timeit.Timer.repeat</cite> 和 <cite>timeit.Timer.autorange</cite>（具体算法见各方法的文档字符串）。如果不想使用自适应策略，也可使用这里复现的 <cite>timeit</cite> 方法。</p>
 </dd>
 </dl>
 </li>
@@ -5891,24 +5882,17 @@ desired.</p>
 <li><p><strong>sub_label</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>) – </p><p>提供补充信息，以区分具有相同 stmt 或 label 的测量。例如，在上面的示例中，sub_label 可能是“float”或“int”，以便于区分：“ReLU(x + 1): (float)”</p>
 <p>在打印 Measurements 或使用 <cite>Compare</cite> 进行汇总时的 “ReLU(x + 1): (int)”。</p>
 </li>
-<li><p><strong>description</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>) – </p><p>String to distinguish measurements with identical label and
-sub_label. The principal use of <cite>description</cite> is to signal to
-<cite>Compare</cite> the columns of data. For instance one might set it
-based on the input size  to create a table of the form:</p>
+<li><p><strong>description</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>) – </p><p>用于区分 label 和 sub_label 均相同的测量结果的字符串。<cite>description</cite> 主要用于向 <cite>Compare</cite> 指明数据列。例如，可以根据输入大小设置该值，生成如下形式的表格：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>                        <span class="o">|</span> <span class="n">n</span><span class="o">=</span><span class="mi">1</span> <span class="o">|</span> <span class="n">n</span><span class="o">=</span><span class="mi">4</span> <span class="o">|</span> <span class="o">...</span>
                         <span class="o">-------------</span> <span class="o">...</span>
 <span class="n">ReLU</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span> <span class="p">(</span><span class="nb">float</span><span class="p">)</span>    <span class="o">|</span> <span class="o">...</span> <span class="o">|</span> <span class="o">...</span> <span class="o">|</span> <span class="o">...</span>
 <span class="n">ReLU</span><span class="p">(</span><span class="n">x</span> <span class="o">+</span> <span class="mi">1</span><span class="p">):</span> <span class="p">(</span><span class="nb">int</span><span class="p">)</span>      <span class="o">|</span> <span class="o">...</span> <span class="o">|</span> <span class="o">...</span> <span class="o">|</span> <span class="o">...</span>
 </pre></div>
 </div>
-<p>using <cite>Compare</cite>. It is also included when printing a Measurement.</p>
+<p>上表通过 <cite>Compare</cite> 生成。打印 Measurement 时也会显示此说明。</p>
 </li>
 <li><p><strong>env</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><em>None</em>) – 此标签表示在其他方面相同的任务是在不同的环境中运行的，因此它们并不等价，例如在 A/B 测试对内核的更改时。<cite>Compare</cite> 在合并重复运行的结果时，会将具有不同 <cite>env</cite> 规格的 Measurement 视为不同的测度。</p></li>
-<li><p><strong>num_threads</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>) – The size of the PyTorch threadpool when executing <cite>stmt</cite>. Single
-threaded performance is important as both a key inference workload
-and a good indicator of intrinsic algorithmic efficiency, so the
-default is set to one. This is in contrast to the default PyTorch
-threadpool size which tries to utilize all cores.</p></li>
+<li><p><strong>num_threads</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a>）– 执行 <cite>stmt</cite> 时 PyTorch 线程池的大小。单线程性能很重要，因为单线程推理是一类重要的工作负载，单线程性能也能很好地反映算法本身的效率，因此默认只使用一个线程。相比之下，PyTorch 默认会尝试让线程池利用所有核心。</p></li>
 </ul>
 </dd>
 </dl>
@@ -6004,8 +5988,7 @@ while total_time &lt; min_run_time
 <dt class="sig sig-object py" id="torch.utils.benchmark.Timer.timeit">
 <span class="sig-name descname"><span class="pre">timeit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">number</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000000</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/utils/benchmark/utils/timer.py#L259"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.utils.benchmark.Timer.timeit" title="Link to this definition">#</a></dt>
 <dd><p>镜像了 timeit.Timer.timeit() 的语义。</p>
-<p>Execute the main statement (<cite>stmt</cite>) <cite>number</cite> times.
-<a class="reference external" href="https://docs.python.org/3/library/timeit.html#timeit.Timer.timeit">https://docs.python.org/3/library/timeit.html#timeit.Timer.timeit</a></p>
+<p>执行主语句（<cite>stmt</cite>）共 <cite>number</cite> 次。<a class="reference external" href="https://docs.python.org/3/library/timeit.html#timeit.Timer.timeit">https://docs.python.org/3/library/timeit.html#timeit.Timer.timeit</a></p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="#torch.utils.benchmark.Measurement" title="torch.utils.benchmark.utils.common.Measurement"><em>Measurement</em></a></p>
@@ -6170,8 +6153,7 @@ while total_time &lt; min_run_time
 <dd><p>用于以格式化表格显示许多测量结果的辅助类。</p>
 <p>表格格式基于 <a class="reference internal" href="#torch.utils.benchmark.Timer" title="torch.utils.benchmark.Timer"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.utils.benchmark.Timer</span></code></a> 中提供的信息字段（<cite>description</cite>、<cite>label</cite>、<cite>sub_label</cite>、<cite>num_threads</cite> 等）。</p>
 <p>该表可以使用 <a class="reference internal" href="#torch.utils.benchmark.Compare.print" title="torch.utils.benchmark.Compare.print"><code class="xref py py-meth docutils literal notranslate"><span class="pre">print()</span></code></a> 直接打印，或转换为 <cite>str</cite>。</p>
-<p>For a full tutorial on how to use this class, see:
-<a class="reference external" href="https://pytorch.org/tutorials/recipes/recipes/benchmark.html">https://pytorch.org/tutorials/recipes/recipes/benchmark.html</a></p>
+<p>有关如何使用此类的完整教程，请参阅 <a class="reference external" href="https://pytorch.org/tutorials/recipes/recipes/benchmark.html">https://pytorch.org/tutorials/recipes/recipes/benchmark.html</a>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>results</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><a class="reference internal" href="#torch.utils.benchmark.Measurement" title="torch.utils.benchmark.utils.common.Measurement"><em>Measurement</em></a><em>]</em>) – 要显示的 Measurement 列表。</p>

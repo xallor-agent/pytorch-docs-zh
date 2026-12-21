@@ -2348,7 +2348,7 @@ document.write(`
 <li><p><a class="reference internal" href="#saving-and-loading-torch-nn-modules" id="id8">保存和加载 torch.nn.Modules</a></p></li>
 <li><p><a class="reference internal" href="#serialized-file-format-for-torch-save" id="id9"><code class="docutils literal notranslate"><span class="pre">torch.save</span></code> 的序列化文件格式</a></p></li>
 <li><p><a class="reference internal" href="#layout-control" id="id10">布局控制</a></p></li>
-<li><p><a class="reference internal" href="#torch-load-with-weights-only-true" id="id11"><code class="docutils literal notranslate"><span class="pre">torch.load</span></code> with <code class="docutils literal notranslate"><span class="pre">weights_only=True</span></code></a></p>
+<li><p><a class="reference internal" href="#torch-load-with-weights-only-true" id="id11">在 <code class="docutils literal notranslate"><span class="pre">torch.load</span></code> 中使用 <code class="docutils literal notranslate"><span class="pre">weights_only=True</span></code></a></p>
 <ul>
 <li><p><a class="reference internal" href="#weights-only-security" id="id12">weights_only 安全性</a></p></li>
 <li><p><a class="reference internal" href="#weights-only-allowlist" id="id13">weights_only 白名单</a></p></li>
@@ -2408,8 +2408,7 @@ document.write(`
 <span class="go">999</span>
 </pre></div>
 </div>
-<p>Instead of saving only the five values in the <code class="docutils literal notranslate"><span class="pre">small</span></code> tensor to ‘small.pt,’
-the 999 values in the storage it shares with <code class="docutils literal notranslate"><span class="pre">large</span></code> were saved and loaded.</p>
+<p>保存到 ‘small.pt’ 中的并非只有 <code class="docutils literal notranslate"><span class="pre">small</span></code> 张量中的五个值。它与 <code class="docutils literal notranslate"><span class="pre">large</span></code> 共享的存储中的 999 个值都被保存并加载了。</p>
 <p>当保存元素数量少于其存储对象的张量时，可以通过先克隆张量来减小保存文件的大小。克隆张量会生成一个具有新存储对象的新张量，该对象仅包含该张量中的值</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">large</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1000</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">small</span> <span class="o">=</span> <span class="n">large</span><span class="p">[</span><span class="mi">0</span><span class="p">:</span><span class="mi">5</span><span class="p">]</span>
@@ -2483,9 +2482,7 @@ the 999 values in the storage it shares with <code class="docutils literal notra
 </section>
 <section id="serialized-file-format-for-torch-save">
 <span id="serialized-file-format"></span><h2><a class="toc-backref" href="#id9" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">torch.save</span></code> 的序列化文件格式</a><a class="headerlink" href="#serialized-file-format-for-torch-save" title="Link to this heading">#</a></h2>
-<p>Since PyTorch 1.6.0, <code class="docutils literal notranslate"><span class="pre">torch.save</span></code> defaults to returning an uncompressed ZIP64
-archive unless the user sets <code class="docutils literal notranslate"><span class="pre">_use_new_zipfile_serialization=False</span></code>.
-Files in the older non-zip format can only be loaded with <code class="docutils literal notranslate"><span class="pre">weights_only=False</span></code>.</p>
+<p>从 PyTorch 1.6.0 开始，<code class="docutils literal notranslate"><span class="pre">torch.save</span></code> 默认返回未压缩的 ZIP64 归档文件，除非用户设置了 <code class="docutils literal notranslate"><span class="pre">_use_new_zipfile_serialization=False</span></code>。旧版非 zip 格式的文件只能使用 <code class="docutils literal notranslate"><span class="pre">weights_only=False</span></code> 加载。</p>
 <p>在此归档文件中，文件的排序如下</p>
 <div class="highlight-text notranslate"><div class="highlight"><pre><span></span>checkpoint.pth
 ├── data.pkl
@@ -2513,17 +2510,14 @@ Files in the older non-zip format can only be loaded with <code class="docutils 
 </section>
 <section id="layout-control">
 <span id="id1"></span><h2><a class="toc-backref" href="#id10" role="doc-backlink">布局控制</a><a class="headerlink" href="#layout-control" title="Link to this heading">#</a></h2>
-<p>The <code class="docutils literal notranslate"><span class="pre">mmap</span></code> argument in <a class="reference internal" href="../generated/torch.load.html#torch.load" title="torch.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.load()</span></code></a> allows for lazy loading of tensor storages.</p>
+<p><code class="docutils literal notranslate"><span class="pre">mmap</span></code> 参数可让 <a class="reference internal" href="../generated/torch.load.html#torch.load" title="torch.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.load()</span></code></a> 延迟加载张量的存储。</p>
 <p>此外，还有一些高级功能，可以对 <code class="docutils literal notranslate"><span class="pre">torch.save</span></code> 的检查点进行更细粒度的控制和操作。</p>
 <p><a class="reference internal" href="#torch.serialization.skip_data" title="torch.serialization.skip_data"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.serialization.skip_data</span></code></a> 上下文管理器支持</p>
 <ul class="simple">
 <li><p>使用 <code class="docutils literal notranslate"><span class="pre">torch.save</span></code> 保存检查点，其中包含为以后写入数据字节保留的空白空间。</p></li>
 <li><p>使用 <code class="docutils literal notranslate"><span class="pre">torch.load</span></code> 加载检查点，并在以后填入张量的数据字节。</p></li>
 </ul>
-<p>To inspect tensor metadata in a <code class="docutils literal notranslate"><span class="pre">torch.save</span></code> checkpoint without allocating memory for storage
-data, use <code class="docutils literal notranslate"><span class="pre">torch.load</span></code> within the <code class="docutils literal notranslate"><span class="pre">FakeTensorMode</span></code> context manager. On top of skipping loading
-storage data similar to <code class="docutils literal notranslate"><span class="pre">skip_data</span></code> above, it additionally tags storages with their offset within
-the checkpoint, enabling direct checkpoint manipulation.</p>
+<p>要查看 <code class="docutils literal notranslate"><span class="pre">torch.save</span></code> 检查点中的张量元数据而不为存储数据分配内存，可以使用 <code class="docutils literal notranslate"><span class="pre">torch.load</span></code>，并将调用放在 <code class="docutils literal notranslate"><span class="pre">FakeTensorMode</span></code> 上下文管理器中。这样不仅能像上面的 <code class="docutils literal notranslate"><span class="pre">skip_data</span></code> 一样跳过存储数据的加载，还会为各个存储标记其在检查点中的偏移量，从而可以直接操作检查点。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch._subclasses.fake_tensor</span><span class="w"> </span><span class="kn">import</span> <span class="n">FakeTensorMode</span>
 
@@ -2539,24 +2533,15 @@ the checkpoint, enabling direct checkpoint manipulation.</p>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"key=</span><span class="si">{</span><span class="n">k</span><span class="si">}</span><span class="s2">, checkpoint_offset=</span><span class="si">{</span><span class="n">v</span><span class="o">.</span><span class="n">untyped_storage</span><span class="p">()</span><span class="o">.</span><span class="n">_checkpoint_offset</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>For more information, <a class="reference external" href="https://docs.pytorch.org/tutorials/unstable/gpu_direct_storage.html">此教程</a>
-offers a comprehensive example of using these features to manipulate a checkpoint.</p>
+<p>如需了解更多信息，<a class="reference external" href="https://docs.pytorch.org/tutorials/unstable/gpu_direct_storage.html">此教程</a>提供了一个使用这些功能操作检查点的完整示例。</p>
 </section>
 <section id="torch-load-with-weights-only-true">
-<span id="weights-only"></span><h2><a class="toc-backref" href="#id11" role="doc-backlink"><code class="docutils literal notranslate"><span class="pre">torch.load</span></code> with <code class="docutils literal notranslate"><span class="pre">weights_only=True</span></code></a><a class="headerlink" href="#torch-load-with-weights-only-true" title="Link to this heading">#</a></h2>
-<p>Starting in version 2.6, <code class="docutils literal notranslate"><span class="pre">torch.load</span></code> will use <code class="docutils literal notranslate"><span class="pre">weights_only=True</span></code> if the <code class="docutils literal notranslate"><span class="pre">pickle_module</span></code>
-argument is not passed.</p>
-<p><code class="docutils literal notranslate"><span class="pre">weights_only=True</span></code> only supports the zipfile format that <code class="docutils literal notranslate"><span class="pre">torch.save</span></code> has used by default
-since PyTorch 1.6. Checkpoints in the older format (saved before 1.6, or with
-<code class="docutils literal notranslate"><span class="pre">_use_new_zipfile_serialization=False</span></code>) are rejected. If such a checkpoint comes from a
-trusted source, load it once with <code class="docutils literal notranslate"><span class="pre">weights_only=False</span></code> and re-save it with <code class="docutils literal notranslate"><span class="pre">torch.save</span></code>.</p>
+<span id="weights-only"></span><h2><a class="toc-backref" href="#id11" role="doc-backlink">在 <code class="docutils literal notranslate"><span class="pre">torch.load</span></code> 中使用 <code class="docutils literal notranslate"><span class="pre">weights_only=True</span></code></a><a class="headerlink" href="#torch-load-with-weights-only-true" title="Link to this heading">#</a></h2>
+<p>从 2.6 版开始，<code class="docutils literal notranslate"><span class="pre">torch.load</span></code> 会使用 <code class="docutils literal notranslate"><span class="pre">weights_only=True</span></code>，除非传入了 <code class="docutils literal notranslate"><span class="pre">pickle_module</span></code> 参数。</p>
+<p><code class="docutils literal notranslate"><span class="pre">weights_only=True</span></code> 仅支持 zipfile 格式，这是 <code class="docutils literal notranslate"><span class="pre">torch.save</span></code> 自 PyTorch 1.6 起默认使用的格式。旧格式的检查点（在 1.6 之前保存，或使用 <code class="docutils literal notranslate"><span class="pre">_use_new_zipfile_serialization=False</span></code> 保存）会被拒绝。如果此类检查点来自可信来源，请先使用 <code class="docutils literal notranslate"><span class="pre">weights_only=False</span></code> 加载一次，再用 <code class="docutils literal notranslate"><span class="pre">torch.save</span></code> 重新保存。</p>
 <section id="weights-only-security">
 <span id="id2"></span><h3><a class="toc-backref" href="#id12" role="doc-backlink">weights_only 安全性</a><a class="headerlink" href="#weights-only-security" title="Link to this heading">#</a></h3>
-<p>As discussed in the documentation for <a class="reference internal" href="../generated/torch.load.html#torch.load" title="torch.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.load()</span></code></a>, <code class="docutils literal notranslate"><span class="pre">weights_only=True</span></code> restricts
-the unpickler used in <code class="docutils literal notranslate"><span class="pre">torch.load</span></code> to only executing functions/building classes required for
-<code class="docutils literal notranslate"><span class="pre">state_dicts</span></code> of plain <code class="docutils literal notranslate"><span class="pre">torch.Tensors</span></code> as well as some other primitive types. Further,
-unlike the default <code class="docutils literal notranslate"><span class="pre">Unpickler</span></code> provided by the <code class="docutils literal notranslate"><span class="pre">pickle</span></code> module, the <code class="docutils literal notranslate"><span class="pre">weights_only</span></code> Unpickler
-is not allowed to dynamically import anything during unpickling.</p>
+<p>如 <a class="reference internal" href="../generated/torch.load.html#torch.load" title="torch.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.load()</span></code></a> 的文档所述，<code class="docutils literal notranslate"><span class="pre">weights_only=True</span></code> 会限制 <code class="docutils literal notranslate"><span class="pre">torch.load</span></code> 使用的反序列化器，使它只能执行所需的函数和构建所需的类，范围限于 <code class="docutils literal notranslate"><span class="pre">state_dicts</span></code>（由普通的 <code class="docutils literal notranslate"><span class="pre">torch.Tensors</span></code> 组成）以及其他一些基本类型。此外，与默认的 <code class="docutils literal notranslate"><span class="pre">Unpickler</span></code>（由 <code class="docutils literal notranslate"><span class="pre">pickle</span></code> 模块提供）不同，<code class="docutils literal notranslate"><span class="pre">weights_only</span></code> Unpickler 在反序列化期间不允许动态导入任何内容。</p>
 <p><code class="docutils literal notranslate"><span class="pre">weights_only=True</span></code> 缩小了远程代码执行攻击的暴露面，但存在以下限制：</p>
 <ol class="arabic simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">weights_only=True</span></code> 无法防范拒绝服务（DoS）攻击。</p></li>
@@ -2566,9 +2551,7 @@ is not allowed to dynamically import anything during unpickling.</p>
 </section>
 <section id="weights-only-allowlist">
 <span id="id3"></span><h3><a class="toc-backref" href="#id13" role="doc-backlink">weights_only 白名单</a><a class="headerlink" href="#weights-only-allowlist" title="Link to this heading">#</a></h3>
-<p>As mentioned above, saving a module’s <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> is a best practice when using <code class="docutils literal notranslate"><span class="pre">torch.save</span></code>. If loading an old
-checkpoint that contains an <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>, we recommend <code class="docutils literal notranslate"><span class="pre">weights_only=False</span></code>. When loading a checkpoint that contains
-tensor subclasses, there will likely be functions/classes that need to be allowlisted, see below for further details.</p>
+<p>如上所述，保存模块的 <code class="docutils literal notranslate"><span class="pre">state_dict</span></code> 是使用 <code class="docutils literal notranslate"><span class="pre">torch.save</span></code> 时的最佳实践。如果要加载包含 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 的旧检查点，建议使用 <code class="docutils literal notranslate"><span class="pre">weights_only=False</span></code>。加载包含张量子类的检查点时，很可能需要将一些函数或类加入白名单，详情见下文。</p>
 <p>如果 <code class="docutils literal notranslate"><span class="pre">weights_only</span></code> Unpickler 在 pickle 文件中遇到了默认未加入白名单的函数或类，您应该会看到一条类似如下的错误消息：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>_pickle.UnpicklingError: Weights only load failed. This file can still be loaded,
 to do so you have two options, do those steps only if you trust the source of the checkpoint.
@@ -2608,8 +2591,7 @@ but got &lt;class 'numpy.dtypes.Float32DType'&gt;
 <p>有两个环境变量会影响 <code class="docutils literal notranslate"><span class="pre">torch.load</span></code> 的行为。在无法直接访问 <code class="docutils literal notranslate"><span class="pre">torch.load</span></code> 调用处的情况下，这些变量非常有用。</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">TORCH_FORCE_WEIGHTS_ONLY_LOAD=1</span></code> 会覆盖所有的 <code class="docutils literal notranslate"><span class="pre">torch.load</span></code> 调用处，强制使用 <code class="docutils literal notranslate"><span class="pre">weights_only=True</span></code>。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1</span></code> will make <code class="docutils literal notranslate"><span class="pre">torch.load</span></code> callsites use <code class="docutils literal notranslate"><span class="pre">weights_only=False</span></code> <strong>only</strong>
-if <code class="docutils literal notranslate"><span class="pre">weights_only</span></code> was not passed as an argument.</p></li>
+<li><p>设置 <code class="docutils literal notranslate"><span class="pre">TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1</span></code> 后，<code class="docutils literal notranslate"><span class="pre">torch.load</span></code> 的调用处会使用 <code class="docutils literal notranslate"><span class="pre">weights_only=False</span></code>，但<strong>仅</strong>在未传入 <code class="docutils literal notranslate"><span class="pre">weights_only</span></code> 参数时才会如此。</p></li>
 </ul>
 </section>
 </section>
@@ -2707,7 +2689,7 @@ if <code class="docutils literal notranslate"><span class="pre">weights_only</sp
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.serialization.get_default_mmap_options">
 <span class="sig-prename descclassname"><span class="pre">torch.serialization.</span></span><span class="sig-name descname"><span class="pre">get_default_mmap_options</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/serialization.py#L201"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.serialization.get_default_mmap_options" title="Link to this definition">#</a></dt>
-<dd><p>Get default mmap options for <a class="reference internal" href="../generated/torch.load.html#torch.load" title="torch.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.load()</span></code></a> with <code class="docutils literal notranslate"><span class="pre">mmap=True</span></code>.</p>
+<dd><p>获取 <a class="reference internal" href="../generated/torch.load.html#torch.load" title="torch.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.load()</span></code></a> 在设置 <code class="docutils literal notranslate"><span class="pre">mmap=True</span></code> 时使用的默认 mmap 选项。</p>
 <p>默认为 <code class="docutils literal notranslate"><span class="pre">mmap.MAP_PRIVATE</span></code>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回值<span class="colon">:</span></dt>
@@ -2722,7 +2704,7 @@ if <code class="docutils literal notranslate"><span class="pre">weights_only</sp
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.serialization.set_default_mmap_options">
 <span class="sig-prename descclassname"><span class="pre">torch.serialization.</span></span><span class="sig-name descname"><span class="pre">set_default_mmap_options</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flags</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/serialization.py#L230"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.serialization.set_default_mmap_options" title="Link to this definition">#</a></dt>
-<dd><p>Context manager or function to set default mmap options for <a class="reference internal" href="../generated/torch.load.html#torch.load" title="torch.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.load()</span></code></a> with <code class="docutils literal notranslate"><span class="pre">mmap=True</span></code> to flags.</p>
+<dd><p>上下文管理器或函数，用于将 <a class="reference internal" href="../generated/torch.load.html#torch.load" title="torch.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.load()</span></code></a> 在设置 <code class="docutils literal notranslate"><span class="pre">mmap=True</span></code> 时使用的默认 mmap 选项设为 flags。</p>
 <p>目前，仅支持 <code class="docutils literal notranslate"><span class="pre">mmap.MAP_PRIVATE</span></code> 或 <code class="docutils literal notranslate"><span class="pre">mmap.MAP_SHARED</span></code>。如果您需要在此处添加任何其他选项，请开一个 issue。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
@@ -2874,9 +2856,7 @@ if <code class="docutils literal notranslate"><span class="pre">weights_only</sp
 </ul>
 <p><code class="docutils literal notranslate"><span class="pre">torch.utils.serialization.config.load</span></code> 包含控制 <code class="docutils literal notranslate"><span class="pre">torch.load</span></code> 行为的选项。</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">mmap</span></code>: See the documentation for <code class="docutils literal notranslate"><span class="pre">mmap</span></code> argument in <a class="reference internal" href="../generated/torch.load.html#torch.load" title="torch.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.load()</span></code></a>.
-This config will set the behavior of <code class="docutils literal notranslate"><span class="pre">mmap</span></code> for <code class="docutils literal notranslate"><span class="pre">torch.load</span></code> if it is not
-already explicitly passed to the <code class="docutils literal notranslate"><span class="pre">torch.load</span></code> call (Default : <code class="docutils literal notranslate"><span class="pre">False</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">mmap</span></code>：有关 <code class="docutils literal notranslate"><span class="pre">mmap</span></code> 参数，请参阅 <a class="reference internal" href="../generated/torch.load.html#torch.load" title="torch.load"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.load()</span></code></a> 的文档。此配置决定 <code class="docutils literal notranslate"><span class="pre">mmap</span></code> 在 <code class="docutils literal notranslate"><span class="pre">torch.load</span></code> 中的行为，前提是调用 <code class="docutils literal notranslate"><span class="pre">torch.load</span></code> 时未显式传入该参数（默认值：<code class="docutils literal notranslate"><span class="pre">False</span></code>）。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">endianness</span></code>：参阅 <a class="reference internal" href="#torch.serialization.set_default_load_endianness" title="torch.serialization.set_default_load_endianness"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_default_load_endianness()</span></code></a>。（默认值：<code class="docutils literal notranslate"><span class="pre">torch.serialization.LoadEndianness.NATIVE</span></code>）</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">mmap_flags</span></code>：参阅 <a class="reference internal" href="#torch.serialization.set_default_mmap_options" title="torch.serialization.set_default_mmap_options"><code class="xref py py-class docutils literal notranslate"><span class="pre">set_default_mmap_options</span></code></a>。（默认值：<code class="docutils literal notranslate"><span class="pre">MAP_PRIVATE</span></code>）</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">calculate_storage_offsets</span></code>：如果此配置设置为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，在使用 <code class="docutils literal notranslate"><span class="pre">torch.load(mmap=True)</span></code> 时，存储的偏移量将被计算出来，而不是通过随机读取来获取。这最大限度地减少了随机读取，在通过网络加载文件时会非常有用。（默认值：<code class="docutils literal notranslate"><span class="pre">False</span></code>）</p></li>

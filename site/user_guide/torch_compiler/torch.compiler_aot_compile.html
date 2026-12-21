@@ -2352,18 +2352,17 @@ document.write(`
 <p class="admonition-title">警告</p>
 <p>此功能为实验性功能，可能会有所变动。</p>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">torch.compile().aot_compile()</span></code> 对经过 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 处理的函数或模块执行提前 (AOT) 编译。与标准的 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 流程（在首次调用时进行延迟编译）不同，<code class="docutils literal notranslate"><span class="pre">aot_compile()</span></code> 会主动地（eagerly）跟踪、编译并将结果打包成一个可序列化的构件（artifact）。</p>
-<p>整个编译流水线都是提前运行的，包括图跟踪（graph tracing）、Inductor 代码生成、Triton 内核编译和自动调优（autotuning）。编译后的构件可以保存到磁盘并在以后加载，从而在运行时跳过所有这些步骤。</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.compile().aot_compile()</span></code> 对经过 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 包装的函数或模块执行提前编译（AOT）。标准的 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 流程会将编译推迟到首次调用时，而 <code class="docutils literal notranslate"><span class="pre">aot_compile()</span></code> 会立即跟踪、编译，并将结果打包为可序列化的产物。</p>
+<p>整个编译流程都提前执行，包括图跟踪、Inductor 代码生成、Triton 内核编译和自动调优。编译产物可以保存到磁盘并在以后加载，从而在运行时跳过所有这些步骤。</p>
 <p>这在您想实现以下目标时非常有用：</p>
 <ul class="simple">
-<li><p><strong>消除冷启动编译延迟</strong> in production.</p></li>
-<li><p><strong>序列化编译后的构件</strong> for deployment to other processes or machines.</p></li>
-<li><p><strong>交叉编译</strong> on a host machine for a different target device by tracing
-with fake tensors.</p></li>
+<li><p>在生产环境中<strong>消除冷启动编译延迟</strong>。</p></li>
+<li><p><strong>序列化编译产物</strong>，以便部署到其他进程或机器上。</p></li>
+<li><p>通过使用模拟张量进行跟踪，在主机上针对不同的目标设备进行<strong>交叉编译</strong>。</p></li>
 </ul>
 <section id="how-it-differs-from-aotinductor">
 <h2>与 AOTInductor 的区别<a class="headerlink" href="#how-it-differs-from-aotinductor" title="Link to this heading">#</a></h2>
-<p><a class="reference internal" href="torch.compiler_aot_inductor.html#torch-compiler-aot-inductor"><span class="std std-ref">AOTInductor</span></a> 作用于经由 <a class="reference internal" href="export/api_reference.html#module-torch.export" title="torch.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export()</span></code></a> 导出的模型，并生成用于在非 Python 环境中部署的共享库。<code class="docutils literal notranslate"><span class="pre">aot_compile()</span></code> 则直接作用于 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 并保留在 Python 运行环境中 —— 保存的构件会被重新加载为 Python 可调用对象。当您需要 C++ 部署时，请选择 AOTInductor；当您希望留在 Python 中并预先计算编译时，请选择 <code class="docutils literal notranslate"><span class="pre">aot_compile()</span></code>。</p>
+<p><a class="reference internal" href="torch.compiler_aot_inductor.html#torch-compiler-aot-inductor"><span class="std std-ref">AOTInductor</span></a> 处理经 <a class="reference internal" href="export/api_reference.html#module-torch.export" title="torch.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export()</span></code></a> 导出的模型，生成可部署到非 Python 环境中的共享库。<code class="docutils literal notranslate"><span class="pre">aot_compile()</span></code> 则直接作用于 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>，整个过程都在 Python 运行时中完成，保存的产物会被重新加载为 Python 可调用对象。如果需要在 C++ 中部署，请选择 AOTInductor；如果希望继续使用 Python 并提前完成编译，请选择 <code class="docutils literal notranslate"><span class="pre">aot_compile()</span></code>。</p>
 </section>
 <section id="quick-start">
 <h2>快速开始<a class="headerlink" href="#quick-start" title="Link to this heading">#</a></h2>
@@ -2397,9 +2396,7 @@ with fake tensors.</p></li>
 </section>
 <section id="compiling-a-module">
 <span id="id1"></span><h3>编译模块<a class="headerlink" href="#compiling-a-module" title="Link to this heading">#</a></h3>
-<p>When compiling an <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>, call <code class="docutils literal notranslate"><span class="pre">aot_compile()</span></code> on the <code class="docutils literal notranslate"><span class="pre">.forward</span></code> method
-of the compiled module. The compiled function expects the module instance as
-its first argument (the <code class="docutils literal notranslate"><span class="pre">self</span></code> parameter).</p>
+<p>编译 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 时，请调用 <code class="docutils literal notranslate"><span class="pre">aot_compile()</span></code>，调用对象是编译后模块的 <code class="docutils literal notranslate"><span class="pre">.forward</span></code> 方法。编译后的函数要求将模块实例作为第一个参数（即 <code class="docutils literal notranslate"><span class="pre">self</span></code> 参数）传入。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
 
@@ -2447,91 +2444,36 @@ its first argument (the <code class="docutils literal notranslate"><span class="
 <section id="torch-compile-aot-compile-example-inputs">
 <h3><code class="docutils literal notranslate"><span class="pre">torch.compile(...).aot_compile(example_inputs)</span></code><a class="headerlink" href="#torch-compile-aot-compile-example-inputs" title="Link to this heading">#</a></h3>
 <p>提前编译经由 <code class="docutils literal notranslate"><span class="pre">torch.compile()</span></code> 包装的函数。</p>
-<p><strong>参数</strong></p>
+<p><strong>参数：</strong></p>
 <ul class="simple">
-<li><p><strong>example_inputs</strong> (<code class="docutils literal notranslate"><span class="pre">tuple[tuple[Any,</span> <span class="pre">...],</span> <span class="pre">dict[str,</span> <span class="pre">Any]]</span></code>) – 一个由 <code class="docutils literal notranslate"><span class="pre">(args,</span> <span class="pre">kwargs)</span></code> 组成的元组，提供用于跟踪的示例输入。它们决定了编译后的构件所适用的张量形状、数据类型（dtype）以及设备（device）。</p></li>
+<li><p><strong>example_inputs</strong> (<code class="docutils literal notranslate"><span class="pre">tuple[tuple[Any,</span> <span class="pre">...],</span> <span class="pre">dict[str,</span> <span class="pre">Any]]</span></code>) – 形式为 <code class="docutils literal notranslate"><span class="pre">(args,</span> <span class="pre">kwargs)</span></code> 的元组，提供用于跟踪的示例输入。这些输入决定了编译产物适用的张量形状、数据类型和设备。</p></li>
 </ul>
-<p><strong>返回：</strong> An <code class="docutils literal notranslate"><span class="pre">AOTCompiledFunction</span></code> – a callable that behaves like the
-original function but runs the pre-compiled code. It also exposes:</p>
+<p><strong>返回：</strong>一个 <code class="docutils literal notranslate"><span class="pre">AOTCompiledFunction</span></code>，这是一个可调用对象，其行为与原函数相同，但运行的是预先编译好的代码。它还提供以下方法：</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">save_compiled_function(path)</span></code> – 将编译后的构件序列化到磁盘。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">disable_guard_check()</span></code> – Disable runtime guard validation (advanced use): the
-compiled function then runs whatever it is called with, without evaluating its
-guards. Called on one of a module’s <code class="docutils literal notranslate"><span class="pre">compiled_results</span></code> (the private,
-experimental <code class="docutils literal notranslate"><span class="pre">_aot_compile</span></code> path), it does not skip that module’s dispatch:
-the result is still guard-checked like the others, and its opt-out only makes
-it, from any index, the one that serves a call no result’s guards accept. The
-opt-out does not stop the per-call re-read of a global that is itself the
-source of a kept guard, so a loaded artifact that opted out goes on serving
-whatever its guard scope binds – or, for a name it no longer binds, whatever
-the bytecode’s globals last held – unchecked.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">save_compiled_function(path)</span></code> – 将编译产物序列化到磁盘。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">disable_guard_check()</span></code> – 禁用运行时的守卫检查（高级用法）：此后，无论传入什么参数，编译后的函数都会直接运行，不再对守卫条件求值。如果对模块的 <code class="docutils literal notranslate"><span class="pre">compiled_results</span></code> 中的某个结果调用此方法（通过私有的实验性 <code class="docutils literal notranslate"><span class="pre">_aot_compile</span></code> 路径），则不会跳过该模块的分派流程：这个结果与其他结果一样，仍要接受守卫检查。禁用检查的唯一作用是，无论该结果的索引是多少，当没有任何结果的守卫条件接受某次调用时，都会由它来处理该调用。如果某个全局变量本身就是某个保留的守卫条件的来源，禁用检查并不会阻止每次调用时重新读取它。因此，已加载且禁用了检查的产物会继续使用守卫作用域中绑定的值，不进行检查；对于该作用域不再绑定的名称，则直接使用字节码的全局命名空间中最后保存的值。</p></li>
 </ul>
-<p><strong>要求</strong></p>
+<p><strong>要求：</strong></p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">fullgraph=True</span></code> must be passed to <code class="docutils literal notranslate"><span class="pre">torch.compile()</span></code>. Graph breaks are not
-supported with AOT compilation.</p></li>
+<li><p>必须将 <code class="docutils literal notranslate"><span class="pre">fullgraph=True</span></code> 传给 <code class="docutils literal notranslate"><span class="pre">torch.compile()</span></code>。提前编译不支持图中断。</p></li>
 <li><p>后端必须是可调用的（支持字符串后端，如 <code class="docutils literal notranslate"><span class="pre">"inductor"</span></code>、<code class="docutils literal notranslate"><span class="pre">"eager"</span></code> 和 <code class="docutils literal notranslate"><span class="pre">"aot_eager"</span></code>）。</p></li>
 </ul>
 </section>
 <section id="torch-compiler-load-compiled-function-file-f-globals-none-external-data-none">
 <h3><code class="docutils literal notranslate"><span class="pre">torch.compiler.load_compiled_function(file,</span> <span class="pre">*,</span> <span class="pre">f_globals=None,</span> <span class="pre">external_data=None)</span></code><a class="headerlink" href="#torch-compiler-load-compiled-function-file-f-globals-none-external-data-none" title="Link to this heading">#</a></h3>
 <p>从文件中加载以前保存的 AOT 编译后的函数。</p>
-<p><strong>参数</strong></p>
+<p><strong>参数：</strong></p>
 <ul class="simple">
 <li><p><strong>file</strong> – 一个类文件对象（以二进制读取模式打开），其中包含序列化的编译后函数。</p></li>
-<li><p><strong>f_globals</strong> (<code class="docutils literal notranslate"><span class="pre">dict</span> <span class="pre">|</span> <span class="pre">None</span></code>) – Optional global scope enclosing the
-compiled function, and the scope the kept guards resolve against: it must
-bind every global they read, with values that satisfy them. When a kept
-guard reads a global – which takes a <code class="docutils literal notranslate"><span class="pre">guard_filter_fn</span></code> that keeps global
-guards, since the default drops them all – that means <code class="docutils literal notranslate"><span class="pre">vars(my_module)</span></code> for
-the module that defined the original function (as in the example below)
-rather than a dict of a few extra names; under the default filter the only
-kept guard that reads a global is a symbolic-shape guard on a global with a
-dynamic dim, so otherwise the dict only widens what the bytecode merges over
-(below) with nothing checking it, and only the names the load cannot
-otherwise resolve belong in it. Guards
-read this dict by reference, so a global rebound after loading is seen on
-the next call, and a guarded global the dict lacks fails the guard until
-that name is bound in it – there is no fallback to the values serialized
-with the artifact. That holds for a symbolic-shape guard too, whether it
-installs as a Python lambda (the default) or as a C++ guard under
-<code class="docutils literal notranslate"><span class="pre">enable_cpp_symbolic_shape_guards</span></code>: its global operands resolve here. Loading may
-insert names of its own, never overwriting an existing key: the
-Dynamo-generated globals a kept guard is rooted at, and
-<code class="docutils literal notranslate"><span class="pre">__builtins__</span></code> when it has to build the builtins dict one of those names
-holds. A global that is itself the source of a kept guard is re-read from
-this dict on every call, so a rebind the guards accept is what the call
-computes with, and one they reject raises instead – but not a container a
-guard reaches only through a sub-path such as <code class="docutils literal notranslate"><span class="pre">D['a']</span></code>, whose other members
-nothing certifies: that container keeps its load-time value, so a rebind of
-it is served stale even when the guard on <code class="docutils literal notranslate"><span class="pre">D['a']</span></code> passes. That re-read is
-not atomic with the guard check before it, so a rebind landing between the two
-is served unchecked, exactly as an eager compiled frame serves one landing
-between its guards and its globals. A store the function itself makes to such
-a global lands in the loaded artifact’s own globals, not in this dict, and the
-next call’s re-read replaces it, so a function that accumulates into a guarded
-global serves this dict’s value on every call where eager counts up.
-The re-read writes into the loaded artifact’s own globals dict, which every
-call of it shares, so two threads serving one loaded artifact race on that
-write while either rebinds a guarded global; a caller who needs isolation
-loads the artifact once per thread.
-Every other global is read once, at load time, from this dict merged over the
-globals serialized with the artifact, which is why a name the dict omits still
-resolves.
-When omitted, global guards are resolved against the scope rebuilt from the
-artifact instead, where a rebinding in this process is invisible. Passing
-<code class="docutils literal notranslate"><span class="pre">{}</span></code> is not that: it installs a live but empty guard scope, so every kept
-guard rooted at a global the load does not seed itself fails with
-<code class="docutils literal notranslate"><span class="pre">KeyError</span> <span class="pre">on</span> <span class="pre">G['NAME']</span></code> until that name is bound in the same dict, which the
-load holds by reference.</p></li>
-<li><p><strong>external_data</strong> (<code class="docutils literal notranslate"><span class="pre">dict</span> <span class="pre">|</span> <span class="pre">None</span></code>) – 要加载到运行时环境中的可选数据。当原始函数捕获了无法序列化的对象（例如 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 实例）时，需要此参数。其键（keys）应与传递给 <code class="docutils literal notranslate"><span class="pre">save_compiled_function(external_data=...)</span></code> 的键相匹配。</p></li>
+<li><p><strong>f_globals</strong> (<code class="docutils literal notranslate"><span class="pre">dict</span> <span class="pre">|</span> <span class="pre">None</span></code>) – 可选的全局作用域，包含编译后的函数，保留的守卫条件也在此作用域中解析名称。它必须为这些守卫条件读取的每个全局变量绑定满足条件的值。如果保留的守卫条件读取全局变量（默认会丢弃所有全局守卫，因此需要使用保留全局守卫的 <code class="docutils literal notranslate"><span class="pre">guard_filter_fn</span></code>），就应传入定义原函数的模块的 <code class="docutils literal notranslate"><span class="pre">vars(my_module)</span></code>（见下例），而非仅包含几个额外名称的字典。使用默认过滤器时，保留下来且会读取全局变量的守卫条件只有一种，即针对具有动态维度的全局变量的符号形状守卫。除此之外，该字典只会扩大字节码合并全局变量的范围（见下文），且没有任何检查，因此字典中只应包含加载时无法通过其他方式解析的名称。守卫条件按引用读取该字典，因此如果在加载后重新绑定全局变量，下次调用就会看到新值。如果字典中缺少受守卫检查的全局变量，在该名称绑定到字典中之前，守卫检查都会失败，不会回退到随产物一起序列化的值。符号形状守卫也遵循这一规则：无论是以 Python lambda（默认方式）还是在启用 <code class="docutils literal notranslate"><span class="pre">enable_cpp_symbolic_shape_guards</span></code> 时以 C++ 守卫的形式安装，它的全局操作数都在此处解析。加载过程本身可能插入一些名称，但绝不会覆盖已有的键。这些名称包括由 Dynamo 生成、作为保留的守卫条件的根的全局变量，以及在需要构建其中某个名称所指向的内置对象字典时插入的 <code class="docutils literal notranslate"><span class="pre">__builtins__</span></code>。如果某个全局变量本身就是某个保留的守卫条件的来源，每次调用都会从此字典中重新读取它。若守卫条件接受重新绑定的值，调用就用新值进行计算，否则就会抛出异常。但如果守卫条件仅通过 <code class="docutils literal notranslate"><span class="pre">D['a']</span></code> 这样的子路径访问某个容器，则不会重新读取该容器，因为没有任何检查能保证其其他成员符合要求。该容器会保留加载时的值，因此即使对 <code class="docutils literal notranslate"><span class="pre">D['a']</span></code> 的守卫检查通过，重新绑定容器后，调用仍会使用旧值。重新读取与之前的守卫检查并非一个原子操作，因此如果在两者之间发生重新绑定，调用就会使用未经检查的新值。这与即时执行模式下的已编译帧在守卫检查与读取全局变量之间发生重新绑定时的行为完全相同。函数本身对此类全局变量的写入会落在已加载产物自己的全局命名空间中，而非此字典中，下次调用时重新读取的值会覆盖写入的值。因此，如果函数对受守卫检查的全局变量进行累加，那么在即时执行模式下，值会逐次增加，而这里每次调用使用的都是此字典中的值。重新读取时会将值写入已加载产物自身的全局变量字典，所有调用共享这个字典。因此，如果两个线程使用同一个已加载的产物，而任一线程重新绑定了受守卫检查的全局变量，两个线程就会在这次写入时发生竞争。需要隔离的调用方应在每个线程中分别加载一次产物。其他所有全局变量都只在加载时读取一次，读取前会将此字典覆盖合并到随产物一起序列化的全局变量中，因此即使字典中没有某个名称，仍然可以解析它。省略此参数时，全局守卫会在根据产物重建的作用域中解析名称，该作用域无法看到当前进程中的重新绑定。传入 <code class="docutils literal notranslate"><span class="pre">{}</span></code> 的效果则不同：这会设置一个实时反映变更但初始为空的守卫作用域。因此，对于加载过程本身未初始化的全局变量，以它们为根的所有保留的守卫条件都会因 <code class="docutils literal notranslate"><span class="pre">KeyError</span> <span class="pre">on</span> <span class="pre">G['NAME']</span></code> 而检查失败，直到相应的名称绑定到这同一个字典中。加载时保留的是对此字典的引用。</p></li>
+<li><p><strong>external_data</strong> (<code class="docutils literal notranslate"><span class="pre">dict</span> <span class="pre">|</span> <span class="pre">None</span></code>) – 可选的、要加载到运行时环境中的数据。当原函数捕获了无法序列化的对象（例如 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 实例）时，必须提供此参数。其键应与传给 <code class="docutils literal notranslate"><span class="pre">save_compiled_function(external_data=...)</span></code> 的键匹配。</p></li>
 </ul>
-<p><strong>返回：</strong> A callable with compilation preloaded from disk.</p>
+<p><strong>返回：</strong>一个可调用对象，其编译结果已从磁盘预加载。</p>
 </section>
 </section>
 <section id="choosing-a-backend">
 <h2>选择后端<a class="headerlink" href="#choosing-a-backend" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">aot_compile()</span></code> 可与实现 <code class="docutils literal notranslate"><span class="pre">SerializableCallable</span></code> 接口的任何后端协同工作。内置的 <code class="docutils literal notranslate"><span class="pre">"inductor"</span></code>、<code class="docutils literal notranslate"><span class="pre">"eager"</span></code> 和 <code class="docutils literal notranslate"><span class="pre">"aot_eager"</span></code> 后端均提供开箱即用的支持</p>
+<p><code class="docutils literal notranslate"><span class="pre">aot_compile()</span></code> 可配合任何实现了 <code class="docutils literal notranslate"><span class="pre">SerializableCallable</span></code> 接口的后端使用。内置的 <code class="docutils literal notranslate"><span class="pre">"inductor"</span></code>、<code class="docutils literal notranslate"><span class="pre">"eager"</span></code> 和 <code class="docutils literal notranslate"><span class="pre">"aot_eager"</span></code> 后端均可直接使用：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># With inductor (default, optimized code generation).</span>
 <span class="n">compiled_fn</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">fn</span><span class="p">,</span> <span class="n">fullgraph</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">backend</span><span class="o">=</span><span class="s2">"inductor"</span><span class="p">)</span><span class="o">.</span><span class="n">aot_compile</span><span class="p">(</span>
     <span class="p">((</span><span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">),),</span> <span class="p">{})</span>
@@ -2546,7 +2488,7 @@ load holds by reference.</p></li>
 </section>
 <section id="handling-closures-and-external-references">
 <h2>处理闭包和外部引用<a class="headerlink" href="#handling-closures-and-external-references" title="Link to this heading">#</a></h2>
-<p>支持捕获自由变量的函数（闭包）。闭包状态会随编译后的构件一起序列化</p>
+<p>支持捕获自由变量的函数（闭包）。闭包状态会随编译产物一起序列化：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">scale</span> <span class="o">=</span> <span class="mi">2</span>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">fn</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
@@ -2561,18 +2503,14 @@ load holds by reference.</p></li>
     <span class="n">loaded_fn</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">compiler</span><span class="o">.</span><span class="n">load_compiled_function</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>When the function references user-defined types that cannot be found by the
-deserializer, pass <code class="docutils literal notranslate"><span class="pre">f_globals</span></code> to provide the necessary namespace. The same dict
-is what the kept guards resolve against, so an artifact that keeps global guards
-needs the defining module’s namespace rather than a dict of the missing names
-alone:</p>
+<p>如果函数引用的用户自定义类型无法由反序列化器找到，请传入 <code class="docutils literal notranslate"><span class="pre">f_globals</span></code> 来提供所需的命名空间。保留的守卫条件也在同一个字典中解析名称，因此，保留全局守卫的产物需要的是定义该函数的模块的命名空间，而非仅包含缺失名称的字典：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"my_fn.pt"</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">loaded_fn</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">compiler</span><span class="o">.</span><span class="n">load_compiled_function</span><span class="p">(</span>
         <span class="n">f</span><span class="p">,</span> <span class="n">f_globals</span><span class="o">=</span><span class="n">my_module</span><span class="o">.</span><span class="vm">__dict__</span>
     <span class="p">)</span>
 </pre></div>
 </div>
-<p>当函数捕获了非序列化对象（如 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 实例）时，请使用 <code class="docutils literal notranslate"><span class="pre">external_data</span></code></p>
+<p>如果函数捕获了无法序列化的对象（如 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 实例），请使用 <code class="docutils literal notranslate"><span class="pre">external_data</span></code>：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Saving.</span>
 <span class="n">compiled_fn</span><span class="o">.</span><span class="n">save_compiled_function</span><span class="p">(</span>
     <span class="s2">"fn_with_model.pt"</span><span class="p">,</span>
@@ -2589,9 +2527,8 @@ alone:</p>
 </section>
 <section id="training">
 <h2>训练<a class="headerlink" href="#training" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">aot_compile()</span></code> 提供开箱即用的训练支持。当任何参数需要梯度时，编译会自动跟踪前向+反向联合图，对其进行划分并编译这两个部分。生成的函数具有自动求导（autograd）感知能力 —— 对其输出调用 <code class="docutils literal notranslate"><span class="pre">.backward()</span></code> 能够按预期正常工作。</p>
-<p>Using the same <code class="docutils literal notranslate"><span class="pre">MyModel</span></code> from <a class="reference internal" href="#compiling-a-module"><span class="std std-ref">编译模块</span></a>
-above:</p>
+<p><code class="docutils literal notranslate"><span class="pre">aot_compile()</span></code> 原生支持训练。只要有参数需要梯度，编译器就会自动跟踪前向与反向计算的联合图，将其划分为两部分，并分别编译。生成的函数支持自动求导，因此对其输出调用 <code class="docutils literal notranslate"><span class="pre">.backward()</span></code> 能按预期工作。</p>
+<p>仍使用上文的 <code class="docutils literal notranslate"><span class="pre">MyModel</span></code>（见“<a class="reference internal" href="#compiling-a-module"><span class="std std-ref">编译模块</span></a>”）：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span> <span class="o">=</span> <span class="n">MyModel</span><span class="p">()</span>
 
 <span class="n">compiled_fn</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
@@ -2608,7 +2545,7 @@ above:</p>
     <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>保存和加载会保留自动求导（autograd）支持 —— 从磁盘加载后反向传播仍能正常工作</p>
+<p>保存和加载后仍支持自动求导，从磁盘加载后仍可进行反向传播：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">compiled_fn</span><span class="o">.</span><span class="n">save_compiled_function</span><span class="p">(</span><span class="s2">"train_model.pt"</span><span class="p">)</span>
 
 <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"train_model.pt"</span><span class="p">,</span> <span class="s2">"rb"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
@@ -2621,7 +2558,7 @@ above:</p>
 <section id="distributed-training-with-dtensor">
 <h3>使用 DTensor 进行分布式训练<a class="headerlink" href="#distributed-training-with-dtensor" title="Link to this heading">#</a></h3>
 <p>当使用 <a class="reference internal" href="../../distributed/tensor.html#torch.distributed.tensor.DTensor" title="torch.distributed.tensor.DTensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">DTensor</span></code></a> 训练张量并行化模型时，可以将 <code class="docutils literal notranslate"><span class="pre">aot_compile()</span></code> 与 <code class="docutils literal notranslate"><span class="pre">compile_on_one_rank</span></code> 结合使用，以生成与 Rank 无关的编译图。若不使用此标志，各 Rank 特定的值（网格坐标、分片偏移）会被作为常量固化到编译图中，从而在每个 Rank 生成不同的图。启用该标志后，这些值将变为符号变量，并在运行时计算。</p>
-<p>通过 <code class="docutils literal notranslate"><span class="pre">torch.distributed.config.patch</span></code> 设置该标志</p>
+<p>通过 <code class="docutils literal notranslate"><span class="pre">torch.distributed.config.patch</span></code> 设置此标志：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed.config</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist_config</span>
 
 <span class="k">with</span> <span class="n">dist_config</span><span class="o">.</span><span class="n">patch</span><span class="p">(</span><span class="n">compile_on_one_rank</span><span class="o">=</span><span class="kc">True</span><span class="p">):</span>
@@ -2631,7 +2568,7 @@ above:</p>
 </pre></div>
 </div>
 <p>或者通过环境变量 <code class="docutils literal notranslate"><span class="pre">TORCH_DISTRIBUTED_COMPILE_ON_ONE_RANK=1</span></code> 设置。</p>
-<p>下面是一个通过 <code class="docutils literal notranslate"><span class="pre">torchrun</span></code> 在多个 GPU 上编译和训练张量并行模型的完整示例</p>
+<p>以下是使用 <code class="docutils literal notranslate"><span class="pre">torchrun</span></code> 在多个 GPU 上编译和训练张量并行模型的完整示例：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># train_tp.py -- run with: torchrun --nproc_per_node=8 train_tp.py</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist</span>
@@ -2702,20 +2639,15 @@ above:</p>
     <span class="n">main</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>保存和加载方式与单进程情况相同 —— 在任何 Rank 上调用 <code class="docutils literal notranslate"><span class="pre">save_compiled_function</span></code>，并在任何 Rank 上调用 <code class="docutils literal notranslate"><span class="pre">load_compiled_function</span></code>。因为 <code class="docutils literal notranslate"><span class="pre">compile_on_one_rank=True</span></code> 会生成与 Rank 无关的图，所以可以在每个 Rank 上加载相同的构件，而无需针对每个 Rank 重新编译。</p>
+<p>保存和加载的方式与单进程情形相同：可以在任意 rank 上调用 <code class="docutils literal notranslate"><span class="pre">save_compiled_function</span></code>，也可以在任意 rank 上调用 <code class="docutils literal notranslate"><span class="pre">load_compiled_function</span></code>。由于 <code class="docutils literal notranslate"><span class="pre">compile_on_one_rank=True</span></code> 会生成与 rank 无关的图，因此每个 rank 都可以加载同一份产物，无需逐个编译。</p>
 </section>
 </section>
 <section id="limitations">
 <h2>限制<a class="headerlink" href="#limitations" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>需要使用 <code class="docutils literal notranslate"><span class="pre">fullgraph=True</span></code>。</strong> If <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> encounters a graph
-break, <code class="docutils literal notranslate"><span class="pre">aot_compile()</span></code> raises an error.</p></li>
-<li><p><strong>输入形状会进行特化。</strong> The compiled artifact is valid for the
-tensor shapes, dtypes, and devices provided as example inputs. Inputs with
-different shapes will trigger a guard failure at runtime unless guards are
-explicitly disabled.</p></li>
-<li><p><strong>并非所有后端都受支持。</strong> Custom backends must implement the
-<code class="docutils literal notranslate"><span class="pre">SerializableCallable</span></code> interface to be compatible with save/load.</p></li>
+<li><p><strong>需要使用 <code class="docutils literal notranslate"><span class="pre">fullgraph=True</span></code>。</strong>如果 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 遇到图中断，<code class="docutils literal notranslate"><span class="pre">aot_compile()</span></code> 就会报错。</p></li>
+<li><p><strong>编译时会针对输入形状进行特化。</strong>编译产物适用于示例输入中的张量形状、数据类型和设备。除非显式禁用守卫检查，否则形状不同的输入会导致运行时的守卫检查失败。</p></li>
+<li><p><strong>并非所有后端都受支持。</strong>自定义后端必须实现 <code class="docutils literal notranslate"><span class="pre">SerializableCallable</span></code> 接口，才能兼容保存和加载操作。</p></li>
 </ul>
 </section>
 </section>

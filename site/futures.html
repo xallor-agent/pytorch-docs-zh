@@ -5825,11 +5825,7 @@ document.write(`
   <section class="tex2jax_ignore mathjax_ignore" id="torch-futures">
 <span id="futures-docs"></span><h1>torch.futures<a class="headerlink" href="#torch-futures" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Jun 12, 2025 | 更新日期： Jun 12, 2025</p>
-<p>This package provides a <a class="reference internal" href="#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> type that encapsulates
-an asynchronous execution and a set of utility functions to simplify operations
-on <a class="reference internal" href="#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> objects. Currently, the
-<a class="reference internal" href="#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> type is primarily used by the
-<a class="reference internal" href="distributed/rpc.html#distributed-rpc-framework"><span class="std std-ref">分布式 RPC 框架</span></a>.</p>
+<p>此包提供了封装异步执行过程的 <a class="reference internal" href="#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> 类型，以及一组简化 <a class="reference internal" href="#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> 对象操作的实用函数。目前，<a class="reference internal" href="#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> 类型主要用于<a class="reference internal" href="distributed/rpc.html#distributed-rpc-framework"><span class="std std-ref">分布式 RPC 框架</span></a>。</p>
 <dl class="py class" id="module-torch.futures">
 <dt class="sig sig-object py" id="torch.futures.Future">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.futures.</span></span><span class="sig-name descname"><span class="pre">Future</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">devices</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#torch.futures.Future" title="Link to this definition">#</a></dt>
@@ -5871,8 +5867,7 @@ on <a class="reference internal" href="#torch.futures.Future" title="torch.futur
 <dl class="py method">
 <dt class="sig sig-object py" id="torch.futures.Future.done">
 <span class="sig-name descname"><span class="pre">done</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/futures/__init__.py#L48"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.futures.Future.done" title="Link to this definition">#</a></dt>
-<dd><p>Return <code class="docutils literal notranslate"><span class="pre">True</span></code> if this <code class="docutils literal notranslate"><span class="pre">Future</span></code> is done. A <code class="docutils literal notranslate"><span class="pre">Future</span></code> is done if it
-has a result or an exception.</p>
+<dd><p>返回 <code class="docutils literal notranslate"><span class="pre">True</span></code> 表示此 <code class="docutils literal notranslate"><span class="pre">Future</span></code> 已完成。只要有结果或异常，<code class="docutils literal notranslate"><span class="pre">Future</span></code> 就算完成。</p>
 <p>如果值包含位于 GPU 上的张量，即使填充这些张量的异步内核（kernel）尚未在设备上运行完成，<code class="docutils literal notranslate"><span class="pre">Future.done()</span></code> 仍将返回 <code class="docutils literal notranslate"><span class="pre">True</span></code>。因为在此阶段，只要执行了适当的同步（参见 <a class="reference internal" href="#torch.futures.Future.wait" title="torch.futures.Future.wait"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wait()</span></code></a>），结果就已经是可用的。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
@@ -5938,8 +5933,7 @@ has a result or an exception.</p>
 <p>类似地，如果回调返回的值包含位于 GPU 上的张量，即使产生这些张量的内核仍在设备上运行，只要回调在执行期间没有改变流，它也可以这么做。如果想要改变流，必须小心地将它们与原始流（即回调被调用时的当前流）进行重新同步。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>callback</strong> (<code class="docutils literal notranslate"><span class="pre">Callable</span></code>) – a <code class="docutils literal notranslate"><span class="pre">Callable</span></code> that takes this <code class="docutils literal notranslate"><span class="pre">Future</span></code> as
-the only argument.</p>
+<dd class="field-odd"><p><strong>callback</strong> (<code class="docutils literal notranslate"><span class="pre">Callable</span></code>) – 一个 <code class="docutils literal notranslate"><span class="pre">Callable</span></code>，其唯一参数是当前的 <code class="docutils literal notranslate"><span class="pre">Future</span></code>。</p>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
 <dd class="field-even"><p>一个新的 <code class="docutils literal notranslate"><span class="pre">Future</span></code> 对象，它保存了 <code class="docutils literal notranslate"><span class="pre">callback</span></code> 的返回值，并将在给定的 <code class="docutils literal notranslate"><span class="pre">callback</span></code> 结束时被标记为已完成。</p>
@@ -5974,10 +5968,7 @@ the only argument.</p>
 <span class="sig-name descname"><span class="pre">value</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/futures/__init__.py#L82"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.futures.Future.value" title="Link to this definition">#</a></dt>
 <dd><p>获取已经完成的 future 的值。</p>
 <p>此方法只能在调用 <a class="reference internal" href="#torch.futures.Future.wait" title="torch.futures.Future.wait"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wait()</span></code></a> 完成之后，或在传递给 <a class="reference internal" href="#torch.futures.Future.then" title="torch.futures.Future.then"><code class="xref py py-meth docutils literal notranslate"><span class="pre">then()</span></code></a> 的回调函数内部调用。在其他情况下，此 <code class="docutils literal notranslate"><span class="pre">Future</span></code> 可能尚未保存值，调用 <code class="docutils literal notranslate"><span class="pre">value()</span></code> 可能会失败。</p>
-<p>If the value contains tensors that reside on GPUs, then this method will
-<em>不</em> perform any additional synchronization. This should be done
-beforehand, separately, through a call to <a class="reference internal" href="#torch.futures.Future.wait" title="torch.futures.Future.wait"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wait()</span></code></a> (except within
-callbacks, for which it’s already being taken care of by <a class="reference internal" href="#torch.futures.Future.then" title="torch.futures.Future.then"><code class="xref py py-meth docutils literal notranslate"><span class="pre">then()</span></code></a>).</p>
+<p>如果值中包含位于 GPU 上的张量，此方法<em>不</em>会执行额外的同步操作。应事先单独调用 <a class="reference internal" href="#torch.futures.Future.wait" title="torch.futures.Future.wait"><code class="xref py py-meth docutils literal notranslate"><span class="pre">wait()</span></code></a> 完成同步（回调内部除外，因为 <a class="reference internal" href="#torch.futures.Future.then" title="torch.futures.Future.then"><code class="xref py py-meth docutils literal notranslate"><span class="pre">then()</span></code></a> 已经处理了同步）。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回值<span class="colon">:</span></dt>
 <dd class="field-odd"><p>此 <code class="docutils literal notranslate"><span class="pre">Future</span></code> 所保存的值。如果创建该值的函数（回调或 RPC）抛出了错误，此 <code class="docutils literal notranslate"><span class="pre">value()</span></code> 方法也将抛出错误。</p>
@@ -6008,10 +5999,7 @@ callbacks, for which it’s already being taken care of by <a class="reference i
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.futures.collect_all">
 <span class="sig-prename descclassname"><span class="pre">torch.futures.</span></span><span class="sig-name descname"><span class="pre">collect_all</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">futures</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/futures/__init__.py#L281"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.futures.collect_all" title="Link to this definition">#</a></dt>
-<dd><p>Collects the provided <a class="reference internal" href="#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> objects into a single
-combined <a class="reference internal" href="#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> that is completed when all of the
-sub-futures are completed, or with the error of the first sub-future that
-fails.</p>
+<dd><p>将给定的多个 <a class="reference internal" href="#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> 对象合并为一个 <a class="reference internal" href="#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a>。所有子任务完成后，合并后的对象才会完成；如果有子任务失败，则以首个失败子任务的错误结束。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>futures</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>) – <a class="reference internal" href="#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> 对象的列表。</p>
@@ -6020,7 +6008,7 @@ fails.</p>
 <dd class="field-even"><p>返回一个指向传入 Futures 列表的 <a class="reference internal" href="#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> 对象。</p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#torch.futures.Future" title="torch.jit.Future"><em>Future</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">列表</a>[<a class="reference internal" href="#torch.futures.Future" title="torch.jit.Future"><em>Future</em></a>]]</p>
+<dd class="field-odd"><p><a class="reference internal" href="#torch.futures.Future" title="torch.jit.Future"><em>Future</em></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a>[<a class="reference internal" href="#torch.futures.Future" title="torch.jit.Future"><em>Future</em></a>]]</p>
 </dd>
 </dl>
 <dl>
@@ -6049,12 +6037,10 @@ fails.</p>
 <dd class="field-odd"><p><strong>futures</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a>) – <a class="reference internal" href="#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> 对象列表。</p>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
-<dd class="field-even"><p>A list of the completed <a class="reference internal" href="#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> results. This
-method will throw an error if <code class="docutils literal notranslate"><span class="pre">wait</span></code> on any
-<a class="reference internal" href="#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> throws.</p>
+<dd class="field-even"><p>已完成的 <a class="reference internal" href="#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> 的结果列表。如果调用 <code class="docutils literal notranslate"><span class="pre">wait</span></code> 时有任何一个 <a class="reference internal" href="#torch.futures.Future" title="torch.futures.Future"><code class="xref py py-class docutils literal notranslate"><span class="pre">Future</span></code></a> 抛出异常，此方法也会抛出异常。</p>
 </dd>
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">列表</a></p>
+<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)">list</a></p>
 </dd>
 </dl>
 </dd></dl>

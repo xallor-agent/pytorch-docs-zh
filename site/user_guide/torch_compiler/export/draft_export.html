@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Draft Export — PyTorch 2.16 中文文档</title>
+    <title>草稿导出 — PyTorch 2.16 中文文档</title>
   
   
   
@@ -2335,47 +2335,34 @@ document.write(`
                 <article class="bd-article">
                   
   <section class="tex2jax_ignore mathjax_ignore" id="draft-export">
-<span id="export-draft-export"></span><h1>Draft Export<a class="headerlink" href="#draft-export" title="Link to this heading">#</a></h1>
+<span id="export-draft-export"></span><h1>草稿导出<a class="headerlink" href="#draft-export" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Jun 13, 2025 | 更新日期： Oct 18, 2026</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
 <p>此功能不适用于生产环境，旨在作为调试 torch.export 跟踪错误的工具使用。</p>
 </div>
-<p>Draft-export 是新版本的 export（导出），旨在一致地生成图（即使存在潜在的合理性问题），并生成一份报告，列出 export 在跟踪期间遇到的所有问题并提供额外的调试信息。对于没有 fake kernel（虚构内核）的自定义算子，它还会生成一个 profile（特征文件），您可以注册该特征文件以自动生成 fake kernel。</p>
-<p>您是否曾经尝试使用 <a class="reference internal" href="api_reference.html#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.export()</span></code></a> 导出模型，却遇到了数据依赖问题？您修复了它，但随后又遇到了缺失 fake kernel 的问题。解决该问题后，您又被另一个数据依赖问题所困扰。您心想，要是能有办法先获取一个图来把玩，并能在一个地方查看所有问题以便稍后修复就好了……</p>
+<p>草稿导出（draft-export）是 export 的一个新版本，旨在即使存在潜在的健全性问题时也能稳定地生成图，并生成一份报告，列出 export 在跟踪过程中遇到的所有问题，提供额外的调试信息。对于没有模拟内核的自定义算子，它还会生成一份特征描述，注册该描述即可自动生成模拟内核。</p>
+<p>您是否遇到过这种情况：尝试使用 <a class="reference internal" href="api_reference.html#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.export()</span></code></a> 导出模型时，遇到了数据依赖问题。修复后，又发现缺少模拟内核。解决这个问题后，又遇到了另一个数据依赖问题。您不禁想到，要是能先拿到一张图来试一试，还能在一个地方看到所有问题，留待以后修复就好了……</p>
 <p><code class="docutils literal notranslate"><span class="pre">draft_export</span></code> 来救场了！</p>
-<p><code class="docutils literal notranslate"><span class="pre">draft_export</span></code> 是一个能始终成功导出图的 export 版本，即使存在潜在的合理性问题也是如此。这些问题随后会被编译成一份报告，以便进行更清晰的可视化展示，并可在稍后进行修复。</p>
+<p><code class="docutils literal notranslate"><span class="pre">draft_export</span></code> 是 export 的一个版本，即使存在潜在的健全性问题，也总能成功导出一张图。这些问题随后会汇总到一份报告中，方便您直观地查看，留待以后修复。</p>
 <section id="what-sort-of-errors-does-it-catch">
 <h2>它能捕获哪些类型的错误？<a class="headerlink" href="#what-sort-of-errors-does-it-catch" title="Link to this heading">#</a></h2>
-<p>Draft-export 有助于捕获和调试以下错误：</p>
+<p>草稿导出有助于捕获并调试以下错误：</p>
 <ul class="simple">
-<li><p>基于数据依赖性错误的 Guard</p></li>
-<li><p>违反约束错误</p></li>
-<li><p>缺失 fake kernel</p></li>
-<li><p>编写不正确的 fake kernel</p></li>
+<li><p>对依赖于数据的表达式设置守卫时产生的错误</p></li>
+<li><p>违反约束的错误</p></li>
+<li><p>缺少模拟内核</p></li>
+<li><p>模拟内核实现有误</p></li>
 </ul>
 </section>
 <section id="how-does-it-work">
 <h2>它是如何工作的？<a class="headerlink" href="#how-does-it-work" title="Link to this heading">#</a></h2>
-<p>在正常的 export 中，我们会将样本输入转换为 FakeTensor，并使用它们来记录操作并将程序跟踪生成图。可以变化的输入张量维度（通过 <code class="docutils literal notranslate"><span class="pre">dynamic_shapes</span></code> 标记）或张量内的值（通常来自 <code class="docutils literal notranslate"><span class="pre">.item()</span></code> 调用）将表示为符号形状（<code class="docutils literal notranslate"><span class="pre">SymInt</span></code>）而不是具体的整数。但是在跟踪期间可能会出现一些问题——我们可能会遇到无法评估的 guard，例如当我们想检查张量中的某些元素是否大于 0 时（<code class="docutils literal notranslate"><span class="pre">u0</span> <span class="pre">&gt;=</span> <span class="pre">0</span></code>）。由于跟踪器对 <code class="docutils literal notranslate"><span class="pre">u0</span></code> 的值一无所知，它将抛出数据依赖错误。如果模型使用了自定义算子，但没有为其定义 fake kernel，那么我们将由于 <code class="docutils literal notranslate"><span class="pre">fake_tensor.UnsupportedOperatorException</span></code> 报错，因为 export 不知道如何在 <code class="docutils literal notranslate"><span class="pre">FakeTensors</span></code> 上应用它。如果自定义算子的 fake kernel 实现不正确，export 将默认静默生成一个与 eager 行为不匹配的错误图。</p>
-<p>To fix the above errors, draft-export uses <em>real tensor tracing（实张量跟踪）</em> to guide us on
-how to proceed when tracing. As we trace the model with fake tensors, for every
-operation that happens on a fake tensor, draft-export will also run the operator
-on stored real tensors which come from the example inputs passed to export. This
-allows us to address the above errors: When we reach a guard that we cannot
-evaluate, like <code class="docutils literal notranslate"><span class="pre">u0</span> <span class="pre">&gt;=</span> <span class="pre">0</span></code>, we will use the stored real tensor values to
-evaluate this guard. Runtime asserts will be added into the graph to ensure that
-the graph asserts the same guard that we assumed while tracing. If we run into
-a custom operator without a fake kernel, we will run the operator’s normal
-kernel with the stored real tensors, and return a fake tensor with the same rank
-but unbacked shapes. Since we have the real tensor output for every operation,
-we will compare this with the fake tensor output from the fake kernel. If the
-fake kernel is implemented incorrectly, we will then catch this behavior and
-generate a more correct fake kernel.</p>
+<p>常规导出时，我们会将示例输入转换为 FakeTensor，用它们记录操作，并将程序跟踪为一张图。可变的输入张量形状（通过 <code class="docutils literal notranslate"><span class="pre">dynamic_shapes</span></code> 标记）或张量中的值（通常来自 <code class="docutils literal notranslate"><span class="pre">.item()</span></code> 调用）会表示为符号形状（<code class="docutils literal notranslate"><span class="pre">SymInt</span></code>），而非具体的整数。不过，跟踪时可能会出现一些问题。例如，检查张量中的某个元素是否大于 0（<code class="docutils literal notranslate"><span class="pre">u0</span> <span class="pre">&gt;=</span> <span class="pre">0</span></code>）时，可能遇到无法求值的守卫条件。由于跟踪器不知道 <code class="docutils literal notranslate"><span class="pre">u0</span></code> 的值，因此会抛出数据依赖错误。如果模型使用了自定义算子，却没有为其定义模拟内核，就会报错 <code class="docutils literal notranslate"><span class="pre">fake_tensor.UnsupportedOperatorException</span></code>，因为 export 不知道如何在 <code class="docutils literal notranslate"><span class="pre">FakeTensors</span></code> 上应用此算子。如果自定义算子的模拟内核实现有误，export 就会生成与即时执行行为不符的错误图，却不会报错。</p>
+<p>为解决上述错误，草稿导出使用<em>真实张量跟踪</em>来决定如何继续跟踪。用模拟张量跟踪模型时，对于模拟张量上的每个操作，草稿导出还会在保存的真实张量上运行相应的算子。这些真实张量来自传给 export 的示例输入。这样就可以处理上述错误：遇到无法求值的守卫条件（如 <code class="docutils literal notranslate"><span class="pre">u0</span> <span class="pre">&gt;=</span> <span class="pre">0</span></code>）时，我们会使用保存的真实张量值对该条件求值。我们会在图中添加运行时断言，确保图检查的守卫条件与跟踪时假定的条件一致。如果遇到没有模拟内核的自定义算子，我们会用保存的真实张量运行算子的常规内核，并返回一个秩相同但形状没有关联具体值的模拟张量。由于每个操作都有真实张量输出，因此可以将其与模拟内核输出的模拟张量进行比较。如果模拟内核实现有误，我们就能发现这一问题并生成更准确的模拟内核。</p>
 </section>
 <section id="how-can-i-use-draft-export">
-<h2>我该如何使用 draft-export？<a class="headerlink" href="#how-can-i-use-draft-export" title="Link to this heading">#</a></h2>
-<p>假设您正在尝试导出这段代码</p>
+<h2>如何使用草稿导出？<a class="headerlink" href="#how-can-i-use-draft-export" title="Link to this heading">#</a></h2>
+<p>假设您要导出以下代码：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">M</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">):</span>
         <span class="n">res</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ops</span><span class="o">.</span><span class="n">mylib</span><span class="o">.</span><span class="n">foo2</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
@@ -2397,18 +2384,16 @@ generate a more correct fake kernel.</p>
 <span class="n">ep</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">export</span><span class="o">.</span><span class="n">export</span><span class="p">(</span><span class="n">M</span><span class="p">(),</span> <span class="n">inp</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>This runs into a “missing fake kernel” error for <code class="docutils literal notranslate"><span class="pre">mylib.foo2</span></code> and then a
-<code class="docutils literal notranslate"><span class="pre">GuardOnDataDependentExpression</span></code> because of the slicing of <code class="docutils literal notranslate"><span class="pre">z</span></code> with <code class="docutils literal notranslate"><span class="pre">a</span></code>,
-an unbacked symint.</p>
-<p>要调用 <code class="docutils literal notranslate"><span class="pre">draft-export</span></code>，我们可以用以下内容替换 <code class="docutils literal notranslate"><span class="pre">torch.export</span></code> 行</p>
+<p>这段代码会先因 <code class="docutils literal notranslate"><span class="pre">mylib.foo2</span></code> 缺少模拟内核而报错，随后触发 <code class="docutils literal notranslate"><span class="pre">GuardOnDataDependentExpression</span></code>，因为对 <code class="docutils literal notranslate"><span class="pre">z</span></code> 进行切片时用到了 <code class="docutils literal notranslate"><span class="pre">a</span></code>，这是一个没有关联具体值的符号整数。</p>
+<p>要调用 <code class="docutils literal notranslate"><span class="pre">draft-export</span></code>，可以将包含 <code class="docutils literal notranslate"><span class="pre">torch.export</span></code> 的那一行替换为以下代码：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">ep</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">export</span><span class="o">.</span><span class="n">draft_export</span><span class="p">(</span><span class="n">M</span><span class="p">(),</span> <span class="n">inp</span><span class="p">)</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">ep</span></code> 是一个有效的 ExportedProgram（已导出的程序），现在可以通过进一步的环境传递！</p>
+<p><code class="docutils literal notranslate"><span class="pre">ep</span></code> 是一个有效的 ExportedProgram，现在可以将其传入后续环境了！</p>
 </section>
 <section id="debugging-with-draft-export">
 <h2>使用 draft-export 进行调试<a class="headerlink" href="#debugging-with-draft-export" title="Link to this heading">#</a></h2>
-<p>在来自 draft-export 的终端输出中，您应该会看到以下信息</p>
+<p>在 draft-export 的终端输出中，您应该能看到以下消息：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>#########################################################################################
 WARNING: 2 issue(s) found during export, and it was not able to soundly produce a graph.
 To view the report of failures in an html page, please run the command:
@@ -2418,31 +2403,27 @@ Or, you can view the errors in python by inspecting `print(ep._report)`.
 </pre></div>
 </div>
 <p>Draft-export 会自动转储 <code class="docutils literal notranslate"><span class="pre">tlparse</span></code> 的日志。您可以使用 <code class="docutils literal notranslate"><span class="pre">print(ep._report)</span></code> 查看跟踪错误，或者将日志传给 <code class="docutils literal notranslate"><span class="pre">tlparse</span></code> 以生成 HTML 报告。</p>
-<p>在终端中运行 <code class="docutils literal notranslate"><span class="pre">tlparse</span></code> 命令将生成一个 <a class="reference external" href="https://github.com/pytorch/tlparse">tlparse</a> HTML 报告。以下是 <code class="docutils literal notranslate"><span class="pre">tlparse</span></code> 报告的一个示例</p>
+<p>在终端运行 <code class="docutils literal notranslate"><span class="pre">tlparse</span></code> 命令会生成一份 <a class="reference external" href="https://github.com/pytorch/tlparse">tlparse</a> HTML 报告。以下是 <code class="docutils literal notranslate"><span class="pre">tlparse</span></code> 报告的示例：</p>
 <img alt="../../../_images/draft_export_report.png" src="../../../_images/draft_export_report.png">
-<p>点击进入“数据依赖性错误”（Data Dependent Error），我们将看到以下页面，其中包含有助于调试此错误的信息。具体来说，它包含</p>
+<p>点击“Data Dependent Error”（数据依赖错误），即可看到以下页面，其中包含有助于调试该错误的信息。具体包括：</p>
 <ul class="simple">
 <li><p>发生此错误时的堆栈跟踪</p></li>
 <li><p>局部变量及其形状的列表</p></li>
-<li><p>有关此 guard 是如何创建的信息</p></li>
+<li><p>此守卫条件的创建过程</p></li>
 </ul>
 <img alt="../../../_images/draft_export_report_dde.png" src="../../../_images/draft_export_report_dde.png">
 </section>
 <section id="the-returned-exported-program">
 <h2>返回的已导出程序<a class="headerlink" href="#the-returned-exported-program" title="Link to this heading">#</a></h2>
-<p>Because draft-export specializes on code paths based on the example inputs, the
-exported program resulting from draft-export is guaranteed to be runnable and
-return correct results for <strong>至少</strong> the given example inputs. Other inputs can
-work, as long as they match the same guards that were taken when we were
-draft-exporting.</p>
-<p>例如，如果我们有一个图根据一个值是否大于 5 进行分支，如果在 draft-export 中我们的示例输入大于 5，那么返回的 <code class="docutils literal notranslate"><span class="pre">ExportedProgram</span></code> 将特化于该分支，并且会断言该值大于 5。这意味着如果您传入另一个大于 5 的值，程序将成功运行，但如果传入小于 5 的值，则会失败。这比 <code class="docutils literal notranslate"><span class="pre">torch.jit.trace</span></code> 更合理，后者会静默地特化于分支。要让 <code class="docutils literal notranslate"><span class="pre">torch.export</span></code> 支持这两个分支，正确的方法是使用 <code class="docutils literal notranslate"><span class="pre">torch.cond</span></code> 重写代码，从而同时捕获这两个分支。</p>
-<p>由于图中的运行时断言，返回的已导出程序同样可以使用 <code class="docutils literal notranslate"><span class="pre">torch.export</span></code> 或 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 重新跟踪，在自定义算子缺失 fake kernel 的情况下只需做少量补充。</p>
+<p>由于草稿导出会根据示例输入针对代码路径进行特化，因此可以保证导出的程序<strong>至少</strong>能在给定的示例输入上运行并返回正确结果。只要其他输入满足草稿导出时采用的同一组守卫条件，也可以使用。</p>
+<p>例如，假设一张图根据某个值是否大于 5 来选择分支。如果草稿导出时的示例输入大于 5，那么返回的 <code class="docutils literal notranslate"><span class="pre">ExportedProgram</span></code> 就会针对该分支进行特化，并断言该值大于 5。这意味着传入另一个大于 5 的值时程序会成功运行，但传入小于 5 的值时会失败。这种做法比 <code class="docutils literal notranslate"><span class="pre">torch.jit.trace</span></code> 更可靠，后者会在不发出提示的情况下针对分支进行特化。要让 <code class="docutils literal notranslate"><span class="pre">torch.export</span></code> 支持两个分支，正确的做法是使用 <code class="docutils literal notranslate"><span class="pre">torch.cond</span></code> 重写代码，从而同时捕获两个分支。</p>
+<p>由于图中包含运行时断言，返回的导出程序也可以使用 <code class="docutils literal notranslate"><span class="pre">torch.export</span></code> 或 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 重新跟踪。如果自定义算子缺少模拟内核，则需要做少量补充。</p>
 </section>
 <section id="generating-fake-kernels">
-<h2>生成 fake kernel<a class="headerlink" href="#generating-fake-kernels" title="Link to this heading">#</a></h2>
-<p>如果自定义算子不包含 fake（虚拟）实现，目前 draft-export 将使用实张量传播（real-tensor propagation）来获取算子的输出并继续跟踪。但是，如果我们使用虚张量运行已导出的程序或重新跟踪已导出的模型，仍然会失败，因为仍然没有 fake kernel 实现。</p>
-<p>为了解决这个问题，在 draft-export 之后，我们将为遇到的每个自定义算子调用生成一个算子特征（operator profile），并将其存储在附加到已导出程序的报告上：<code class="docutils literal notranslate"><span class="pre">ep._report.op_profiles</span></code>。用户随后可以使用上下文管理器 <code class="docutils literal notranslate"><span class="pre">torch._library.fake_profile.unsafe_generate_fake_kernels</span></code> 来根据这些算子特征生成并注册 fake 实现。这样未来的虚张量重新跟踪就能正常工作了。</p>
-<p>工作流程大概如下</p>
+<h2>生成模拟内核<a class="headerlink" href="#generating-fake-kernels" title="Link to this heading">#</a></h2>
+<p>如果自定义算子没有模拟实现，目前草稿导出会通过传播真实张量获得该算子的输出，并继续跟踪。但如果使用模拟张量运行导出的程序，或重新跟踪导出的模型，仍然会失败，因为依旧缺少模拟内核的实现。</p>
+<p>为解决这一问题，草稿导出后，我们会为遇到的每次自定义算子调用生成一份算子特征描述，并将其保存在导出程序附带的报告中：<code class="docutils literal notranslate"><span class="pre">ep._report.op_profiles</span></code>。随后，用户可以使用上下文管理器 <code class="docutils literal notranslate"><span class="pre">torch._library.fake_profile.unsafe_generate_fake_kernels</span></code>，根据这些算子特征描述生成并注册模拟实现。这样，以后就可以使用模拟张量重新跟踪了。</p>
+<p>工作流程大致如下：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">M</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
         <span class="n">res</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ops</span><span class="o">.</span><span class="n">mylib</span><span class="o">.</span><span class="n">foo</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>  <span class="c1"># no fake impl</span>
@@ -2464,7 +2445,7 @@ draft-exporting.</p>
 <span class="n">loaded_op_profile</span> <span class="o">=</span> <span class="n">load_op_profiles</span><span class="p">(</span><span class="s2">"op_profile.yaml"</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>算子特征是一个字典，它将算子名称映射到描述算子输入和输出的一组 profile 上，可以手动编写、保存到 yaml 文件中并提交到代码库中。以下是 <code class="docutils literal notranslate"><span class="pre">mylib.foo.default</span></code> 特征的一个示例</p>
+<p>算子特征描述是一个字典，将算子名称映射到一组描述算子输入和输出的特征记录。您可以手动编写该字典，将其保存到 YAML 文件中并提交到代码库。以下是 <code class="docutils literal notranslate"><span class="pre">mylib.foo.default</span></code> 的特征描述示例：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="s2">"mylib.foo.default"</span><span class="p">:</span> <span class="p">{</span>
     <span class="n">OpProfile</span><span class="p">(</span>
         <span class="n">args_profile</span><span class="o">=</span><span class="p">(</span>
@@ -2491,17 +2472,12 @@ draft-exporting.</p>
 <span class="p">}</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">mylib.foo.default</span></code>’s profile contains only one profile, which says that for 2
-input tensors of rank 2, dtype <code class="docutils literal notranslate"><span class="pre">torch.float32</span></code>, device <code class="docutils literal notranslate"><span class="pre">cpu</span></code>, we will return
-one tensor of rank 2, dtype <code class="docutils literal notranslate"><span class="pre">torch.float32</span></code>, and device <code class="docutils literal notranslate"><span class="pre">cpu</span></code>. Using the
-context manager, will then generate a fake kernel where given 2 input tensors of
-rank 2 (and the other tensor metadata), we will output one tensor of rank 2 (and
-the other tensor metadata).</p>
-<p>如果该算子还支持其他输入维度，我们则可以将相应的特征添加到此列表中，既可以通过手动将其添加到现有特征中，也可以通过使用新输入重新运行 draft-export 来获取新特征，这样生成的 fake kernel 就会支持更多输入类型。否则它将会报错。</p>
+<p><code class="docutils literal notranslate"><span class="pre">mylib.foo.default</span></code> 的特征描述中只有一条记录。它表明，给定 2 个秩为 2、数据类型为 <code class="docutils literal notranslate"><span class="pre">torch.float32</span></code>、设备为 <code class="docutils literal notranslate"><span class="pre">cpu</span></code> 的输入张量，将返回一个秩为 2、数据类型为 <code class="docutils literal notranslate"><span class="pre">torch.float32</span></code>、设备为 <code class="docutils literal notranslate"><span class="pre">cpu</span></code> 的张量。使用上下文管理器即可生成一个模拟内核：给定 2 个秩为 2 的输入张量（以及其他张量元数据），它会输出一个秩为 2 的张量（以及其他张量元数据）。</p>
+<p>如果算子还支持其他秩的输入，可以将相应的特征记录添加到列表中。既可以手动将记录添加到现有的特征描述中，也可以使用新输入重新运行草稿导出以获得新记录。这样生成的模拟内核就能支持更多输入类型，否则就会报错。</p>
 </section>
 <section id="where-to-go-from-here">
 <h2>下一步该做什么？<a class="headerlink" href="#where-to-go-from-here" title="Link to this heading">#</a></h2>
-<p>既然我们已经使用 draft-export 成功创建了 <code class="docutils literal notranslate"><span class="pre">ExportedProgram</span></code>，我们就可以使用进一步的编译器（如 <code class="docutils literal notranslate"><span class="pre">AOTInductor</span></code>）来优化其性能并生成可运行的产物。然后可以将此优化版本用于部署。同时，我们可以利用 draft-export 生成的报告来识别并修复遇到的 <code class="docutils literal notranslate"><span class="pre">torch.export</span></code> 错误，从而使原始模型可以直接通过 <code class="docutils literal notranslate"><span class="pre">torch.export</span></code> 进行跟踪。</p>
+<p>使用草稿导出成功创建 <code class="docutils literal notranslate"><span class="pre">ExportedProgram</span></code> 后，就可以使用 <code class="docutils literal notranslate"><span class="pre">AOTInductor</span></code> 等后续编译器优化其性能并生成可运行的产物。优化后的版本可用于部署。与此同时，还可以利用草稿导出生成的报告找出并修复遇到的 <code class="docutils literal notranslate"><span class="pre">torch.export</span></code> 错误，从而可以直接使用 <code class="docutils literal notranslate"><span class="pre">torch.export</span></code> 跟踪原始模型。</p>
 </section>
 </section>
 

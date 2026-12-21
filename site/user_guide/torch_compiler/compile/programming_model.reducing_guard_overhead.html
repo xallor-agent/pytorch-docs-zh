@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>减少守护条件开销 — PyTorch 2.16 中文文档</title>
+    <title>减少守卫开销 — PyTorch 2.16 中文文档</title>
   
   
   
@@ -2352,35 +2352,16 @@ document.write(`
                 <article class="bd-article">
                   
   <section class="tex2jax_ignore mathjax_ignore" id="reducing-guard-overhead">
-<h1>减少守护条件开销<a class="headerlink" href="#reducing-guard-overhead" title="Link to this heading">#</a></h1>
+<h1>减少守卫开销<a class="headerlink" href="#reducing-guard-overhead" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Jul 27, 2026 | 更新日期： Jul 28, 2026</p>
-<p>Every time you call a <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>d function, Dynamo runs a set of <em>守护条件 (guards)</em>
-before dispatching to a compiled artifact. Guards check that the assumptions
-made at compile time (tensor shapes and dtypes, <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> attributes, global
-state, etc.) still hold, so that it is sound to reuse the compiled code (for the
-conceptual background, see <a class="reference internal" href="programming_model.dynamo_core_concepts.html"><span class="doc std std-doc">Guards</span></a> in
-Dynamo Core Concepts). This check happens on <strong>每次调用</strong>, so for functions
-that are cheap relative to their guard set, guard evaluation can become a
-measurable fraction of runtime.</p>
-<p>Closely related is the <em>图前字节码 (pre-graph bytecode)</em> that Dynamo runs before entering the
-compiled graph to marshal inputs (for example, looking up parameters and buffers
-to pass into the graph). Like guards, this runs on every call.</p>
-<p>This page collects the knobs for reducing that per-call overhead. This is
-distinct from reducing <em>编译</em> time; if your problem is slow or repeated
-compilation, see <a class="reference internal" href="programming_model.recompilation.html"><span class="doc std std-doc">Dealing with Recompilations</span></a>.</p>
+<p>每次调用经 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 编译的函数时，Dynamo 都会先运行一组<em>守卫（guards）</em>，再将调用分派给编译产物。守卫检查编译时所作的假设（张量的形状和数据类型、<code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 属性、全局状态等）是否仍然成立，以确保可以正确地复用已编译的代码（有关概念背景，请参阅“Dynamo 核心概念”中的“<a class="reference internal" href="programming_model.dynamo_core_concepts.html"><span class="doc std std-doc">守卫</span></a>”）。<strong>每次调用</strong>都会执行这项检查，因此，如果函数本身的运行开销相对于其守卫集的检查开销很小，守卫检查耗时就可能占总运行时间的相当一部分。</p>
+<p>与此密切相关的是 Dynamo 在进入已编译的图之前运行的<em>图前字节码 (pre-graph bytecode)</em>，其作用是准备输入（例如查找要传入图的参数和缓冲区）。与守卫一样，这些字节码在每次调用时都会运行。</p>
+<p>本页汇总了用于降低每次调用开销的设置。这与减少<em>编译</em>时间有所不同；如果您遇到的问题是编译缓慢或反复编译，请参阅<a class="reference internal" href="programming_model.recompilation.html"><span class="doc std std-doc">处理重新编译</span></a>。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>Most of the options below are <strong>不安全的 (unsafe)</strong> by design: they trade soundness for
-speed by dropping or skipping guards. They assume your model code does not
-mutate the guarded state (e.g. <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> attributes or globals) between calls
-after warmup. If that assumption is violated, <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> may silently run a
-stale compiled artifact and produce <strong>错误的结果</strong>. Only enable them once
-you understand the assumption each one makes.</p>
+<p>下面的大多数选项在设计上都是<strong>不安全的 (unsafe)</strong>：它们通过移除或跳过守卫来牺牲正确性保证以换取速度。这些选项假定，在预热完成后的各次调用之间，模型代码不会修改守卫所检查的状态（例如 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 属性或全局变量）。如果这一假设不成立，<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 可能会在没有任何提示的情况下运行已过时的编译产物，产生<strong>错误的结果</strong>。请在了解各选项所依据的假设后再启用它们。</p>
 </div>
-<p>To see <em>哪些</em> guards are generated, use tlparse or <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS=guards</span></code>; see
-<a class="reference internal" href="programming_model.observability.html"><span class="doc std std-doc">tlparse / TORCH_TRACE</span></a>. To measure how much
-guard evaluation <em>开销</em>, profile the compiled function and look for the
-<code class="docutils literal notranslate"><span class="pre">TorchDynamo</span> <span class="pre">Cache</span> <span class="pre">Lookup</span></code> event, which times guard evaluation on each call:</p>
+<p>要查看生成了<em>哪些</em>守卫，请使用 tlparse 或 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS=guards</span></code>，参阅 <a class="reference internal" href="programming_model.observability.html"><span class="doc std std-doc">tlparse / TORCH_TRACE</span></a>。要测量守卫检查的<em>开销</em>有多大，请对编译后的函数进行性能分析，并查找 <code class="docutils literal notranslate"><span class="pre">TorchDynamo</span> <span class="pre">Cache</span> <span class="pre">Lookup</span></code> 事件，该事件记录了每次调用时守卫检查的耗时：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch.profiler</span><span class="w"> </span><span class="kn">import</span> <span class="n">profile</span><span class="p">,</span> <span class="n">ProfilerActivity</span>
 
 <span class="k">with</span> <span class="n">profile</span><span class="p">(</span><span class="n">activities</span><span class="o">=</span><span class="p">[</span><span class="n">ProfilerActivity</span><span class="o">.</span><span class="n">CPU</span><span class="p">])</span> <span class="k">as</span> <span class="n">prof</span><span class="p">:</span>
@@ -2398,18 +2379,12 @@ guard evaluation <em>开销</em>, profile the compiled function and look for the
     <span class="o">...</span>
 </pre></div>
 </div>
-<p>This installs free tensors (such as parameters and buffers) as graph attributes
-rather than graph inputs, which reduces the pre-graph bytecode work needed to
-marshal them into the graph. As a side effect it also changes how those
-parameters and buffers are guarded (they no longer need a per-input tensor
-match), so you may see a small guard-overhead improvement as well. That guard
-improvement is often small on its own, because most of the per-call cost is in
-<em>访问</em> the object being checked rather than in the guard check itself.</p>
+<p>此设置会将自由张量（如参数和缓冲区）设为图的属性而非图的输入，从而减少图前字节码为将这些张量传入图而需完成的工作。这还会改变对这些参数和缓冲区进行守卫检查的方式（不再需要逐个输入进行张量匹配），因此守卫开销也可能略有降低。单看守卫开销，改善通常很小，因为每次调用的大部分开销都花在<em>访问</em>被检查的对象上，而非守卫检查本身。</p>
 <p><code class="docutils literal notranslate"><span class="pre">install_free_tensors</span></code> 默认值为 <code class="docutils literal notranslate"><span class="pre">False</span></code>（它最初是作为导出辅助工具来生成一致数量的图输入），因此你必须通过上面的配置补丁来主动启用它。</p>
 </section>
 <section id="skip-guards-on-nn-modules-with-guard-filter-fn">
-<h2>2. Skip guards on <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>s with <code class="docutils literal notranslate"><span class="pre">guard_filter_fn</span></code><a class="headerlink" href="#skip-guards-on-nn-modules-with-guard-filter-fn" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 接受一个 <code class="docutils literal notranslate"><span class="pre">guard_filter_fn</span></code> 选项，该选项会逐个守护条件地决定保留哪些。<code class="docutils literal notranslate"><span class="pre">torch.compiler</span></code> 附带了几个现成的过滤器。对降低守护条件开销影响最大的是跳过 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 的守护条件</p>
+<h2>2. 跳过对 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 的守卫检查：使用 <code class="docutils literal notranslate"><span class="pre">guard_filter_fn</span></code><a class="headerlink" href="#skip-guards-on-nn-modules-with-guard-filter-fn" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 接受一个 <code class="docutils literal notranslate"><span class="pre">guard_filter_fn</span></code> 选项，用于逐一决定保留哪些守卫。<code class="docutils literal notranslate"><span class="pre">torch.compiler</span></code> 提供了几个现成的过滤器。对降低守卫开销最有效的做法是跳过对 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 的守卫检查：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="n">opt_mod</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span>
@@ -2418,20 +2393,14 @@ improvement is often small on its own, because most of the per-call cost is in
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>This typically gives a large reduction in guard overhead, since models tend to
-have many module attributes that are guarded but never mutated. Note the
-interaction with pre-graph bytecode: skipping these guards means the cache of
-parameter/buffer pointers goes cold, so some of the overhead you removed from
-guards <strong>转移到图前字节码中</strong>. To see the full benefit, combine this
-with <code class="docutils literal notranslate"><span class="pre">install_free_tensors=True</span></code> above — apply <strong>双管齐下 (1) 和 (2)</strong> together.</p>
+<p>这通常会显著降低守卫开销，因为模型中往往有许多模块属性受守卫检查却从不改变。请注意这与图前字节码的相互影响：跳过这些守卫意味着参数和缓冲区指针的缓存会变冷，因此省下的部分守卫开销会<strong>转移到图前字节码中</strong>。要充分发挥效果，请结合上面的 <code class="docutils literal notranslate"><span class="pre">install_free_tensors=True</span></code> 使用，即同时应用<strong>选项 (1) 和 (2)</strong>。</p>
 <p>在 <code class="docutils literal notranslate"><span class="pre">torch.compiler</span></code> 中可用的其他过滤器（均为 <code class="docutils literal notranslate"><span class="pre">_unsafe</span></code>，注意事项相同）</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">skip_guard_on_inbuilt_nn_modules_unsafe</span></code> —— 仅在内置模块（如 <code class="docutils literal notranslate"><span class="pre">torch.nn.Linear</span></code>）上跳过守护条件。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">skip_guard_on_globals_unsafe</span></code> —— 在全局变量上跳过守护条件。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">keep_tensor_guards_unsafe</span></code> —— 仅保留张量守护条件（可选包括参数）。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">keep_portable_guards_unsafe</span></code> —— 仅保留可在 Python 和非 Python 环境之间移植的守护条件（全局状态、形状环境和非全局张量守护条件）。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">skip_all_guards_unsafe</span></code> — drop <strong>所有</strong> guards; removes every safety guarantee,
-use with extreme caution.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">skip_guard_on_inbuilt_nn_modules_unsafe</span></code> —— 仅在内置模块（如 <code class="docutils literal notranslate"><span class="pre">torch.nn.Linear</span></code>）上跳过守卫。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">skip_guard_on_globals_unsafe</span></code> —— 在全局变量上跳过守卫。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">keep_tensor_guards_unsafe</span></code> —— 仅保留张量守卫（可选包括参数）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">keep_portable_guards_unsafe</span></code> —— 仅保留可在 Python 和非 Python 环境之间移植的守卫（全局状态、形状环境和非全局张量守卫）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">skip_all_guards_unsafe</span></code> —— 移除<strong>所有</strong>守卫；这会取消一切安全保证，请格外谨慎地使用。</p></li>
 </ul>
 </section>
 <section id="try-use-recursive-dict-tags-for-guards-first">
@@ -2441,16 +2410,10 @@ use with extreme caution.</p></li>
 <span class="n">torch</span><span class="o">.</span><span class="n">_dynamo</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">use_recursive_dict_tags_for_guards</span> <span class="o">=</span> <span class="kc">True</span>
 </pre></div>
 </div>
-<p>This speeds up guard execution for nested <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code>s by recursively checking
-dict tags to avoid running the full guard set. It relies on a fairly complicated
-mechanism using low-level CPython features. A few concerns have been raised in
-OSS issues, so it is off by default and may be revisited. It is worth trying
-<strong>之前</strong> options (1) and (2): if it works for your model, you will not need to
-skip <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> guards (2), though you would still benefit from
-<code class="docutils literal notranslate"><span class="pre">install_free_tensors</span></code> (1).</p>
+<p>该选项通过递归检查字典标签来避免运行整套守卫，从而加快嵌套 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 的守卫检查。它依赖一种相当复杂的机制，使用了 CPython 的底层特性。开源社区的问题报告中有人对此提出了一些疑虑，因此该选项默认关闭，今后可能会重新评估。建议<strong>先</strong>尝试此选项，再考虑选项 (1) 和 (2)：如果它适用于您的模型，就无需跳过 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 的守卫检查 (2)，但仍可从 <code class="docutils literal notranslate"><span class="pre">install_free_tensors</span></code> (1) 中获益。</p>
 </section>
 <section id="skip-guard-evaluation-after-warmup-with-skip-guard-eval-unsafe">
-<h2>4. 在预热后使用 <code class="docutils literal notranslate"><span class="pre">skip_guard_eval_unsafe</span></code> 跳过守护条件评估<a class="headerlink" href="#skip-guard-evaluation-after-warmup-with-skip-guard-eval-unsafe" title="Link to this heading">#</a></h2>
+<h2>4. 在预热后使用 <code class="docutils literal notranslate"><span class="pre">skip_guard_eval_unsafe</span></code> 跳过守卫评估<a class="headerlink" href="#skip-guard-evaluation-after-warmup-with-skip-guard-eval-unsafe" title="Link to this heading">#</a></h2>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="c1"># 1. Warm up: run the compiled model with a sufficient variety of inputs until</span>
@@ -2461,22 +2424,20 @@ skip <code class="docutils literal notranslate"><span class="pre">nn.Module</spa
     <span class="o">...</span>
 </pre></div>
 </div>
-<p>当你已经对编译模型完成了预热，达到了不会发生进一步重新编译的阶段时，<code class="docutils literal notranslate"><span class="pre">skip_guard_eval_unsafe</span></code> 将仅运行区分已有编译产物所需的最小守护条件集，而跳过其余的部分。与上述选项不同，此选项不能在 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 时设置——你必须在预热<em>之后</em>的推理/训练循环中启用它。如果不再发生重新编译的假设不成立（输入了真正全新的输入），那么可能会面临在不报错的情况下产生错误结果的风险，这就是其名称中包含 <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> 的原因。</p>
+<p>当你已经对编译模型完成了预热，达到了不会发生进一步重新编译的阶段时，<code class="docutils literal notranslate"><span class="pre">skip_guard_eval_unsafe</span></code> 将仅运行区分已有编译产物所需的最小守卫集，而跳过其余的部分。与上述选项不同，此选项不能在 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 时设置——你必须在预热<em>之后</em>的推理/训练循环中启用它。如果不再发生重新编译的假设不成立（输入了真正全新的输入），那么可能会面临在不报错的情况下产生错误结果的风险，这就是其名称中包含 <code class="docutils literal notranslate"><span class="pre">unsafe</span></code> 的原因。</p>
 </section>
 <section id="putting-it-together">
 <h2>总结与应用<a class="headerlink" href="#putting-it-together" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p>首先使用 tlparse / <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS=guards</span></code> 测量每次调用时间的流向（守护条件评估 vs. 图前字节码）。</p></li>
-<li><p>作为可选操作，可以先尝试将 <code class="docutils literal notranslate"><span class="pre">use_recursive_dict_tags_for_guards=True</span></code>。</p></li>
-<li><p>Otherwise, apply <code class="docutils literal notranslate"><span class="pre">install_free_tensors=True</span></code> <strong>和</strong> a <code class="docutils literal notranslate"><span class="pre">guard_filter_fn</span></code> such
-as <code class="docutils literal notranslate"><span class="pre">skip_guard_on_all_nn_modules_unsafe</span></code> together — one reduces guard overhead,
-the other keeps that saving from reappearing as pre-graph bytecode overhead.</p></li>
+<li><p>先使用 tlparse / <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS=guards</span></code> 测量每次调用时守卫检查和图前字节码各自的耗时。</p></li>
+<li><p>也可以先尝试设置 <code class="docutils literal notranslate"><span class="pre">use_recursive_dict_tags_for_guards=True</span></code>。</p></li>
+<li><p>否则，请同时使用 <code class="docutils literal notranslate"><span class="pre">install_free_tensors=True</span></code> <strong>和</strong>一个 <code class="docutils literal notranslate"><span class="pre">guard_filter_fn</span></code>（例如 <code class="docutils literal notranslate"><span class="pre">skip_guard_on_all_nn_modules_unsafe</span></code>），其中一个选项可降低守卫开销，另一个可避免省下的开销转而出现在图前字节码中。</p></li>
 <li><p>对于预热后的稳定状态推理（服务），请考虑使用 <code class="docutils literal notranslate"><span class="pre">set_stance(skip_guard_eval_unsafe=True)</span></code>。</p></li>
 </ul>
 </section>
 <section id="further-reading">
 <h2>延伸阅读<a class="headerlink" href="#further-reading" title="Link to this heading">#</a></h2>
-<p>如果想对守护条件建立更深层的认知模型——编译单元（图加上其守护条件集）、守护条件集为什么很大，以及上述每种技术的性能分析基准测试实践——请参阅开发者博客文章 <a class="reference external" href="https://docs.pytorch.org/devlogs/dynamo/2025-06-04-inside-torch-compile-guards/">Inside torch.compile Guards</a>。</p>
+<p>如果想对守卫建立更深层的认知模型——编译单元（图加上其守卫集）、守卫集为什么很大，以及上述每种技术的性能分析基准测试实践——请参阅开发者博客文章 <a class="reference external" href="https://docs.pytorch.org/devlogs/dynamo/2025-06-04-inside-torch-compile-guards/">深入了解 torch.compile 守卫</a>。</p>
 </section>
 </section>
 

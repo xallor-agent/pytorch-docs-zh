@@ -2360,27 +2360,27 @@ document.write(`
   <section class="tex2jax_ignore mathjax_ignore" id="troubleshooting-guardondatadependentsymnode-errors">
 <span id="id1"></span><h1>排查 GuardOnDataDependentSymNode 错误<a class="headerlink" href="#troubleshooting-guardondatadependentsymnode-errors" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Sep 22, 2025 | 更新日期： Mar 17, 2026</p>
-<p>When working with PyTorch models that have unbacked symbols which could be coming from data dependent ops like <code class="docutils literal notranslate"><span class="pre">item()</span></code>, <code class="docutils literal notranslate"><span class="pre">tolist()</span></code>, or <code class="docutils literal notranslate"><span class="pre">nonzero()</span></code>, or from manually marking some input sizes as dynamic using <code class="docutils literal notranslate"><span class="pre">torch._dynamo.decorators.mark_unbacked</span></code> you may encounter <code class="docutils literal notranslate"><span class="pre">GuardOnDataDependentSymNode</span></code> errors. This section explains what these errors are and how to fix them.</p>
+<p>如果 PyTorch 模型包含无提示值的符号，而这些符号来自 <code class="docutils literal notranslate"><span class="pre">item()</span></code>、<code class="docutils literal notranslate"><span class="pre">tolist()</span></code> 或 <code class="docutils literal notranslate"><span class="pre">nonzero()</span></code> 等依赖数据的操作，或来自使用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.decorators.mark_unbacked</span></code> 将某些输入尺寸手动标记为动态的操作，那么在使用该模型时，您可能会遇到 <code class="docutils literal notranslate"><span class="pre">GuardOnDataDependentSymNode</span></code> 错误。本节将介绍这些错误的含义及解决方法。</p>
 <section id="background">
 <h2>背景：<a class="headerlink" href="#background" title="Link to this heading">#</a></h2>
-<p><strong>已备份动态形状（Backed dynamic shapes）</strong> emerged as a solution to the “endless recompilations” problem in PyTorch 2. When a function like <code class="docutils literal notranslate"><span class="pre">torch.ones(x)</span></code> was compiled with <code class="docutils literal notranslate"><span class="pre">x=10</span></code>, without dynamic shapes, Dynamo would insert a guard checking that “the input x is exactly 10” and generate a graph hard-coded for size 10. Calling with <code class="docutils literal notranslate"><span class="pre">x=20</span></code> would trigger another compilation, and so on.</p>
-<p>To solve this, dynamic shapes can be used to stop hard-coding sizes and represent them symbolically. However, the compiler still needed to make branching decisions (e.g., <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">x</span> <span class="pre">&lt;</span> <span class="pre">1024</span></code>), so we “backed” each dynamic shape with a hint; a concrete value from the example input used during compilation. The hint guides branch selection, and Dynamo adds guards ensuring the branch condition remains valid. These are called <em>已备份</em> (or <em>可守卫</em>) shapes because they are backed by a hint and can have guards constraining them.</p>
-<p><strong>未备份动态形状（Unbacked dynamic shapes）</strong> arose from a different need: supporting data-dependent operations like <code class="docutils literal notranslate"><span class="pre">x.item()</span></code>. For such operations, the output value depends on tensor data and is unknown at compile time. Initially, these would trigger graph breaks, but this was problematic for export and performance. To keep data-dependent operations within the graph, we represent their outputs symbolically—but unlike backed shapes, we have no hint to resolve branching. These are called <em>未备份</em> (or <em>无守卫</em>) shapes. Over time, users have also deliberately chosen unbacked shapes for primary graph inputs to avoid branch-induced recompilations and compile graphs that work across all input shapes.</p>
+<p><strong>有提示值的动态形状（Backed dynamic shapes）</strong>是为了解决 PyTorch 2 中“无休止的重新编译”问题而引入的。如果不使用动态形状，编译 <code class="docutils literal notranslate"><span class="pre">torch.ones(x)</span></code> 这样的函数时，若指定 <code class="docutils literal notranslate"><span class="pre">x=10</span></code>，Dynamo 就会插入一个守卫来检查“输入 x 恰好为 10”，并生成一个将尺寸硬编码为 10 的图。使用 <code class="docutils literal notranslate"><span class="pre">x=20</span></code> 调用时就会再次触发编译，以此类推。</p>
+<p>为解决这一问题，可以使用动态形状，以符号表示尺寸，不再将其硬编码。但编译器仍需决定采用哪个分支（例如 <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">x</span> <span class="pre">&lt;</span> <span class="pre">1024</span></code>），因此我们为每个动态形状提供一个提示值，即编译时所用示例输入中的具体值。提示值用于指导分支选择，Dynamo 则会添加守卫以确保分支条件仍然成立。这些形状称为<em>有提示值</em>（或<em>可守卫</em>）的形状，因为它们有提示值作为依据，且可受守卫约束。</p>
+<p><strong>无提示值的动态形状（Unbacked dynamic shapes）</strong>源于另一种需求：支持 <code class="docutils literal notranslate"><span class="pre">x.item()</span></code> 等依赖数据的操作。这些操作的输出值取决于张量数据，编译时无法确定。起初，这些操作会触发图中断，给导出和性能带来问题。为了将依赖数据的操作保留在图中，我们用符号表示其输出，但与有提示值的形状不同，此时没有提示值可供选择分支。这些形状称为<em>无提示值</em>（或<em>无守卫</em>）的形状。后来，用户也开始有意为图的主要输入选择无提示值的形状，以避免分支引起的重新编译，并编译出适用于所有输入形状的图。</p>
 <section id="data-dependent-errors">
 <h3>数据依赖型错误<a class="headerlink" href="#data-dependent-errors" title="Link to this heading">#</a></h3>
-<p>未备份形状面临的一个主要挑战是处理分支：在没有提示的情况下，编译器无法确定选择哪条路径，默认行为是抛出 <code class="docutils literal notranslate"><span class="pre">GuardOnDataDependentSymNode</span></code> 错误。</p>
+<p>无提示值的形状面临的一个主要挑战是处理分支：在没有提示的情况下，编译器无法确定选择哪条路径，默认行为是抛出 <code class="docutils literal notranslate"><span class="pre">GuardOnDataDependentSymNode</span></code> 错误。</p>
 </section>
 </section>
 <section id="framework-vs-user-code-errors">
 <h2>框架错误与用户代码错误<a class="headerlink" href="#framework-vs-user-code-errors" title="Link to this heading">#</a></h2>
-<p>Data-dependent errors (DDEs) can originate from two sources: <strong>框架代码</strong> (PyTorch internals) and <strong>用户代码</strong> (your model). Historically, DDEs were a major pain point -especially for export users— because many common framework operations like reshaping, slicing, narrowing, selection, contiguity checks, and broadcasting checks would trigger these errors when encountering unbacked shapes.</p>
-<p><strong>框架代码不应该再抛出 DDE。</strong> We have implemented explicit unbacked semantics throughout the PyTorch framework, addressing major code branches and eliminating the vast majority of framework-originated DDEs. Operations that previously failed—such as <code class="docutils literal notranslate"><span class="pre">view</span></code>, <code class="docutils literal notranslate"><span class="pre">narrow</span></code>, <code class="docutils literal notranslate"><span class="pre">select</span></code>, and various shape checks now handle unbacked shapes correctly by automatically selecting general code paths that work for all input values (by sometimes potentially deviating from eager semantics). This means you can now capture specialization-free graphs much more reliably without hitting framework DDEs.</p>
+<p>数据依赖型错误（DDE）有两个来源：<strong>框架代码</strong>（PyTorch 内部）和<strong>用户代码</strong>（您的模型）。过去，DDE 给用户，尤其是需要导出模型的用户，带来了很大困扰，因为许多常见的框架操作（如变形、切片、缩窄、选择、连续性检查和广播检查）遇到无提示值的形状时都会触发此类错误。</p>
+<p><strong>框架代码不应该再抛出 DDE。</strong>我们已在整个 PyTorch 框架中为无提示值的情况实现了明确的语义，覆盖了主要代码分支，消除了绝大多数源自框架的 DDE。以往会失败的操作（如 <code class="docutils literal notranslate"><span class="pre">view</span></code>、<code class="docutils literal notranslate"><span class="pre">narrow</span></code>、<code class="docutils literal notranslate"><span class="pre">select</span></code> 和各种形状检查）现在会自动选择适用于所有输入值的通用代码路径，从而正确处理无提示值的形状（有时可能会偏离即时执行语义）。这意味着现在您可以更可靠地捕获不含特化的图，而不会遇到框架引发的 DDE。</p>
 <p>如果您遇到源自 PyTorch 框架代码的 DDE（可通过错误消息中指向 <code class="docutils literal notranslate"><span class="pre">torch/</span></code> 下文件的“Potential framework code culprit”来识别），这很可能是一个应该报告的 bug，并应使用本篇文档后续介绍的方法来进行修复。</p>
-<p>Note that some operations are inherently not unbacked-friendly because they require knowing the exact value of a dynamic shape. The DDEs you may encounter will typically originate from <strong>用户代码</strong>—branches in your model that depend on data-dependent values.</p>
-<p>本文档的其余部分将说明如何在您的代码中处理未备份形状。解决方案通常分为以下两类</p>
+<p>请注意，有些操作需要知道动态形状的确切值，因此本就不适合处理无提示值的形状。您遇到的 DDE 通常源于<strong>用户代码</strong>，即模型中根据依赖于数据的值选择分支的地方。</p>
+<p>本文档的其余部分将说明如何在您的代码中处理无提示值的形状。解决方案通常分为以下两类</p>
 <ol class="arabic simple">
-<li><p><strong>通过重写代码使其更具弹性来避免 DDE</strong> — restructure your code so that it doesn’t require branching on unbacked symbols, or use alternative APIs that handle unbacked shapes gracefully.</p></li>
-<li><p><strong>使用 <code class="docutils literal notranslate"><span class="pre">torch._check</span></code> 提供提示</strong> — when rewriting is not feasible, to teach the symbolic reasoning system facts about your unbacked <code class="docutils literal notranslate"><span class="pre">SymInts</span></code>.</p></li>
+<li><p><strong>通过重写代码使其更具弹性来避免 DDE</strong> —— 调整代码结构，使其无需根据无提示值的符号选择分支，或改用能够妥善处理无提示值形状的其他 API。</p></li>
+<li><p><strong>使用 <code class="docutils literal notranslate"><span class="pre">torch._check</span></code> 提供提示</strong> —— 如果无法重写代码，可用这种方式告知符号推理系统有关无提示值的 <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> 的已知条件。</p></li>
 </ol>
 </section>
 <section id="common-error-pattern">
@@ -2418,11 +2418,11 @@ For<span class="w"> </span>more<span class="w"> </span>debugging<span class="w">
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>“Could not guard on data-dependent expression”</p></td>
+<tr class="row-even"><td><p>“无法为依赖数据的表达式设置守卫”</p></td>
 <td><p>在尝试从类似 u0 == 0 或 u0 &gt; 10 的表达式中提取具体的布尔值时发生</p></td>
 </tr>
-<tr class="row-odd"><td><p>“Could not extract specialized integer from data-dependent expression”</p></td>
-<td><p>Occurs when trying to extract a concrete integer value. <br> <strong>常见原因</strong> <br> - Control flow that depends on the integer (such as, looping <code class="docutils literal notranslate"><span class="pre">u0</span></code> times) <br> - Overspecialization in code that could work symbolically</p></td>
+<tr class="row-odd"><td><p>“无法从依赖数据的表达式中提取特化的整数”</p></td>
+<td><p>在尝试提取具体的整数值时发生。<br><strong>常见原因：</strong><br>- 依赖该整数的控制流（例如循环 <code class="docutils literal notranslate"><span class="pre">u0</span></code> 次）<br>- 对本可使用符号运算的代码进行了过度特化</p></td>
 </tr>
 </tbody>
 </table>
@@ -2432,9 +2432,7 @@ For<span class="w"> </span>more<span class="w"> </span>debugging<span class="w">
 <h2>如何诊断您的问题<a class="headerlink" href="#how-to-diagnose-your-problem" title="Link to this heading">#</a></h2>
 <section id="step-1-examine-the-potential-culprit-python-backtrace">
 <h3>步骤 1：检查可能的罪魁祸首（Python 回溯）<a class="headerlink" href="#step-1-examine-the-potential-culprit-python-backtrace" title="Link to this heading">#</a></h3>
-<p>The exception provides a backtrace, which often indicates the problem.
-Given that PT2 backtraces can be lengthy, the error message will also
-suggest a potential framework culprit. For example:</p>
+<p>异常会提供调用栈回溯信息，通常可据此发现问题。考虑到 PT2 的回溯信息可能很长，错误消息还会指出框架中可能引发问题的位置。例如：</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span>Potential<span class="w"> </span>framework<span class="w"> </span>code<span class="w"> </span>culprit<span class="w"> </span><span class="o">(</span>scroll<span class="w"> </span>up<span class="w"> </span><span class="k">for</span><span class="w"> </span>full<span class="w"> </span>backtrace<span class="o">)</span>:
 <span class="w">  </span>File<span class="w"> </span><span class="s2">"/data/users/ezyang/a/pytorch/torch/_prims_common/__init__.py"</span>,<span class="w"> </span>line<span class="w"> </span><span class="m">855</span>,<span class="w"> </span><span class="k">in</span><span class="w"> </span>infer_size
 <span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="nv">d</span><span class="w"> </span><span class="o">==</span><span class="w"> </span>-1:
@@ -2470,9 +2468,7 @@ suggest a potential framework culprit. For example:</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>INFO<span class="o">]</span><span class="w"> </span>create_unbacked_symint<span class="w"> </span>u0<span class="w"> </span><span class="o">[</span>-9223372036854775808,<span class="w"> </span><span class="m">9223372036854775807</span><span class="o">]</span><span class="w"> </span><span class="o">(</span>w.py:40<span class="w"> </span><span class="k">in</span><span class="w"> </span>custom_op_meta<span class="o">)</span>
 </pre></div>
 </div>
-<p>This log message indicates where (<code class="docutils literal notranslate"><span class="pre">w.py:40</span></code>) the unbacked <code class="docutils literal notranslate"><span class="pre">SymInt</span></code> was
-allocated. An unbacked <code class="docutils literal notranslate"><span class="pre">SymInt</span></code> may be allocated multiple times, so track
-their equalities:</p>
+<p>这条日志消息指出了分配位置（<code class="docutils literal notranslate"><span class="pre">w.py:40</span></code>），即无提示值的 <code class="docutils literal notranslate"><span class="pre">SymInt</span></code> 是在哪里分配的。一个无提示值的 <code class="docutils literal notranslate"><span class="pre">SymInt</span></code> 可能会被多次分配，因此请跟踪它们之间的相等关系：</p>
 <div class="highlight-sh notranslate"><div class="highlight"><pre><span></span><span class="o">[</span>INFO<span class="o">]</span><span class="w"> </span>set_replacement<span class="w"> </span><span class="nv">u1</span><span class="w"> </span><span class="o">=</span><span class="w"> </span>u0<span class="w"> </span><span class="o">(</span>trivial_lhs<span class="o">)</span><span class="w"> </span>ValueRanges<span class="o">(</span><span class="nv">lower</span><span class="o">=</span><span class="m">0</span>,<span class="w"> </span><span class="nv">upper</span><span class="o">=</span><span class="m">9223372036854775807</span>,<span class="w"> </span><span class="nv">is_bool</span><span class="o">=</span>False<span class="o">)</span>
 </pre></div>
 </div>
@@ -2483,7 +2479,7 @@ their equalities:</p>
 <p>一旦您找到了错误的来源，请依次问自己以下几个问题</p>
 <section id="step-1-can-i-rewrite-my-code-to-use-a-general-path">
 <h3>步骤 1：我可以重写代码以使用通用路径吗？<a class="headerlink" href="#step-1-can-i-rewrite-my-code-to-use-a-general-path" title="Link to this heading">#</a></h3>
-<p>The best solution is to restructure your code so that it doesn’t require branching on unbacked symbols at all. Ask yourself: <strong>是否存在一条适用于所有形状的通用代码路径？</strong></p>
+<p>最佳解决方案是调整代码结构，完全避免根据无提示值的符号选择分支。请思考：<strong>是否存在一条适用于所有形状的通用代码路径？</strong></p>
 <p>例如，与其写成</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
 <span class="k">if</span> <span class="n">i</span> <span class="o">&gt;</span> <span class="mi">4</span><span class="p">:</span>
@@ -2513,7 +2509,7 @@ their equalities:</p>
     <span class="o">...</span>
 </pre></div>
 </div>
-<p><strong><code class="docutils literal notranslate"><span class="pre">guard_or_false(expr)</span></code> / <code class="docutils literal notranslate"><span class="pre">guard_or_true(expr)</span></code></strong>：它们可能会添加守卫（如果符号已备份），但永远不会因数据依赖型错误而失败。如果由于数据依赖导致计算失败，它们会返回 <code class="docutils literal notranslate"><span class="pre">False</span></code> 或 <code class="docutils literal notranslate"><span class="pre">True</span></code>，而不会发生硬崩溃。适用于值得重新编译的性能优化</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">guard_or_false(expr)</span></code> / <code class="docutils literal notranslate"><span class="pre">guard_or_true(expr)</span></code></strong>：它们可能会添加守卫（如果符号有提示值），但永远不会因数据依赖型错误而失败。如果由于数据依赖导致计算失败，它们会返回 <code class="docutils literal notranslate"><span class="pre">False</span></code> 或 <code class="docutils literal notranslate"><span class="pre">True</span></code>，而不会发生硬崩溃。适用于值得重新编译的性能优化</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch.fx.experimental.symbolic_shapes</span><span class="w"> </span><span class="kn">import</span> <span class="n">guard_or_false</span>
 
 <span class="c1"># Instead of: if x == 0:</span>
@@ -2525,7 +2521,7 @@ their equalities:</p>
 </pre></div>
 </div>
 <p>.</p>
-<p><strong><code class="docutils literal notranslate"><span class="pre">optimization_hint(expr,</span> <span class="pre">fallback=None)</span></code></strong>: Evaluates a symbolic expression to a concrete integer for <strong>仅用于优化决策</strong> (e.g., selecting a faster kernel). Unlike <code class="docutils literal notranslate"><span class="pre">guarding_hint_or_throw</span></code>, it handles unbacked symbols using the <code class="docutils literal notranslate"><span class="pre">fallback</span></code> value. Both branches must still be correct for all dynamic shapes — only performance should depend on the hint.</p>
+<p><strong><code class="docutils literal notranslate"><span class="pre">optimization_hint(expr,</span> <span class="pre">fallback=None)</span></code></strong>：将符号表达式求值为具体整数，所得结果<strong>仅用于优化决策</strong>（例如选择更快的内核）。与 <code class="docutils literal notranslate"><span class="pre">guarding_hint_or_throw</span></code> 不同，它使用 <code class="docutils literal notranslate"><span class="pre">fallback</span></code> 值处理无提示值的符号。对于所有动态形状，两个分支仍须都能产生正确结果，只有性能可以依赖提示值。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Use ONLY for optimizations, not correctness-critical branches</span>
 <span class="k">if</span> <span class="n">optimization_hint</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">numel</span><span class="p">(),</span> <span class="n">fallback</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1024</span><span class="p">:</span>
     <span class="c1"># optimized path for large tensors</span>
@@ -2535,12 +2531,12 @@ their equalities:</p>
     <span class="o">...</span>
 </pre></div>
 </div>
-<p><strong>重要提示：</strong> These utilities should only be used for optimizations that do not require guarding (e.g., selecting a faster code path). Do not use them for correctness-critical branching, as the path chosen depends on the example input’s values during tracing.</p>
+<p><strong>重要提示：</strong>这些工具只应用于不需要守卫的优化（例如选择更快的代码路径）。请勿用它们来选择会影响正确性的分支，因为所选路径取决于追踪时示例输入的值。</p>
 </section>
 </section>
 <section id="step-2-do-i-know-one-path-will-always-be-taken">
 <h3>步骤 2：我知道某条路径将始终被采用吗？<a class="headerlink" href="#step-2-do-i-know-one-path-will-always-be-taken" title="Link to this heading">#</a></h3>
-<p>If you cannot eliminate the branch, ask yourself: <strong>针对我特定的模型，我知道哪一条路径将始终被采用吗？</strong></p>
+<p>如果无法消除分支，请思考：<strong>针对我特定的模型，我知道哪一条路径将始终被采用吗？</strong></p>
 <p>如果是，您可以使用 <code class="docutils literal notranslate"><span class="pre">torch._check</span></code> 来告知编译器应该选择哪条分支</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">i</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
 <span class="n">torch</span><span class="o">.</span><span class="n">_check</span><span class="p">(</span><span class="n">i</span> <span class="o">&gt;</span> <span class="mi">4</span><span class="p">)</span>  <span class="c1"># Assert that i &gt; 4 is always true for your use case</span>
@@ -2562,8 +2558,8 @@ their equalities:</p>
 <p>上面的代码执行了以下操作</p>
 <ul class="simple">
 <li><p>创建了延迟运行时断言（deferred runtime assertion），而不是编译时守卫</p></li>
-<li><p>向符号推理系统传授关于未备份 SymInts 的事实</p></li>
-<li><p>可以通过将未备份符号替换为等价表达式来消除它们</p></li>
+<li><p>向符号推理系统传授关于无提示值 SymInts 的事实</p></li>
+<li><p>可以通过将无提示值的符号替换为等价表达式来消除它们</p></li>
 <li><p>优化了符号的取值范围</p></li>
 <li><p>记住了始终为 true 的布尔表达式</p></li>
 </ul>
@@ -2574,12 +2570,12 @@ their equalities:</p>
 </div>
 <p>但两者存在一些关键差异</p>
 <ul class="simple">
-<li><p>即使涉及未备份的 <code class="docutils literal notranslate"><span class="pre">SymInts</span></code>，在编译时条件也总是被假定为真。实际检查将延迟到运行时进行，从而避免了编译时错误。我们并非设立一个守卫，而是实现一个延迟运行时断言以在运行时验证条件。在编译时，我们假定该条件不会触发错误，因此不需要确定其计算结果是 <code class="docutils literal notranslate"><span class="pre">True</span></code> 还是 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p></li>
-<li><p>如果您执行等值测试 <code class="docutils literal notranslate"><span class="pre">u0</span> <span class="pre">=</span> <span class="pre">RHS</span></code>，我们会尝试将所有 <code class="docutils literal notranslate"><span class="pre">u0</span></code> 实例替换为 RHS。如果 RHS 中不含未备份符号，我们将始终这样做，因为移除未备份符号非常有益——消除它们可以防止产生 <code class="docutils literal notranslate"><span class="pre">GuardOnDataDependentSymNode</span></code>。即使我们无法消除 u0，我们也可以优化它的值范围。值范围指明了变量可能的取值集合。默认情况下，类尺寸的未备份 SymInts 具有值范围 <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">Inf]</span></code>；如果您断言它等于一个具有更精准取值范围的表达式（例如 <code class="docutils literal notranslate"><span class="pre">[2,</span> <span class="pre">20]</span></code>），那么 <code class="docutils literal notranslate"><span class="pre">u0</span></code> 的值范围将被更新为 <code class="docutils literal notranslate"><span class="pre">[2,</span> <span class="pre">20]</span></code>。我们还对反向传播值范围提供了有限的支持。</p></li>
+<li><p>即使涉及无提示值的 <code class="docutils literal notranslate"><span class="pre">SymInts</span></code>，在编译时条件也总是被假定为真。实际检查将延迟到运行时进行，从而避免了编译时错误。我们并非设立一个守卫，而是实现一个延迟运行时断言以在运行时验证条件。在编译时，我们假定该条件不会触发错误，因此不需要确定其计算结果是 <code class="docutils literal notranslate"><span class="pre">True</span></code> 还是 <code class="docutils literal notranslate"><span class="pre">False</span></code>。</p></li>
+<li><p>如果您执行等值测试 <code class="docutils literal notranslate"><span class="pre">u0</span> <span class="pre">=</span> <span class="pre">RHS</span></code>，我们会尝试将所有 <code class="docutils literal notranslate"><span class="pre">u0</span></code> 实例替换为 RHS。如果 RHS 中不含无提示值的符号，我们将始终这样做，因为移除无提示值的符号非常有益——消除它们可以防止产生 <code class="docutils literal notranslate"><span class="pre">GuardOnDataDependentSymNode</span></code>。即使我们无法消除 u0，我们也可以优化它的值范围。值范围指明了变量可能的取值集合。默认情况下，类尺寸的无提示值 SymInts 具有值范围 <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">Inf]</span></code>；如果您断言它等于一个具有更精准取值范围的表达式（例如 <code class="docutils literal notranslate"><span class="pre">[2,</span> <span class="pre">20]</span></code>），那么 <code class="docutils literal notranslate"><span class="pre">u0</span></code> 的值范围将被更新为 <code class="docutils literal notranslate"><span class="pre">[2,</span> <span class="pre">20]</span></code>。我们还对反向传播值范围提供了有限的支持。</p></li>
 <li><p>如果您执行布尔测试 <code class="docutils literal notranslate"><span class="pre">f(u0)</span></code>，我们将记住此表达式的计算结果始终为 True。若接下来您要计算含有该表达式的另一个表达式，我们会将其替换为 True。我们还支持一些对逻辑等价命题的有限推理。例如，如果您执行了 <code class="docutils literal notranslate"><span class="pre">torch._check(u0</span> <span class="pre">&lt;</span> <span class="pre">4)</span></code>，我们也会推断出 <code class="docutils literal notranslate"><span class="pre">u0</span> <span class="pre">&gt;=</span> <span class="pre">4</span></code> 计算为 <code class="docutils literal notranslate"><span class="pre">False</span></code>，从而使得在普通的非 check 条件判断中执行此类测试也可以顺利通过。</p></li>
 </ul>
 <p>您还可以使用 <code class="docutils literal notranslate"><span class="pre">torch._check</span></code> 来断言约束并精确值范围。例如，<code class="docutils literal notranslate"><span class="pre">torch._check(u0</span> <span class="pre">&gt;=</span> <span class="pre">0)</span></code> 确立了 <code class="docutils literal notranslate"><span class="pre">u0</span></code> 是非负的，并将其值范围精确至 <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">Inf]</span></code>。同理，<code class="docutils literal notranslate"><span class="pre">torch._check(x</span> <span class="pre">&gt;</span> <span class="pre">7)</span></code> 将 <code class="docutils literal notranslate"><span class="pre">x</span></code> 约束为大于 7。</p>
-<p>当未备份符号被传递给像 <code class="docutils literal notranslate"><span class="pre">torch.empty</span></code> 这样的工厂函数时，它们会被自动识别为代表大小。</p>
+<p>当无提示值的符号被传递给像 <code class="docutils literal notranslate"><span class="pre">torch.empty</span></code> 这样的工厂函数时，它们会被自动识别为代表大小。</p>
 </section>
 <section id="step-3-is-it-unfixable">
 <h3>步骤 3：是否属于无法修复的情况？<a class="headerlink" href="#step-3-is-it-unfixable" title="Link to this heading">#</a></h3>
@@ -2588,7 +2584,7 @@ their equalities:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">mlps</span><span class="p">[</span><span class="n">x</span><span class="o">.</span><span class="n">item</span><span class="p">()]</span>
 </pre></div>
 </div>
-<p>在这里，<code class="docutils literal notranslate"><span class="pre">self.mlps</span></code> 是一个 Python 列表或 <code class="docutils literal notranslate"><span class="pre">ModuleList</span></code>，而代码在一个数据依赖的值上产生分支。最简单的解决方法是在进行索引操作之前引入一次图分裂（graph break）。</p>
+<p>在这里，<code class="docutils literal notranslate"><span class="pre">self.mlps</span></code> 是一个 Python 列表或 <code class="docutils literal notranslate"><span class="pre">ModuleList</span></code>，而代码在一个数据依赖的值上产生分支。最简单的解决方法是在进行索引操作之前引入一次图中断（graph break）。</p>
 </section>
 </section>
 <section id="some-common-fix-patterns">
@@ -2596,7 +2592,7 @@ their equalities:</p>
 <section id="using-torch-check-for-sanity-checks-in-model-code">
 <h3>在模型代码中使用 <code class="docutils literal notranslate"><span class="pre">torch._check</span></code> 进行合理性检查<a class="headerlink" href="#using-torch-check-for-sanity-checks-in-model-code" title="Link to this heading">#</a></h3>
 <p>如果您的模型代码中包含用于验证条件的合理性检查（sanity check），您可以使用 <code class="docutils literal notranslate"><span class="pre">torch._check</span></code> 来代替 <code class="docutils literal notranslate"><span class="pre">if</span></code> 语句。<code class="docutils literal notranslate"><span class="pre">torch._check</span></code> 通过将检查延迟至运行时来处理数据依赖，因此它们不会引发编译时错误。</p>
-<p><strong>注意：</strong> For C++ code, use <code class="docutils literal notranslate"><span class="pre">TORCH_SYM_CHECK</span></code> which is the C++ equivalent of <code class="docutils literal notranslate"><span class="pre">torch._check</span></code>.</p>
+<p><strong>注意：</strong>对于 C++ 代码，请使用 <code class="docutils literal notranslate"><span class="pre">TORCH_SYM_CHECK</span></code>，它是 <code class="docutils literal notranslate"><span class="pre">torch._check</span></code> 在 C++ 中的等价实现。</p>
 <p>当合并条件时，使用 <code class="docutils literal notranslate"><span class="pre">sym_or</span></code>、<code class="docutils literal notranslate"><span class="pre">sym_and</span></code> 等，以确保表达式不会被立即执行（否则会触发数据依赖型错误）</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Instead of:</span>
 <span class="c1"># if x != y or x &gt; y:</span>
@@ -2610,22 +2606,22 @@ their equalities:</p>
 </section>
 <section id="u0-is-actually-equal-to-u1-but-we-don-t-know-it">
 <h3><code class="docutils literal notranslate"><span class="pre">u0</span></code> 实际上等于 <code class="docutils literal notranslate"><span class="pre">u1</span></code>，但我们并不知道<a class="headerlink" href="#u0-is-actually-equal-to-u1-but-we-don-t-know-it" title="Link to this heading">#</a></h3>
-<p>可以在编译时推断出多个未备份的 <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> 相等</p>
+<p>可以在编译时推断出多个无提示值的 <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> 相等</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">i0</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
 <span class="n">i1</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
 <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="n">i0</span><span class="p">)</span> <span class="o">+</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="n">i1</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>如果某处存在 <code class="docutils literal notranslate"><span class="pre">torch._check(i0</span> <span class="pre">==</span> <span class="pre">i1)</span></code>（在上述示例中，该检查会发生在加法的形状检查规则内部），我们会自动统一这两个未备份的 <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> 并将它们认作相等。然而，如果缺少此类断言，您可能需要显式地添加断言来实现这一合并。有关示例，请参见 https://github.com/pytorch/pytorch/issues/111950。</p>
+<p>如果某处存在 <code class="docutils literal notranslate"><span class="pre">torch._check(i0</span> <span class="pre">==</span> <span class="pre">i1)</span></code>（在上述示例中，该检查会发生在加法的形状检查规则内部），我们会自动统一这两个无提示值的 <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> 并将它们认作相等。然而，如果缺少此类断言，您可能需要显式地添加断言来实现这一合并。有关示例，请参见 https://github.com/pytorch/pytorch/issues/111950。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>如果我们分配了一个未备份的 <code class="docutils literal notranslate"><span class="pre">SymInt</span></code> 并立即将其设置为等于另一个，这些实例是无害的，且不易在框架中完全消除。</p>
+<p>如果我们分配了一个无提示值的 <code class="docutils literal notranslate"><span class="pre">SymInt</span></code> 并立即将其设置为等于另一个，这些实例是无害的，且不易在框架中完全消除。</p>
 </div>
 </section>
 <section id="u0-is-a-tensor">
 <h3><code class="docutils literal notranslate"><span class="pre">u0</span></code> 是一个张量<a class="headerlink" href="#u0-is-a-tensor" title="Link to this heading">#</a></h3>
-<p>您可能分配了过多未备份的 <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> 的另一个原因是：通过传递 <code class="docutils literal notranslate"><span class="pre">Tensor</span></code> 并且依赖它隐式转换为整数。许多接受整数的函数也会接受 <code class="docutils literal notranslate"><span class="pre">Tensor</span></code>，并自动在该整数参数上调用 <code class="docutils literal notranslate"><span class="pre">item()</span></code>。检查 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS=dynamic</span></code> 来判断未备份的 <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> 数量是符合预期还是过多了，这将非常有用。出现此种情况时，会在调用 PyTorch 函数的那一行分配一个新的 <code class="docutils literal notranslate"><span class="pre">SymInt</span></code>。</p>
-<p>现在这个问题引发麻烦的可能性降低了，因为 <code class="docutils literal notranslate"><span class="pre">t.item()</span></code> 的返回值已经被记忆化（memoized），从而确保了即使您多次调用它，也能始终得到相同的未备份 <code class="docutils literal notranslate"><span class="pre">SymInt</span></code>。</p>
+<p>您可能分配了过多无提示值的 <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> 的另一个原因是：通过传递 <code class="docutils literal notranslate"><span class="pre">Tensor</span></code> 并且依赖它隐式转换为整数。许多接受整数的函数也会接受 <code class="docutils literal notranslate"><span class="pre">Tensor</span></code>，并自动在该整数参数上调用 <code class="docutils literal notranslate"><span class="pre">item()</span></code>。检查 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS=dynamic</span></code> 来判断无提示值的 <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> 数量是符合预期还是过多了，这将非常有用。出现此种情况时，会在调用 PyTorch 函数的那一行分配一个新的 <code class="docutils literal notranslate"><span class="pre">SymInt</span></code>。</p>
+<p>现在这个问题引发麻烦的可能性降低了，因为 <code class="docutils literal notranslate"><span class="pre">t.item()</span></code> 的返回值已经被记忆化（memoized），从而确保了即使您多次调用它，也能始终得到相同的无提示值 <code class="docutils literal notranslate"><span class="pre">SymInt</span></code>。</p>
 </section>
 <section id="overspecialization-issue">
 <h3>过度特化（Overspecialization）问题<a class="headerlink" href="#overspecialization-issue" title="Link to this heading">#</a></h3>
@@ -2634,7 +2630,7 @@ their equalities:</p>
 <span class="k">return</span> <span class="n">y</span><span class="p">[:</span><span class="n">u0</span><span class="p">]</span>
 </pre></div>
 </div>
-<p>此代码在尝试对 <code class="docutils literal notranslate"><span class="pre">u0</span></code> 进行求值时会失败，因为当在 Python 切片中直接使用 <code class="docutils literal notranslate"><span class="pre">SymInt</span></code> 时（而不使用 Dynamo），Python 会强制对该整数进行特化，若其为未备份符号则会宣告失败。</p>
+<p>此代码在尝试对 <code class="docutils literal notranslate"><span class="pre">u0</span></code> 进行求值时会失败，因为当在 Python 切片中直接使用 <code class="docutils literal notranslate"><span class="pre">SymInt</span></code> 时（而不使用 Dynamo），Python 会强制对该整数进行特化，若其为无提示值的符号则会宣告失败。</p>
 <p>为了解决这个问题，您可以重写程序以避免特化。对于上面的示例，您可以通过不使用切片来修复它</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">u0</span> <span class="o">=</span> <span class="n">x</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
 <span class="k">return</span> <span class="n">y</span><span class="o">.</span><span class="n">narrow</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">u0</span><span class="p">)</span>
@@ -2645,18 +2641,11 @@ their equalities:</p>
 <section id="use-lengths-instead-of-offsets">
 <h3>使用长度（Lengths）而非偏移量（Offsets）<a class="headerlink" href="#use-lengths-instead-of-offsets" title="Link to this heading">#</a></h3>
 <p>在处理可变序列长度时，通常会有表示序列长度或序列偏移量的张量。例如，给定 <code class="docutils literal notranslate"><span class="pre">values</span> <span class="pre">=</span> <span class="pre">[[1,</span> <span class="pre">2,</span> <span class="pre">3],</span> <span class="pre">[4,</span> <span class="pre">5],</span> <span class="pre">[6,</span> <span class="pre">7,</span> <span class="pre">8,</span> <span class="pre">9]]</span></code>，您可能拥有 <code class="docutils literal notranslate"><span class="pre">lengths</span> <span class="pre">=</span> <span class="pre">[3,</span> <span class="pre">2,</span> <span class="pre">4]</span></code> 和 <code class="docutils literal notranslate"><span class="pre">offsets</span> <span class="pre">=</span> <span class="pre">[0,</span> <span class="pre">3,</span> <span class="pre">5,</span> <span class="pre">9]</span></code>。虽然这些表示形式可以互相转换，但在将它们作为整数处理时（通过调用 <code class="docutils literal notranslate"><span class="pre">lengths.tolist()</span></code>），最好是使用长度而非偏移量。</p>
-<p>The reason is that when you perform a <code class="docutils literal notranslate"><span class="pre">torch.split()</span></code> on your <code class="docutils literal notranslate"><span class="pre">values</span></code> tensor, you
-need to create tensors for each sub-sequence, such as tensors of sizes 3, 2, and 4.
-If you have unbacked <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> for sizes, they become <code class="docutils literal notranslate"><span class="pre">u0</span></code>, <code class="docutils literal notranslate"><span class="pre">u1</span></code>, and <code class="docutils literal notranslate"><span class="pre">u2</span></code>. You can
-easily indicate that they are size-like, and you’re done. However, if you have
-unbacked <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> for offsets, they become <code class="docutils literal notranslate"><span class="pre">u1</span> <span class="pre">-</span> <span class="pre">u0</span></code>, <code class="docutils literal notranslate"><span class="pre">u2</span> <span class="pre">-</span> <span class="pre">u1</span></code>, <code class="docutils literal notranslate"><span class="pre">u3</span> <span class="pre">-</span> <span class="pre">u2</span></code>, which
-complicates matters. These quantities cannot be conveniently marked as size-like,
-leading to potential issues. Since it’s relatively straightforward to write code
-using either lengths or offsets, you should prefer using lengths.</p>
+<p>这是因为对张量执行 <code class="docutils literal notranslate"><span class="pre">torch.split()</span></code> 时，如果操作对象是 <code class="docutils literal notranslate"><span class="pre">values</span></code> 张量，就需要为每个子序列创建张量，例如大小分别为 3、2 和 4 的张量。如果大小由无提示值的 <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> 表示，它们就变成了 <code class="docutils literal notranslate"><span class="pre">u0</span></code>、<code class="docutils literal notranslate"><span class="pre">u1</span></code> 和 <code class="docutils literal notranslate"><span class="pre">u2</span></code>。只需将它们标记为表示尺寸的量即可。然而，如果偏移量由无提示值的 <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> 表示，这些大小就变成了 <code class="docutils literal notranslate"><span class="pre">u1</span> <span class="pre">-</span> <span class="pre">u0</span></code>、<code class="docutils literal notranslate"><span class="pre">u2</span> <span class="pre">-</span> <span class="pre">u1</span></code>、<code class="docutils literal notranslate"><span class="pre">u3</span> <span class="pre">-</span> <span class="pre">u2</span></code>，情况会更复杂。这些量不便标记为表示尺寸的量，因而可能引发问题。由于无论使用长度还是偏移量，编写代码都比较简单，因此应优先使用长度。</p>
 <div class="admonition seealso">
 <p class="admonition-title">另请参阅</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="../torch.compiler_dynamic_shapes.html#dynamic-shapes"><span class="std std-ref">动态维度 (Dynamic Shapes)</span></a></p></li>
+<li><p><a class="reference internal" href="../torch.compiler_dynamic_shapes.html#dynamic-shapes"><span class="std std-ref">动态形状</span></a></p></li>
 <li><p><a class="reference internal" href="dynamic_shapes_debugging_tlparse_torch_logs.html#debugging-tlparse-torch-logs"><span class="std std-ref">使用 tlparse 和 TORCH_LOGS=dynamic 进行调试</span></a></p></li>
 </ul>
 </div>

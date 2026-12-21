@@ -5916,7 +5916,7 @@ document.write(`
 </section>
 <section id="tuning-context">
 <h3>微调上下文<a class="headerlink" href="#tuning-context" title="Link to this heading">#</a></h3>
-<p>TunableOp 的 behavior 目前通过环境变量、at::cuda::tunable::getTuningContext() 的 C++ 接口，或者 torch.cuda.tunable Python 接口来进行操作。环境变量优先于你使用 C++ 或 Python API 进行操作的任何设置。</p>
+<p>TunableOp 的行为 目前通过环境变量、at::cuda::tunable::getTuningContext() 的 C++ 接口，或者 torch.cuda.tunable Python 接口来进行操作。环境变量优先于你使用 C++ 或 Python API 进行操作的任何设置。</p>
 <section id="environment-variable-interface">
 <h4>环境变量接口<a class="headerlink" href="#environment-variable-interface" title="Link to this heading">#</a></h4>
 <p>环境变量在第一次读取时会被缓存。由于设置已固定，你无法以编程方式使用环境变量接口。请改用 C++ 或 Python API。</p>
@@ -6117,8 +6117,8 @@ document.write(`
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.cuda.tunable.set_rotating_buffer_size">
 <span class="sig-prename descclassname"><span class="pre">torch.cuda.tunable.</span></span><span class="sig-name descname"><span class="pre">set_rotating_buffer_size</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">buffer_size</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/cuda/tunable.py#L441"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.cuda.tunable.set_rotating_buffer_size" title="Link to this definition">#</a></dt>
-<dd><p>如果缓存大小大于零，则将轮转缓存大小设置为此值（单位为 MB）。</p>
-<p>如果小于零，则查询 L2 缓存大小。如果等于零，则意味着停用轮转缓存。</p>
+<dd><p>如果缓冲区大小大于零，则将轮换缓冲区大小设置为此值（单位为 MB）。</p>
+<p>如果小于零，则查询 L2 缓存大小。如果等于零，则意味着停用轮换缓冲区。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -6126,9 +6126,8 @@ document.write(`
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.cuda.tunable.get_rotating_buffer_size">
 <span class="sig-prename descclassname"><span class="pre">torch.cuda.tunable.</span></span><span class="sig-name descname"><span class="pre">get_rotating_buffer_size</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/cuda/tunable.py#L449"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.cuda.tunable.get_rotating_buffer_size" title="Link to this definition">#</a></dt>
-<dd><p>Get the rotating buffer size in bytes.</p>
-<p>A negative value passed to <a class="reference internal" href="#torch.cuda.tunable.set_rotating_buffer_size" title="torch.cuda.tunable.set_rotating_buffer_size"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_rotating_buffer_size()</span></code></a> resolves to the
-L2 cache size, which is what this returns in that case.</p>
+<dd><p>返回轮换缓冲区的大小，以字节为单位。</p>
+<p>如果传给 <a class="reference internal" href="#torch.cuda.tunable.set_rotating_buffer_size" title="torch.cuda.tunable.set_rotating_buffer_size"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_rotating_buffer_size()</span></code></a> 的值为负数，该值会被解析为 L2 缓存大小，此时本函数返回的就是该大小。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a></p>
@@ -6147,10 +6146,8 @@ L2 cache size, which is what this returns in that case.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.cuda.tunable.dynamic_dims_mask">
 <span class="sig-prename descclassname"><span class="pre">torch.cuda.tunable.</span></span><span class="sig-name descname"><span class="pre">dynamic_dims_mask</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">M</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">N</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">K</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">BATCH</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/cuda/tunable.py#L386"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.cuda.tunable.dynamic_dims_mask" title="Link to this definition">#</a></dt>
-<dd><p>Context manager that wraps a scope with a per-call dynamic-dims mask.</p>
-<p>Each TunableOp GEMM call inside the scope uses the given mask when
-computing its wildcard signature; outside the scope the legacy
-concrete-only behavior applies.</p>
+<dd><p>为作用域内的每次调用指定动态维度掩码的上下文管理器。</p>
+<p>在此作用域内，每次调用 TunableOp GEMM 时都会使用给定掩码计算通配符签名；在作用域外则沿用只处理具体值的原有行为。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterator" title="(in Python v3.15)"><em>Iterator</em></a>[None]</p>
@@ -6161,11 +6158,9 @@ concrete-only behavior applies.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.cuda.tunable.wildcard_fallback_enable">
 <span class="sig-prename descclassname"><span class="pre">torch.cuda.tunable.</span></span><span class="sig-name descname"><span class="pre">wildcard_fallback_enable</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">val</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/cuda/tunable.py#L276"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.cuda.tunable.wildcard_fallback_enable" title="Link to this definition">#</a></dt>
-<dd><p>Enable wildcard fallback for TunableOp runtime dispatch.</p>
-<p>When enabled and a concrete signature misses, the runtime scans persisted
-wildcard entries for a token-pattern match. When disabled (the default),
-only exact concrete lookups are performed, matching pre-wildcard behavior.</p>
-<p>Also settable via <code class="docutils literal notranslate"><span class="pre">PYTORCH_TUNABLEOP_WILDCARD_FALLBACK=1</span></code>.</p>
+<dd><p>为 TunableOp 运行时分派启用通配符回退。</p>
+<p>启用后，如果没有找到具体签名，运行时就会扫描已保存的通配符条目，查找匹配的标记模式。禁用时（默认设置），只对具体签名进行精确匹配，与引入通配符之前的行为一致。</p>
+<p>也可以通过 <code class="docutils literal notranslate"><span class="pre">PYTORCH_TUNABLEOP_WILDCARD_FALLBACK=1</span></code> 设置。</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>
@@ -6173,7 +6168,7 @@ only exact concrete lookups are performed, matching pre-wildcard behavior.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.cuda.tunable.wildcard_fallback_is_enabled">
 <span class="sig-prename descclassname"><span class="pre">torch.cuda.tunable.</span></span><span class="sig-name descname"><span class="pre">wildcard_fallback_is_enabled</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/cuda/tunable.py#L288"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.cuda.tunable.wildcard_fallback_is_enabled" title="Link to this definition">#</a></dt>
-<dd><p>Returns whether wildcard fallback is enabled for TunableOp dispatch.</p>
+<dd><p>返回 TunableOp 分派是否启用了通配符回退。</p>
 <dl class="field-list simple">
 <dt class="field-odd">返回类型<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a></p>

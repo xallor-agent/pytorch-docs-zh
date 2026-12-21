@@ -1,0 +1,245 @@
+{
+  "generated/torch.nn.functional.dropout3d.html": {
+    "decision": "pass",
+    "comment": "第 i 个样本的第 j 个通道对应 input[i, j] 这张 3D 特征图。每次前向调用均以概率 p 对整个通道独立置零，伯努利采样与就地操作的说明准确。",
+    "source_sha256": "f9a2fab50da74c76d3f12624e28f9e63e4dab8456ebd6781bf9651f86a93db77",
+    "target_sha256": "c64aec68abe253b5991368501cdfadf20a9688e9348bd2e7b7c4525a9716a6be"
+  },
+  "generated/torch.nn.functional.embedding.html": {
+    "decision": "pass",
+    "comment": "查找表按索引从大小固定的字典中获取嵌入向量。已区分 padding_idx 行在模块构造时置零与本函数的行为，并保留该行解析梯度与数值梯度的差异及 max_norm 就地修改权重的说明。",
+    "source_sha256": "dac94b545413bb530a95b7ad7a94014a67c01fa3fbe87788b0174eec4e4e08b6",
+    "target_sha256": "f299a07e21732b3ba04575b492a95117c4f08add338a40493a53a1d9525211ee",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "首句“在固定的字典和大小中查找嵌入”误把大小写成查找位置，应为在大小固定的字典中查找嵌入向量。padding_idx 所在行的解析与数值梯度差异、max_norm 就地修改权重均已译出。",
+      "source_sha256": "dac94b545413bb530a95b7ad7a94014a67c01fa3fbe87788b0174eec4e4e08b6",
+      "target_sha256": "99a891648d03969451df5a11fca74f220f196f8fc1eba59a7a9d10b33b607bdc",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.functional.embedding_bag.html": {
+    "decision": "pass",
+    "comment": "include_last_offset 为真时偏移量个数等于包数加 1，末项为输入长度，即最后一个包的结束索引。稀疏梯度的注意事项及 max 模式限制已译清，空包返回全零向量，填充向量不参与归约。",
+    "source_sha256": "862456359e9cb35fbadec30edc32ef687afb20736c21919fc71247b31e6ab34d",
+    "target_sha256": "5fa0eef49cd74218151ad6fd57dbd1518a990a5730cdc6864ac1ca684954cba0",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "include_last_offset 中“输入的数量”应为输入长度，也即最后一个包的结束索引；“词袋”和其他段落的“包”混用。sparse 引用的 Notes 仍为英文。空包返回全零向量、填充向量不参与归约已说明。",
+      "source_sha256": "862456359e9cb35fbadec30edc32ef687afb20736c21919fc71247b31e6ab34d",
+      "target_sha256": "8d1e8f01a0d4697ac2e5465b844179f5b4bae4c0fe74d91014408a0a66dd2412",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.functional.feature_alpha_dropout.html": {
+    "decision": "pass",
+    "comment": "遮蔽通道时用 SELU 的负饱和值代替常规置零，随后缩放、平移以保持零均值和单位方差。training 在签名与参数说明中的默认值差异源自英文，两处分别照录。",
+    "source_sha256": "ad490446653245f40204b697fff92c8b802881f7d2a9e10ef4ba00faef97b252",
+    "target_sha256": "2527354186172424fc9966dc713dc784fb2686c630012abf849c50c50ffbefc7"
+  },
+  "generated/torch.nn.functional.fractional_max_pool2d.html": {
+    "decision": "pass",
+    "comment": "二维窗口的随机步长由目标输出尺寸决定，输出特征数等于输入平面数。正方形核与高宽二元组、比例的开区间和传给 max_unpool2d 的索引含义一致。",
+    "source_sha256": "751438a30bc5209e8c2f890342bb49849e5fd1f263fa5fdd50ba7c1eb7f073e7",
+    "target_sha256": "f64c4b93a5a123a19cc8a202f70c4f126f87c7e59cddd118d0ca3e0608d7290b"
+  },
+  "generated/torch.nn.functional.fractional_max_pool3d.html": {
+    "decision": "pass",
+    "comment": "三维分数最大池化按目标大小确定随机步长；单个核尺寸对应三个方向均为 k，与公式相符。输出可按指定尺寸或比例确定，含或不含批维的两组形状均保留。",
+    "source_sha256": "376bf944d6ab2363eb33a767da2c73d66f913575d4f926a04aacd1c9fe47ac16",
+    "target_sha256": "ac8da125bc79f302c45c17a065664cc747d550f1a316e2065761935fcc97bb2b"
+  },
+  "generated/torch.nn.functional.gaussian_nll_loss.html": {
+    "decision": "pass",
+    "comment": "var 的张量形式已区分每个期望各有一个方差与所有期望共用同一个方差，另可直接给出共用的正标量。是否加入常数项及 eps 的下限作用均准确。",
+    "source_sha256": "a4c731887f4847792a9916d1cce5152454edf67c9bc9bde5c2e6a3f619c99d62",
+    "target_sha256": "07c20a10bf7ff0c41bbd5e7a5ce596da8cdc4f35ba686e98247f980b2124e8d3",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "var 的 a single one 指各期望共用同一个方差。“单个张量”不能表达这一点，因为异方差也可在单个张量中逐项提供。正标量备选值、常数项和 eps 下限已译出。",
+      "source_sha256": "a4c731887f4847792a9916d1cce5152454edf67c9bc9bde5c2e6a3f619c99d62",
+      "target_sha256": "7eef2c5e110415729fd42e15f2bc9c4869853a3772e7414b0d9597b98e942b19",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.functional.gelu.html": {
+    "decision": "pass",
+    "comment": "approximate 为 none 时逐元素计算 x 与高斯累积分布函数值的乘积，为 tanh 时改用近似公式，两个分支未混淆。",
+    "source_sha256": "934d4ef00f72aed49f939f333a9c24e76cf71ea20a766050ee1c4b4ed3207060",
+    "target_sha256": "94fe97a22deafeb4a3bc34599bb97b83508136b51e69a27dd97288f5a987af7c"
+  },
+  "generated/torch.nn.functional.glu.html": {
+    "decision": "pass",
+    "comment": "沿 dim 将输入对半拆成 a 和 b，公式中对 b 应用 sigmoid，再与 a 逐元素相乘。英文长句为引用的论文标题，拆分维度默认值为 -1。",
+    "source_sha256": "a61928862643ad66efaae34a5eb149b3a537797bd2a989e5f6a8bac78d00dff1",
+    "target_sha256": "c6a7d379f7ceec57b755a0593776103390017720ae563e73009018d4be2d7408"
+  },
+  "generated/torch.nn.functional.grid_sample.html": {
+    "decision": "pass",
+    "comment": "5D 输入下，bilinear 实际执行三线性插值，bicubic 则沿第三轴扩展可分离三次核，执行三维三次插值。反射越界的示例、NaN 视为 -1 和两种角像素对齐方式均对应原文。",
+    "source_sha256": "81d9a8029ff6c3522ed6ff2243cc4d14b2f1b25032a4866a967a551b3a2fdd35",
+    "target_sha256": "91cf77cca6486534ee657e387fde67c8f2da2c1ce28ca15c093a9d8b54321e73",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "mode 中的 tricubic 仅译成“三次插值”，应明确是三维三次插值，与沿第三轴扩展核的说明对应。反射越界示例、NaN 按 -1 处理和角像素的两种对齐方式已核对。",
+      "source_sha256": "81d9a8029ff6c3522ed6ff2243cc4d14b2f1b25032a4866a967a551b3a2fdd35",
+      "target_sha256": "b109ccf3eba466cb6f297bac5a1107deb260742c49f8650a530a8df214faad8f",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.functional.grouped_mm.html": {
+    "decision": "pass",
+    "comment": "专家共享权重形状但 token 数可不同。双 2D 操作数共用 offs 划分相应维，最后偏移严格小于被切维度长度且其后元素忽略；3D 左操作数要求 offs 为 None。",
+    "source_sha256": "c51c44f96828fc02967fd10fc65a127d2541aa081112451d092d2c1df099ef83",
+    "target_sha256": "cc16ade1d468ddb2f2bd5260f683c9b35a9ffbb98e4b7813ddfb22fcff66820c"
+  },
+  "generated/torch.nn.functional.gumbel_softmax.html": {
+    "decision": "pass",
+    "comment": "历史兼容性提示沿用官方文字中的 nn.Functional 大小写，并保留“未来可能移除”的语气。hard=True 时输出为 one-hot，梯度等同软样本；未离散化时沿 dim 的概率和为 1。",
+    "source_sha256": "c94ecf9b1d072639d9fe57527d0bfd795257499bf6390a8a7006469174ed6407",
+    "target_sha256": "415ae7286d71d354a4b67f4393eee91310bbefd241d2ddc9415b98e4e80f9537",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "历史兼容性提示将原文 nn.Functional 改成了 nn.functional，须保持原标识符大小写。hard=True 采样值为 one-hot 但梯度等同软样本这一差别已准确说明。",
+      "source_sha256": "c94ecf9b1d072639d9fe57527d0bfd795257499bf6390a8a7006469174ed6407",
+      "target_sha256": "6a0dcf9dfe341f07887c644b76da4d0755d6ff5e3c237dd93f0415521018c353",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.functional.hardshrink.html": {
+    "decision": "pass",
+    "comment": "hardshrink 的收缩操作按元素进行，未误译成整体缩放。保留了 lambd=0.5 和指向 Hardshrink 的详情引用。",
+    "source_sha256": "d3e0982a43b528dafa01a910eee4a823fe002814fd4eaa599cf285653a35805a",
+    "target_sha256": "21dba4d81eb5f8cbb5956221c2c98f87b1693290afb626535c111886764907a7"
+  },
+  "generated/torch.nn.functional.hardswish.html": {
+    "decision": "pass",
+    "comment": "逐元素应用 hardswish，并按原文指向 MobileNetV3 论文。分段式在两个阈值及其之间的条件、取值均保留。",
+    "source_sha256": "53e570f85caf481b148b251e0d2f3aacbd466ecd70207bb085cf7e890c7e06eb",
+    "target_sha256": "857b062a902e8632592f99386cf6e26b21f361e907a84604c14f4b3edb60b56c"
+  },
+  "generated/torch.nn.functional.hinge_embedding_loss.html": {
+    "decision": "pass",
+    "comment": "参数 margin 已准确译为铰链损失的间隔，默认值为 1。预测值与真实值的角色、size_average 和 reduce 的弃用提示、默认按均值约简均明确。",
+    "source_sha256": "8c9b5597f48c81f4df9779a0a2e22184bdb3492c1536cc65f59428f763c23506",
+    "target_sha256": "2d200cd63c1ac7a77cc5db0be1f80fccb58742291739b600f1b35b1c2b8f8cb7",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "margin 的“铰链损失的的边界”有重复字且术语不准，宜译“铰链损失的间隔”。默认值 1、预测值与真实值的区分和两项弃用说明无误。",
+      "source_sha256": "8c9b5597f48c81f4df9779a0a2e22184bdb3492c1536cc65f59428f763c23506",
+      "target_sha256": "240ffb71bd9526e8685910f948e7ee2e8a01eab1956dd3e7a3120d0492c7e505",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.functional.huber_loss.html": {
+    "decision": "pass",
+    "comment": "误差绝对值小于 delta 时用平方项，否则用经 delta 缩放的 L1 项。delta 为 1 与 SmoothL1Loss 等价，一般情形相差一个 delta 因子，样本权重可选。",
+    "source_sha256": "35800a3a38fe52954e171cfb35aa80787c8df9de7d1cb0ee94ccaaae1b5df24a",
+    "target_sha256": "0a339986e49811bbcf28bb40618f1d1ea7c3e48e60a9ae07f9505af2e4915e81"
+  },
+  "generated/torch.nn.functional.interpolate.html": {
+    "decision": "pass",
+    "comment": "Lanczos-3 加窗 sinc 滤波器的 6 个抽头、必须启用抗锯齿及仅支持 CPU 上 4D 输入的限制均准确。另核对了 inter-area 与 OpenCV 舍入的差别及 CUDA 上的梯度提示。",
+    "source_sha256": "d56b8113dec214496cc8284714daee9a20e19572f2844d471be6ac79123c6cf5",
+    "target_sha256": "ed663b5f7b2123ef48c570d3df4335abaede808aa913a1ce282e7e8d8a1e7b87",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "Lanczos-3 windowed sinc filter 被译为“窗口正弦滤波器”，sinc 与正弦函数并不相同，应为“加窗 sinc 滤波器”。6 个抽头、仅 CPU 和 4D 输入、需启用抗锯齿等限制已保留。",
+      "source_sha256": "d56b8113dec214496cc8284714daee9a20e19572f2844d471be6ac79123c6cf5",
+      "target_sha256": "937f4164ae063e101e3f5c40933a67f12253bc76cf35a6db0d05d9db45b51260",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.functional.kl_div.html": {
+    "decision": "pass",
+    "comment": "batchmean 将总和除以批大小，mean 按元素个数归一化。警告指出仅前者符合 KL 的数学定义；log_target 的解释及旧参数覆盖 reduction 的行为均明确。",
+    "source_sha256": "3d20c2d4d101182613627f9f6be27318f38e8db2e2c6b6848f9248d67adc68a0",
+    "target_sha256": "649dcb80e31dead8375436905813458032430b4aed358f74fe8dcdbf401d2b8f"
+  },
+  "generated/torch.nn.functional.l1_loss.html": {
+    "decision": "pass",
+    "comment": "L1 损失按元素取绝对差再求均值，weight 可指定每个样本的权重。求和、求均值与不做约简三种选择，以及 size_average 和 reduce 的弃用状态均有对应。",
+    "source_sha256": "bca6b89c2ce2013018f6b9b1878a0e92656094a9e1bfc55962518ed356b310d2",
+    "target_sha256": "0270fb00dbc283ac4398d9fe1b1bdf11f9c46b7252ba24bfc542d8e68bf4f1f2"
+  },
+  "generated/torch.nn.functional.linear.html": {
+    "decision": "pass",
+    "comment": "线性变换的转置和偏置项保留；稀疏支持限于二维权重，且部分布局、类型、设备的组合可能不支持运算或自动求导。输出形状随权重形状而定。",
+    "source_sha256": "ac0647dfc570064bea1e40c0975a8dad01aabe51b22fa42e72fee7ce236cec12",
+    "target_sha256": "3227f844d8efb2983ad263207106491505ee0e9ea2b17daad02a5cbc0f13e547"
+  },
+  "generated/torch.nn.functional.linear_cross_entropy.html": {
+    "decision": "pass",
+    "comment": "参考实现引句未添加额外标记。reduction 为 none 时按输入形状确定输出，K 维条件只修饰含 d_1 至 d_K 的形状。概率目标采用分块路径的类型和梯度限制及回退条件均已说明。",
+    "source_sha256": "99d5475e2c20de384c3b2409636c2768ee8c66248e76e2f9d062f002f71220a2",
+    "target_sha256": "9dd7ee9ba8e111b5ac9b50311d7a3650099ab938041c0c9037ec8439b1d4724f",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "输出说明把“当为 K 维损失时”前置，误将标量和 (N) 两种形状也限定在 K 维损失下；应仅修饰最后一种形状。参考实现引句额外加入反引号。分块路径对概率目标的限制和回退条件已译出。",
+      "source_sha256": "99d5475e2c20de384c3b2409636c2768ee8c66248e76e2f9d062f002f71220a2",
+      "target_sha256": "6d79fd679b671d5a0e433cf2776c7998b08d23ce4094bcd1ac6039d0fd74c4b4",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.functional.log_softmax.html": {
+    "decision": "pass",
+    "comment": "先 softmax 再取对数的数学含义与单独计算两步的速度、数值稳定性问题均说明清楚。指定 dtype 时在运算前转换输入，以防溢出。",
+    "source_sha256": "0986ba9aa361d700e17152c4a9b0b74f038012f8e2912da2c23a14c75f50c3e7",
+    "target_sha256": "e846593c577323e3b2bebbd2589cf3766498c7ff9c73485137a903b3514b4d35"
+  },
+  "generated/torch.nn.functional.logsigmoid.html": {
+    "decision": "pass",
+    "comment": "按元素计算的说明与对 sigmoid 值取对数的公式对应，未颠倒运算顺序；详情链接仍指向 LogSigmoid。",
+    "source_sha256": "17ffed01eec2aec5b34299074342883078c3a1e5bf5504e19a2d3ec94bc14efb",
+    "target_sha256": "3ef835b66903ab782cd07b1bafc83c7188aa5bfe481241fa1cec9c7e00c51bc9"
+  },
+  "generated/torch.nn.functional.lp_pool1d.html": {
+    "decision": "pass",
+    "comment": "一维幂平均池化明确在输入各项的 p 次幂之和为零时将梯度置零。幂指数不能为零但允许正负无穷，窗口步幅默认等于窗口大小。",
+    "source_sha256": "336c6df784dea193c579558dde720ca880a0fa34b8990fa953da44f1ff1a7255",
+    "target_sha256": "091471ee1d15272eeeb0eb50e34b23f232cf4bfd598737ce9121e87b49046891"
+  },
+  "generated/torch.nn.functional.lp_pool2d.html": {
+    "decision": "pass",
+    "comment": "二维幂平均池化的核大小可为整数或元组。启用 ceil_mode 后，从左填充或输入内起始的窗口可越界，从右填充区起始的窗口被忽略，两个方向的条件一致。",
+    "source_sha256": "9fb95b17f9f2b3e894ec0b30d1cfd686d46c0750d5ed0a9499a0f41d2d460614",
+    "target_sha256": "c7756a9e87cc0e5ab266a77a98594dc25c862fff5da7311a7eecf5d7fd8f1e73"
+  },
+  "generated/torch.nn.functional.lp_pool3d.html": {
+    "decision": "pass",
+    "comment": "三维幂平均池化保留非零幂指数的限制及幂和为零时的梯度规则。输出形状默认向下取整，启用 ceil_mode 改为向上取整，而非保留所有越界窗口。",
+    "source_sha256": "1fee15033b2a7dc132ed9018efe16994c127528c4ce79174b7a312d0e40753ae",
+    "target_sha256": "50fca48029b8e2204ebbfc09e17436722bf70eb01179f5554954d5db59e0022f"
+  },
+  "generated/torch.nn.functional.margin_ranking_loss.html": {
+    "decision": "pass",
+    "comment": "首句和返回值统一为间隔排序损失；input1、input2 均为预测值，target 为真实值。均值、求和与不约简的解释及默认选项均与原文对应。",
+    "source_sha256": "95dfc88b6587e5162c6f7948e862a22908c62d9c62d0a828285cc509b792d6e0",
+    "target_sha256": "aef7d1bd6cfa0bdd79f8e76f5c81fda0ce0b2292de890503b204bd21c2a4360f",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "首句与返回值都把 margin ranking loss 译为“边距排名损失”，应统一为“间隔排序损失”。input1、input2 均为预测值，target 是真实值，这些角色未混淆。",
+      "source_sha256": "95dfc88b6587e5162c6f7948e862a22908c62d9c62d0a828285cc509b792d6e0",
+      "target_sha256": "3cd3e6e5035af381d9fe11420118a47653483ffaadae44613aeb9ca3474a1c63",
+      "superseded": true
+    }
+  },
+  "generated/torch.nn.functional.max_pool1d.html": {
+    "decision": "pass",
+    "comment": "一维最大池化允许省略批维，窗口及步长可用单值或单元素元组。两侧以负无穷隐式填充，填充量上下界均可取等号，返回的最大值索引可用于 max_unpool1d。",
+    "source_sha256": "a9792b82b73a511a48959d2b1380da8b2deded318e7a5b1886a24e40e039fcd1",
+    "target_sha256": "5414ea1e6c0be4a3774e10cbb82d16f9bf5495557bc55256ced4bcf828daf11b"
+  },
+  "generated/torch.nn.functional.max_pool2d.html": {
+    "decision": "pass",
+    "comment": "二维窗口的高宽与两方向步长顺序对应，dilation 是窗口内部元素间距。函数与 MaxPool2d 的 ceil_mode、return_indices 顺序不同且将来会调整，这项提示未漏译。",
+    "source_sha256": "6c2de5e3104a35fa248383b59158833e2c6b128dc3b7657c5b105425ae90e678",
+    "target_sha256": "71240b0d43f4ad6725d65367db6167bfee05b0556c5524ea82076baf01f2d0c6"
+  },
+  "generated/torch.nn.functional.max_pool3d.html": {
+    "decision": "pass",
+    "comment": "三维核与步长三元组均按 T、H、W 排列；向上取整用于覆盖每个输入元素。return_indices 为真时同时返回 argmax 和最大值，后续反池化引用为 max_unpool3d。",
+    "source_sha256": "cc5da572463c8bdb3610c24bcb8dbd9554a959003989e67b8359098691f4667c",
+    "target_sha256": "c4afb709d87470d019c607563ecf2590df0f261ad98f8438a5456c3ea72ddbb4"
+  }
+}

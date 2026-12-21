@@ -5882,7 +5882,7 @@ document.write(`
 <td><p>8 位浮点数，S-E-M 0-8-0，来自 <a class="reference external" href="https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf">https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf</a></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">torch.float8_e5m3fnu</span></code> <a class="footnote-reference brackets" href="#shell" id="id12" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id24" id="id13" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id27" id="id14" role="doc-noteref"><span class="fn-bracket">[</span>4<span class="fn-bracket">]</span></a></p></td>
-<td><p>8-bit unsigned floating point, S-E-M 0-5-3, block-scale format, from <a class="reference external" href="https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#alternate-floating-point-data-formats">https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#alternate-floating-point-data-formats</a> (<code class="docutils literal notranslate"><span class="pre">ue5m3</span></code>)</p></td>
+<td><p>8 位无符号浮点数，S-E-M 为 0-5-3，块缩放格式，来自 <a class="reference external" href="https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#alternate-floating-point-data-formats">https://docs.nvidia.com/cuda/parallel-thread-execution/index.html#alternate-floating-point-data-formats</a>（<code class="docutils literal notranslate"><span class="pre">ue5m3</span></code>）</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">torch.float4_e2m1fn_x2</span></code> <a class="footnote-reference brackets" href="#shell" id="id15" role="doc-noteref"><span class="fn-bracket">[</span>5<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id24" id="id16" role="doc-noteref"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></a> <a class="footnote-reference brackets" href="#id26" id="id17" role="doc-noteref"><span class="fn-bracket">[</span>3<span class="fn-bracket">]</span></a></p></td>
 <td><p>打包的 4 位浮点数，S-E-M 1-2-1，来自 <a class="reference external" href="https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf">https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf</a></p></td>
@@ -5937,11 +5937,7 @@ document.write(`
 <aside class="footnote brackets" id="id24" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>1<span class="fn-bracket">]</span></span>
 <span class="backrefs">(<a role="doc-backlink" href="#id3">1</a>,<a role="doc-backlink" href="#id6">2</a>,<a role="doc-backlink" href="#id8">3</a>,<a role="doc-backlink" href="#id10">4</a>,<a role="doc-backlink" href="#id13">5</a>,<a role="doc-backlink" href="#id16">6</a>)</span>
-<p>The “fn”, “fnu” and “fnuz” dtype suffixes mean:
-“f” - finite value encodings only, no infinity;
-“n” - nan value encodings differ from the IEEE spec;
-“u” - unsigned, i.e. no sign bit;
-“uz” - “unsigned zero” only, i.e. no negative zero encoding</p>
+<p>数据类型后缀 “fn”、“fnu” 和 “fnuz” 中各字母的含义如下：“f” 表示只对有限值编码，不表示无穷大；“n” 表示 NaN 的编码不同于 IEEE 规范；“u” 表示无符号，即没有符号位；“uz” 表示仅有无符号零，即没有负零编码。</p>
 </aside>
 <aside class="footnote brackets" id="id25" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span>2<span class="fn-bracket">]</span></span>
@@ -5950,26 +5946,15 @@ document.write(`
 </aside>
 <aside class="footnote brackets" id="id26" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id17">3</a><span class="fn-bracket">]</span></span>
-<p>The <code class="docutils literal notranslate"><span class="pre">torch.float4_e2m1fn_x2</span></code> dtype represents two 4-bit values packed into a byte.
-Note that PyTorch operations which modify the shape/strides of a tensor (such as transposing)
-operate at the byte boundary and will <strong>不</strong> unpack/repack sub-byte values.</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.float4_e2m1fn_x2</span></code> 数据类型将两个 4 位值打包到一个字节中。注意，改变张量形状或步长的 PyTorch 操作（如转置）以字节为单位进行，<strong>不</strong>会解包或重新打包不足一个字节的值。</p>
 </aside>
 <aside class="footnote brackets" id="id27" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id14">4</a><span class="fn-bracket">]</span></span>
-<p><code class="docutils literal notranslate"><span class="pre">torch.float8_e5m3fnu</span></code> has an exponent bias of 15 and supports subnormals.
-All encodings are finite except <code class="docutils literal notranslate"><span class="pre">0xFF</span></code>, which is the only NaN; this includes
-exponent 31 (<code class="docutils literal notranslate"><span class="pre">0xF8</span></code>..<code class="docutils literal notranslate"><span class="pre">0xFE</span></code>), so values range from <code class="docutils literal notranslate"><span class="pre">2**-17</span></code> (smallest subnormal)
-to <code class="docutils literal notranslate"><span class="pre">114688</span></code> (<code class="docutils literal notranslate"><span class="pre">1.75</span> <span class="pre">*</span> <span class="pre">2**16</span></code>). Casting to this dtype rounds the absolute value
-of the input to nearest, ties to even: the sign is ignored, values above the
-max and infinities saturate to the max, and NaN maps to NaN.</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.float8_e5m3fnu</span></code> 的指数偏置为 15，且支持次正规数。除 <code class="docutils literal notranslate"><span class="pre">0xFF</span></code> 是唯一的 NaN 编码外，所有编码均表示有限值，包括指数为 31 的编码（<code class="docutils literal notranslate"><span class="pre">0xF8</span></code>..<code class="docutils literal notranslate"><span class="pre">0xFE</span></code>）。因此，取值范围从 <code class="docutils literal notranslate"><span class="pre">2**-17</span></code>（最小次正规数）到 <code class="docutils literal notranslate"><span class="pre">114688</span></code>（<code class="docutils literal notranslate"><span class="pre">1.75</span> <span class="pre">*</span> <span class="pre">2**16</span></code>）。转换为此类型时，取输入的绝对值并舍入到最近值，恰好居中时取偶数。输入的符号会被忽略，超过最大值的数和无穷大会饱和到最大值，NaN 映射为 NaN。</p>
 </aside>
 <aside class="footnote brackets" id="e8m0" role="doc-footnote">
 <span class="label"><span class="fn-bracket">[</span><a role="doc-backlink" href="#id11">6</a><span class="fn-bracket">]</span></span>
-<p>Casting to <code class="docutils literal notranslate"><span class="pre">torch.float8_e8m0fnu</span></code> rounds the absolute value of the
-input to the nearest power of two, ties going up (there are no mantissa bits
-to be even): the sign is ignored, values below <code class="docutils literal notranslate"><span class="pre">2**-127</span></code>, including 0,
-become <code class="docutils literal notranslate"><span class="pre">2**-127</span></code> (the smallest value), and values from <code class="docutils literal notranslate"><span class="pre">1.5</span> <span class="pre">*</span> <span class="pre">2**127</span></code> up,
-infinities and NaN map to NaN.</p>
+<p>转换为 <code class="docutils literal notranslate"><span class="pre">torch.float8_e8m0fnu</span></code> 时，将输入的绝对值舍入到最近的二的幂，恰好居中时向上舍入（没有尾数位可供取偶）。输入的符号会被忽略；小于 <code class="docutils literal notranslate"><span class="pre">2**-127</span></code> 的值（包括 0）都变为 <code class="docutils literal notranslate"><span class="pre">2**-127</span></code>（最小值），大于或等于 <code class="docutils literal notranslate"><span class="pre">1.5</span> <span class="pre">*</span> <span class="pre">2**127</span></code> 的值、无穷大和 NaN 都映射为 NaN。</p>
 </aside>
 </aside>
 <p><strong>注意</strong>：传统的构造函数，如 <code class="docutils literal notranslate"><span class="pre">torch.*.FloatTensor</span></code>、<code class="docutils literal notranslate"><span class="pre">torch.*.DoubleTensor</span></code>、<code class="docutils literal notranslate"><span class="pre">torch.*.HalfTensor</span></code>、<code class="docutils literal notranslate"><span class="pre">torch.*.BFloat16Tensor</span></code>、<code class="docutils literal notranslate"><span class="pre">torch.*.ByteTensor</span></code>、<code class="docutils literal notranslate"><span class="pre">torch.*.CharTensor</span></code>、<code class="docutils literal notranslate"><span class="pre">torch.*.ShortTensor</span></code>、<code class="docutils literal notranslate"><span class="pre">torch.*.IntTensor</span></code>、<code class="docutils literal notranslate"><span class="pre">torch.*.LongTensor</span></code>、<code class="docutils literal notranslate"><span class="pre">torch.*.BoolTensor</span></code> 仅保留用于向后兼容，不应再使用。</p>
@@ -5982,10 +5967,7 @@ infinities and NaN map to NaN.</p>
 <li><p>如果零维张量操作数比有维度的操作数属于更高类别，我们将提升至足以容纳该类别所有零维张量操作数且大小和类别足够的类型。</p></li>
 <li><p>如果没有更高类别的零维操作数，我们将提升至足以容纳所有有维度操作数且大小和类别足够的类型。</p></li>
 </ul>
-<p>A floating point scalar operand has dtype <em>torch.get_default_dtype()</em> and an integral
-non-boolean scalar operand has dtype <em>torch.int64</em>. Unlike numpy, we do not inspect
-values when determining the minimum <em>dtypes</em> of an operand.  Complex types
-are not yet supported. Promotion for shell dtypes is not defined.</p>
+<p>浮点标量操作数的数据类型为 <em>torch.get_default_dtype()</em>，非布尔的整数标量操作数的数据类型为 <em>torch.int64</em>。与 NumPy 不同，确定操作数的最小<em>数据类型</em>时不会检查其值。目前尚不支持复数类型，也未定义 shell 数据类型的提升规则。</p>
 <p>类型提升示例</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">float_tensor</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">float</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">double_tensor</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">double</span><span class="p">)</span>
@@ -6057,19 +6039,13 @@ are not yet supported. Promotion for shell dtypes is not defined.</p>
 <dd></dd></dl>
 
 <p><a class="reference internal" href="#torch.device" title="torch.device"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.device</span></code></a> 是表示已分配或将要分配 <a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a> 的设备的对象。</p>
-<p>The <a class="reference internal" href="#torch.device" title="torch.device"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.device</span></code></a> contains a device type (most commonly “cpu” or
-“cuda”, but also potentially <a class="reference internal" href="mps.html"><span class="doc">“mps”</span></a>, <a class="reference internal" href="xpu.html"><span class="doc">“xpu”</span></a>,
-<a class="reference external" href="https://github.com/pytorch/xla/">“xla”</a> or <a class="reference internal" href="meta.html"><span class="doc">“meta”</span></a>) and optional
-device ordinal for the device type. If the device ordinal is not present, this object will always represent
-the current device for the device type, even after <a class="reference internal" href="generated/torch.cuda.set_device.html#torch.cuda.set_device" title="torch.cuda.set_device"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cuda.set_device()</span></code></a> is called; e.g.,
-a <a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a> constructed with device <code class="docutils literal notranslate"><span class="pre">'cuda'</span></code> is equivalent to <code class="docutils literal notranslate"><span class="pre">'cuda:X'</span></code> where X is
-the result of <a class="reference internal" href="generated/torch.cuda.current_device.html#torch.cuda.current_device" title="torch.cuda.current_device"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cuda.current_device()</span></code></a>.</p>
-<p>A <a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a>’s device can be accessed via the <a class="reference internal" href="generated/torch.Tensor.device.html#torch.Tensor.device" title="torch.Tensor.device"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Tensor.device</span></code></a> property.</p>
+<p><a class="reference internal" href="#torch.device" title="torch.device"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.device</span></code></a> 包含设备类型（最常见的是 “cpu” 或 “cuda”，也可能是 <a class="reference internal" href="mps.html"><span class="doc">“mps”</span></a>、<a class="reference internal" href="xpu.html"><span class="doc">“xpu”</span></a>、<a class="reference external" href="https://github.com/pytorch/xla/">“xla”</a> 或 <a class="reference internal" href="meta.html"><span class="doc">“meta”</span></a>）以及该类型下可选的设备序号。如果没有指定设备序号，此对象始终表示该类型的当前设备，即使调用了 <a class="reference internal" href="generated/torch.cuda.set_device.html#torch.cuda.set_device" title="torch.cuda.set_device"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cuda.set_device()</span></code></a> 也是如此。例如，创建 <a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a> 时指定设备 <code class="docutils literal notranslate"><span class="pre">'cuda'</span></code>，等价于指定 <code class="docutils literal notranslate"><span class="pre">'cuda:X'</span></code>，其中 X 为 <a class="reference internal" href="generated/torch.cuda.current_device.html#torch.cuda.current_device" title="torch.cuda.current_device"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.cuda.current_device()</span></code></a> 的返回值。</p>
+<p>可通过 <a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a> 的 <a class="reference internal" href="generated/torch.Tensor.device.html#torch.Tensor.device" title="torch.Tensor.device"><code class="xref py py-attr docutils literal notranslate"><span class="pre">Tensor.device</span></code></a> 属性访问张量所在的设备。</p>
 <p>可以使用以下方式构建 <a class="reference internal" href="#torch.device" title="torch.device"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.device</span></code></a>：</p>
 <ul class="simple">
 <li><p>设备字符串：设备类型及可选设备序号的字符串表示。</p></li>
 <li><p>设备类型和设备序号。</p></li>
-<li><p>A device ordinal, where the current <a class="reference internal" href="torch.html#accelerators"><span class="std std-ref">加速器</span></a> type will be used.</p></li>
+<li><p>设备序号，此时使用当前的<a class="reference internal" href="torch.html#accelerators"><span class="std std-ref">加速器</span></a>类型。</p></li>
 </ul>
 <p>通过设备字符串</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">torch</span><span class="o">.</span><span class="n">device</span><span class="p">(</span><span class="s1">'cuda:0'</span><span class="p">)</span>
@@ -6179,14 +6155,7 @@ the result of <a class="reference internal" href="generated/torch.cuda.current_d
 <p><code class="docutils literal notranslate"><span class="pre">torch.layout</span></code> 类目前处于 Beta 测试阶段，且可能会发生变化。</p>
 </div>
 <p><a class="reference internal" href="#torch.layout" title="torch.layout"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.layout</span></code></a> 是一个表示 <a class="reference internal" href="tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a> 内存布局的对象。目前，我们支持 <code class="docutils literal notranslate"><span class="pre">torch.strided</span></code>（稠密张量），并对 <code class="docutils literal notranslate"><span class="pre">torch.sparse_coo</span></code>（稀疏 COO 张量）提供 Beta 版支持。</p>
-<p><code class="docutils literal notranslate"><span class="pre">torch.strided</span></code> represents dense Tensors and is the memory layout that
-is most commonly used. Each strided tensor has an associated
-<code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Storage</span></code>, which holds its data. These tensors provide
-multi-dimensional, <a class="reference external" href="https://en.wikipedia.org/wiki/Stride_of_an_array">跨步</a>
-view of a storage. Strides are a list of integers: the k-th stride
-represents the jump in the memory necessary to go from one element to the
-next one in the k-th dimension of the Tensor. This concept makes it possible
-to perform many tensor operations efficiently.</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.strided</span></code> 表示稠密张量，是最常用的内存布局。每个带步长的张量都关联一个 <code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Storage</span></code> 来保存数据。此类张量为存储提供多维的<a class="reference external" href="https://en.wikipedia.org/wiki/Stride_of_an_array">跨步</a>视图。步长是一个整数列表，第 k 个步长表示沿张量的第 k 个维度从一个元素到下一个元素所需的内存跨度。这使得许多张量操作都能高效执行。</p>
 <p>示例：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">x</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">],</span> <span class="p">[</span><span class="mi">6</span><span class="p">,</span> <span class="mi">7</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">10</span><span class="p">]])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">x</span><span class="o">.</span><span class="n">stride</span><span class="p">()</span>

@@ -2348,54 +2348,52 @@ document.write(`
   <section class="tex2jax_ignore mathjax_ignore" id="aotinductor-debugging-guide">
 <h1>AOTInductor 调试指南<a class="headerlink" href="#aotinductor-debugging-guide" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Aug 14, 2025 | 更新日期： Dec 03, 2025</p>
-<p>如果您在使用 <a class="reference internal" href="torch.compiler_aot_inductor.html"><span class="std std-doc">AOT Inductor</span></a> 时遇到 CUDA 非法内存访问（IMA）错误，本指南提供了一种系统化的方法来调试此类错误。AOT Inductor 是 PT2 技术栈的一部分，类似于 torch.compile，但它会生成一个可在 C++ 环境中运行的编译产物。CUDA 非法内存错误可能会非确定性地发生，有时甚至显得只是暂时出现。</p>
-<p>从高层次来看，调试 CUDA IMA 错误主要有三个步骤：</p>
+<p>如果您在使用 <a class="reference internal" href="torch.compiler_aot_inductor.html"><span class="std std-doc">AOT Inductor</span></a> 时遇到 CUDA 非法内存访问（IMA）错误，可按照本指南介绍的方法系统地调试此类错误。与 torch.compile 类似，AOT Inductor 也是 PT2 技术栈的一部分，但它生成的编译产物可以在 C++ 环境中运行。CUDA 非法内存访问错误的出现没有固定规律，有时甚至转瞬即逝。</p>
+<p>总体而言，调试 CUDA IMA 错误主要分为三个步骤：</p>
 <ul class="simple">
-<li><p><strong>完整性检查（Sanity checks）</strong>: Use basic debugging flags to catch common issues before diving deeper.</p></li>
-<li><p><strong>定位 CUDA IMA</strong>: Make the error deterministic and identify the problematic kernel.</p></li>
-<li><p><strong>识别有问题的内核</strong>: Use intermediate value debugging to inspect kernel inputs and outputs.</p></li>
+<li><p><strong>基本检查</strong>：在深入排查之前，先使用基本的调试标志找出常见问题。</p></li>
+<li><p><strong>定位 CUDA IMA</strong>：让错误能够稳定复现，并找出有问题的内核。</p></li>
+<li><p><strong>识别有问题的内核</strong>：通过调试中间值来检查内核的输入和输出。</p></li>
 </ul>
 <section id="step-1-sanity-checks">
-<h2>第 1 步：完整性检查<a class="headerlink" href="#step-1-sanity-checks" title="Link to this heading">#</a></h2>
-<p>在深入尝试可靠地重现错误之前，请先尝试一些现有的调试标志</p>
+<h2>第 1 步：基本检查<a class="headerlink" href="#step-1-sanity-checks" title="Link to this heading">#</a></h2>
+<p>在深入研究如何稳定复现错误之前，先试试现有的一些调试标志：</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">AOTI_RUNTIME_CHECK_INPUTS</span><span class="o">=</span><span class="m">1</span>
 <span class="nv">TORCHINDUCTOR_NAN_ASSERTS</span><span class="o">=</span><span class="m">1</span>
 </pre></div>
 </div>
-<p>这些标志在编译时（更准确地说，是在代码生成时）生效</p>
+<p>这些标志在编译时（更确切地说，是在生成代码时）生效：</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">AOTI_RUNTIME_CHECK_INPUTS=1</span></code> checks if the inputs satisfy the same set of guards used during compilation. See <a class="reference internal" href="torch.compiler_troubleshooting.html#torch-compiler-troubleshooting"><span class="std std-ref">torch.compile 故障排除</span></a> for more details.</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">TORCHINDUCTOR_NAN_ASSERTS=1</span></code> 会在每个 Inductor 内核的前后添加代码生成，以检查 NaN 值。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">AOTI_RUNTIME_CHECK_INPUTS=1</span></code> 检查输入是否满足编译时使用的同一组守卫条件。详见 <a class="reference internal" href="torch.compiler_troubleshooting.html#torch-compiler-troubleshooting"><span class="std std-ref">torch.compile 故障排除</span></a>。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">TORCHINDUCTOR_NAN_ASSERTS=1</span></code> 会在每个 Inductor 内核的前后生成额外的代码，用于检查是否存在 NaN。</p></li>
 </ul>
 </section>
 <section id="step-2-pinpoint-the-cuda-ima">
 <h2>第 2 步：定位 CUDA IMA<a class="headerlink" href="#step-2-pinpoint-the-cuda-ima" title="Link to this heading">#</a></h2>
-<p>其中一个难点在于 CUDA IMA 错误可能是非确定性的。它们可能发生在不同的位置，有时甚至根本不发生（尽管这只是意味着数值默默地出错了）。通过以下两个标志，我们可以确定性地触发该错误</p>
+<p>调试 CUDA IMA 错误的一个难点在于其不确定性。错误可能出现在不同的位置，有时甚至完全不出现（但这只是意味着数值有误却没有报错）。使用以下两个标志，就可以稳定地触发错误：</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">PYTORCH_NO_CUDA_MEMORY_CACHING</span><span class="o">=</span><span class="m">1</span>
 <span class="nv">CUDA_LAUNCH_BLOCKING</span><span class="o">=</span><span class="m">1</span>
 </pre></div>
 </div>
-<p>这些标志在运行时生效</p>
+<p>这些标志在运行时生效：</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">PYTORCH_NO_CUDA_MEMORY_CACHING=1</span></code> disables PyTorch’s Caching Allocator, which allocates a bigger buffer than needed immediately to reduce the number of buffer allocations. This is usually the reason why CUDA illegal memory access errors are non-deterministic.
-<img alt="How PyTorch's caching allocator can mask CUDA illegal memory access errors" src="../../_images/cuda_ima_cca.png">
-<em>图：PyTorch 的缓存分配器如何屏蔽 CUDA 非法内存访问错误</em></p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">CUDA_LAUNCH_BLOCKING=1</span></code> forces the kernels to launch one at a time. Without this, we would get the famous “CUDA kernel errors might be asynchronously reported at some other API call” warning since kernels are launched asynchronously.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">PYTORCH_NO_CUDA_MEMORY_CACHING=1</span></code> 会禁用 PyTorch 的缓存分配器。为了减少缓冲区的分配次数，缓存分配器分配的缓冲区会大于当前所需的大小。这通常就是 CUDA 非法内存访问错误难以稳定复现的原因。<img alt="How PyTorch's caching allocator can mask CUDA illegal memory access errors" src="../../_images/cuda_ima_cca.png"> <em>图：PyTorch 的缓存分配器如何掩盖 CUDA 非法内存访问错误</em></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">CUDA_LAUNCH_BLOCKING=1</span></code> 强制每次只启动一个内核。否则，由于内核是异步启动的，我们会看到那条常见的警告：“CUDA 内核错误可能会在调用其他 API 时异步报告”。</p></li>
 </ul>
 </section>
 <section id="step-3-identify-problematic-kernels-with-intermediate-value-debugger">
 <h2>第 3 步：使用中间值调试器识别有问题的内核<a class="headerlink" href="#step-3-identify-problematic-kernels-with-intermediate-value-debugger" title="Link to this heading">#</a></h2>
 <p>AOTI 中间值调试器可以帮助精确定位有问题的内核，并获取有关该内核的输入和输出的信息。</p>
-<p>首先，使用</p>
+<p>首先，使用：</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">AOT_INDUCTOR_DEBUG_INTERMEDIATE_VALUE_PRINTER</span><span class="o">=</span><span class="m">3</span>
 </pre></div>
 </div>
 <p>该标志在编译时生效，并在运行时逐个打印内核。结合前面的标志，这将让我们知道在错误发生前启动的是哪个内核。</p>
-<p>然而，需要注意的是，仅仅因为错误发生在那个内核中，并不意味着该内核本身是有问题的。例如，可能会发生较早的内核出现问题并产生错误的输出。因此，自然的下一步是检查该有问题的内核的输入</p>
+<p>不过，错误发生在某个内核中，并不意味着该内核本身有问题。例如，先前执行的某个内核可能存在问题，产生了错误的输出。因此，下一步自然是检查出错内核的输入：</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nv">AOT_INDUCTOR_FILTERED_KERNELS_TO_PRINT</span><span class="o">=</span><span class="s2">"triton_poi_fused_add_ge_logical_and_logical_or_lt_231,_add_position_embeddings_kernel_5"</span><span class="w"> </span><span class="nv">AOT_INDUCTOR_DEBUG_INTERMEDIATE_VALUE_PRINTER</span><span class="o">=</span><span class="m">2</span>
 </pre></div>
 </div>
-<p>用于过滤打印的内核的环境变量中包含您要检查的内核名称。如果内核的输入不符合预期，您随后需要检查产生该异常输入的那个内核。</p>
+<p>用于筛选要打印的内核的环境变量中包含您要检查的内核名称。如果内核的输入不符合预期，接下来就要检查产生该错误输入的内核。</p>
 </section>
 <section id="additional-debugging-tools">
 <h2>其他调试工具<a class="headerlink" href="#additional-debugging-tools" title="Link to this heading">#</a></h2>
@@ -2404,14 +2402,14 @@ document.write(`
 <ul class="simple">
 <li><p><strong>tlparse / TORCH_TRACE</strong>：提供完整的输出代码供检查，并记录所使用的守卫集。欲了解更多详细信息，请参阅 <a class="reference internal" href="torch.compiler_troubleshooting.html#tlparse-torch-trace"><span class="std std-ref">tlparse / TORCH_TRACE</span></a>。</p></li>
 <li><p><strong>TORCH_LOGS</strong>：使用 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS="+inductor,output_code"</span></code> 可查看更多 PT2 内部日志。欲了解更多详细信息，请参阅 <a class="reference internal" href="torch.compiler_troubleshooting.html#torch-logs"><span class="std std-ref">TORCH_LOGS</span></a>。</p></li>
-<li><p><strong>TORCH_SHOW_CPP_STACKTRACES</strong>：设置 <code class="docutils literal notranslate"><span class="pre">TORCH_SHOW_CPP_STACKTRACES=1</span></code> 以可能查看更多的堆栈跟踪。</p></li>
+<li><p><strong>TORCH_SHOW_CPP_STACKTRACES</strong>：设置 <code class="docutils literal notranslate"><span class="pre">TORCH_SHOW_CPP_STACKTRACES=1</span></code> 后，可能会看到更多堆栈跟踪。</p></li>
 </ul>
 </section>
 <section id="common-sources-of-issues">
 <h3>常见问题来源<a class="headerlink" href="#common-sources-of-issues" title="Link to this heading">#</a></h3>
 <ul class="simple">
-<li><p><a class="reference internal" href="torch.compiler_dynamic_shapes.html"><span class="std std-doc"><strong>动态形状（Dynamic shapes）</strong></span></a>: Historically a source of many IMAs. Pay special attention when debugging dynamic shape scenarios.</p></li>
-<li><p><strong>自定义算子（Custom ops）</strong>: Especially when implemented in C++ and used with dynamic shapes. There is a need to Symint’ify the meta function.</p></li>
+<li><p><a class="reference internal" href="torch.compiler_dynamic_shapes.html"><span class="std std-doc"><strong>动态形状</strong></span></a>：以往有许多 IMA 错误都源于动态形状。调试涉及动态形状的场景时请特别留意。</p></li>
+<li><p><strong>自定义算子</strong>：尤其要注意用 C++ 实现并与动态形状一起使用的自定义算子。需要让元函数支持 SymInt。</p></li>
 </ul>
 </section>
 </section>

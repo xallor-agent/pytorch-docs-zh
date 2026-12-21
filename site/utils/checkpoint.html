@@ -5836,18 +5836,7 @@ document.write(`
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Jun 16, 2025 | 更新日期： Oct 19, 2026</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>Checkpointing is implemented by rerunning a forward-pass segment for
-each checkpointed segment during backward propagation.  This can cause persistent
-states like the RNG state to be more advanced than they would without
-checkpointing.  By default, checkpointing includes logic to juggle
-the RNG state such that checkpointed passes making use of RNG
-(through dropout for example) have deterministic output as
-compared to non-checkpointed passes.  The logic to stash and restore
-RNG states can incur a moderate performance hit depending on the runtime
-of checkpointed operations.  If deterministic output compared to
-non-checkpointed passes is not required, supply <code class="docutils literal notranslate"><span class="pre">preserve_rng_state=False</span></code>
-to <code class="docutils literal notranslate"><span class="pre">checkpoint</span></code> or <code class="docutils literal notranslate"><span class="pre">checkpoint_sequential</span></code> to omit stashing and
-restoring the RNG state during each checkpoint.</p>
+<p>激活检查点的实现方式是在反向传播时，为每个设置了检查点的片段重新执行对应的前向计算。这可能使随机数生成器（RNG）状态等持久状态比未使用检查点时多推进几步。默认情况下，检查点机制会管理 RNG 状态，确保使用 RNG 的计算（例如 dropout）与未设置检查点时的输出一致。暂存和恢复 RNG 状态可能带来一定的性能开销，具体取决于设有检查点的操作的运行时间。如果不要求输出与未使用检查点时一致，可以将 <code class="docutils literal notranslate"><span class="pre">preserve_rng_state=False</span></code> 传给 <code class="docutils literal notranslate"><span class="pre">checkpoint</span></code> 或 <code class="docutils literal notranslate"><span class="pre">checkpoint_sequential</span></code>，从而省略每次检查点操作时的 RNG 状态暂存和恢复步骤。</p>
 <p>存储逻辑将为 CPU 和另一种设备类型（排除 CPU 张量，通过 <code class="docutils literal notranslate"><span class="pre">_infer_device_type</span></code> 从 Tensor 参数中推断设备类型）保存并向 <code class="docutils literal notranslate"><span class="pre">run_fn</span></code> 恢复 RNG 状态。如果存在多个设备，则只会保存单一设备类型的设备状态，而忽略其余设备。因此，如果任何设置了检查点的函数涉及随机性，这可能会导致梯度计算不正确。（请注意，如果在检测到的设备中包含 CUDA 设备，它将被优先考虑；否则，将选择遇到的第一个设备。）如果没有 CPU 张量，默认设备类型状态（默认值为 <code class="docutils literal notranslate"><span class="pre">cuda</span></code>，并且可以通过 <code class="docutils literal notranslate"><span class="pre">DefaultDeviceType</span></code> 设置为其他设备）将被保存和恢复。但是，该逻辑无法预知用户是否会在 <code class="docutils literal notranslate"><span class="pre">run_fn</span></code> 自身内部将张量移动到新设备。因此，如果您在 <code class="docutils literal notranslate"><span class="pre">run_fn</span></code> 内部将张量移动到新设备（“新”意味着不属于 [当前设备 + 张量参数设备] 集合），则永远无法保证与非检查点前向传播相比输出的确定性。</p>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">checkpoint</span></code> 也可以在没有函数的情况下被调用，以生成一个装饰器。这使检查点配置与传递给设置检查点的函数的关键字参数分离开来。</p>
@@ -5869,10 +5858,7 @@ restoring the RNG state during each checkpoint.</p>
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">use_reentrant</span></code> parameter should be passed explicitly. In a future
-release, we will raise an exception if <code class="docutils literal notranslate"><span class="pre">use_reentrant</span></code> is not passed.
-If you are using the <code class="docutils literal notranslate"><span class="pre">use_reentrant=True</span></code> variant, please refer to the
-note below for important considerations and potential limitations.</p>
+<p>应显式传入 <code class="docutils literal notranslate"><span class="pre">use_reentrant</span></code> 参数。未来版本会在未传入 <code class="docutils literal notranslate"><span class="pre">use_reentrant</span></code> 时抛出异常。如果使用 <code class="docutils literal notranslate"><span class="pre">use_reentrant=True</span></code> 变体，请阅读下方注释中的重要注意事项和潜在限制。</p>
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
@@ -5880,10 +5866,7 @@ note below for important considerations and potential limitations.</p>
 <ul class="simple">
 <li><p>一旦重新计算了所有需要的中间激活，非重入检查点就会立即停止重新计算。此功能默认启用，但可以使用 <a class="reference internal" href="#torch.utils.checkpoint.set_checkpoint_early_stop" title="torch.utils.checkpoint.set_checkpoint_early_stop"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_checkpoint_early_stop()</span></code></a> 禁用。在反向传播期间，重入检查点始终会完整地重新计算 <code class="xref py py-attr docutils literal notranslate"><span class="pre">function</span></code>。</p></li>
 <li><p>重入变体在前向传播期间不会记录自动求导（autograd）图，因为它是使用 <a class="reference internal" href="../generated/torch.no_grad.html#torch.no_grad" title="torch.no_grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.no_grad()</span></code></a> 在前向传播下运行的。非重入版本则会记录自动求导图，允许在设置了检查点的区域内对图进行反向传播。</p></li>
-<li><p>The reentrant checkpoint only supports the
-<a class="reference internal" href="../generated/torch.autograd.backward.html#torch.autograd.backward" title="torch.autograd.backward"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.autograd.backward()</span></code></a> API for the backward pass without its
-<cite>inputs</cite> argument, while the non-reentrant version supports all ways
-of performing the backward pass.</p></li>
+<li><p>在反向传播时，可重入检查点仅支持调用 <a class="reference internal" href="../generated/torch.autograd.backward.html#torch.autograd.backward" title="torch.autograd.backward"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.autograd.backward()</span></code></a> 且不传入 <cite>inputs</cite> 参数；非可重入版本则支持所有反向传播方式。</p></li>
 <li><p>对于重入变体，至少有一个输入和输出必须具有 <code class="docutils literal notranslate"><span class="pre">requires_grad=True</span></code>。如果不满足此条件，则设置了检查点的模型部分将没有梯度。非重入版本没有此要求。</p></li>
 <li><p>重入版本不认为嵌套结构（例如自定义对象、列表、字典等）中的张量参与了自动求导，而非重入版本则会考虑。</p></li>
 <li><p>重入检查点不支持包含从计算图中分离出的张量的检查点区域，而非重入版本则支持。对于重入变体，如果设置了检查点的片段包含使用 <code class="docutils literal notranslate"><span class="pre">detach()</span></code> 或 <a class="reference internal" href="../generated/torch.no_grad.html#torch.no_grad" title="torch.no_grad"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.no_grad()</span></code></a> 分离的张量，则反向传播将引发错误。这是因为 <code class="docutils literal notranslate"><span class="pre">checkpoint</span></code> 使得所有输出都需要梯度，当在模型中将某个张量定义为无梯度时，这会引起问题。为了避免这种情况，请在 <code class="docutils literal notranslate"><span class="pre">checkpoint</span></code> 函数之外分离张量。</p></li>
@@ -5899,38 +5882,16 @@ of performing the backward pass.</p></li>
 <dt class="field-even">关键字参数<span class="colon">:</span></dt>
 <dd class="field-even"><ul class="simple">
 <li><p><strong>preserve_rng_state</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 在每个检查点期间省略存储和恢复 RNG 状态。请注意，在 torch.compile 下，此标志不生效，我们始终会保留 RNG 状态。默认值：<code class="docutils literal notranslate"><span class="pre">True</span></code></p></li>
-<li><p><strong>use_reentrant</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – specify whether to use the activation checkpoint variant that
-requires reentrant autograd. This parameter should be passed
-explicitly. In a future release, we will raise an exception if
-<code class="docutils literal notranslate"><span class="pre">use_reentrant</span></code> is not passed. If <code class="docutils literal notranslate"><span class="pre">use_reentrant=False</span></code>,
-<code class="docutils literal notranslate"><span class="pre">checkpoint</span></code> will use an implementation that does not require
-reentrant autograd. This allows <code class="docutils literal notranslate"><span class="pre">checkpoint</span></code> to support additional
-functionality, such as working as expected with
-<code class="docutils literal notranslate"><span class="pre">torch.autograd.grad</span></code> and support for keyword arguments input into
-the checkpointed function.</p></li>
+<li><p><strong>use_reentrant</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>）– 指定是否使用需要可重入自动求导的激活检查点变体。应显式传入此参数，未来版本会在未传入 <code class="docutils literal notranslate"><span class="pre">use_reentrant</span></code> 时抛出异常。若设置 <code class="docutils literal notranslate"><span class="pre">use_reentrant=False</span></code>，则 <code class="docutils literal notranslate"><span class="pre">checkpoint</span></code> 将采用不需要可重入自动求导的实现。这样，<code class="docutils literal notranslate"><span class="pre">checkpoint</span></code> 就可以支持更多功能，例如与 <code class="docutils literal notranslate"><span class="pre">torch.autograd.grad</span></code> 配合使用时行为符合预期，并且允许向设置了检查点的函数传入关键字参数。</p></li>
 <li><p><strong>context_fn</strong> (<em>Callable</em><em>, </em><em>可选</em>) – 一个返回由两个上下文管理器组成的元组的可调用对象。该函数及其重新计算将分别在第一个和第二个上下文管理器下运行。该参数仅在 <code class="docutils literal notranslate"><span class="pre">use_reentrant=False</span></code> 时支持。</p></li>
 <li><p><strong>determinism_check</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>可选</em>) – 指定要执行的确定性检查的字符串。默认情况下，它设置为 <code class="docutils literal notranslate"><span class="pre">"default"</span></code>，它会将重新计算的张量的形状、数据类型（dtypes）和设备与保存的张量进行比较。要关闭此检查，请指定 <code class="docutils literal notranslate"><span class="pre">"none"</span></code>。目前这两个是仅有的支持值。如果您希望看到更多的确定性检查，请提交一个 Issue。该参数仅在 <code class="docutils literal notranslate"><span class="pre">use_reentrant=False</span></code> 时支持，如果 <code class="docutils literal notranslate"><span class="pre">use_reentrant=True</span></code>，确定性检查将始终被禁用。</p></li>
 <li><p><strong>debug</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，错误消息还将包含在原始前向计算以及重新计算期间运行的算子的跟踪（trace）。此参数仅在 <code class="docutils literal notranslate"><span class="pre">use_reentrant=False</span></code> 时支持。</p></li>
 <li><p><strong>early_stop</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – 如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，非重入检查点会在计算出所有所需的张量后立即停止重新计算。如果 <code class="docutils literal notranslate"><span class="pre">use_reentrant=True</span></code>，此参数将被忽略。可以使用 <a class="reference internal" href="#torch.utils.checkpoint.set_checkpoint_early_stop" title="torch.utils.checkpoint.set_checkpoint_early_stop"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_checkpoint_early_stop()</span></code></a> 上下文管理器在全局范围内覆盖此设置。默认值：<code class="docutils literal notranslate"><span class="pre">True</span></code>。</p></li>
-<li><p><strong>respect_saved_tensors_hooks</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>) – Whether tensors that
-selective activation checkpointing (SAC) saves are routed through
-the surrounding user
-<a class="reference internal" href="../autograd.html#torch.autograd.graph.saved_tensors_hooks" title="torch.autograd.graph.saved_tensors_hooks"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.autograd.graph.saved_tensors_hooks()</span></code></a> (e.g.
-<a class="reference internal" href="../autograd.html#torch.autograd.graph.save_on_cpu" title="torch.autograd.graph.save_on_cpu"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.autograd.graph.save_on_cpu()</span></code></a>). Such tensors are held
-outside the autograd graph, so historically these hooks did not see
-them; a future release will make checkpoint honor the hooks by
-default. Until then the default (<code class="docutils literal notranslate"><span class="pre">None</span></code>) raises an error when SAC
-saves a tensor while a user hook is in scope, so the behavior must
-be chosen explicitly: pass <code class="docutils literal notranslate"><span class="pre">True</span></code> to route these tensors through
-the hooks or <code class="docutils literal notranslate"><span class="pre">False</span></code> to keep the legacy behavior. Has no effect
-without SAC (plain checkpoint recomputes rather than saves) or when
-<code class="docutils literal notranslate"><span class="pre">use_reentrant=True</span></code>. This argument is only supported if
-<code class="docutils literal notranslate"><span class="pre">use_reentrant=False</span></code>.</p></li>
+<li><p><strong>respect_saved_tensors_hooks</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em>, </em><em>可选</em>）– 选择性激活检查点（SAC）保存的张量是否经过外层用户设置的 <a class="reference internal" href="../autograd.html#torch.autograd.graph.saved_tensors_hooks" title="torch.autograd.graph.saved_tensors_hooks"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.autograd.graph.saved_tensors_hooks()</span></code></a>（例如 <a class="reference internal" href="../autograd.html#torch.autograd.graph.save_on_cpu" title="torch.autograd.graph.save_on_cpu"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.autograd.graph.save_on_cpu()</span></code></a>）。这些张量保存在自动求导图之外，因此过去这些钩子无法访问它们；未来版本将默认让检查点机制调用这些钩子。在此之前，如果用户钩子处于作用域内时 SAC 保存了张量，默认设置（<code class="docutils literal notranslate"><span class="pre">None</span></code>）会引发错误，因此必须显式选择行为：传入 <code class="docutils literal notranslate"><span class="pre">True</span></code> 让这些张量经过钩子，或传入 <code class="docutils literal notranslate"><span class="pre">False</span></code> 保留原有行为。未使用 SAC（普通检查点会重新计算而非保存）或设置了 <code class="docutils literal notranslate"><span class="pre">use_reentrant=True</span></code> 时，此参数不起作用。仅在 <code class="docutils literal notranslate"><span class="pre">use_reentrant=False</span></code> 时支持此参数。</p></li>
 </ul>
 </dd>
 <dt class="field-odd">返回值<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Output of running <code class="xref py py-attr docutils literal notranslate"><span class="pre">function</span></code> on <code class="xref py py-attr docutils literal notranslate"><span class="pre">*args</span></code>, or a decorator
-when <code class="xref py py-attr docutils literal notranslate"><span class="pre">function</span></code> is omitted.</p>
+<dd class="field-odd"><p>使用 <code class="xref py py-attr docutils literal notranslate"><span class="pre">function</span></code> 处理 <code class="xref py py-attr docutils literal notranslate"><span class="pre">*args</span></code> 后得到的输出；省略 <code class="xref py py-attr docutils literal notranslate"><span class="pre">function</span></code> 时返回装饰器。</p>
 </dd>
 </dl>
 <p class="rubric">示例</p>
@@ -5960,12 +5921,10 @@ when <code class="xref py py-attr docutils literal notranslate"><span class="pre
 <p>顺序模型按顺序执行模块/函数列表。因此，我们可以将这样的模型划分为不同的片段，并为每个片段设置检查点。除最后一个片段外，所有片段都不会存储中间激活。每个设置了检查点的片段的输入都将被保存，以便在反向传播中重新运行该片段。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p>The <code class="docutils literal notranslate"><span class="pre">use_reentrant</span></code> parameter should be passed explicitly. In a future
-release, we will raise an exception if <code class="docutils literal notranslate"><span class="pre">use_reentrant</span></code> is not passed.
-If you are using the <code class="docutils literal notranslate"><span class="pre">use_reentrant=True`</span> <span class="pre">variant,</span> <span class="pre">please</span> <span class="pre">see</span>
+<p>应显式传入 <code class="docutils literal notranslate"><span class="pre">use_reentrant</span></code> 参数。未来版本会在未传入 <code class="docutils literal notranslate"><span class="pre">use_reentrant</span></code> 时抛出异常。如果使用 <code class="docutils literal notranslate"><span class="pre">use_reentrant=True`</span> <span class="pre">variant,</span> <span class="pre">please</span> <span class="pre">see</span>
 <span class="pre">:func:`~torch.utils.checkpoint.checkpoint`</span> <span class="pre">for</span>
 <span class="pre">the</span> <span class="pre">important</span> <span class="pre">considerations</span> <span class="pre">and</span> <span class="pre">limitations</span> <span class="pre">of</span> <span class="pre">this</span> <span class="pre">variant.</span> <span class="pre">It</span> <span class="pre">is</span>
-<span class="pre">recommended</span> <span class="pre">that</span> <span class="pre">you</span> <span class="pre">use</span> <span class="pre">``use_reentrant=False</span></code>.</p>
+<span class="pre">recommended</span> <span class="pre">that</span> <span class="pre">you</span> <span class="pre">use</span> <span class="pre">``use_reentrant=False</span></code>。</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
@@ -5978,7 +5937,7 @@ If you are using the <code class="docutils literal notranslate"><span class="pre
 </ul>
 </dd>
 <dt class="field-even">返回值<span class="colon">:</span></dt>
-<dd class="field-even"><p>Output of running <code class="xref py py-attr docutils literal notranslate"><span class="pre">functions</span></code> sequentially on <code class="xref py py-attr docutils literal notranslate"><span class="pre">*inputs</span></code></p>
+<dd class="field-even"><p>依次运行 <code class="xref py py-attr docutils literal notranslate"><span class="pre">functions</span></code> 处理 <code class="xref py py-attr docutils literal notranslate"><span class="pre">*inputs</span></code> 后得到的输出。</p>
 </dd>
 </dl>
 <p class="rubric">示例</p>
@@ -5991,11 +5950,7 @@ If you are using the <code class="docutils literal notranslate"><span class="pre
 <dl class="py function">
 <dt class="sig sig-object py" id="torch.utils.checkpoint.set_checkpoint_debug_enabled">
 <span class="sig-prename descclassname"><span class="pre">torch.utils.checkpoint.</span></span><span class="sig-name descname"><span class="pre">set_checkpoint_debug_enabled</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">enabled</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/utils/checkpoint.py#L54"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.utils.checkpoint.set_checkpoint_debug_enabled" title="Link to this definition">#</a></dt>
-<dd><p>Context manager that sets whether checkpoint should print additional debug
-information when running. See the <code class="docutils literal notranslate"><span class="pre">debug</span></code> flag for
-<a class="reference internal" href="#torch.utils.checkpoint.checkpoint" title="torch.utils.checkpoint.checkpoint"><code class="xref py py-func docutils literal notranslate"><span class="pre">checkpoint()</span></code></a> for more information. Note that
-when set, this context manager overrides the value of <code class="docutils literal notranslate"><span class="pre">debug</span></code> passed to
-checkpoint. To defer to the local setting, pass <code class="docutils literal notranslate"><span class="pre">None</span></code> to this context.</p>
+<dd><p>用于设置检查点机制是否在运行时打印额外调试信息的上下文管理器。详见 <code class="docutils literal notranslate"><span class="pre">debug</span></code> 标志（位于 <a class="reference internal" href="#torch.utils.checkpoint.checkpoint" title="torch.utils.checkpoint.checkpoint"><code class="xref py py-func docutils literal notranslate"><span class="pre">checkpoint()</span></code></a>）。如果在此处指定了设置，则会覆盖传给 checkpoint 的 <code class="docutils literal notranslate"><span class="pre">debug</span></code> 值。要沿用局部设置，请向此上下文传入 <code class="docutils literal notranslate"><span class="pre">None</span></code>。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>enabled</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 检查点是否应打印调试信息。默认值为 ‘None’。</p>
@@ -6018,12 +5973,7 @@ checkpoint. To defer to the local setting, pass <code class="docutils literal no
 <p class="admonition-title">注意</p>
 <p>一个总是返回 <code class="docutils literal notranslate"><span class="pre">PREFER_RECOMPUTE</span></code> 的策略函数等同于普通的检查点操作。</p>
 <p>对每个算子都返回 <code class="docutils literal notranslate"><span class="pre">PREFER_SAVE</span></code> 的策略函数与不使用检查点并【不】等同。使用这种策略会保存额外的张量，而不限于梯度计算实际需要的张量。</p>
-<p>For example, eager selective checkpointing overrides
-<code class="docutils literal notranslate"><span class="pre">PREFER_RECOMPUTE</span></code> to save the outputs of non-aliasing operators with an
-ordered effect. An operator may be explicitly registered with an ordered
-effect through <code class="docutils literal notranslate"><span class="pre">torch.library</span></code> or inferred to have one from
-non-whitelisted TorchBind arguments. This override does not apply to
-<code class="docutils literal notranslate"><span class="pre">MUST_RECOMPUTE</span></code> or operators in the <code class="docutils literal notranslate"><span class="pre">c10d</span></code> namespace.</p>
+<p>例如，在即时执行模式下，选择性检查点机制会覆盖 <code class="docutils literal notranslate"><span class="pre">PREFER_RECOMPUTE</span></code>，保存具有有序副作用且不产生别名的算子的输出。可以通过 <code class="docutils literal notranslate"><span class="pre">torch.library</span></code> 显式注册算子的有序副作用，也可以根据不在白名单内的 TorchBind 参数推断出此类副作用。这种覆盖不适用于 <code class="docutils literal notranslate"><span class="pre">MUST_RECOMPUTE</span></code>，也不适用于 <code class="docutils literal notranslate"><span class="pre">c10d</span></code> 命名空间中的算子。</p>
 </div>
 </dd></dl>
 
@@ -6058,26 +6008,14 @@ non-whitelisted TorchBind arguments. This override does not apply to
 <p>结合 <cite>torch.utils.checkpoint.checkpoint</cite> 使用此函数，可以控制在反向传播期间重新计算哪些操作。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>This API expresses selective activation checkpointing policies at the
-level of individual ATen operators. If you would rather define
-save/recompute decisions over regions of source code, we recommend
-trying the separate
-<a class="reference external" href="https://github.com/meta-pytorch/remat">torch_remat</a> package. Its
-region-based API lets you:</p>
+<p>此 API 以单个 ATen 算子为单位表达选择性激活检查点策略。如果希望按源代码区域决定保存还是重新计算，建议试用独立的 <a class="reference external" href="https://github.com/meta-pytorch/remat">torch_remat</a> 包。它提供的区域 API 可以：</p>
 <ul class="simple">
-<li><p>assign different policies to different uses of the same operator;</p></li>
-<li><p>apply policies to arbitrary multi-operation code, including custom
-<a class="reference internal" href="../autograd.html#torch.autograd.Function" title="torch.autograd.Function"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.autograd.Function</span></code></a> implementations, without wrapping
-the region in a custom operator;</p></li>
-<li><p>in eager mode, retain only tensors needed for backward or subsequent
-recomputation instead of caching every output of a selected
-operator; and</p></li>
-<li><p>avoid the eager-mode <code class="docutils literal notranslate"><span class="pre">TorchDispatchMode</span></code> overhead of per-operator
-policies.</p></li>
+<li><p>对同一算子的不同调用应用不同策略；</p></li>
+<li><p>将策略应用于包含多个操作的任意代码，包括自定义 <a class="reference internal" href="../autograd.html#torch.autograd.Function" title="torch.autograd.Function"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.autograd.Function</span></code></a> 实现，而无需将代码区域封装为自定义算子；</p></li>
+<li><p>在即时执行模式下，仅保留反向传播或后续重新计算需要的张量，无需缓存选定算子的每个输出；以及</p></li>
+<li><p>避免在即时执行模式下为每个算子指定策略所产生的 <code class="docutils literal notranslate"><span class="pre">TorchDispatchMode</span></code> 开销。</p></li>
 </ul>
-<p><code class="docutils literal notranslate"><span class="pre">torch_remat</span></code> also provides eager-mode tracing and memory diagnostics
-for named regions, while its core save/recompute policy works with
-<a class="reference internal" href="../generated/torch.compile.html#torch.compile" title="torch.compile"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compile()</span></code></a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch_remat</span></code> 还为命名区域提供即时执行模式下的跟踪和内存诊断功能，其核心保存与重算策略可以与 <a class="reference internal" href="../generated/torch.compile.html#torch.compile" title="torch.compile"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compile()</span></code></a> 配合使用。</p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
@@ -6167,9 +6105,7 @@ for named regions, while its core save/recompute policy works with
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>devices</strong> – 要设置状态的设备 ID。</p></li>
 <li><p><strong>states</strong> – 要设置的状态。</p></li>
-<li><p><strong>device_type</strong> – <code class="docutils literal notranslate"><span class="pre">device_type</span></code> of the devices to set states for. Default
-is the device returned by a call to <code class="docutils literal notranslate"><span class="pre">DefaultDeviceType.get_device_type()</span></code>,
-which is <code class="docutils literal notranslate"><span class="pre">cuda</span></code> if not changed by calling <code class="docutils literal notranslate"><span class="pre">DefaultDeviceType::set_device_type()</span></code>.</p></li>
+<li><p><strong>device_type</strong> – 要设置状态的设备的 <code class="docutils literal notranslate"><span class="pre">device_type</span></code>。默认使用 <code class="docutils literal notranslate"><span class="pre">DefaultDeviceType.get_device_type()</span></code> 返回的设备类型，即 <code class="docutils literal notranslate"><span class="pre">cuda</span></code>，除非已通过调用 <code class="docutils literal notranslate"><span class="pre">DefaultDeviceType::set_device_type()</span></code> 更改该设置。</p></li>
 </ul>
 </dd>
 </dl>

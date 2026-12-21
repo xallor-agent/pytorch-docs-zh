@@ -1,0 +1,332 @@
+{
+  "generated/torch.ao.nn.quantized.Conv3d.html": {
+    "decision": "pass",
+    "comment": "Conv3d 对量化输入平面做三维卷积，padding_mode 仅支持 zeros，输入仅限 torch.quint8。创建量化模块的两种来源也都译出。",
+    "source_sha256": "3764d0f8f8e953079feef6cc75ef2d3c485f5497058bb84337a466eac40f8064",
+    "target_sha256": "e34c9711117d416cdb8ebe091a9563a3d67c004c0b10d717160e28b94b9d92a0"
+  },
+  "generated/torch.ao.nn.quantized.ConvTranspose1d.html": {
+    "decision": "pass",
+    "comment": "一维转置卷积仅实现 QNNPACK，设置引擎的值为 ‘qnnpack’。特殊说明指向 Conv1d，其他属性指向 ConvTranspose2d，均与原文相同。",
+    "source_sha256": "a225b18ed1a7cfbf5fd2e2082c062884dd846f95b4c5fe59e71680132c351d39",
+    "target_sha256": "4f94f7f0eb010ca8ce8b81307777dc9fb796c373b817474a10fecc393ed9a852"
+  },
+  "generated/torch.ao.nn.quantized.ConvTranspose2d.html": {
+    "decision": "pass",
+    "comment": "二维转置卷积的输入由多个平面组成；weight 来源于可学习权重的打包结果，scale 和 zero_point 分别描述输出的缩放因子和零点。",
+    "source_sha256": "81f9fb9582a9d77247b003b4cfec1682bcdc8b305d6e74e8286779fab55d976b",
+    "target_sha256": "935ceede615c643e8b0c743b450e31028f2c960ba1a57c0e1d742835590e42b9"
+  },
+  "generated/torch.ao.nn.quantized.ConvTranspose3d.html": {
+    "decision": "pass",
+    "comment": "三维转置卷积明确限定目前只实现 FBGEMM，并保留了 ‘fbgemm’ 设置值。注意事项与其余属性分别指向 Conv3d 和 ConvTranspose3d。",
+    "source_sha256": "f58f30fa5c841e739cf320552256bd88072fe924ad52e0e27b611992b7500ec9",
+    "target_sha256": "8407eadfa3bfda220f093f0ef6cae9e48995642cf144f30a258d8f5657ac1262"
+  },
+  "generated/torch.ao.nn.quantized.Embedding.html": {
+    "decision": "pass",
+    "comment": "量化 Embedding 采用打包的量化权重，权重不可学习。属性在创建时随机初始化、之后被覆盖，以及浮点源模块可由用户提供，均与原文一致。",
+    "source_sha256": "796902574c9e116aa4a830fdb73c03f435ad3e2c0026da833db2756f0cc787ca",
+    "target_sha256": "879b1e74c6a6751e82007a60e4c064ec4513e3657a2080ab02dc55a4d1d77549"
+  },
+  "generated/torch.ao.nn.quantized.EmbeddingBag.html": {
+    "decision": "pass",
+    "comment": "EmbeddingBag 与 torch.nn.EmbeddingBag 的接口相同；初始属性将被覆盖，weight 的不可学习性质和从浮点模块创建 embedding_bag 的方向均正确。",
+    "source_sha256": "e28017c392e09681a3c4b2a71c30396ca90f77ca1fe1856524ed231afe7302bc",
+    "target_sha256": "abcedd1bcee3ce60f09e46e92263e0001bb8c0e043f480c75b297f3611f3647d"
+  },
+  "generated/torch.ao.nn.quantized.FloatFunctional.html": {
+    "decision": "pass",
+    "comment": "浮点操作的状态收集器只在部分操作中代替 torch. 前缀。没有 forward 钩子、需调用 add 等底层函数的限制和六项操作名称都保留了。",
+    "source_sha256": "398ece8678e63ab4961ac1f2fac27d94e6844b91a366a4c0207514d46c13e8a0",
+    "target_sha256": "3d8513c10519bd9840d47c1d4ba91edbb895a3fc92edd18c1b44a2900a2a69c6"
+  },
+  "generated/torch.ao.nn.quantized.Linear.html": {
+    "decision": "pass",
+    "comment": "从参考量化模块转换时，output_scale 和 output_zero_point 分别是输出张量的缩放因子和零点。输入输出均为量化张量，复用预计算伪量化模块极值的条件正确。",
+    "source_sha256": "4b94b3b1e5ea351a6812e7b712527ffe1f2841743afe9aa78979bdfd760dd0aa",
+    "target_sha256": "722b8d3cb218f8ad7ab7707058c1d590f48fc9fe6ebadb2a962599be5ecf0491",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "from_reference 的 output_zero_point 说明把 zero point for output Tensor 写成“输出张量的 zero point 参数”，应译为“输出张量的零点”；output_scale 同理为“输出张量的缩放因子”。参数名本身保留。",
+      "source_sha256": "4b94b3b1e5ea351a6812e7b712527ffe1f2841743afe9aa78979bdfd760dd0aa",
+      "target_sha256": "d713467a64611c53b79fda98cd0044810858b542732465d22d933a27855e48ac",
+      "superseded": true
+    }
+  },
+  "generated/torch.ao.nn.quantized.QFunctional.html": {
+    "decision": "pass",
+    "comment": "量化操作包装实例能替代 torch.ops.quantized 前缀，必须直接使用底层函数。可用操作包括 add_relu 和两个标量操作，没有漏项。",
+    "source_sha256": "3853cdc3c6ef7c073cabed989ec0f43734ff6e7f204692a906ebdfb64f0dacf4",
+    "target_sha256": "315df412be0a8381edc8704fb5eec76c14dc5cdbeaafd4a9ed151a167c196071"
+  },
+  "generated/torch.ao.nn.quantized.ReLU6.html": {
+    "decision": "pass",
+    "comment": "逐元素公式中的零点与数字 6 的量化表示区分正确；就地计算默认关闭，任意附加维度及输出形状与输入相同的说明完整。",
+    "source_sha256": "ad5075a2ed1333bd85f06695b09f21df1d26e8f819c081b1e3a1fa56cf2296da",
+    "target_sha256": "1be4bc53c572fcb54893a0f0637fe61e40aea5d853f2f4b359526a34d5b7f76b"
+  },
+  "generated/torch.ao.nn.quantized.dynamic.GRU.html": {
+    "decision": "pass",
+    "comment": "形状段将输入 1 说明为包含输入特征的张量，输入 2 对应初始隐藏状态，未提供时默认为零。两个输出标签均已汉化，新门计算与原始实现的顺序差异明确。",
+    "source_sha256": "01c1517f14c487fa1e4cc4b9251b58b57deddf7e92a6da169da0a96baa2e2f6b",
+    "target_sha256": "c767187d6602abe3d2de6297ebdd68d74ed0a8c6b8bb1acba446c2ccd89ce2d9",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "形状段 Input1 的 tensor containing input features 译成了“包含输入特征的的张量”，多一个“的”。Input1、Input2、Output1、Output2 是说明标签，可译为“输入 1”等，保留形状公式。新门两种计算顺序的对比准确。",
+      "source_sha256": "01c1517f14c487fa1e4cc4b9251b58b57deddf7e92a6da169da0a96baa2e2f6b",
+      "target_sha256": "2e3437ac63e84ee7fd00841663a401f8c71e6688815f75a83bf61585f3893d54",
+      "superseded": true
+    }
+  },
+  "generated/torch.ao.nn.quantized.dynamic.Linear.html": {
+    "decision": "pass",
+    "comment": "动态 Linear 接收并返回浮点张量，权重量化而偏置保持浮点，二者均不可学习。由浮点模块或 qparams_dict 创建和由参考模块转换两条路径都译出。",
+    "source_sha256": "b50980e5b76af036ccf064d1b8270bd5fcc27af396eecbd5316cf6a86a315669",
+    "target_sha256": "160abb27cf4c9fbe7176feb23c7a17c11ef65a6d463ff3e063da7ce02ead840a"
+  },
+  "generated/torch.ao.nn.quantized.dynamic.modules.conv.Conv1d.html": {
+    "decision": "pass",
+    "comment": "Conv1d 的首句已明确是动态量化卷积模块，输入和输出仍是浮点张量。打包权重来自可学习权重，两个 Conv1d 引用之后的连词与英文基线一致。",
+    "source_sha256": "368ee5f2a3b3f4761168c7cd0450cfa7c4c13f8d5aa897d9855c32e6a8005ed5",
+    "target_sha256": "7cb599558306a2bf220e22a2083f1873effdd149770d2d413c28551b3be961b4",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "Conv1d 的首句 dynamically quantized conv module 中 conv 是普通说明，宜将“动态量化的 conv 模块”译成“动态量化卷积模块”。输入、输出均为浮点张量的说明正确。原文两处 Conv1d 引用后本就有悬空的 and。",
+      "source_sha256": "368ee5f2a3b3f4761168c7cd0450cfa7c4c13f8d5aa897d9855c32e6a8005ed5",
+      "target_sha256": "967fae8616651249cdfce2dca550abf06efaca3bef0ed78710167c93f8a1e489",
+      "superseded": true
+    }
+  },
+  "generated/torch.ao.nn.quantized.dynamic.modules.conv.Conv2d.html": {
+    "decision": "pass",
+    "comment": "动态量化卷积模块与 Conv2d 的名称区分准确，浮点输入输出未误写成量化张量。scale 和 zero_point 都是描述输出的标量。",
+    "source_sha256": "b0b709d19ff11a4ddc1cc29bc232725528d15c623c34db492be232b54c98a20c",
+    "target_sha256": "63ecbef4f23818e55cb36d0fa40d9f38b970343b61f2662552b7ea92455b6cc8",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "Conv2d 将 conv module 保留成“conv 模块”，应为“卷积模块”，与后文的 Conv2d 标识符区分。浮点输入输出及输出零点的译义无误，末尾的 and 源自英文页面。",
+      "source_sha256": "b0b709d19ff11a4ddc1cc29bc232725528d15c623c34db492be232b54c98a20c",
+      "target_sha256": "156396c0037f06b9e81301a670d2d9bda34ebee6c1ebe05fd80963474303d50c",
+      "superseded": true
+    }
+  },
+  "generated/torch.ao.nn.quantized.dynamic.modules.conv.Conv3d.html": {
+    "decision": "pass",
+    "comment": "Conv3d 现已说明动态量化卷积使用浮点张量作为输入输出；可学习的权重参数和由其打包得到的 weight 关系准确，原文两处 Conv3d 引用均保留。",
+    "source_sha256": "b90d0e038f81ebfbb1206ab93b4c5b4050a566a54b9abfca298498d2d1e45ecc",
+    "target_sha256": "5f8190d152fbbb486c8a99681831e52b8c97fdbecf4cc251f3ec35d0d6883001",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "Conv3d 首句描述的模块类型是动态量化卷积模块，“conv 模块”中的 conv 可译为“卷积”。打包权重源自可学习权重的含义已译出；两处 Conv3d 之后的 and 是原文如此。",
+      "source_sha256": "b90d0e038f81ebfbb1206ab93b4c5b4050a566a54b9abfca298498d2d1e45ecc",
+      "target_sha256": "4c1ff530c41168f44b2c6cb0d42df7bd12aa8ad0f00b92f03cff75dbcc94576a",
+      "superseded": true
+    }
+  },
+  "generated/torch.ao.nn.quantized.dynamic.modules.conv.ConvTranspose1d.html": {
+    "decision": "pass",
+    "comment": "动态量化的转置卷积使用浮点输入和输出，特殊注意事项按原文指向 Conv1d，其他属性则查阅 ConvTranspose1d。两处引用用途清楚。",
+    "source_sha256": "a7232246cb7b0bc5ac8a95e726976a9e3528d38b2a8fed6a795f136724d82f1d",
+    "target_sha256": "8b2048f363be812be43394b9a0e4fcd19d73bdd03b02bf936c18e6c5e8f3b8f5"
+  },
+  "generated/torch.ao.nn.quantized.dynamic.modules.conv.ConvTranspose2d.html": {
+    "decision": "pass",
+    "comment": "ConvTranspose2d 的输入输出均为浮点张量，weight 则是由可学习权重打包得到的张量。输出缩放因子和零点均明确为标量。",
+    "source_sha256": "75e0eea04d8722a51b2becde3dab80c830a91a195c4183d43bec2921a03f420c",
+    "target_sha256": "533edad06092509450dc1efd76852d322c518db1763e959101d51c89683a9320"
+  },
+  "generated/torch.ao.nn.quantized.dynamic.modules.conv.ConvTranspose3d.html": {
+    "decision": "pass",
+    "comment": "三维动态转置卷积的浮点输入输出与打包权重区分清楚；特别说明沿用 Conv3d 的引用，其他属性指向 ConvTranspose3d。",
+    "source_sha256": "ec9e4b893c9d60a8dff48b91fe79e90fa2ceb2fa5763bb80b575014c13580518",
+    "target_sha256": "bdd7862a786cb801f949fba07d82115950648e1ce4729cfac57dea1e94a864eb"
+  },
+  "generated/torch.ao.nn.quantized.dynamic.modules.linear.Linear.html": {
+    "decision": "pass",
+    "comment": "动态线性层的偏置为不可学习的浮点偏置，启用时初始化为零。参考量化模块可由工具生成或用户提供，再转换为 fbgemm/qnnpack 动态量化模块。",
+    "source_sha256": "254d52301e6343479695ae19fd3519e72651f82e218b35d1aa8d1d8c155a424f",
+    "target_sha256": "736bc91363d40ef4e2b6db67a7e25601c38e5659e9c3cff6da0d727788f393ed"
+  },
+  "generated/torch.ao.nn.quantized.dynamic.modules.rnn.GRU.html": {
+    "decision": "pass",
+    "comment": "形状段的两个输入及两个输出标签均已译出，输出 2 对应批次中每个元素的下一个隐藏状态。打包输入产生打包输出，前向和后向分别对应方向 0 和 1。",
+    "source_sha256": "41d4f58a3ac75d120e87f2760d1794bb7aaf72f06daa8ae1c59875273baee043",
+    "target_sha256": "45137e3b6792e25d00b1808022e09795a4c79d42524f6cf10f9666f00c03d2bd",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "形状段的 Input1、Input2、Output1、Output2 是描述输入特征、初始隐藏状态与两个输出的正文标签，应译作“输入 1”“输入 2”“输出 1”“输出 2”。打包序列进出对应，方向 0、1 的含义正确。",
+      "source_sha256": "41d4f58a3ac75d120e87f2760d1794bb7aaf72f06daa8ae1c59875273baee043",
+      "target_sha256": "4e451c092fa00f612c911c0f647433e2af1775260603d6ecde3ea45d61cddeea",
+      "superseded": true
+    }
+  },
+  "generated/torch.ao.nn.quantized.functional.adaptive_avg_pool2d.html": {
+    "decision": "pass",
+    "comment": "二维自适应平均池化会把输入量化参数传给输出；目标大小可为单个整数或两个整数构成的元组，输出形状的引用指向 AdaptiveAvgPool2d。",
+    "source_sha256": "d728944a974d322e9cf22cec43edceeb9247942db9c9cbfb58097e03e3687a44",
+    "target_sha256": "d09c43e1681f77a2bfe1cc6a8e2aab0162e2fe2dd62c12aa915196e418b5ea7d"
+  },
+  "generated/torch.ao.nn.quantized.functional.adaptive_avg_pool3d.html": {
+    "decision": "pass",
+    "comment": "针对量化输入的三维自适应平均池化保留输入量化参数。output_size 的“双整数元组”与英文 double-integer tuple 一致，未按维数自行改写。",
+    "source_sha256": "50ce3a6f02a84cf798ecd9f1aaa5c5321598a283debe0ccc9e4449e94f7d525d",
+    "target_sha256": "b9843f34266c3b15ce89fefc0502f182a1c93ae1c7ff81c5e05664b27b53459f"
+  },
+  "generated/torch.ao.nn.quantized.functional.avg_pool2d.html": {
+    "decision": "pass",
+    "comment": "二维池化的输出特征数与输入平面数相同，默认将零填充计入平均值；指定 divisor_override 时以它代替池化区域大小作除数。",
+    "source_sha256": "0fd49599da332af8022c48b6a5aa2b99b196d46332d9d6b0b309179b2583263e",
+    "target_sha256": "6a2679356d25081dc2aa4aa3423370ac9bbc47e830f5bb1ae6a0287068af579f"
+  },
+  "generated/torch.ao.nn.quantized.functional.avg_pool3d.html": {
+    "decision": "pass",
+    "comment": "三维池化的核、步长和填充按深、高、宽排列。ceil_mode 为 True 才以 ceil 代替 floor，stride 默认取 kernel_size，输入量化参数传至输出。",
+    "source_sha256": "84205f10d30686d9ae4cef2b9010fc4c1e9e5e4b128954f5bd842e634fecf916",
+    "target_sha256": "6bee6cad01cce5d241b9fca62ce39ff2bbbff850b3484ec58682ae7cef2bd464"
+  },
+  "generated/torch.ao.nn.quantized.functional.conv1d.html": {
+    "decision": "pass",
+    "comment": "一维卷积的量化输入和滤波器与非量化 torch.float 偏置区分准确；步长可用单元素元组，分组整除关系和只支持 zeros 的条件都译出。",
+    "source_sha256": "039355c2d0f5c986551421de23729c6a1fa0b5964fd0aaa0e70e96e52ebfb94c",
+    "target_sha256": "cf50c2f7440796bdcfc1b7a21abc3ad481f2c3964765c0605267ea97e1fc427f"
+  },
+  "generated/torch.ao.nn.quantized.functional.conv2d.html": {
+    "decision": "pass",
+    "comment": "二维卷积的核间距、步长、填充分别对应各自的高宽元组。偏置必须是 torch.float，输出缩放因子和零点分别默认 1.0 和 0。",
+    "source_sha256": "ea296e1e1f8792e91872453ef869068529071dc1e14d2ceaac76a827f77af70e",
+    "target_sha256": "278f84e02fb3b46a997d55e6a6b822c42dba4547f89713ade6c360333b7f6e22"
+  },
+  "generated/torch.ao.nn.quantized.functional.conv3d.html": {
+    "decision": "pass",
+    "comment": "三维卷积中 stride、padding、dilation 的元组依次对应深高宽；组数须整除指定维度，仅支持 zeros，量化类型默认 torch.quint8。",
+    "source_sha256": "8151f1de3fa4fd17a658bfd11a0c8f5f70f4c48bfb10dbe9f1a8108437c8b0b8",
+    "target_sha256": "51a1a6104b8597e7abfdf239583a4a38a434230ffa9baef02e693d48fff31328"
+  },
+  "generated/torch.ao.nn.quantized.functional.interpolate.html": {
+    "decision": "pass",
+    "comment": "align_corners 为 False 时，越界位置使用边缘值填充；在 scale_factor 不变的条件下，操作与输入大小无关。此选项只影响双线性插值，量化输入限制为 2D 或 3D。",
+    "source_sha256": "488ee5be77a0305986146d4dd2cc80d8c687bf6b3e2454ba30490232a3b18040",
+    "target_sha256": "93a6c383f3828f478cde2de63c9577f06aa52f5ef7b09a9546d2fb5033cd5442",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "align_corners=False 说明中的 independent of input size 被译为“使输入大小的独立对齐”。应表达“这样，此操作就与输入大小无关（当 scale_factor 保持不变时）”，保留对“无关”的强调及参数位置。",
+      "source_sha256": "488ee5be77a0305986146d4dd2cc80d8c687bf6b3e2454ba30490232a3b18040",
+      "target_sha256": "084ea8b93eaea02467c9c5349ef22538e4e0c6845f015ecf6596d930d467650c",
+      "superseded": true
+    }
+  },
+  "generated/torch.ao.nn.quantized.functional.leaky_relu.html": {
+    "decision": "pass",
+    "comment": "量化 leaky_relu 逐元素作用，negative_slope 描述负输入部分的斜率，inplace 表示就地修改；scale 与 zero_point 均按原文描述输出张量的量化参数。",
+    "source_sha256": "d0e4cd82e740a9f439588252475569388e4363c6e4c1643530daa73716e97113",
+    "target_sha256": "c671ea0a723b91129933c5d31a3de5c6c65bc20b9042bc29e68710f76b7ce732"
+  },
+  "generated/torch.ao.nn.quantized.functional.linear.html": {
+    "decision": "pass",
+    "comment": "每次调用都打包权重会带来开销，改用 Linear 可避免这一开销。输入和权重分别为 torch.quint8、torch.qint8，未指定输出量化参数时各自从输入派生。",
+    "source_sha256": "1a30d9d43aa5160f2ea5d85acc580d15c910c2196dbf83a3487eb193a527a40e",
+    "target_sha256": "2646592ec13760fab8484dee45a53eeadd3d8657b9cb2fe88645967a319d8847"
+  },
+  "generated/torch.ao.nn.quantized.functional.upsample.html": {
+    "decision": "pass",
+    "comment": "已区分固定缩放倍数下按角点对齐时操作与输入大小无关、按中心对齐时输出可能依赖输入大小这两种情形。警告用“截至 0.3.1 版”说明原默认行为，之后默认改为 False。",
+    "source_sha256": "50e4a92f293eb3bf68e4afb3fd624ef02c4bf6d970c785140ce185cce482b7df",
+    "target_sha256": "21ee3efab0e64e11e857f18d442c00f44627e877d80012ad80ec15a7a5cae602",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "align_corners 为 False 时，“使输入大小的独立对齐”误译了 independent of input size，应为“该操作与输入大小无关（当 scale_factor 保持不变时）”。警告中 up to version 0.3.1 宜译“截至 0.3.1 版”，避免“之前”排除该版本。",
+      "source_sha256": "50e4a92f293eb3bf68e4afb3fd624ef02c4bf6d970c785140ce185cce482b7df",
+      "target_sha256": "9fe942bb147f1f5b880c76e01425e841c1cc97de7070e19f1bfd48ba578135ef",
+      "superseded": true
+    }
+  },
+  "generated/torch.ao.nn.quantized.functional.upsample_bilinear.html": {
+    "decision": "pass",
+    "comment": "双线性上采样已弃用，等价调用保留 mode='bilinear' 和 align_corners=True。仅支持二维输入，量化参数由输入传至输出。",
+    "source_sha256": "75c17a728cefd23b9ea321b0fde83112309ae4b80f3a8d9a7b530e160fe9f8db",
+    "target_sha256": "bd8a682da31d1671922ce40c4bc93fe9005ec900822da7be7094f5fa4e3fb849"
+  },
+  "generated/torch.ao.nn.quantized.functional.upsample_nearest.html": {
+    "decision": "pass",
+    "comment": "使用最近邻像素值上采样，仅支持 2D 输入的注意事项已补译。size 的三种类型由“或”连接，scale_factor 必须为整数，替代调用保留 nearest 模式。",
+    "source_sha256": "1add831d67848183d119ff7b9ff62959d08de25e70a966b588bca65b8ebd545c",
+    "target_sha256": "e737c7abb28878d6ed0b0135d3a2273f72e525429830d3e386fe7f9015b93290",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "注意段的 Only 2D inputs are supported 整句未译，应为“仅支持 2D 输入”。size 参数说明中两个 Tuple 之间仍有 or，需与前一处“或”一致。最近邻取值和整数缩放倍数的含义正确。",
+      "source_sha256": "1add831d67848183d119ff7b9ff62959d08de25e70a966b588bca65b8ebd545c",
+      "target_sha256": "1fe3cf3485f169b46e998103ff2f8176c37f8833b1f3efaf0ec4d3f0d2f27e1a",
+      "superseded": true
+    }
+  },
+  "generated/torch.ao.quantization.ObserverOrFakeQuantize.html": {
+    "decision": "pass",
+    "comment": "正文确实介绍命名的参数化类型别名。非泛型时省略 type_params，首参必须是字符串字面量且创建后须立即赋给同名变量，两条限制和反例均保留。",
+    "source_sha256": "c422451ec0641d0d202cca05cc60c6b4ebd3ba4903c5397921efdb509eb12283",
+    "target_sha256": "384d489a0a39327ab52d7041477a363ca6738773c8ab77dbff8b94ec22c728e7"
+  },
+  "generated/torch.ao.quantization.add_quant_dequant.html": {
+    "decision": "pass",
+    "comment": "有有效 qconfig 的叶子子模块会由 QuantWrapper 包装；就地修改子模块与返回新包装模块两种结果分明，后者限定输入自身为需要量化的叶子模块。",
+    "source_sha256": "43891c28287dafbf24e375f4bdcba8d750ef87a648d8f663c94035aba5ca227b",
+    "target_sha256": "8eaba71554d9265af447f1f21184d9d0c3584847b4939c5ff040ce19fe547510"
+  },
+  "generated/torch.ao.quantization.backend_config.BackendPatternConfig.html": {
+    "decision": "pass",
+    "comment": "dtype_configs 现在正确表示由多个字典构成的列表。元组模式只允许 2 或 3 个元素；未来插入附有观察器的 QuantDeQuantStub，取代直接插入观察器，替代关系清楚。",
+    "source_sha256": "a82d37013d7b4607429efd78763264ab26a698c072c68cbef17fa62dd9ee03b0",
+    "target_sha256": "ea0dd0466a74d6f435dd6c8fb3bec369a2c08a64fa4d0856b135bcdb6619b022",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "from_dict 的 dtype_configs 原文是 a list of dictionaries，应为“表示各个 DTypeConfig 的字典列表”，现译“表示 DTypeConfig 列表的字典”颠倒了容器关系。set_pattern 的“元组合”应为“由上述项组成的元组”；instead of observers themselves 指替代直接插入观察器。",
+      "source_sha256": "a82d37013d7b4607429efd78763264ab26a698c072c68cbef17fa62dd9ee03b0",
+      "target_sha256": "5c6a55893bda0afb771868e2f8716d7e0388fce56b7c3df732d43f154abae978",
+      "superseded": true
+    }
+  },
+  "generated/torch.ao.quantization.backend_config.DTypeConfig.html": {
+    "decision": "pass",
+    "comment": "输入和输出 dtype 分别对应 quant1 和 quant2 的参数，含义与观察器中的 dtype 相同。动态量化接口 fp32 与输入配置 quint8 的区别明确，字典键名保留。",
+    "source_sha256": "b42035f6c295a36f6a5bd0d46e6255f218743745d1be0d01fdd44372b8334182",
+    "target_sha256": "2cb182d144076657ab93f36dbef91940fb4c1c8eba00174c3a3dc3ed62a46632",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "说明中普通文本 input dtype、output dtype、observer 仍夹用英文，应分别译为“输入 dtype”“输出 dtype”“观察器”，字典键 input_dtype、output_dtype 保留。动态量化接口 fp32 与配置 quint8 的区别已正确表达。",
+      "source_sha256": "b42035f6c295a36f6a5bd0d46e6255f218743745d1be0d01fdd44372b8334182",
+      "target_sha256": "bbbd9063c4f206bd38d1806bd520cdc33d6f14bb03934569d4eeb9dce08e30b2",
+      "superseded": true
+    }
+  },
+  "generated/torch.ao.quantization.backend_config.DTypeWithConstraints.html": {
+    "decision": "pass",
+    "comment": "固定量化参数的算子要求缩放值和零点精确匹配。观察器不是指定两种类型之一或参数不匹配时均忽略 QConfig；缩放值下界与暂未强制执行的上界区分准确。",
+    "source_sha256": "ee760e99a666c49e80ee40f9be368ff846d2f9e7c3e4f5579e7417e6e9362a48",
+    "target_sha256": "536b7051aefbc56b81aca4d8ada787ac2a3a9b6dde7673b42d6323e6080e9591",
+    "previous_review": {
+      "decision": "revise",
+      "comment": "精确匹配段 operators with fixed quantization parameters 译成“具有固定量化参数的的算子”，应删掉重复的“的”；observer 在这里指“观察器”。最小缩放值低于下界时忽略 QConfig、目前不强制上界两项含义正确。",
+      "source_sha256": "ee760e99a666c49e80ee40f9be368ff846d2f9e7c3e4f5579e7417e6e9362a48",
+      "target_sha256": "37727fd2dfa0872d6dd3dca891871475079aeecd333f09e2256bd5db9b0707a3",
+      "superseded": true
+    }
+  },
+  "generated/torch.ao.quantization.backend_config.ObservationType.html": {
+    "decision": "pass",
+    "comment": "枚举中不观察输入输出、共享同一观察实例和分别使用不同实例三种情形与示例一一对应，torch.cat 的实例共享关系没有译反。",
+    "source_sha256": "1e7c908ba21d7562cea159ba3783dbd8668683744de69f27b6fd9afbf28ade94",
+    "target_sha256": "34383d554f50faf3e7bfc314dbfccfe1d5a3a7948858a960c8e20bf14aa9e897"
+  },
+  "generated/torch.ao.quantization.convert.html": {
+    "decision": "pass",
+    "comment": "映射由源模块类型指向目标模块类型，调用目标类的 from_float 转换子模块；原地转换会修改原模块，只有 remove_qconfig 为 True 时才在末尾移除 qconfig。",
+    "source_sha256": "c3fbf70c2ad85108f454b81e640642c3dbbdbb46fb850a0ff93332d307ca430e",
+    "target_sha256": "592b85d75a4da13c6b92dc710143b3e92e9c3a1ab2c21328a2d328307094c8fb"
+  },
+  "generated/torch.ao.quantization.fake_quantize.FakeQuantize.html": {
+    "decision": "pass",
+    "comment": "训练时模拟量化与反量化，zero_point 对应浮点 0 的映射值。应用伪量化与收集统计信息由两个开关控制，关闭伪量化后仍可更新统计信息的说明准确。",
+    "source_sha256": "deaac276b3d31628bf21646a5630f8a300ddc82c3fe4c8824b378b8e7188f088",
+    "target_sha256": "4511f2da96380bb433e186a54dee7ac88ba1b395f8d041e2f2c087d0cca5c284"
+  }
+}

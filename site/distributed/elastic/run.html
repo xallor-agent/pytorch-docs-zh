@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>torchrun (Elastic Launch) — PyTorch 2.16 中文文档</title>
+    <title>torchrun（弹性启动） — PyTorch 2.16 中文文档</title>
   
   
   
@@ -5843,30 +5843,16 @@ document.write(`
                 <article class="bd-article">
                   
   <section class="tex2jax_ignore mathjax_ignore" id="module-torch.distributed.run">
-<span id="torchrun-elastic-launch"></span><span id="launcher-api"></span><h1>torchrun (Elastic Launch)<a class="headerlink" href="#module-torch.distributed.run" title="Link to this heading">#</a></h1>
+<span id="torchrun-elastic-launch"></span><span id="launcher-api"></span><h1>torchrun（弹性启动）<a class="headerlink" href="#module-torch.distributed.run" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： May 12, 2026 | 更新日期： Oct 19, 2026</p>
 <p>模块 <code class="docutils literal notranslate"><span class="pre">torch.distributed.run</span></code>。</p>
 <p><code class="docutils literal notranslate"><span class="pre">torch.distributed.run</span></code> 是一个在每个训练节点上生成多个分布式训练进程的模块。</p>
-<p><code class="docutils literal notranslate"><span class="pre">torchrun</span></code> is a python
-<a class="reference external" href="https://packaging.python.org/en/latest/specifications/entry-points/#use-for-scripts">console script</a>
-to the main module
-<a class="reference external" href="https://github.com/pytorch/pytorch/blob/master/torch/distributed/run.py">控制台脚本</a>
-declared in the <code class="docutils literal notranslate"><span class="pre">entry_points</span></code> configuration in
-<a class="reference external" href="https://github.com/pytorch/pytorch/blob/master/setup.py">setup.py</a>.
-It is equivalent to invoking <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">torch.distributed.run</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">torchrun</span></code> 是一个 Python <a class="reference external" href="https://packaging.python.org/en/latest/specifications/entry-points/#use-for-scripts">控制台脚本</a>，指向主模块 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/master/torch/distributed/run.py">torch.distributed.run</a>。该入口在 <code class="docutils literal notranslate"><span class="pre">entry_points</span></code> 配置中声明，配置位于 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/master/setup.py">setup.py</a> 中。运行它等同于调用 <code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">torch.distributed.run</span></code>。</p>
 <p><code class="docutils literal notranslate"><span class="pre">torchrun</span></code> 可用于单节点分布式训练，在每个节点上将生成一个或多个进程。它既可用于 CPU 训练，也可用于 GPU 训练。如果用于 GPU 训练，每个分布式进程将在单个 GPU 上运行。这可以显著提高单节点训练性能。<code class="docutils literal notranslate"><span class="pre">torchrun</span></code> 也可以用于多节点分布式训练，通过在每个节点上生成多个进程，从而也大幅提高多节点分布式训练的性能。对于具有多个直接支持 GPU 的 Infiniband 接口的系统而言，这尤其有利，因为所有这些接口都可以用于聚合通信带宽。</p>
-<p>In both cases of single-node distributed training or multi-node distributed
-training, <code class="docutils literal notranslate"><span class="pre">torchrun</span></code> will launch the given number of processes per node
-(<code class="docutils literal notranslate"><span class="pre">--nproc-per-node</span></code>). If used for GPU training, this number needs to be less
-or equal to the number of GPUs on the current system (<code class="docutils literal notranslate"><span class="pre">nproc_per_node</span></code>),
-and each process will be operating on a single GPU from <em>GPU 0 到 GPU (nproc_per_node - 1)</em>.</p>
+<p>无论是单节点还是多节点分布式训练，<code class="docutils literal notranslate"><span class="pre">torchrun</span></code> 都会在每个节点上启动指定数量的进程（<code class="docutils literal notranslate"><span class="pre">--nproc-per-node</span></code>）。如果用于 GPU 训练，该进程数不能超过当前系统的 GPU 数量（<code class="docutils literal notranslate"><span class="pre">nproc_per_node</span></code>），并且每个进程只在 <em>GPU 0 到 GPU (nproc_per_node - 1)</em> 范围内的一个 GPU 上运行。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p><code class="docutils literal notranslate"><span class="pre">torchrun</span></code> sets <code class="docutils literal notranslate"><span class="pre">LOCAL_RANK</span></code> in the environment of each worker and does
-not pass <code class="docutils literal notranslate"><span class="pre">--local-rank</span></code> to your script; read it with
-<code class="docutils literal notranslate"><span class="pre">int(os.environ["LOCAL_RANK"])</span></code>. Only the deprecated
-<code class="docutils literal notranslate"><span class="pre">torch.distributed.launch</span></code> passes <code class="docutils literal notranslate"><span class="pre">--local-rank=&lt;rank&gt;</span></code>, and only
-when <code class="docutils literal notranslate"><span class="pre">--use-env</span></code> is not set.</p>
+<p><code class="docutils literal notranslate"><span class="pre">torchrun</span></code> 会在每个工作器的环境中设置 <code class="docutils literal notranslate"><span class="pre">LOCAL_RANK</span></code>，不会向脚本传递 <code class="docutils literal notranslate"><span class="pre">--local-rank</span></code>；请使用 <code class="docutils literal notranslate"><span class="pre">int(os.environ["LOCAL_RANK"])</span></code> 读取该环境变量。只有已弃用的 <code class="docutils literal notranslate"><span class="pre">torch.distributed.launch</span></code> 才会传递 <code class="docutils literal notranslate"><span class="pre">--local-rank=&lt;rank&gt;</span></code>，且仅在未设置 <code class="docutils literal notranslate"><span class="pre">--use-env</span></code> 时才会传递。</p>
 </div>
 <section id="usage">
 <h2>用法<a class="headerlink" href="#usage" title="Link to this heading">#</a></h2>
@@ -5881,27 +5867,12 @@ when <code class="docutils literal notranslate"><span class="pre">--use-env</spa
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p><code class="docutils literal notranslate"><span class="pre">--nproc-per-node</span></code> may be
-<code class="docutils literal notranslate"><span class="pre">"gpu"</span></code> (spawn one process per GPU),
-<code class="docutils literal notranslate"><span class="pre">"cpu"</span></code> (spawn one process per CPU),
-<code class="docutils literal notranslate"><span class="pre">"xpu"</span></code> (spawn one process per XPU),
-the PrivateUse1 backend name (spawn one process per device),
-<code class="docutils literal notranslate"><span class="pre">"auto"</span></code> (one process per device of the current
-<a class="reference internal" href="../../accelerator.html#module-torch.accelerator" title="torch.accelerator"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch.accelerator</span></code></a> if available, else one per CPU),
-or an integer specifying the number of processes.
-See <a class="reference internal" href="../../generated/torch.distributed.run.determine_local_world_size.html#torch.distributed.run.determine_local_world_size" title="torch.distributed.run.determine_local_world_size"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.distributed.run.determine_local_world_size()</span></code></a>
-for more details.</p>
+<p><code class="docutils literal notranslate"><span class="pre">--nproc-per-node</span></code> 可以是 <code class="docutils literal notranslate"><span class="pre">"gpu"</span></code>（每个 GPU 生成一个进程）、<code class="docutils literal notranslate"><span class="pre">"cpu"</span></code>（每个 CPU 生成一个进程）、<code class="docutils literal notranslate"><span class="pre">"xpu"</span></code>（每个 XPU 生成一个进程）、PrivateUse1 后端名称（每个设备生成一个进程）、<code class="docutils literal notranslate"><span class="pre">"auto"</span></code>（如果当前的 <a class="reference internal" href="../../accelerator.html#module-torch.accelerator" title="torch.accelerator"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch.accelerator</span></code></a> 可用，则每个设备一个进程，否则每个 CPU 一个进程），也可以是指定进程数的整数。更多详情请参阅 <a class="reference internal" href="../../generated/torch.distributed.run.determine_local_world_size.html#torch.distributed.run.determine_local_world_size" title="torch.distributed.run.determine_local_world_size"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.distributed.run.determine_local_world_size()</span></code></a>。</p>
 </div>
 </section>
 <section id="stacked-single-node-multi-worker">
 <h3>堆叠单节点多工作器<a class="headerlink" href="#stacked-single-node-multi-worker" title="Link to this heading">#</a></h3>
-<p>To run multiple instances (separate jobs) of single-node, multi-worker on the
-same host, we need to make sure that each instance (job) is
-setup on different ports to avoid port conflicts (or worse, two jobs being merged
-as a single job). To do this you have to run with <code class="docutils literal notranslate"><span class="pre">--rdzv-backend=c10d</span></code>
-and specify a different port by setting <code class="docutils literal notranslate"><span class="pre">--rdzv-endpoint=localhost:$PORT_k</span></code>.
-For <code class="docutils literal notranslate"><span class="pre">--nnodes=1</span></code>, it’s often convenient to let <code class="docutils literal notranslate"><span class="pre">torchrun</span></code> pick a free random
-port automatically instead of manually assigning different ports for each run.</p>
+<p>要在同一主机上运行多个单节点多工作器实例（独立的作业），需要确保各实例（作业）使用不同的端口，以避免端口冲突，或更糟的情况，即两个作业被合并为一个作业。为此，必须在运行时使用 <code class="docutils literal notranslate"><span class="pre">--rdzv-backend=c10d</span></code>，并通过设置 <code class="docutils literal notranslate"><span class="pre">--rdzv-endpoint=localhost:$PORT_k</span></code> 指定不同的端口。对于 <code class="docutils literal notranslate"><span class="pre">--nnodes=1</span></code>，让 <code class="docutils literal notranslate"><span class="pre">torchrun</span></code> 自动随机选取一个空闲端口通常比每次运行时手动分配不同的端口更方便。</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>torchrun
     --rdzv-backend=c10d
     --rdzv-endpoint=localhost:0
@@ -5968,12 +5939,7 @@ port automatically instead of manually assigning different ports for each run.</
 <li><p><code class="docutils literal notranslate"><span class="pre">--rdzv-backend</span></code>：<a class="reference internal" href="rendezvous.html#torch.distributed.elastic.rendezvous.RendezvousHandler" title="torch.distributed.elastic.rendezvous.RendezvousHandler"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.distributed.elastic.rendezvous.RendezvousHandler</span></code></a> 的一个实现</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">--rdzv-endpoint</span></code>：运行集合点后端的端点；通常采用 <code class="docutils literal notranslate"><span class="pre">host:port</span></code> 格式。</p></li>
 </ol>
-<p>Currently <code class="docutils literal notranslate"><span class="pre">static</span></code> (the default), <code class="docutils literal notranslate"><span class="pre">c10d</span></code> (recommended), <code class="docutils literal notranslate"><span class="pre">etcd-v2</span></code>, and <code class="docutils literal notranslate"><span class="pre">etcd</span></code> (legacy)
-rendezvous backends are supported out of the box. <code class="docutils literal notranslate"><span class="pre">static</span></code> uses <code class="docutils literal notranslate"><span class="pre">--master-addr</span></code>,
-<code class="docutils literal notranslate"><span class="pre">--master-port</span></code> and <code class="docutils literal notranslate"><span class="pre">--node-rank</span></code> and does not support elasticity. If the backend is
-<code class="docutils literal notranslate"><span class="pre">static</span></code>, <code class="docutils literal notranslate"><span class="pre">--rdzv-endpoint</span></code> and <code class="docutils literal notranslate"><span class="pre">--master-port</span></code> are unset, and <code class="docutils literal notranslate"><span class="pre">--nnodes</span></code> has a maximum
-of 1, <code class="docutils literal notranslate"><span class="pre">torchrun</span></code> switches to <code class="docutils literal notranslate"><span class="pre">c10d</span></code> on <code class="docutils literal notranslate"><span class="pre">localhost:0</span></code>. To use <code class="docutils literal notranslate"><span class="pre">etcd-v2</span></code> or <code class="docutils literal notranslate"><span class="pre">etcd</span></code>,
-setup an etcd server with the <code class="docutils literal notranslate"><span class="pre">v2</span></code> api enabled (e.g. <code class="docutils literal notranslate"><span class="pre">--enable-v2</span></code>).</p>
+<p>目前内置支持的集合点后端有 <code class="docutils literal notranslate"><span class="pre">static</span></code>（默认）、<code class="docutils literal notranslate"><span class="pre">c10d</span></code>（推荐）、<code class="docutils literal notranslate"><span class="pre">etcd-v2</span></code> 和 <code class="docutils literal notranslate"><span class="pre">etcd</span></code>（旧版）。<code class="docutils literal notranslate"><span class="pre">static</span></code> 使用 <code class="docutils literal notranslate"><span class="pre">--master-addr</span></code>、<code class="docutils literal notranslate"><span class="pre">--master-port</span></code> 和 <code class="docutils literal notranslate"><span class="pre">--node-rank</span></code>，不支持弹性伸缩。如果后端为 <code class="docutils literal notranslate"><span class="pre">static</span></code>，未设置 <code class="docutils literal notranslate"><span class="pre">--rdzv-endpoint</span></code> 和 <code class="docutils literal notranslate"><span class="pre">--master-port</span></code>，且 <code class="docutils literal notranslate"><span class="pre">--nnodes</span></code> 的最大值为 1，则 <code class="docutils literal notranslate"><span class="pre">torchrun</span></code> 会切换到 <code class="docutils literal notranslate"><span class="pre">c10d</span></code>，使用地址 <code class="docutils literal notranslate"><span class="pre">localhost:0</span></code>。要使用 <code class="docutils literal notranslate"><span class="pre">etcd-v2</span></code> 或 <code class="docutils literal notranslate"><span class="pre">etcd</span></code>，请设置一台启用了 <code class="docutils literal notranslate"><span class="pre">v2</span></code> API 的 etcd 服务器（例如使用 <code class="docutils literal notranslate"><span class="pre">--enable-v2</span></code>）。</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
 <p><code class="docutils literal notranslate"><span class="pre">etcd-v2</span></code> 和 <code class="docutils literal notranslate"><span class="pre">etcd</span></code> 集合点使用 etcd API v2。您必须在 etcd 服务器上启用 v2 API。我们的测试使用的是 etcd v3.4.3。</p>
@@ -5998,8 +5964,7 @@ setup an etcd server with the <code class="docutils literal notranslate"><span c
 <li><p><code class="docutils literal notranslate"><span class="pre">rdzv_backend</span></code> - 集合点的后端（例如 <code class="docutils literal notranslate"><span class="pre">c10d</span></code>）。这通常是一个强一致性的键值存储。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">rdzv_endpoint</span></code> - 集合点后端端点；通常格式为 <code class="docutils literal notranslate"><span class="pre">&lt;host&gt;:&lt;port&gt;</span></code>。</p></li>
 </ol>
-<p>A <code class="docutils literal notranslate"><span class="pre">Node</span></code> runs <code class="docutils literal notranslate"><span class="pre">LOCAL_WORLD_SIZE</span></code> workers which comprise a <code class="docutils literal notranslate"><span class="pre">LocalWorkerGroup</span></code>. The union of
-all <code class="docutils literal notranslate"><span class="pre">LocalWorkerGroups</span></code> in the nodes in the job comprise the <code class="docutils literal notranslate"><span class="pre">WorkerGroup</span></code>.</p>
+<p>一个 <code class="docutils literal notranslate"><span class="pre">Node</span></code> 运行 <code class="docutils literal notranslate"><span class="pre">LOCAL_WORLD_SIZE</span></code> 个工作器，这些工作器组成一个 <code class="docutils literal notranslate"><span class="pre">LocalWorkerGroup</span></code>。作业中各节点上的所有 <code class="docutils literal notranslate"><span class="pre">LocalWorkerGroups</span></code> 的并集构成 <code class="docutils literal notranslate"><span class="pre">WorkerGroup</span></code>。</p>
 </section>
 <section id="environment-variables">
 <h2>环境变量<a class="headerlink" href="#environment-variables" title="Link to this heading">#</a></h2>
@@ -6009,8 +5974,7 @@ all <code class="docutils literal notranslate"><span class="pre">LocalWorkerGrou
 <li><p><code class="docutils literal notranslate"><span class="pre">RANK</span></code> - 全局排名。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">GROUP_RANK</span></code> - 工作器组的排名。介于 0 到 <code class="docutils literal notranslate"><span class="pre">max_nnodes</span></code> 之间的数字。当在每个节点运行单个工作器组时，这就是节点的排名。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">ROLE_RANK</span></code> - 在所有具有相同角色的工作器中，该工作器的排名。工作器的角色在 <code class="docutils literal notranslate"><span class="pre">WorkerSpec</span></code> 中指定。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">LOCAL_WORLD_SIZE</span></code> - The local world size (e.g. number of workers running locally); equals to
-<code class="docutils literal notranslate"><span class="pre">--nproc-per-node</span></code> specified on <code class="docutils literal notranslate"><span class="pre">torchrun</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">LOCAL_WORLD_SIZE</span></code> - 本地 world 大小（例如，在本地运行的工作器数量）；等于 <code class="docutils literal notranslate"><span class="pre">--nproc-per-node</span></code> 的值，该参数在运行 <code class="docutils literal notranslate"><span class="pre">torchrun</span></code> 时指定。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">WORLD_SIZE</span></code> - world 大小（该作业中的工作器总数）。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">ROLE_WORLD_SIZE</span></code> - 使用在 <code class="docutils literal notranslate"><span class="pre">WorkerSpec</span></code> 中指定的相同角色启动的工作器总数。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">MASTER_ADDR</span></code> - 运行 rank 0 的工作器的主机 FQDN；用于初始化 Torch 分布式后端。</p></li>
@@ -6024,11 +5988,7 @@ all <code class="docutils literal notranslate"><span class="pre">LocalWorkerGrou
 <section id="logging">
 <h2>日志记录<a class="headerlink" href="#logging" title="Link to this heading">#</a></h2>
 <p>默认情况下，每个工作器的 <code class="docutils literal notranslate"><span class="pre">stdout</span></code>/<code class="docutils literal notranslate"><span class="pre">stderr</span></code> 会原样输出到控制台，这会将每个 rank 的输出交织在一起，无法区分。</p>
-<p><code class="docutils literal notranslate"><span class="pre">--redirects</span></code> writes the streams to log files under <code class="docutils literal notranslate"><span class="pre">--log-dir</span></code> instead of the
-console; <code class="docutils literal notranslate"><span class="pre">--tee</span></code> writes them to log files <em>并</em> echoes them to the console. Both
-take the same format: a single value applies to all workers (<code class="docutils literal notranslate"><span class="pre">3</span></code> for both
-streams, <code class="docutils literal notranslate"><span class="pre">1</span></code> for stdout, <code class="docutils literal notranslate"><span class="pre">2</span></code> for stderr), or a per-local-rank mapping such as
-<code class="docutils literal notranslate"><span class="pre">0:1,1:2</span></code>. For example <code class="docutils literal notranslate"><span class="pre">--tee</span> <span class="pre">3</span></code> tees both streams for every worker.</p>
+<p><code class="docutils literal notranslate"><span class="pre">--redirects</span></code> 将流写入 <code class="docutils literal notranslate"><span class="pre">--log-dir</span></code> 下的日志文件，而不输出到控制台；<code class="docutils literal notranslate"><span class="pre">--tee</span></code> 将流写入日志文件，<em>并</em>将其回显到控制台。两者使用相同的格式：可以用单个值指定所有工作器的行为（<code class="docutils literal notranslate"><span class="pre">3</span></code> 表示两个流，<code class="docutils literal notranslate"><span class="pre">1</span></code> 表示 stdout，<code class="docutils literal notranslate"><span class="pre">2</span></code> 表示 stderr），也可以按本地排名指定映射，例如 <code class="docutils literal notranslate"><span class="pre">0:1,1:2</span></code>。例如，<code class="docutils literal notranslate"><span class="pre">--tee</span> <span class="pre">3</span></code> 会对每个工作器的两个流都进行分流。</p>
 <p>分流的控制台行带有前缀 <code class="docutils literal notranslate"><span class="pre">[${role_name}${local_rank}]:</span></code>（例如 <code class="docutils literal notranslate"><span class="pre">[default3]:</span> <span class="pre">foobar</span></code>）。使用 <code class="docutils literal notranslate"><span class="pre">--log-line-prefix-template</span></code> 来更改该设置；宏 <code class="docutils literal notranslate"><span class="pre">${role_name}</span></code>、<code class="docutils literal notranslate"><span class="pre">${local_rank}</span></code>、<code class="docutils literal notranslate"><span class="pre">${rank}</span></code> 和 <code class="docutils literal notranslate"><span class="pre">${hostname}</span></code> 会按工作器进行替换。<code class="docutils literal notranslate"><span class="pre">${hostname}</span></code> 是运行该工作器的节点名称，这在多节点作业中用于识别出现故障的主机。</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>torchrun --nnodes 2 --nproc-per-node 8 --tee 3              --log-line-prefix-template "${hostname}:${rank}: " train.py
 
@@ -6089,11 +6049,7 @@ r12i0n8:3: Fatal Python error: Segmentation fault
 <span class="p">)</span>
 </pre></div>
 </div>
-<p>Please ensure that <code class="docutils literal notranslate"><span class="pre">device_ids</span></code> argument is set to be the only GPU device id
-that your code will be operating on. This is generally the local rank of the
-process. In other words, the <code class="docutils literal notranslate"><span class="pre">device_ids</span></code> needs to be <code class="docutils literal notranslate"><span class="pre">[int(os.environ["LOCAL_RANK"])]</span></code>,
-and <code class="docutils literal notranslate"><span class="pre">output_device</span></code> needs to be <code class="docutils literal notranslate"><span class="pre">int(os.environ["LOCAL_RANK"])</span></code> in order to use this
-utility</p>
+<p>请确保将 <code class="docutils literal notranslate"><span class="pre">device_ids</span></code> 参数设置为代码所使用的唯一 GPU 设备 ID。这通常是进程的本地排名。换句话说，要使用此工具，<code class="docutils literal notranslate"><span class="pre">device_ids</span></code> 必须为 <code class="docutils literal notranslate"><span class="pre">[int(os.environ["LOCAL_RANK"])]</span></code>，<code class="docutils literal notranslate"><span class="pre">output_device</span></code> 必须为 <code class="docutils literal notranslate"><span class="pre">int(os.environ["LOCAL_RANK"])</span></code>。</p>
 <ol class="arabic simple" start="4">
 <li><p>发生故障或成员变更时，所有存活的工作器都会被立即终止。请务必保存您的工作进度。检查点的频率应取决于您的作业对工作丢失的容忍度。</p></li>
 <li><p>此模块仅支持同构的 <code class="docutils literal notranslate"><span class="pre">LOCAL_WORLD_SIZE</span></code>。也就是说，假设所有节点都运行相同数量的本地工作器（按角色）。</p></li>
@@ -6116,13 +6072,7 @@ utility</p>
 </pre></div>
 </div>
 <ol class="arabic simple" start="9">
-<li><p>(Recommended) On worker errors, this tool will summarize the details of the error
-(e.g. time, rank, host, pid, traceback, etc). On each node, the first error (by timestamp)
-is heuristically reported as the “Root Cause” error. To get tracebacks as part of this
-error summary print out, you must decorate your main entrypoint function in your
-training script as shown in the example below. If not decorated, then the summary
-will not include the traceback of the exception and will only contain the exitcode.
-For details on torchelastic error handling see <a class="reference internal" href="errors.html#elastic-errors-api"><span class="std std-ref">Error Propagation</span></a>.</p></li>
+<li><p>（推荐）当工作器出错时，此工具会汇总错误详情（例如时间、排名、主机、pid、回溯信息等）。在每个节点上，工具会采用启发式方法，将按时间戳排序的第一个错误报告为“根本原因”错误。要在打印的错误摘要中包含回溯信息，必须按以下示例所示装饰训练脚本的主入口函数。如果未加装饰器，摘要就不会包含异常的回溯信息，只会包含退出码。有关 torchelastic 错误处理的详细信息，请参阅<a class="reference internal" href="errors.html#elastic-errors-api"><span class="std std-ref">错误传播</span></a>。</p></li>
 </ol>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch.distributed.elastic.multiprocessing.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">record</span>
 

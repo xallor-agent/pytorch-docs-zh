@@ -2210,11 +2210,9 @@ document.write(`
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.ao.quantization.qconfig.QConfig">
 <em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.ao.quantization.qconfig.</span></span><span class="sig-name descname"><span class="pre">QConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">activation</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/ao/quantization/qconfig.py#L86"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#torch.ao.quantization.qconfig.QConfig" title="Link to this definition">#</a></dt>
-<dd><p>通过分别提供激活和权重的设置（观察者类），描述如何量化一个层或网络的一部分。</p>
-<p>Note that QConfig needs to contain observer <strong>类</strong> (like MinMaxObserver) or a callable that returns
-instances on invocation, not the concrete observer instances themselves.
-Quantization preparation function will instantiate observers multiple times for each of the layers.</p>
-<p>观察者类通常具有合理的默认参数，但可以使用 <cite>with_args</cite> 方法（其行为类似于 functools.partial）进行重写。</p>
+<dd><p>通过分别提供激活和权重的设置（观察器类），描述如何量化一个层或网络的一部分。</p>
+<p>注意，QConfig 必须包含观察器<strong>类</strong>（例如 MinMaxObserver）或调用后返回实例的可调用对象，而不是具体的观察器实例。量化准备函数会为每一层多次实例化观察器。</p>
+<p>观察器类通常具有合理的默认参数，但可以使用 <cite>with_args</cite> 方法（其行为类似于 functools.partial）进行重写。</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">my_qconfig</span> <span class="o">=</span> <span class="n">QConfig</span><span class="p">(</span>
     <span class="n">activation</span><span class="o">=</span><span class="n">MinMaxObserver</span><span class="o">.</span><span class="n">with_args</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">qint8</span><span class="p">),</span>
     <span class="n">weight</span><span class="o">=</span><span class="n">default_observer</span><span class="o">.</span><span class="n">with_args</span><span class="p">(</span><span class="n">dtype</span><span class="o">=</span><span class="n">torch</span><span class="o">.</span><span class="n">qint8</span><span class="p">),</span>

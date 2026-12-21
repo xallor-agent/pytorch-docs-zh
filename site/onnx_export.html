@@ -5925,8 +5925,7 @@ document.write(`
 </pre></div>
 </div>
 <p>如上方的代码所示，您只需要为 <a class="reference internal" href="#torch.onnx.export" title="torch.onnx.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.onnx.export()</span></code></a> 提供模型的一个实例及其输入。然后，导出器将返回一个 <a class="reference internal" href="#torch.onnx.ONNXProgram" title="torch.onnx.ONNXProgram"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.onnx.ONNXProgram</span></code></a> 的实例，其中包含导出的 ONNX 图以及额外的信息。</p>
-<p>The in-memory model available through <code class="docutils literal notranslate"><span class="pre">onnx_program.model_proto</span></code> is an <code class="docutils literal notranslate"><span class="pre">onnx.ModelProto</span></code> object in compliance with the <a class="reference external" href="https://github.com/onnx/onnx/blob/main/docs/IR.md">ONNX IR 规范</a>.
-The ONNX model may then be serialized into a <a class="reference external" href="https://protobuf.dev/">Protobuf 文件</a> using the <a class="reference internal" href="#torch.onnx.ONNXProgram.save" title="torch.onnx.ONNXProgram.save"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.onnx.ONNXProgram.save()</span></code></a> API.</p>
+<p>通过 <code class="docutils literal notranslate"><span class="pre">onnx_program.model_proto</span></code> 获取的内存模型是一个 <code class="docutils literal notranslate"><span class="pre">onnx.ModelProto</span></code> 对象，符合 <a class="reference external" href="https://github.com/onnx/onnx/blob/main/docs/IR.md">ONNX IR 规范</a>。随后可将 ONNX 模型序列化为 <a class="reference external" href="https://protobuf.dev/">Protobuf 文件</a>，所用的 API 为 <a class="reference internal" href="#torch.onnx.ONNXProgram.save" title="torch.onnx.ONNXProgram.save"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.onnx.ONNXProgram.save()</span></code></a>。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span>  <span class="n">onnx_program</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="s2">"mlp.onnx"</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -5938,9 +5937,7 @@ The ONNX model may then be serialized into a <a class="reference external" href=
 </section>
 <section id="when-the-conversion-fails">
 <h2><a class="toc-backref" href="#id5" role="doc-backlink">当转换失败时</a><a class="headerlink" href="#when-the-conversion-fails" title="Link to this heading">#</a></h2>
-<p>Function <a class="reference internal" href="#torch.onnx.export" title="torch.onnx.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.onnx.export()</span></code></a> should be called a second time with
-parameter <code class="docutils literal notranslate"><span class="pre">report=True</span></code>. A markdown report is generated to help the user
-to resolve the issue.</p>
+<p>应再次调用函数 <a class="reference internal" href="#torch.onnx.export" title="torch.onnx.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.onnx.export()</span></code></a>，并传入参数 <code class="docutils literal notranslate"><span class="pre">report=True</span></code>。这会生成一份 Markdown 报告，帮助用户解决问题。</p>
 </section>
 <section id="metadata">
 <h2><a class="toc-backref" href="#id6" role="doc-backlink">元数据</a><a class="headerlink" href="#metadata" title="Link to this heading">#</a></h2>
@@ -6061,12 +6058,7 @@ to resolve the issue.</p>
 <li><p><strong>verbose</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a><em> | </em><em>None</em>) – 是否启用详细日志记录。</p></li>
 <li><p><strong>input_names</strong> (<em>Sequence</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>] </em><em>| </em><em>None</em>) – 按顺序分配给图输入节点的名称。</p></li>
 <li><p><strong>output_names</strong> (<em>Sequence</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>] </em><em>| </em><em>None</em>) – 按顺序分配给图输出节点的名称。这些仅是标签，不影响输出的顺序。如果模型返回一个字典，则无论此处指定的名称如何，输出都将按字典的迭代顺序扁平化。</p></li>
-<li><p><strong>opset_version</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>) – The version of the
-<a class="reference external" href="https://github.com/onnx/onnx/blob/master/docs/Operators.md">默认 (ai.onnx) opset</a>
-to target. You should set <code class="docutils literal notranslate"><span class="pre">opset_version</span></code> according to the supported opset versions
-of the runtime backend or compiler you want to run the exported model with.
-Leave as default (<code class="docutils literal notranslate"><span class="pre">None</span></code>) to use the recommended version, or refer to
-the ONNX operators documentation for more information.</p></li>
+<li><p><strong>opset_version</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em> | </em><em>None</em>）– <a class="reference external" href="https://github.com/onnx/onnx/blob/master/docs/Operators.md">默认算子集 (ai.onnx)</a> 的目标版本。请根据用于运行导出模型的运行时后端或编译器所支持的算子集版本设置 <code class="docutils literal notranslate"><span class="pre">opset_version</span></code>。保留默认值（<code class="docutils literal notranslate"><span class="pre">None</span></code>）即可使用推荐版本。更多信息请参阅 ONNX 算子文档。</p></li>
 <li><p><strong>dynamo</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 是否使用 <code class="docutils literal notranslate"><span class="pre">torch.export</span></code> ExportedProgram 而不是 TorchScript 来导出模型。</p></li>
 <li><p><strong>external_data</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 是否将模型权重保存为外部数据文件。对于权重较大且超过 ONNX 文件大小限制（2GB）的模型，这是必需的。如果为 False，权重将与模型架构一起保存在 ONNX 文件中。</p></li>
 <li><p><strong>dynamic_shapes</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>Any</em><em>] </em><em>| </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)"><em>tuple</em></a><em>[</em><em>Any</em><em>, </em><em>...</em><em>] </em><em>| </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><em>list</em></a><em>[</em><em>Any</em><em>] </em><em>| </em><em>None</em>) – 模型输入的动态形状字典或元组。有关更多详细信息，请参阅 <a class="reference internal" href="user_guide/torch_compiler/export/api_reference.html#torch.export.export" title="torch.export.export"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.export()</span></code></a>。这仅在 dynamo 为 True 时使用（且首选）。请注意，dynamic_shapes 旨在当模型以 dynamo=True 导出时使用，而 dynamic_axes 在 dynamo=False 时使用。</p></li>
@@ -6076,19 +6068,15 @@ the ONNX operators documentation for more information.</p></li>
 <li><p><strong>verify</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 是否使用 ONNX Runtime 验证导出的模型。此选项仅在 dynamo 为 True 时有效。</p></li>
 <li><p><strong>profile</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 是否对导出过程进行性能剖析。此选项仅在 dynamo 为 True 时有效。</p></li>
 <li><p><strong>dump_exported_program</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – 是否将 <a class="reference internal" href="user_guide/torch_compiler/export/api_reference.html#torch.export.ExportedProgram" title="torch.export.ExportedProgram"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.export.ExportedProgram</span></code></a> 转储到文件中。这对于调试导出器非常有用。此选项仅在 dynamo 为 True 时有效。</p></li>
-<li><p><strong>artifacts_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a>) – 保存调试伪像（如报告和序列化的导出程序）的目录。此选项仅在 dynamo 为 True 时有效。</p></li>
-<li><p><strong>export_params</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – </p><p><strong>当指定 ``f`` 时</strong>: If false, parameters (weights) will not be exported.</p>
+<li><p><strong>artifacts_dir</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em> | </em><a class="reference external" href="https://docs.python.org/3/library/os.html#os.PathLike" title="(in Python v3.15)"><em>os.PathLike</em></a>) – 保存调试产物（如报告和序列化的导出程序）的目录。此选项仅在 dynamo 为 True 时有效。</p></li>
+<li><p><strong>export_params</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – </p><p><strong>当指定 ``f`` 时</strong>：若为 false，则不导出参数（权重）。</p>
 <p>您也可以保持未指定，并使用返回的 <a class="reference internal" href="#torch.onnx.ONNXProgram" title="torch.onnx.ONNXProgram"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.onnx.ONNXProgram</span></code></a> 来控制在序列化模型时如何对待初始化器。</p>
 </li>
-<li><p><strong>keep_initializers_as_inputs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – </p><p><strong>当指定 ``f`` 时</strong>: If True, all the
-initializers (typically corresponding to model weights) in the
-exported graph will also be added as inputs to the graph. If False,
-then initializers are not added as inputs to the graph, and only
-the user inputs are added as inputs.</p>
+<li><p><strong>keep_initializers_as_inputs</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>) – </p><p><strong>当指定 ``f`` 时</strong>：若为 True，导出图中的所有初始化器（通常对应模型权重）也会作为图的输入。若为 False，初始化器不会作为图的输入，图的输入仅包含用户输入。</p>
 <p>如果您打算在运行时提供模型权重，请将此项设置为 True。如果权重是静态的，请将其设置为 False，以便后端/运行时能进行更好的优化（例如常量折叠）。</p>
 <p>您也可以保持未指定，并使用返回的 <a class="reference internal" href="#torch.onnx.ONNXProgram" title="torch.onnx.ONNXProgram"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.onnx.ONNXProgram</span></code></a> 来控制在序列化模型时如何对待初始化器。</p>
 </li>
-<li><p><strong>dynamic_axes</strong> (<em>Mapping</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>Mapping</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>] </em><em>| </em><em>Mapping</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>Sequence</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em><em>] </em><em>| </em><em>None</em>) – </p><p>Deprecated: Prefer specifying <code class="docutils literal notranslate"><span class="pre">dynamic_shapes</span></code> when <code class="docutils literal notranslate"><span class="pre">dynamo=True</span></code>.</p>
+<li><p><strong>dynamic_axes</strong> (<em>Mapping</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>Mapping</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>]</em><em>] </em><em>| </em><em>Mapping</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><em>Sequence</em><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><em>int</em></a><em>]</em><em>] </em><em>| </em><em>None</em>) – </p><p>已弃用：建议指定 <code class="docutils literal notranslate"><span class="pre">dynamic_shapes</span></code>（适用于 <code class="docutils literal notranslate"><span class="pre">dynamo=True</span></code> 的情况）。</p>
 <p>默认情况下，导出的模型的所有输入和输出张量的形状将设置得与 <code class="docutils literal notranslate"><span class="pre">args</span></code> 中给出的形状完全匹配。要将张量的轴指定为动态的（即仅在运行时已知），请将 <code class="docutils literal notranslate"><span class="pre">dynamic_axes</span></code> 设置为具有以下格式的字典：</p>
 <ul>
 <li><dl class="simple">
@@ -6190,20 +6178,16 @@ the user inputs are added as inputs.</p>
 </dd>
 </dl>
 <div class="versionchanged">
-<p><span class="versionmodified changed">在 2.6 版本中变更：</span><code class="docutils literal notranslate"><span class="pre">training</span></code> is now deprecated. Instead, set the training mode of the model before exporting.
-<code class="docutils literal notranslate"><span class="pre">operator_export_type</span></code> is now deprecated. Only ONNX is supported.
-<code class="docutils literal notranslate"><span class="pre">do_constant_folding</span></code> is now deprecated. It is always enabled.
-<code class="docutils literal notranslate"><span class="pre">export_modules_as_functions</span></code> is now deprecated.
-<code class="docutils literal notranslate"><span class="pre">autograd_inlining</span></code> is now deprecated.</p>
+<p><span class="versionmodified changed">在 2.6 版本中变更：</span><code class="docutils literal notranslate"><span class="pre">training</span></code> 现已弃用。请改为在导出前设置模型的训练模式。<code class="docutils literal notranslate"><span class="pre">operator_export_type</span></code> 现已弃用，仅支持 ONNX。<code class="docutils literal notranslate"><span class="pre">do_constant_folding</span></code> 现已弃用，该功能始终启用。<code class="docutils literal notranslate"><span class="pre">export_modules_as_functions</span></code> 现已弃用。<code class="docutils literal notranslate"><span class="pre">autograd_inlining</span></code> 现已弃用。</p>
 </div>
 <div class="versionchanged">
-<p><span class="versionmodified changed">在 2.7 版本中变更：</span><code class="docutils literal notranslate"><span class="pre">optimize</span></code> is now True by default.</p>
+<p><span class="versionmodified changed">在 2.7 版本中变更：</span><code class="docutils literal notranslate"><span class="pre">optimize</span></code> 现在默认为 True。</p>
 </div>
 <div class="versionchanged">
-<p><span class="versionmodified changed">在 2.9 版本中变更：</span><code class="docutils literal notranslate"><span class="pre">dynamo</span></code> is now True by default.</p>
+<p><span class="versionmodified changed">在 2.9 版本中变更：</span><code class="docutils literal notranslate"><span class="pre">dynamo</span></code> 现在默认为 True。</p>
 </div>
 <div class="versionchanged">
-<p><span class="versionmodified changed">在 2.11 版本中变更：</span><code class="docutils literal notranslate"><span class="pre">fallback</span></code> option has been removed.</p>
+<p><span class="versionmodified changed">在 2.11 版本中变更：</span>已移除 <code class="docutils literal notranslate"><span class="pre">fallback</span></code> 选项。</p>
 </div>
 </dd></dl>
 
@@ -6420,7 +6404,7 @@ the user inputs are added as inputs.</p>
 <ul class="simple">
 <li><p>映射输入名称到维度规格的字典</p></li>
 <li><p>与输入相对应的维度规格的元组/列表</p></li>
-<li><p>Any format accepted by the <code class="docutils literal notranslate"><span class="pre">dynamic_shapes</span></code> parameter of <code class="docutils literal notranslate"><span class="pre">torch.export.export</span></code></p></li>
+<li><p>参数 <code class="docutils literal notranslate"><span class="pre">dynamic_shapes</span></code> 所接受的任意格式（该参数属于 <code class="docutils literal notranslate"><span class="pre">torch.export.export</span></code>）。</p></li>
 </ul>
 
 </dd>

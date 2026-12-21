@@ -2340,41 +2340,26 @@ document.write(`
 <p><a class="reference internal" href="../multiprocessing.html#module-torch.multiprocessing" title="torch.multiprocessing"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch.multiprocessing</span></code></a> 是 Python <a class="reference external" href="https://docs.python.org/3/library/multiprocessing.html#module-multiprocessing" title="(in Python v3.15)"><code class="docutils literal notranslate"><span class="pre">multiprocessing</span></code></a> 模块的直接替代品。它支持完全相同的操作，并对其进行了扩展，使得通过 <a class="reference external" href="https://docs.python.org/3/library/multiprocessing.html#multiprocessing.Queue" title="(in Python v3.15)"><code class="docutils literal notranslate"><span class="pre">multiprocessing.Queue</span></code></a> 发送的所有张量（Tensor）都会将其数据移动到共享内存中，且只会向另一个进程发送一个句柄。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>When a <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> is sent to another process, the
-<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> data is shared. If <a class="reference internal" href="../generated/torch.Tensor.grad.html#torch.Tensor.grad" title="torch.Tensor.grad"><code class="xref py py-attr docutils literal notranslate"><span class="pre">torch.Tensor.grad</span></code></a> is
-not <code class="docutils literal notranslate"><span class="pre">None</span></code>, it is also shared. After a <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> without
-a <a class="reference internal" href="../generated/torch.Tensor.grad.html#torch.Tensor.grad" title="torch.Tensor.grad"><code class="xref py py-attr docutils literal notranslate"><span class="pre">torch.Tensor.grad</span></code></a> field is sent to the other process, it
-creates a standard process-specific <code class="docutils literal notranslate"><span class="pre">.grad</span></code> <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> that
-is not automatically shared across all processes, unlike how the
-<a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a>’s data has been shared.</p>
+<p>将一个 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 发送到另一个进程时，该 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 的数据会被共享。如果 <a class="reference internal" href="../generated/torch.Tensor.grad.html#torch.Tensor.grad" title="torch.Tensor.grad"><code class="xref py py-attr docutils literal notranslate"><span class="pre">torch.Tensor.grad</span></code></a> 不是 <code class="docutils literal notranslate"><span class="pre">None</span></code>，它也会被共享。将一个 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 发送到另一个进程后，如果它原本没有 <a class="reference internal" href="../generated/torch.Tensor.grad.html#torch.Tensor.grad" title="torch.Tensor.grad"><code class="xref py py-attr docutils literal notranslate"><span class="pre">torch.Tensor.grad</span></code></a> 字段，就会创建一个标准的、进程专属的 <code class="docutils literal notranslate"><span class="pre">.grad</span></code> <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a>。与已经共享的 <a class="reference internal" href="../tensors.html#torch.Tensor" title="torch.Tensor"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tensor</span></code></a> 数据不同，它不会自动在所有进程间共享。</p>
 </div>
 <p>这允许实现各种训练方法，如 Hogwild、A3C 或任何其他需要异步操作的方法。</p>
 <section id="poison-fork-in-multiprocessing">
 <span id="multiprocessing-poison-fork-note"></span><h2>多进程中的 Fork 毒化<a class="headerlink" href="#poison-fork-in-multiprocessing" title="Link to this heading">#</a></h2>
-<p>When using multiprocessing with <a class="reference internal" href="../torch.html#accelerators"><span class="std std-ref">加速器</span></a>, a known issue called “poison fork” may occur.
-This happens when the accelerator’s runtime is not fork safe and is initialized before a process forks, leading to
-runtime errors in child processes.</p>
+<p>将多进程与<a class="reference internal" href="../torch.html#accelerators"><span class="std std-ref">加速器</span></a>一起使用时，可能会遇到一个称为“Fork 毒化”（poison fork）的已知问题。如果加速器运行时不支持安全地执行 fork，且在进程执行 fork 之前就已初始化，就会出现这一问题，导致子进程发生运行时错误。</p>
 <p>为防止此类错误：</p>
 <ul class="simple">
-<li><p>Avoid initializing the accelerator before forking child processes. See <a class="reference internal" href="../accelerator.html#lazy-initialization-and-fork-safety-note"><span class="std std-ref">延迟初始化与 Fork 安全</span></a> for details on lazy initialization and fork safety.</p></li>
+<li><p>避免在通过 fork 创建子进程之前初始化加速器。有关延迟初始化和 fork 安全性的详细信息，请参阅<a class="reference internal" href="../accelerator.html#lazy-initialization-and-fork-safety-note"><span class="std std-ref">延迟初始化与 Fork 安全</span></a>。</p></li>
 <li><p>使用替代的进程启动方法，例如 <code class="docutils literal notranslate"><span class="pre">spawn</span></code> 或 <code class="docutils literal notranslate"><span class="pre">forkserver</span></code>，这可以确保每个进程都获得干净的初始化。</p></li>
 </ul>
 </section>
 <section id="cuda-in-multiprocessing">
 <span id="multiprocessing-cuda-note"></span><h2>多进程中的 CUDA<a class="headerlink" href="#cuda-in-multiprocessing" title="Link to this heading">#</a></h2>
-<p>The CUDA runtime has the limitation described in <a class="reference internal" href="#multiprocessing-poison-fork-note"><span class="std std-ref">多进程中的 Fork 毒化</span></a> when using the <code class="docutils literal notranslate"><span class="pre">fork</span></code> start method;
-either the <code class="docutils literal notranslate"><span class="pre">spawn</span></code> or <code class="docutils literal notranslate"><span class="pre">forkserver</span></code> start method are required to use CUDA in subprocesses.</p>
+<p>如“<a class="reference internal" href="#multiprocessing-poison-fork-note"><span class="std std-ref">多进程中的 Fork 毒化</span></a>”所述，使用 <code class="docutils literal notranslate"><span class="pre">fork</span></code> 启动方法时，CUDA 运行时存在相应限制。要在子进程中使用 CUDA，必须采用 <code class="docutils literal notranslate"><span class="pre">spawn</span></code> 或 <code class="docutils literal notranslate"><span class="pre">forkserver</span></code> 启动方法。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
 <p>启动方法可以通过使用 <code class="docutils literal notranslate"><span class="pre">multiprocessing.get_context(...)</span></code> 创建上下文，或者直接使用 <code class="docutils literal notranslate"><span class="pre">multiprocessing.set_start_method(...)</span></code> 来设置。</p>
 </div>
-<p>Unlike CPU tensors, the sending process is required to keep the original tensor
-as long as the receiving process retains a copy of the tensor. It is implemented
-under the hood but requires users to follow the best practices for the program
-to run correctly. For example, the sending process must stay alive as long as
-the consumer process has references to the tensor, and the refcounting can not
-save you if the consumer process exits abnormally via a fatal signal. See
-<a class="reference internal" href="../multiprocessing.html#multiprocessing-cuda-sharing-details"><span class="std std-ref">本节</span></a>.</p>
+<p>与 CPU 张量不同，只要接收进程还保留着张量的副本，发送进程就必须保留原始张量。底层已实现这一机制，但用户仍需遵循最佳实践，程序才能正确运行。例如，只要消费进程还持有对张量的引用，发送进程就必须保持运行；如果消费进程因致命信号而异常退出，引用计数也无济于事。请参阅<a class="reference internal" href="../multiprocessing.html#multiprocessing-cuda-sharing-details"><span class="std std-ref">本节</span></a>。</p>
 <p>另请参阅：<a class="reference internal" href="cuda.html#cuda-nn-ddp-instead"><span class="std std-ref">使用 nn.parallel.DistributedDataParallel 代替多进程或 nn.DataParallel</span></a></p>
 </section>
 <section id="best-practices-and-tips">
@@ -2398,9 +2383,7 @@ save you if the consumer process exits abnormally via a fatal signal. See
 </div>
 <section id="hogwild">
 <h4>Hogwild<a class="headerlink" href="#hogwild" title="Link to this heading">#</a></h4>
-<p>A concrete Hogwild implementation can be found in the <a class="reference external" href="https://github.com/pytorch/examples/tree/master/mnist_hogwild">示例仓库</a>,
-but to showcase the overall structure of the code, a minimal
-example is also below:</p>
+<p>可以在<a class="reference external" href="https://github.com/pytorch/examples/tree/master/mnist_hogwild">示例仓库</a>中找到 Hogwild 的具体实现。为了展示代码的整体结构，下面还给出了一个最小示例：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch.multiprocessing</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">mp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">model</span><span class="w"> </span><span class="kn">import</span> <span class="n">MyModel</span>
 
@@ -2436,8 +2419,7 @@ example is also below:</p>
 <h3>CPU 过度订阅<a class="headerlink" href="#cpu-oversubscription" title="Link to this heading">#</a></h3>
 <p>CPU 过度订阅是一个技术术语，指的是分配给系统的 vCPU 总数超过了硬件上可用的 vCPU 总数的情形。</p>
 <p>这会导致对 CPU 资源的严重竞争。在这些情况下，进程之间会发生频繁的切换，这增加了进程切换开销并降低了整体系统效率。</p>
-<p>See CPU oversubscription with the code examples in the Hogwild
-implementation found in the <a class="reference external" href="https://github.com/pytorch/examples/tree/main/mnist_hogwild">示例仓库</a>.</p>
+<p>可以通过<a class="reference external" href="https://github.com/pytorch/examples/tree/main/mnist_hogwild">示例仓库</a>中 Hogwild 实现的示例代码了解 CPU 过度订阅现象。</p>
 <p>当使用以下命令在 CPU 上使用 4 个进程运行训练示例时</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="w">   </span>python<span class="w"> </span>main.py<span class="w"> </span>--num-processes<span class="w"> </span><span class="m">4</span>
 </pre></div>
@@ -2453,11 +2435,7 @@ implementation found in the <a class="reference external" href="https://github.c
 <h3>避免 CPU 过度订阅<a class="headerlink" href="#avoid-cpu-oversubscription" title="Link to this heading">#</a></h3>
 <p>避免 CPU 过度订阅的一个好方法是合理分配资源。确保并发运行的进程或线程数不超过可用的 CPU 资源。</p>
 <p>在这种情况下，一种解决方案是在子进程中指定适当的线程数。这可以通过在子进程中使用 <code class="docutils literal notranslate"><span class="pre">torch.set_num_threads(int)</span></code> 函数来为每个进程设置线程数来实现。</p>
-<p>Assuming there are N vCPUs on the machine and M processes will be
-generated, the maximum <code class="docutils literal notranslate"><span class="pre">num_threads</span></code> value used by each process would
-be <code class="docutils literal notranslate"><span class="pre">floor(N/M)</span></code>. To avoid CPU oversubscription in the mnist_hogwild
-example, the following changes are needed for the file <code class="docutils literal notranslate"><span class="pre">train.py</span></code> in
-<a class="reference external" href="https://github.com/pytorch/examples/tree/main/mnist_hogwild">示例仓库</a>.</p>
+<p>假设机器上有 N 个 vCPU，并且将创建 M 个进程，则每个进程使用的 <code class="docutils literal notranslate"><span class="pre">num_threads</span></code> 最大值为 <code class="docutils literal notranslate"><span class="pre">floor(N/M)</span></code>。为了在 mnist_hogwild 示例中避免 CPU 过度订阅，需要对文件 <code class="docutils literal notranslate"><span class="pre">train.py</span></code>（位于<a class="reference external" href="https://github.com/pytorch/examples/tree/main/mnist_hogwild">示例仓库</a>中）做如下修改。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">train</span><span class="p">(</span><span class="n">rank</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="n">dataset</span><span class="p">,</span> <span class="n">dataloader_kwargs</span><span class="p">):</span>
     <span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span><span class="p">(</span><span class="n">args</span><span class="o">.</span><span class="n">seed</span> <span class="o">+</span> <span class="n">rank</span><span class="p">)</span>
 
@@ -2471,14 +2449,7 @@ example, the following changes are needed for the file <code class="docutils lit
         <span class="n">train_epoch</span><span class="p">(</span><span class="n">epoch</span><span class="p">,</span> <span class="n">args</span><span class="p">,</span> <span class="n">model</span><span class="p">,</span> <span class="n">device</span><span class="p">,</span> <span class="n">train_loader</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>Set <code class="docutils literal notranslate"><span class="pre">num_thread</span></code> for each process using
-<code class="docutils literal notranslate"><span class="pre">torch.set_num_threads(floor(N/M))</span></code>, where you replace N with the
-number of vCPUs available and M with the chosen number of processes. The
-appropriate <code class="docutils literal notranslate"><span class="pre">num_thread</span></code> value will vary depending on the specific
-task at hand. However, as a general guideline, the maximum value for the
-<code class="docutils literal notranslate"><span class="pre">num_thread</span></code> should be <code class="docutils literal notranslate"><span class="pre">floor(N/M)</span></code> to avoid CPU oversubscription.
-In the <a class="reference external" href="https://github.com/pytorch/examples/tree/main/mnist_hogwild">mnist_hogwild</a> training example, after avoiding CPU over
-subscription, you can achieve a 30x performance boost.</p>
+<p>为每个进程设置 <code class="docutils literal notranslate"><span class="pre">num_thread</span></code> 时，请使用 <code class="docutils literal notranslate"><span class="pre">torch.set_num_threads(floor(N/M))</span></code>，将 N 替换为可用的 vCPU 数量，将 M 替换为选定的进程数。合适的 <code class="docutils literal notranslate"><span class="pre">num_thread</span></code> 值会因具体任务而异。不过，一般来说，为避免 CPU 过度订阅，<code class="docutils literal notranslate"><span class="pre">num_thread</span></code> 的最大值应为 <code class="docutils literal notranslate"><span class="pre">floor(N/M)</span></code>。在 <a class="reference external" href="https://github.com/pytorch/examples/tree/main/mnist_hogwild">mnist_hogwild</a> 训练示例中，避免 CPU 过度订阅后，性能可提升至原来的 30 倍。</p>
 </section>
 </section>
 </section>

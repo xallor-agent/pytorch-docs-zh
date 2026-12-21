@@ -2366,17 +2366,13 @@ document.write(`
 <li><p>我们推荐使用 <code class="docutils literal notranslate"><span class="pre">torch.compile(fullgraph=True)</span></code> 来查找并消除代码中的图中断。</p></li>
 <li><p>如果您是库开发人员（或者在测试您的代码是否可以与 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 协同工作），我们建议使用 <code class="docutils literal notranslate"><span class="pre">torch.compile(fullgraph=True)</span></code> 进行测试。</p></li>
 </ul>
-<p><code class="docutils literal notranslate"><span class="pre">torch.compile(fullgraph=True)</span></code> offers stronger guarantees over <code class="docutils literal notranslate"><span class="pre">fullgraph=False</span></code>:
-we will always capture a single FX graph to be compiled (or error if we cannot due to a graph break).
-<strong>特别是，您必须解决遇到的每一个图中断。</strong></p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.compile(fullgraph=True)</span></code> 提供了比 <code class="docutils literal notranslate"><span class="pre">fullgraph=False</span></code> 更强的保证：我们始终会捕获单个 FX 图进行编译（如果因图中断而无法做到，则会报错）。<strong>特别是，您必须解决遇到的每一个图中断。</strong></p>
 <p>有多种策略可以解决图中断。</p>
 <section id="strategy-1-rewrite-the-unsupported-code-to-use-features-supported-by-dynamo">
 <h2>策略 1：重写不受支持的代码，以使用 Dynamo 支持的功能<a class="headerlink" href="#strategy-1-rewrite-the-unsupported-code-to-use-features-supported-by-dynamo" title="Link to this heading">#</a></h2>
-<p>Many graph break error messages will give some suggestions on how to rewrite code to avoid the graph break.
-If the graph break is still difficult to resolve, then please move on to the next strategy
-or submit an issue to the <a class="reference external" href="https://github.com/pytorch/pytorch/issues">PyTorch GitHub 仓库</a>.</p>
-<p>More graph break examples and how to resolve them can be found in <a class="reference internal" href="programming_model.common_graph_breaks.html"><span class="doc std std-doc">常见图中断</span></a>.</p>
-<p>Example: Dynamo does not support calling <code class="docutils literal notranslate"><span class="pre">next</span></code> on a <code class="docutils literal notranslate"><span class="pre">list_iterator</span></code> object that was an input to the function being compiled.</p>
+<p>许多图中断错误消息都会就如何重写代码以避免图中断给出建议。如果图中断仍然难以解决，请尝试下一个策略，或向 <a class="reference external" href="https://github.com/pytorch/pytorch/issues">PyTorch GitHub 仓库</a> 提交问题。</p>
+<p>有关更多图中断示例及其解决方法，请参阅<a class="reference internal" href="programming_model.common_graph_breaks.html"><span class="doc std std-doc">常见图中断</span></a>。</p>
+<p>示例：Dynamo 不支持以下用法：调用 <code class="docutils literal notranslate"><span class="pre">next</span></code> 时，传入的 <code class="docutils literal notranslate"><span class="pre">list_iterator</span></code> 对象是正在编译的函数的输入。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>@torch.compile(fullgraph=True)
@@ -2412,10 +2408,7 @@ f_rewritten(xs)
 </section>
 <section id="strategy-2-pure-functions-can-always-be-compiled-via-an-escape-hatch">
 <h2>策略 2：纯函数总是可以通过应急出口进行编译。<a class="headerlink" href="#strategy-2-pure-functions-can-always-be-compiled-via-an-escape-hatch" title="Link to this heading">#</a></h2>
-<p><strong>摘要</strong>: The space of all Python functions is vast and thus it is impractical for Dynamo to be able to trace
-through every Python function without graph breaks. For Python functions considered to be “pure”
-that Dynamo cannot trace through without graph breaks, we provide some escape hatches to attempt
-to trace through these functions anyway:</p>
+<p><strong>摘要</strong>：Python 函数千差万别，要求 Dynamo 能追踪所有 Python 函数而不发生图中断并不现实。对于被视为“纯函数”、但 Dynamo 在追踪时无法避免图中断的 Python 函数，我们提供了一些应急出口，让您仍可尝试追踪这些函数：</p>
 <ol class="arabic simple">
 <li><p>在纯 Triton 内核上使用 <code class="docutils literal notranslate"><span class="pre">custom_op</span></code> 或 <code class="docutils literal notranslate"><span class="pre">triton_op</span></code>。</p></li>
 <li><p>对仅使用 PyTorch Tensor 操作的纯函数使用 <code class="docutils literal notranslate"><span class="pre">nonstrict_trace</span></code>。</p></li>
@@ -2424,19 +2417,18 @@ to trace through these functions anyway:</p>
 <p>“纯函数”是指具有以下属性的函数</p>
 <ul class="simple">
 <li><p>确定性。在给定相同输入的情况下，纯函数将始终返回相同的输出</p></li>
-<li><p>无外部副作用。纯函数没有任何外部可见的副作用，例如修改外部状态或执行 I/O 操作。函数内部的副作用是允许的（例如修改中间张量）。一个显著的例外是，通常允许在函数输入张量上修改 <code class="docutils literal notranslate"><span class="pre">torch.*</span></code> 的操作。</p></li>
+<li><p>无外部副作用。纯函数没有任何外部可见的副作用，例如修改外部状态或执行 I/O 操作。函数内部的副作用是允许的（例如修改中间张量）。一个显著的例外是，通常允许使用 <code class="docutils literal notranslate"><span class="pre">torch.*</span></code> 操作修改函数的输入张量。</p></li>
 <li><p>显式输入/输出。所有输入数据必须通过函数参数传递，所有输出都由函数返回。</p></li>
 </ul>
-<p>See <a class="reference internal" href="programming_model.non_strict_tracing_model.html#programming-model-non-strict-tracing-model-pure-functions"><span class="std std-ref">纯函数</span></a> for examples.</p>
+<p>有关示例，请参阅<a class="reference internal" href="programming_model.non_strict_tracing_model.html#programming-model-non-strict-tracing-model-pure-functions"><span class="std std-ref">纯函数</span></a>。</p>
 <p>Dynamo 理论上能够处理各种非纯函数，但可能对某些特定 Python 语言特性的支持不够全面。然而，纯函数总是可以通过应急出口来进行编译。</p>
 <p>如果您遇到图中断，可能可以将周围的代码重构为纯函数，并使用绕过 Dynamo 追踪的应急出口。</p>
 <ol class="arabic simple">
-<li><p>Use <code class="docutils literal notranslate"><span class="pre">torch._dynamo.nonstrict_trace</span></code> if you want the Tensor operations in the function to show up in the Dynamo output graph (and therefore be optimizable). <code class="docutils literal notranslate"><span class="pre">nonstrict_trace</span></code> tells Dynamo to use <strong>非严格追踪</strong>.</p></li>
+<li><p>如果您希望函数中的张量操作出现在 Dynamo 输出图中（从而可以进行优化），请使用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.nonstrict_trace</span></code>。<code class="docutils literal notranslate"><span class="pre">nonstrict_trace</span></code> 会指示 Dynamo 使用<strong>非严格追踪</strong>。</p></li>
 <li><p>如果您希望该函数对 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>（包括前端 Dynamo 和后端）是不透明的，请使用自定义运算符。</p></li>
 </ol>
-<p>Note that there is nothing preventing these escape hatches from being applied to impure functions,
-but <strong>我们不提供任何正确性保证</strong>.</p>
-<p>Example: If Dynamo doesn’t support some Python feature or API that is non-strict traceable (e.g. it uses PyTorch operations), <a class="reference internal" href="programming_model.dynamo_nonstrict_trace.html"><span class="doc std std-doc">改用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.nonstrict_trace</span></code> 来捕获它</span></a>.</p>
+<p>请注意，您也可以将这些应急出口用于非纯函数，但<strong>我们不提供任何正确性保证</strong>。</p>
+<p>示例：如果 Dynamo 不支持某个可进行非严格追踪的 Python 特性或 API（例如，它使用了 PyTorch 操作），请<a class="reference internal" href="programming_model.dynamo_nonstrict_trace.html"><span class="doc std std-doc">改用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.nonstrict_trace</span></code> 来捕获它</span></a>。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span># this is a function that Dynamo doesn't support (due to the graph_break() call).
@@ -2466,7 +2458,7 @@ f_rewritten(x)  # works
 </div>
 </div>
 </div>
-<p>Example: use <a class="reference internal" href="programming_model.custom_ops.html"><span class="doc std std-doc">自定义运算符</span></a> to create opaque functions w.r.t. to <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code></p>
+<p>示例：使用<a class="reference internal" href="programming_model.custom_ops.html"><span class="doc std std-doc">自定义运算符</span></a>创建对 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 不透明的函数</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>from torch.utils.cpp_extension import load_inline
@@ -2539,8 +2531,7 @@ print(f(torch.randn(3, 3)))  # no graph break
 </div>
 </div>
 </div>
-<p>For more information on <code class="docutils literal notranslate"><span class="pre">triton_op</span></code> for custom triton kernels, see the
-<a class="reference external" href="https://docs.pytorch.org/tutorials/recipes/torch_compile_user_defined_triton_kernel_tutorial.html">用户定义 Triton 内核教程</a>.</p>
+<p>有关如何将 <code class="docutils literal notranslate"><span class="pre">triton_op</span></code> 用于自定义 Triton 内核的更多信息，请参阅<a class="reference external" href="https://docs.pytorch.org/tutorials/recipes/torch_compile_user_defined_triton_kernel_tutorial.html">用户定义 Triton 内核教程</a>。</p>
 </section>
 <section id="strategy-3-don-t-compile-the-code">
 <h2>策略 3：不编译代码<a class="headerlink" href="#strategy-3-don-t-compile-the-code" title="Link to this heading">#</a></h2>
@@ -2627,7 +2618,7 @@ f(x)  # torch.save is not called
 <p>请注意，可以添加到 <code class="docutils literal notranslate"><span class="pre">ignore_logging_functions</span></code> 中的函数类型存在一些限制。尤其是</p>
 <ul class="simple">
 <li><p>函数可以接受任何参数，但必须返回 <code class="docutils literal notranslate"><span class="pre">None</span></code>。</p></li>
-<li><p>Functions should either be module-level functions, <code class="docutils literal notranslate"><span class="pre">logging.Logger.&lt;method&gt;</span></code> (ignores that method for all <code class="docutils literal notranslate"><span class="pre">logging.Logger</span></code> instances) or <code class="docutils literal notranslate"><span class="pre">logger_obj.&lt;method&gt;</span></code> (ignores that method only for the specific <code class="docutils literal notranslate"><span class="pre">logger_obj</span></code> instance).</p></li>
+<li><p>函数应为以下三种形式之一：模块级函数、<code class="docutils literal notranslate"><span class="pre">logging.Logger.&lt;method&gt;</span></code>（忽略所有 <code class="docutils literal notranslate"><span class="pre">logging.Logger</span></code> 实例的该方法）或 <code class="docutils literal notranslate"><span class="pre">logger_obj.&lt;method&gt;</span></code>（仅忽略特定 <code class="docutils literal notranslate"><span class="pre">logger_obj</span></code> 实例的该方法）。</p></li>
 </ul>
 <p>由于实现细节，其他函数可能会或可能不会被忽略。如果您想要忽略一个 <code class="docutils literal notranslate"><span class="pre">ignore_logging_functions</span></code> 无法成功忽略的函数，请提交问题。</p>
 </section>

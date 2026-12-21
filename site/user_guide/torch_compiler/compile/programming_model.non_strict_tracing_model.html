@@ -2356,13 +2356,12 @@ document.write(`
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Jul 28, 2025 | 更新日期： Dec 03, 2025</p>
 <p><strong>摘要</strong></p>
 <ul class="simple">
-<li><p><strong>非严格追踪 (Non-strict tracing)</strong> is a way to trace Python code that is less strict than Dynamo, but may result in silent incorrectness.</p></li>
+<li><p><strong>非严格追踪（Non-strict tracing）</strong>是一种追踪 Python 代码的方法，它的限制比 Dynamo 少，但可能在不报错的情况下产生错误结果。</p></li>
 <li><p>非严格追踪会运行一个 Python 函数，并利用 Python 和 PyTorch 的运算符重载能力，将执行过程中发生的张量（Tensor）操作记录到追踪中。</p></li>
-<li><p>A function is <strong>纯函数（pure）</strong> if it complies with some constraints, namely, that the function is <strong>支持非严格追踪的（non-strict traceable）</strong> and does not directly manipulate Tensor.data_ptr().</p></li>
-<li><p>Non-strict tracing may <strong>特化（specialize）</strong> on certain variables and treat them as <strong>常量</strong>, baking the values of the variables into the trace.</p></li>
+<li><p>如果一个函数满足以下约束，就<strong>支持非严格追踪（non-strict traceable）</strong>：该函数是<strong>纯函数（pure）</strong>，且不直接操作 Tensor.data_ptr()。</p></li>
+<li><p>非严格追踪可能会针对某些变量进行<strong>特化（specialize）</strong>，将它们视为<strong>常量</strong>，并将这些变量的值固化到追踪结果中。</p></li>
 </ul>
-<p><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> internals (<code class="docutils literal notranslate"><span class="pre">make_fx</span></code>, AOTDispatcher) use <strong>非严格追踪</strong>. <a class="reference internal" href="programming_model.dynamo_nonstrict_trace.html"><span class="doc std std-doc"><code class="docutils literal notranslate"><span class="pre">torch._dynamo.nonstrict_trace</span></code></span></a> can also be used in <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>d code to mark sections of code to be traced with non-strict tracing.
-Non-strict tracing runs a Python function and uses Python and PyTorch’s operator overloading capabilities to record what Tensor operations occurred during execution into a trace.</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的内部组件（<code class="docutils literal notranslate"><span class="pre">make_fx</span></code>、AOTDispatcher）使用<strong>非严格追踪</strong>。还可以使用 <a class="reference internal" href="programming_model.dynamo_nonstrict_trace.html"><span class="doc std std-doc"><code class="docutils literal notranslate"><span class="pre">torch._dynamo.nonstrict_trace</span></code></span></a> 在由 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 编译的代码中标记要进行非严格追踪的代码段。非严格追踪会运行一个 Python 函数，并利用 Python 和 PyTorch 的运算符重载能力，将执行过程中发生的张量操作记录到追踪结果中。</p>
 <p><strong><code class="docutils literal notranslate"><span class="pre">make_fx</span></code></strong> 是非严格追踪的主要入口点。对于以下函数，在执行输入期间仅进入了上层分支，因此它捕获的图只包含该分支。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -2379,16 +2378,15 @@ gm.print_readable()
 </div>
 </div>
 </div>
-<p>Non-strict tracing differs from Dynamo (strict) tracing in that <strong>它是不安全的</strong>, that is, given a function, it captures a graph of Tensor operations that may have different semantics than the original function.
-Given a Python function, Dynamo Tracing captures a graph of Tensor operations and residual bytecode that when combined give the same semantics as the Python function.</p>
+<p>非严格追踪与 Dynamo（严格）追踪的区别在于，<strong>它是不安全的</strong>。也就是说，给定一个函数，非严格追踪捕获的张量操作图的语义可能与原函数不同。给定一个 Python 函数，Dynamo 追踪会捕获张量操作图和剩余字节码，二者结合起来的语义与该 Python 函数相同。</p>
 <section id="pure-functions">
 <span id="programming-model-non-strict-tracing-model-pure-functions"></span><h2>纯函数<a class="headerlink" href="#pure-functions" title="Link to this heading">#</a></h2>
-<p>Non-strict tracing is sound only on <strong>纯函数</strong>, and thus only pure functions should be non-strict traced.</p>
+<p>非严格追踪仅对<strong>纯函数</strong>保证正确性，因此只应对纯函数进行非严格追踪。</p>
 <p>纯函数是具有以下属性的函数：</p>
 <ul class="simple">
-<li><p><strong>确定性。</strong> Given the same inputs, the pure function will always return the same output.</p></li>
-<li><p><strong>无副作用。</strong> A pure function does not have any side effects such as modifying external state or performing I/O operations.</p></li>
-<li><p><strong>显式输入/输出。</strong> All the input data must be passed through the function parameters and all of the outputs are returned from the function.</p></li>
+<li><p><strong>确定性。</strong>给定相同的输入，纯函数总是返回相同的输出。</p></li>
+<li><p><strong>无副作用。</strong>纯函数没有任何副作用，例如修改外部状态或执行 I/O 操作。</p></li>
+<li><p><strong>显式输入/输出。</strong>所有输入数据都必须通过函数参数传入，所有输出都由函数返回。</p></li>
 </ul>
 <p>以下是一些非纯函数的示例，对它们进行追踪时，捕获的图的行为会与原始函数不同。</p>
 <section id="example-1-no-explicit-input-e-g-accesses-global-tensor">
@@ -2427,7 +2425,7 @@ print("4. call graph", gm(x, var))
 </div>
 </div>
 </div>
-<p>See <a class="reference internal" href="#specialization-and-constants"><span class="std std-ref">特化与常量</span></a> for an explanation of why.</p>
+<p>有关原因的说明，请参阅<a class="reference internal" href="#specialization-and-constants"><span class="std std-ref">特化与常量</span></a>。</p>
 </section>
 <section id="example-2-side-effect-printing">
 <h3>示例 2：副作用（打印）<a class="headerlink" href="#example-2-side-effect-printing" title="Link to this heading">#</a></h3>
@@ -2491,7 +2489,7 @@ print("len(lst) after two calls to graph", len(lst))
 </section>
 <section id="no-direct-data-ptr-manipulation">
 <h3>无直接 data_ptr 操作<a class="headerlink" href="#no-direct-data-ptr-manipulation" title="Link to this heading">#</a></h3>
-<p>Directly manipulating <code class="docutils literal notranslate"><span class="pre">Tensor.data_ptr</span></code> is not non-strict traceable. The intuition behind this is that PyTorch is unable to tell <em>如何</em> you manipulated the <code class="docutils literal notranslate"><span class="pre">data_ptr</span></code>.</p>
+<p>直接操作 <code class="docutils literal notranslate"><span class="pre">Tensor.data_ptr</span></code> 的代码不支持非严格追踪。直观地说，这是因为 PyTorch 无法判断您是<em>如何</em>操作 <code class="docutils literal notranslate"><span class="pre">data_ptr</span></code> 的。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>import ctypes
@@ -2517,7 +2515,7 @@ except Exception as e:
 </section>
 <section id="specialization-and-constants">
 <span id="id1"></span><h2>特化与常量<a class="headerlink" href="#specialization-and-constants" title="Link to this heading">#</a></h2>
-<p>Non-strict tracing captures a graph that may be specialized on some values. What this means is the captured graph is only valid for these values. We say the graph treats those values as <strong>常量</strong>.</p>
+<p>非严格追踪捕获的图可能针对某些值进行了特化。这意味着捕获的图仅对这些值有效。我们称该图将这些值视为<strong>常量</strong>。</p>
 <p>在非严格追踪过程中，所有非张量变量都被视为常量</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">

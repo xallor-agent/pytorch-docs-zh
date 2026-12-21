@@ -1,0 +1,56 @@
+{
+  "user_guide/torch_compiler/advanced.html": {
+    "decision": "pass",
+    "comment": "目录中的 ATen IR 图转换、模拟张量、动态形状分别对应原文三项主题；提前编译与复数支持两项保留了 torch.compile 和各自的链接。",
+    "source_sha256": "5cda4c3c3df49c1ced74461ecc94808d230dfe1440086cb8cf512e1e1ff07661",
+    "target_sha256": "d3cadd12f68cb99d860e41211795a179a2bb11d92619dc2648dede2249ac7d9f"
+  },
+  "user_guide/torch_compiler/export/draft_export.html": {
+    "decision": "pass",
+    "comment": "译文明确区分真实张量参与求值与运行时断言，保留仅保证示例输入正确、其他输入须满足相同守卫条件的限制。缺失和错误实现的模拟内核、按算子特征生成内核及非生产用途警告均有对应说明。",
+    "source_sha256": "9aa2afd3eb17757660734746bddfd0c43e805861f90c6c93451aaae4543752d3",
+    "target_sha256": "1460b7de04b6a83e39b1d0d11d71237d25407393f5999cb3aa2e5fd0d0178d7a"
+  },
+  "user_guide/torch_compiler/torch.compiler.html": {
+    "decision": "pass",
+    "comment": "区分了 TorchDynamo 捕获图、TorchInductor 生成代码和 AOT Autograd 捕获反向传播的作用。precompile 不嵌入权重、运行时再次传入模型，以及仅推理后端中 Torch-TensorRT 的注册要求均译出。",
+    "source_sha256": "a8cbf94fe03edc60da8fb4112288dac756762b6389556cccf40b925549f0f2e6",
+    "target_sha256": "484cc40874f4c11ee90ef8fc3997d2400cd520e971cbfba3a97b4bdca0579e40"
+  },
+  "user_guide/torch_compiler/torch.compiler_aot_compile.html": {
+    "decision": "pass",
+    "comment": "准确区分 Python 可调用产物与 AOTInductor 共享库。disable_guard_check() 对模块结果分派的例外、f_globals 省略与传入空字典的差异、全局变量重读及容器子路径限制均保留。训练和跨 rank 复用条件与原文一致。",
+    "source_sha256": "291b89372c4d0638302a6eb292b97f7e0066f055b6802bce89922c66cdfbab60",
+    "target_sha256": "0a2e47e423431c19c7cb5e392feededcd07fbc8af847fd0a2c2831d50370b68d"
+  },
+  "user_guide/torch_compiler/torch.compiler_aot_inductor_debugging_guide.html": {
+    "decision": "pass",
+    "comment": "准确区分生成代码时启用的输入和 NaN 检查与运行时禁用缓存、阻塞启动的标志。译文说明报错内核未必是根因，应沿异常输入追查先前内核，并保留动态形状下的 SymInt 要求。",
+    "source_sha256": "e2aaef75a4241220eeacafd0f66c9a374b23c595f385cb820cdbb98a211635ea",
+    "target_sha256": "c332548aa888357938e00edcea4bbccfe613d9f07467c15b42c8aa2874665f1e"
+  },
+  "user_guide/torch_compiler/torch.compiler_dynamo_overview.html": {
+    "decision": "pass",
+    "comment": "从帧求值、字节码改写到 FX 图提取的步骤清楚，任一守卫失败都会重新捕获并编译的条件准确。图中断后两个续体函数与偏移量 30、38 对应，缓存条目中的守卫和待执行代码区分明确。",
+    "source_sha256": "0af18a2b55987fd63edce988384d04b8c1fb70e18062d65dfb588afc63e406e1",
+    "target_sha256": "9371eb941ddd67a4ae5d68431b0ff525474645613bcf537641d6078bb7b01d7a"
+  },
+  "user_guide/torch_compiler/torch.compiler_inductor_provenance.html": {
+    "decision": "pass",
+    "comment": "三个面板中输入图、梯度计算后的图和生成代码的映射对应准确，加粗与黄色高亮含义未混淆。未传标志时仍可查看 JSON 映射，以及调试句柄区分同一内核的不同调用，均已译出。原文中的 tlpare 拼写照录。",
+    "source_sha256": "dd7f5539aa299b16019d0b60138bb145d36c79057128bb3e8abcf922db6c5e6c",
+    "target_sha256": "c1beafa5c77fb9e9b34171798a1dce8da442f6f7d573fd0fb73acaf9802cf9c7"
+  },
+  "user_guide/torch_compiler/torch.compiler_ir.html": {
+    "decision": "pass",
+    "comment": "Core Aten IR 不含 inplace 或 _out 变体，Prims IR 进一步显式分解类型提升和广播，差异译述准确。两表的 Schema 均译为“算子模式”，对照原文，193 行和 123 行算子名及签名完全一致。",
+    "source_sha256": "dfcc4bccba4b2d0b9c1070f51007df7a17bc261f031d4d2350012181cfce3a70",
+    "target_sha256": "784c677dd9518d95aad34f7f60dbb38da3d64c8634d9efd92472154241315161"
+  },
+  "user_guide/torch_compiler/torch.compiler_performance_dashboard.html": {
+    "decision": "pass",
+    "comment": "每晚采集的节点配置和三套基准的测量范围对应原文。三项指标保留看板名称并附中文，明确仅加速比和峰值内存占用压缩比以即时执行为基准且越大越好。手动触发、按分支和提交查看结果及本地复现命令完整。",
+    "source_sha256": "94939e66c8206189e1a2a58b878770ddef55373dabd40576a45b033a76190435",
+    "target_sha256": "2977e2afe940b30f63025c6e1f0eeb61236bbcf8449d2f53397f05976208c8ec"
+  }
+}

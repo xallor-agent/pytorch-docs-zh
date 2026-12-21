@@ -2364,10 +2364,7 @@ document.write(`
 <span class="n">y</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">cat</span><span class="p">([</span><span class="n">x</span><span class="p">,</span> <span class="n">x</span><span class="p">],</span> <span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span> <span class="c1"># this tensor has a shape [2*s0, 5]</span>
 </pre></div>
 </div>
-<p>However, <code class="docutils literal notranslate"><span class="pre">z</span> <span class="pre">=</span> <span class="pre">x</span> <span class="pre">*</span> <span class="pre">y</span></code> would throw an error since we know that pointwise operation like multiply must
-operate on same sized tensors but we know statically <code class="docutils literal notranslate"><span class="pre">s0</span> <span class="pre">!=</span> <span class="pre">2</span> <span class="pre">*</span> <span class="pre">s0</span></code>. Astute readers may point out
-that this is not true when <code class="docutils literal notranslate"><span class="pre">s0</span> <span class="pre">==</span> <span class="pre">0</span></code> and the reason why that doesn’t matter here is described in
-<a class="reference internal" href="dynamic_shapes_zero_one_specialization.html#zero-one-specialization"><span class="std std-ref">The Zero-One Specialization Problem</span></a>.</p>
+<p>然而，<code class="docutils literal notranslate"><span class="pre">z</span> <span class="pre">=</span> <span class="pre">x</span> <span class="pre">*</span> <span class="pre">y</span></code> 会报错，因为我们知道乘法等逐点运算必须作用于大小相同的张量，而我们可以静态地确定 <code class="docutils literal notranslate"><span class="pre">s0</span> <span class="pre">!=</span> <span class="pre">2</span> <span class="pre">*</span> <span class="pre">s0</span></code>。细心的读者可能会指出，在 <code class="docutils literal notranslate"><span class="pre">s0</span> <span class="pre">==</span> <span class="pre">0</span></code> 时这一不等式不成立。至于为什么这在此处无关紧要，请参阅<a class="reference internal" href="dynamic_shapes_zero_one_specialization.html#zero-one-specialization"><span class="std std-ref">零一特化问题</span></a>。</p>
 </section>
 <section id="guards">
 <h2>守卫<a class="headerlink" href="#guards" title="Link to this heading">#</a></h2>
@@ -2404,9 +2401,7 @@ that this is not true when <code class="docutils literal notranslate"><span clas
 <p>PyTorch 默认假定为静态形状。当检测到尺寸变化时，它会尝试使用动态输入重新编译，但如果存在条件分支或缺少对动态形状的支持，这可能会失败。要诊断过度特化问题，可以设置 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS=dynamic</span></code> 来查看指示何时以及为何添加守卫的 “eval” 条目。</p>
 <p>如果你预见到某个维度会是动态的，可以提前使用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.mark_dynamic(tensor,</span> <span class="pre">dim)</span></code> 将其标记，如果已知，也可以指定 <code class="docutils literal notranslate"><span class="pre">min</span></code> 和 <code class="docutils literal notranslate"><span class="pre">max</span></code> 值。使用 <code class="docutils literal notranslate"><span class="pre">torch.compile(dynamic=False)</span></code> 会禁用自动动态形状，从而导致针对每个唯一的尺寸都进行重新编译。相反，<code class="docutils literal notranslate"><span class="pre">torch.compile(dynamic=True)</span></code> 旨在尽可能多地使用动态形状，这在模型较小时最有用，但由于潜在的崩溃或性能问题，可能不适合大型模型。</p>
 <p>你可以使用 <code class="docutils literal notranslate"><span class="pre">TORCH_COMPILE_DYNAMIC_SOURCES</span></code> 环境变量或 <code class="docutils literal notranslate"><span class="pre">torch.compiler.config.dynamic_sources</span></code> 将特定来源列入白名单以标记为动态。这对于具有图中断（graph breaks）的大型模型特别有用，因为来源名称保持一致，你可以在图中断之间维持动态性。你也可以使用它将整数标记为动态。格式是英文逗号分隔的来源名称列表，例如，<code class="docutils literal notranslate"><span class="pre">"L['x'],</span> <span class="pre">L['y']"</span></code>。你还可以使用正则表达式，例如，<code class="docutils literal notranslate"><span class="pre">"L\['x.*'\],</span> <span class="pre">L\['y.*'\]")</span></code>。此白名单的优先级高于其他标志，例如 <code class="docutils literal notranslate"><span class="pre">dynamic=False</span></code>、<code class="docutils literal notranslate"><span class="pre">force_nn_module_property_static_shapes</span></code> 和 <code class="docutils literal notranslate"><span class="pre">force_parameter_static_shapes</span></code>。</p>
-<p>The mirror image is <code class="docutils literal notranslate"><span class="pre">TORCH_COMPILE_STATIC_SOURCES</span></code> / <code class="docutils literal notranslate"><span class="pre">torch.compiler.config.static_sources</span></code>,
-which pins the listed sources static. It accepts the same source-name, regex and <code class="docutils literal notranslate"><span class="pre">:N</span></code> per-dim
-syntax, and takes precedence over automatic dynamic shapes, PGO and <code class="docutils literal notranslate"><span class="pre">dynamic=True</span></code>.</p>
+<p>与之相反的是 <code class="docutils literal notranslate"><span class="pre">TORCH_COMPILE_STATIC_SOURCES</span></code> / <code class="docutils literal notranslate"><span class="pre">torch.compiler.config.static_sources</span></code>，它将列出的来源固定为静态。它支持相同的来源名称、正则表达式和按维度指定的 <code class="docutils literal notranslate"><span class="pre">:N</span></code> 语法，且优先级高于自动动态形状、PGO 和 <code class="docutils literal notranslate"><span class="pre">dynamic=True</span></code>。</p>
 <p>有时，寻找合适的输入以标记为动态可能会很繁琐。如果你愿意在第一批（first batch）运行上面临一点性能损失，我们提供的另一个经济实惠的选择是 <code class="docutils literal notranslate"><span class="pre">eager_then_compile</span></code> 状态（stance），它会为你推导动态性。更多详细信息请参见 <a class="reference internal" href="../../../generated/torch.compiler.set_stance.html#torch.compiler.set_stance" title="torch.compiler.set_stance"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compiler.set_stance()</span></code></a>。</p>
 </section>
 <section id="overall-architecture">
@@ -2426,9 +2421,9 @@ syntax, and takes precedence over automatic dynamic shapes, PGO and <code class=
 <section id="python-classes">
 <h3>Python 类<a class="headerlink" href="#python-classes" title="Link to this heading">#</a></h3>
 <ul class="simple">
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">SymInt</span></code>/<code class="docutils literal notranslate"><span class="pre">SymFloat</span></code>/<code class="docutils literal notranslate"><span class="pre">SymBool</span></code></strong>: User-visible classes that simulate their <code class="docutils literal notranslate"><span class="pre">int</span></code>/<code class="docutils literal notranslate"><span class="pre">float</span></code>/<code class="docutils literal notranslate"><span class="pre">bool</span></code> counterparts. Adding two <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> produces a new <code class="docutils literal notranslate"><span class="pre">SymInt</span></code> that symbolically tracks the integer addition.</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">SymInt</span></code>/<code class="docutils literal notranslate"><span class="pre">SymFloat</span></code>/<code class="docutils literal notranslate"><span class="pre">SymBool</span></code></strong>：用户可见的类，分别模拟对应的 <code class="docutils literal notranslate"><span class="pre">int</span></code>/<code class="docutils literal notranslate"><span class="pre">float</span></code>/<code class="docutils literal notranslate"><span class="pre">bool</span></code>。将两个 <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> 相加会产生一个新的 <code class="docutils literal notranslate"><span class="pre">SymInt</span></code>，以符号形式跟踪这次整数加法。</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">SymNode</span></code></strong>: 内部结构（可通过 <code class="docutils literal notranslate"><span class="pre">symint.node</span></code> 访问），保存实际的符号追踪信息。<code class="docutils literal notranslate"><span class="pre">SymNode</span></code> 是类型擦除的，因此非常便于表示混合类型操作。</p></li>
-<li><p><strong><code class="docutils literal notranslate"><span class="pre">ShapeEnv</span></code></strong>: Per-compile context state that tracks all free symbols and guards accumulated so far. Every <code class="docutils literal notranslate"><span class="pre">SymNode</span></code> records its <code class="docutils literal notranslate"><span class="pre">ShapeEnv</span></code> (but not vice versa; <code class="docutils literal notranslate"><span class="pre">SymNodes</span></code> are only used if they participate in a guard).</p></li>
+<li><p><strong><code class="docutils literal notranslate"><span class="pre">ShapeEnv</span></code></strong>：每次编译的上下文状态，跟踪迄今为止累积的所有自由符号和守卫。每个 <code class="docutils literal notranslate"><span class="pre">SymNode</span></code> 都会记录其 <code class="docutils literal notranslate"><span class="pre">ShapeEnv</span></code>（反之则不然；只有在参与守卫检查时才会用到 <code class="docutils literal notranslate"><span class="pre">SymNodes</span></code>）。</p></li>
 </ul>
 </section>
 <section id="c-equivalents">
@@ -2436,27 +2431,27 @@ syntax, and takes precedence over automatic dynamic shapes, PGO and <code class=
 <ul class="simple">
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">c10::SymInt</span></code>/<code class="docutils literal notranslate"><span class="pre">SymFloat</span></code>/<code class="docutils literal notranslate"><span class="pre">SymBool</span></code></strong>: 模拟 <code class="docutils literal notranslate"><span class="pre">int</span></code>/<code class="docutils literal notranslate"><span class="pre">float</span></code>/<code class="docutils literal notranslate"><span class="pre">bool</span></code> 的用户可见类</p></li>
 <li><p><strong><code class="docutils literal notranslate"><span class="pre">c10::SymNode</span></code>/<code class="docutils literal notranslate"><span class="pre">SymNodeImpl</span></code></strong>: 类似于 Python 的 <code class="docutils literal notranslate"><span class="pre">SymNode</span></code></p></li>
-<li><p><strong>无 C++ <code class="docutils literal notranslate"><span class="pre">ShapeEnv</span></code></strong>: For debugging ease, the entire symbolic reasoning apparatus remains in Python</p></li>
+<li><p><strong>无 C++ <code class="docutils literal notranslate"><span class="pre">ShapeEnv</span></code></strong>：为便于调试，整个符号推理机制仍由 Python 实现</p></li>
 </ul>
 <p>在编写可通过 <code class="docutils literal notranslate"><span class="pre">make_fx</span></code> 追踪的代码时，必须能够处理其中流动的 <code class="docutils literal notranslate"><span class="pre">SymInt</span></code>/<code class="docutils literal notranslate"><span class="pre">SymFloat</span></code>/<code class="docutils literal notranslate"><span class="pre">SymBool</span></code>。</p>
 </section>
 </section>
 <section id="value-ranges-and-constraints">
 <h2>值范围和约束<a class="headerlink" href="#value-ranges-and-constraints" title="Link to this heading">#</a></h2>
-<p>Symbolic variables maintain <strong>值范围</strong> that specify the set of possible values. By default:</p>
+<p>符号变量维护一个<strong>值范围</strong>，用于指定可能的取值集合。默认情况下：</p>
 <ul class="simple">
-<li><p>Size-like unbacked <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> have value range <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">Inf]</span></code></p></li>
-<li><p>Regular unbacked <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> have value range <code class="docutils literal notranslate"><span class="pre">[-Inf,</span> <span class="pre">Inf]</span></code></p></li>
+<li><p>表示尺寸的无提示值 <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> 的取值范围为 <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">Inf]</span></code></p></li>
+<li><p>普通无提示值 <code class="docutils literal notranslate"><span class="pre">SymInts</span></code> 的取值范围为 <code class="docutils literal notranslate"><span class="pre">[-Inf,</span> <span class="pre">Inf]</span></code></p></li>
 </ul>
 <p>当做出断言时（例如 <code class="docutils literal notranslate"><span class="pre">torch._check(x</span> <span class="pre">==</span> <span class="pre">y)</span></code>），系统会</p>
 <ol class="arabic simple">
-<li><p>尝试使用等效表达式替换无后端符号</p></li>
+<li><p>尝试用等价表达式替换无提示值的符号</p></li>
 <li><p>基于该断言细化值范围</p></li>
 <li><p>记住始终为真的布尔表达式</p></li>
 </ol>
 <p>重要文件</p>
 <ul class="simple">
-<li><p>C++ SymInt API: <code class="docutils literal notranslate"><span class="pre">c10/core/SymInt.h</span></code>, <code class="docutils literal notranslate"><span class="pre">SymFloat.h</span></code>, <code class="docutils literal notranslate"><span class="pre">SymBool.h</span></code></p></li>
+<li><p>C++ SymInt API：<code class="docutils literal notranslate"><span class="pre">c10/core/SymInt.h</span></code>、<code class="docutils literal notranslate"><span class="pre">SymFloat.h</span></code>、<code class="docutils literal notranslate"><span class="pre">SymBool.h</span></code></p></li>
 <li><p>Python SymInt API: <code class="docutils literal notranslate"><span class="pre">torch/__init__.py</span></code> (查找 <code class="docutils literal notranslate"><span class="pre">SymInt/SymFloat/SymBool</span></code>)</p></li>
 <li><p>C++ 衔接（plumbing）层: <code class="docutils literal notranslate"><span class="pre">c10/core/SymNodeImpl.h</span></code>, <code class="docutils literal notranslate"><span class="pre">torch/csrc/utils/python_symnode.h</span></code>, <code class="docutils literal notranslate"><span class="pre">torch/csrc/jit/python/init.cpp</span></code></p></li>
 <li><p>Python 基础设施: <code class="docutils literal notranslate"><span class="pre">torch/fx/experimental/symbolic_shapes.py</span></code></p></li>
@@ -2465,7 +2460,7 @@ syntax, and takes precedence over automatic dynamic shapes, PGO and <code class=
 <div class="admonition seealso">
 <p class="admonition-title">另请参阅</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="../torch.compiler_dynamic_shapes.html#dynamic-shapes"><span class="std std-ref">动态维度 (Dynamic Shapes)</span></a></p></li>
+<li><p><a class="reference internal" href="../torch.compiler_dynamic_shapes.html#dynamic-shapes"><span class="std std-ref">动态形状</span></a></p></li>
 <li><p><a class="reference internal" href="dynamic_shapes_troubleshooting.html#dynamic-shapes-troubleshooting"><span class="std std-ref">动态形状故障排除</span></a></p></li>
 </ul>
 </div>

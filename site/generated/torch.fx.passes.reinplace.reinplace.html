@@ -2275,7 +2275,7 @@ document.write(`
 </li>
 <li><p><strong>(1b)</strong> 检查“a”是否是任何程序输入的别名。</p>
 <p>如果是，跳过并移动到下一个节点。对会导致程序输入被修改的算子进行就地化是不合理的，因为这会产生对用户可见的副作用。</p>
-<p>注意：未来我们应该进行一个优化：如果“a”是（某个别名的）程序输入，但程序后续存在一个类似于 <code class="docutils literal notranslate"><span class="pre">a.copy_(...)</span></code> 的节点，那么进行重就地化是可以接受的——因为我们是临时重用 a 的缓冲区，而该缓冲区之后会被 <code class="docutils literal notranslate"><span class="pre">copy_()</span></code> 调用覆盖。</p>
+<p>注意：未来我们应该进行一个优化：如果“a”是程序输入或其别名，但程序后续存在一个类似于 <code class="docutils literal notranslate"><span class="pre">a.copy_(...)</span></code> 的节点，那么进行重就地化是可以接受的——因为我们是临时重用 a 的缓冲区，而该缓冲区之后会被 <code class="docutils literal notranslate"><span class="pre">copy_()</span></code> 调用覆盖。</p>
 <p>对于修改其输入的程序，这将是一个重要的优化。不过，目前该优化尚未实现。</p>
 </li>
 <li><p><strong>(1c)</strong> 检查“a”与“args…”是否存在别名关系。</p>
@@ -2324,7 +2324,7 @@ document.write(`
 </div>
 <p>其中必须满足以下条件：</p>
 <ul>
-<li><p>(i) <code class="docutils literal notranslate"><span class="pre">foo_scatter</span></code> 是 foo 的“逆”算子。这仅适用于作为 view 算子的“foo”算子，它们能够观察原始张量内存的子集。在实际应用中，约有 4 个算子适用此情况</p>
+<li><p>(i) <code class="docutils literal notranslate"><span class="pre">foo_scatter</span></code> 是 foo 的“逆”算子。这仅适用于作为 view 算子的“foo”算子，它们对原始张量的部分内存创建视图。在实际应用中，约有 4 个算子适用此情况</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">diagonal</span> <span class="o">-&gt;</span> <span class="n">diagonal_scatter</span>
 <span class="nb">slice</span> <span class="o">-&gt;</span> <span class="n">slice_scatter</span>
 <span class="n">select</span> <span class="o">-&gt;</span> <span class="n">select_scatter</span>

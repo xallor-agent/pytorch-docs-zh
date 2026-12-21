@@ -2409,7 +2409,7 @@ I0721<span class="w"> </span>11:10:01.038000<span class="w"> </span>845259<span 
 <p>要确定动态形状守卫的来源，请使用 <code class="docutils literal notranslate"><span class="pre">tlparse</span></code>。以下是 tlparse 的输出示例</p>
 <img alt="../../../_images/tlparse9_debugging_guards.png" src="../../../_images/tlparse9_debugging_guards.png">
 <p>通过单击 <code class="docutils literal notranslate"><span class="pre">dynamo_cpp_guards</span></code> 链接，您可以查看编译中的所有守卫，包括符号形状守卫 <code class="docutils literal notranslate"><span class="pre">L['x'].size()[0]</span> <span class="pre">&lt;=</span> <span class="pre">9</span></code>。</p>
-<p>敏锐的读者会注意到我们在 <code class="docutils literal notranslate"><span class="pre">L['x'].size()[0]</span> <span class="pre">&gt;=</span> <span class="pre">2</span></code> 上进行守卫的 0/1 特化。通过修改代码以使用未备份符号（unbacked symbols），该守卫将被移除</p>
+<p>细心的读者会注意到，这里存在 0/1 特化，对应的守卫条件为 <code class="docutils literal notranslate"><span class="pre">L['x'].size()[0]</span> <span class="pre">&gt;=</span> <span class="pre">2</span></code>。将代码改为使用无提示值的符号后，就会移除这一守卫：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="nd">@torch</span><span class="o">.</span><span class="n">compile</span>
@@ -2432,8 +2432,8 @@ I0721<span class="w"> </span>11:10:01.038000<span class="w"> </span>845259<span 
 <div class="admonition seealso">
 <p class="admonition-title">另请参阅</p>
 <ul class="simple">
-<li><p><a class="reference internal" href="../torch.compiler_dynamic_shapes.html#dynamic-shapes"><span class="std std-ref">动态维度 (Dynamic Shapes)</span></a></p></li>
-<li><p><a class="reference internal" href="dynamic_shapes_troubleshooting_guardon_errors.html#troubleshooting-guardondatadependentsymnode-errors"><span class="std std-ref">故障排除 GuardOnDataDependentSymNode 错误</span></a></p></li>
+<li><p><a class="reference internal" href="../torch.compiler_dynamic_shapes.html#dynamic-shapes"><span class="std std-ref">动态形状</span></a></p></li>
+<li><p><a class="reference internal" href="dynamic_shapes_troubleshooting_guardon_errors.html#troubleshooting-guardondatadependentsymnode-errors"><span class="std std-ref">排查 GuardOnDataDependentSymNode 错误</span></a></p></li>
 </ul>
 </div>
 </section>

@@ -2355,25 +2355,15 @@ document.write(`
 <h1>减少编译时间<a class="headerlink" href="#reducing-compile-time" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Jul 27, 2026 | 更新日期： Jul 27, 2026</p>
 <p><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 是一个即时 (just-in-time) 编译器，因此在您看到任何加速之前，对已编译函数的前一两次调用需要付出编译开销。对于常见模型，冷启动（未缓存）编译时间通常在几秒到几分钟之间，对于非常大的模型，甚至可以达到几十分钟到几小时。本页收集了减少该开销的策略。</p>
-<p>This is distinct from reducing the per-call <em>保护 (guard)</em> overhead paid on every
-invocation — for that, see
-<a class="reference internal" href="programming_model.reducing_guard_overhead.html"><span class="doc std std-doc">减少保护开销</span></a>.</p>
+<p>这与减少每次调用时产生的<em>守卫（guard）</em>开销有所不同。有关后者，请参阅<a class="reference internal" href="programming_model.reducing_guard_overhead.html"><span class="doc std std-doc">减少守卫开销</span></a>。</p>
 <section id="avoid-unnecessary-recompilations">
 <h2>避免不必要的重新编译<a class="headerlink" href="#avoid-unnecessary-recompilations" title="Link to this heading">#</a></h2>
-<p>Each recompilation pays the compile cost again, so the single most common cause
-of excessive compile time is recompiling more than necessary. Diagnose
-recompilations with tlparse or <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS=recompiles</span></code>, then remove their
-causes. See <a class="reference internal" href="programming_model.recompilation.html"><span class="doc std std-doc">处理重新编译</span></a> for
-the full workflow.</p>
+<p>每次重新编译都要再次付出编译代价，因此，编译耗时过长最常见的原因就是进行了不必要的重新编译。请使用 tlparse 或 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS=recompiles</span></code> 诊断重新编译问题，然后消除其原因。有关完整流程，请参阅<a class="reference internal" href="programming_model.recompilation.html"><span class="doc std std-doc">处理重新编译</span></a>。</p>
 </section>
 <section id="use-dynamic-shapes-to-avoid-shape-driven-recompiles">
 <h2>使用动态形状避免由形状驱动的重新编译<a class="headerlink" href="#use-dynamic-shapes-to-avoid-shape-driven-recompiles" title="Link to this heading">#</a></h2>
 <p>默认情况下，<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 会针对其看到的形状进行特化，因此运行许多不同输入形状的程序可能会针对每个形状重新编译一次。让 Dynamo 将某个维度视为动态维度，可以编译出一个涵盖一系列大小的单一图，从而避免针对每个形状进行重新编译。</p>
-<p>Whether dynamic shapes are attempted is controlled by the <code class="docutils literal notranslate"><span class="pre">dynamic</span></code> argument to
-<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>; see
-<a class="reference internal" href="programming_model.recompilation.html"><span class="doc std std-doc">是否启用了动态形状？</span></a> for how the
-<code class="docutils literal notranslate"><span class="pre">dynamic=None</span></code>/<code class="docutils literal notranslate"><span class="pre">True</span></code>/<code class="docutils literal notranslate"><span class="pre">False</span></code> settings behave. To keep a specific dimension
-dynamic from the first compile, annotate it explicitly with <code class="docutils literal notranslate"><span class="pre">mark_dynamic</span></code>:</p>
+<p>是否尝试使用动态形状由参数 <code class="docutils literal notranslate"><span class="pre">dynamic</span></code> 控制，该参数传给 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>。请参阅“<a class="reference internal" href="programming_model.recompilation.html"><span class="doc std std-doc">是否启用了动态形状？</span></a>”，了解 <code class="docutils literal notranslate"><span class="pre">dynamic=None</span></code>/<code class="docutils literal notranslate"><span class="pre">True</span></code>/<code class="docutils literal notranslate"><span class="pre">False</span></code> 这几种设置的行为。要让某个维度从首次编译起就保持动态，请使用 <code class="docutils literal notranslate"><span class="pre">mark_dynamic</span></code> 显式标注该维度：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="c1"># Mark dim 0 of x as dynamic, optionally with a min/max range, BEFORE compiling.</span>
@@ -2383,21 +2373,12 @@ dynamic from the first compile, annotate it explicitly with <code class="docutil
 <span class="n">opt_fn</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">mark_dynamic</span></code> must be called on the input tensors <em>之前</em> they are passed into
-the compiled function (not inside the compiled region). For the full model of
-what “dynamic” means, automatic dynamic, and other annotations, see
-<a class="reference internal" href="../torch.compiler_dynamic_shapes.html#dynamic-shapes"><span class="std std-ref">动态形状</span></a>.</p>
+<p>必须对输入张量调用 <code class="docutils literal notranslate"><span class="pre">mark_dynamic</span></code>，且必须在将其传入已编译的函数<em>之前</em>调用（不能在编译区域内调用）。有关“动态”的含义、自动动态形状及其他标注的完整介绍，请参阅<a class="reference internal" href="../torch.compiler_dynamic_shapes.html#dynamic-shapes"><span class="std std-ref">动态形状</span></a>。</p>
 </section>
 <section id="regional-compilation">
 <h2>区域编译<a class="headerlink" href="#regional-compilation" title="Link to this heading">#</a></h2>
-<p>Instead of compiling an entire large model in one shot, you can compile a
-smaller <em>区域</em> that is repeated throughout the model — for example, a single
-transformer block — and let that same compiled region run for every repetition.
-Because the region is compiled once rather than once per repetition, cold-start
-compile time drops substantially for models built from many identical blocks.</p>
-<p>See the
-<a class="reference external" href="https://docs.pytorch.org/tutorials/recipes/regional_compilation.html">区域编译方案 (Regional compilation recipe)</a>
-for a worked example.</p>
+<p>您可以只编译大型模型中重复出现的较小<em>区域</em>（例如单个 Transformer 块），让每次重复都运行同一个已编译区域，无需一次性编译整个模型。由于该区域只编译一次，无需每次重复都编译，因而对于由大量相同块组成的模型，冷启动编译时间会大幅缩短。</p>
+<p>有关完整示例，请参阅<a class="reference external" href="https://docs.pytorch.org/tutorials/recipes/regional_compilation.html">区域编译示例</a>。</p>
 </section>
 <section id="hierarchical-compilation-with-nested-compile-region">
 <h2>使用 <code class="docutils literal notranslate"><span class="pre">nested_compile_region</span></code> 进行分层编译<a class="headerlink" href="#hierarchical-compilation-with-nested-compile-region" title="Link to this heading">#</a></h2>
@@ -2415,13 +2396,7 @@ for a worked example.</p>
     <span class="k">return</span> <span class="n">x</span>
 </pre></div>
 </div>
-<p>Unlike regional compilation, this works <em>内部</em> a single <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> call
-and does not require restructuring how you apply <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>. It is also
-safe: it does <strong>不</strong> guarantee the region is compiled exactly once — if new
-input conditions (shape, dtype, device, stride, globals, etc.) would make the
-cached region invalid, the compiler transparently re-compiles it, so correctness
-is always preserved and you only pay the extra compile cost when required.
-Outside a <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> context the call is a no-op.</p>
+<p>与区域编译不同，这种方法在调用<em>内部</em>生效，只需调用一次 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>，无需调整使用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的方式。这种方法也是安全的：它并<strong>不</strong>保证该区域只编译一次。如果新的输入条件（形状、数据类型、设备、步幅、全局变量等）会使缓存的区域失效，编译器就会自动重新编译该区域，从而始终保证正确性，且只在必要时才产生额外的编译开销。在 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 上下文以外，该调用不执行任何操作。</p>
 </section>
 <section id="measuring-compile-time">
 <h2>测量编译时间<a class="headerlink" href="#measuring-compile-time" title="Link to this heading">#</a></h2>

@@ -2340,7 +2340,7 @@ document.write(`
 <span id="tensor-iterator"></span><h1>TensorIterator (Python)<a class="headerlink" href="#tensoriterator-python" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： May 21, 2026 | 更新日期： Nov 06, 2026</p>
 <p><code class="docutils literal notranslate"><span class="pre">torch._tensor_iterator</span></code> 是 ATen 的 <code class="docutils literal notranslate"><span class="pre">at::TensorIterator</span></code> 构建管道上的一个轻量 Python 封装。它是一个开发人员工具：它能让你在不离开 Python 的情况下，检查 TensorIterator 构建的结果（合并/重新排序后的形状、步长、dtype/设备推导、广播结果）。</p>
-<p>这里没有 <code class="docutils literal notranslate"><span class="pre">for_each</span></code> —— 该封装仅用于构建。使用它来调试形状/数据类型（dtype）推导、验证自定义算子（custom-op）协定，或者对分发决策（dispatch decision）后的构建后几何结构（geometry）进行模式匹配（请参阅 <code class="docutils literal notranslate"><span class="pre">torch._native/ops/scatter_add/cutedsl_impl.py</span></code> 的示例）。</p>
+<p>此处没有 <code class="docutils literal notranslate"><span class="pre">for_each</span></code>，这个接口仅用于构建。可以用它调试形状和数据类型推断、验证自定义算子的约定，或在做出分派决策时对构建后的几何属性进行模式匹配（示例见 <code class="docutils literal notranslate"><span class="pre">torch._native/ops/scatter_add/cutedsl_impl.py</span></code>）。</p>
 <section id="c-fluent-python-kwargs">
 <h2>C++ 链式调用 → Python 关键字参数<a class="headerlink" href="#c-fluent-python-kwargs" title="Link to this heading">#</a></h2>
 <p>C++ 构建器是一个链式的 <code class="docutils literal notranslate"><span class="pre">at::TensorIteratorConfig</span></code>，其 setter 方法返回 <code class="docutils literal notranslate"><span class="pre">*this</span></code></p>
@@ -2369,7 +2369,7 @@ document.write(`
 <p>这种映射是机械式的</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
-<tr class="row-odd"><th class="head"><p>C++ setter</p></th>
+<tr class="row-odd"><th class="head"><p>C++ setter 方法</p></th>
 <th class="head"><p>Python 关键字参数</p></th>
 <th class="head"><p>默认</p></th>
 </tr>
@@ -2470,19 +2470,9 @@ document.write(`
 </section>
 <section id="canonical-recipe-caveats">
 <h2>典型方法（Canonical-recipe）的注意事项<a class="headerlink" href="#canonical-recipe-caveats" title="Link to this heading">#</a></h2>
-<p>The Python surface is a <em>canonical</em> projection of the C++ builder, not a
-faithful replay of arbitrary fluent call sequences. Two consequences:</p>
-<p><strong>操作数顺序固定为 outputs → inputs → const_inputs。</strong>
-The C++ builder distinguishes <code class="docutils literal notranslate"><span class="pre">add_input(a);</span> <span class="pre">add_const_input(b)</span></code> from
-<code class="docutils literal notranslate"><span class="pre">add_const_input(b);</span> <span class="pre">add_input(a)</span></code> – <code class="docutils literal notranslate"><span class="pre">input(0)</span></code> refers to different operands.
-The Python surface cannot express that distinction: every <code class="docutils literal notranslate"><span class="pre">inputs[i]</span></code> precedes
-every <code class="docutils literal notranslate"><span class="pre">const_inputs[j]</span></code> in the registered operand list.</p>
-<p><strong>Setter 表现为最终状态，而不是调用序列。</strong>
-Some C++ setters have order-dependent side effects – e.g.
-<code class="docutils literal notranslate"><span class="pre">promote_inputs_to_common_dtype(true)</span></code> also flips <code class="docutils literal notranslate"><span class="pre">check_all_same_dtype</span></code> to
-<code class="docutils literal notranslate"><span class="pre">false</span></code>. The Python surface materializes the <em>final</em> boolean state of each
-knob, so it can’t reproduce a sequence where an intermediate setter observed a
-since-overwritten value.</p>
+<p>Python 接口是 C++ 构建器的<em>规范化</em>映射，无法忠实重现任意的链式调用序列。这有两点影响：</p>
+<p><strong>操作数顺序固定为 outputs → inputs → const_inputs。</strong>C++ 构建器会区分 <code class="docutils literal notranslate"><span class="pre">add_input(a);</span> <span class="pre">add_const_input(b)</span></code> 和 <code class="docutils literal notranslate"><span class="pre">add_const_input(b);</span> <span class="pre">add_input(a)</span></code>，这两种情况下的 <code class="docutils literal notranslate"><span class="pre">input(0)</span></code> 指向不同的操作数。Python 接口无法表达这种区别：在注册的操作数列表中，所有 <code class="docutils literal notranslate"><span class="pre">inputs[i]</span></code> 都排在所有 <code class="docutils literal notranslate"><span class="pre">const_inputs[j]</span></code> 之前。</p>
+<p><strong>Setter 表现为最终状态，而不是调用序列。</strong>一些 C++ setter 的副作用取决于调用顺序。例如，<code class="docutils literal notranslate"><span class="pre">promote_inputs_to_common_dtype(true)</span></code> 还会将 <code class="docutils literal notranslate"><span class="pre">check_all_same_dtype</span></code> 切换为 <code class="docutils literal notranslate"><span class="pre">false</span></code>。Python 接口只体现各选项的<em>最终</em>布尔状态，因此，如果某个中间步骤的 setter 读取的值后来被覆盖了，Python 接口就无法重现这一调用序列。</p>
 <p>代码树内（in-tree）中 <code class="docutils literal notranslate"><span class="pre">at::TensorIteratorConfig</span></code> 的每个调用者都符合这个典型配方的形式，因此这种不完整性只存在于理论上，实际中并没有影响。</p>
 </section>
 <section id="inspecting-the-result">
@@ -2512,21 +2502,13 @@ since-overwritten value.</p>
 <section id="when-to-use-this">
 <h2>何时使用<a class="headerlink" href="#when-to-use-this" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p><strong>分发前（Pre-dispatch）的布局分析。</strong> Build a TI on the same operands an aten
-kernel would, then pattern-match <code class="docutils literal notranslate"><span class="pre">it.ndim</span></code> / <code class="docutils literal notranslate"><span class="pre">it.strides(i)</span></code> to decide
-whether your custom kernel can handle the shape. The
-<code class="docutils literal notranslate"><span class="pre">_compute_eligibility</span></code> helper in <code class="docutils literal notranslate"><span class="pre">torch/_native/ops/scatter_add/</span></code>
-is a worked example.</p></li>
-<li><p><strong>调试 dtype/提升（promotion）异常。</strong> Construct a TI with the flags you
-think a kernel uses; <code class="docutils literal notranslate"><span class="pre">it.common_dtype</span></code> and <code class="docutils literal notranslate"><span class="pre">it.dtype(i)</span></code> show what the
-builder actually inferred.</p></li>
-<li><p><strong>验证自定义算子（custom op）协定。</strong> If your kernel claims to handle a
-certain shape/dtype combination, build a TI and assert on its post-build
-geometry.</p></li>
+<li><p><strong>分发前（Pre-dispatch）的布局分析。</strong>使用与 aten 内核相同的操作数构建 TI，然后对 <code class="docutils literal notranslate"><span class="pre">it.ndim</span></code> 和 <code class="docutils literal notranslate"><span class="pre">it.strides(i)</span></code> 进行模式匹配，判断自定义内核能否处理该形状。辅助函数 <code class="docutils literal notranslate"><span class="pre">_compute_eligibility</span></code>（位于 <code class="docutils literal notranslate"><span class="pre">torch/_native/ops/scatter_add/</span></code> 中）就是一个具体示例。</p></li>
+<li><p><strong>调试 dtype/提升（promotion）异常。</strong>使用你认为内核会用到的标志构建 TI；<code class="docutils literal notranslate"><span class="pre">it.common_dtype</span></code> 和 <code class="docutils literal notranslate"><span class="pre">it.dtype(i)</span></code> 会显示构建器实际推导出的结果。</p></li>
+<li><p><strong>验证自定义算子（custom op）协定。</strong>如果你的内核声称能处理某种形状和 dtype 的组合，请构建一个 TI，并对构建后的几何属性进行断言。</p></li>
 </ul>
 </section>
 <section id="when-not-to-use-this">
-<h2>When <em>不</em> to use this<a class="headerlink" href="#when-not-to-use-this" title="Link to this heading">#</a></h2>
+<h2>何时<em>不</em>应使用<a class="headerlink" href="#when-not-to-use-this" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p>你想真正运行一个内核。这里没有 <code class="docutils literal notranslate"><span class="pre">for_each</span></code> —— 请使用公开的 <code class="docutils literal notranslate"><span class="pre">torch.*</span></code> 算子或编写 C++ 内核。</p></li>
 <li><p>你需要完全复现一个任意的 <code class="docutils literal notranslate"><span class="pre">TensorIteratorConfig</span></code> 调用序列（参见上述注意事项）。</p></li>

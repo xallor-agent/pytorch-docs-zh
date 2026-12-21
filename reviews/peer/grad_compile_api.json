@@ -1,0 +1,248 @@
+{
+  "generated/torch.autograd.Function.jvp.html": {
+    "decision": "pass",
+    "comment": "子类需重写 jvp，ctx 之后的参数与 forward 输入一一对应，非张量输入传 None；返回梯度按输出对应，数量和方向均与原文一致。",
+    "source_sha256": "9bfaa26d50bef0022843a4e68176fb345f0f01cf0ecde8d965077bdbf81cecff",
+    "target_sha256": "397ab8bf507f573dc809d26cff2a015d4f0e9f61b346d2b0216fea3d5f0c9d70"
+  },
+  "generated/torch.autograd.Function.vmap.html": {
+    "decision": "pass",
+    "comment": "out_dims 现明确按输出逐一给出 out_dim，表示是否有映射维度及该维度在输出中的索引。重写静态方法与自动生成规则只能二选一的要求也已保留。",
+    "source_sha256": "c7b86252765c0922fc4ec643312c078f567e2c347e53720e02ad28f5323b0dca",
+    "target_sha256": "e3c4b08056435d66b46a0aa23b3d54095754ceee463a53dd503f79476f0bc95b"
+  },
+  "generated/torch.autograd.backward.html": {
+    "decision": "pass",
+    "comment": "已补齐待求导张量、所有梯度均可为 None 时可省略 grad_tensors、构建高阶导数图的条件。inputs 未指定时累积到所有相关叶子，传映射则取其值，译意准确。",
+    "source_sha256": "14076801b5852cce461f136254bcc551f83186178f53bca40028e8b3628f0f3c",
+    "target_sha256": "af7cafd2e4d2f4b76e396b0efa78389a89ff8a3d295467df19237e4b1289b535"
+  },
+  "generated/torch.autograd.forward_ad.dual_level.html": {
+    "decision": "pass",
+    "comment": "译文保留了前向 AD 必须在此上下文内进行、其他函数默认使用当前级别，以及暂不支持嵌套、可借助 torch.func.jvp() 计算高阶前向梯度的区别。",
+    "source_sha256": "0fd7ae78ef82e87bdc051bfd4ef6e6ad4e571460644dee54a0a1634566b87a48",
+    "target_sha256": "8e117286beded7cd5bcc8bd9f9d7faf7a13205103bb8d40cafd8d4862889e68e"
+  },
+  "generated/torch.autograd.forward_ad.unpack_dual.html": {
+    "decision": "pass",
+    "comment": "首段和返回值说明均已统一为“对偶张量”。primal 取视图而 tangent 原样返回，二者均不能是指定级别的对偶张量，条件齐全。",
+    "source_sha256": "6206f489c95aed7607064a3728192c6d369c0d1d8395f2b9cd001ede482f4a2d",
+    "target_sha256": "d712594c558f48bd609bf1d0b8f9e67195c78b0b487fc152bfe388b77ec83bb2"
+  },
+  "generated/torch.autograd.function.FunctionCtx.mark_dirty.html": {
+    "decision": "pass",
+    "comment": "明确限定传入所有被原地修改的输入，在 setup_context 或 forward 中至多调用一次；可在修改之前或之后调用的说明完整。",
+    "source_sha256": "680bac8d4ab4c429cedf02dcc6cb5fa3314d818d38228d48bd149a72ce0e21d1",
+    "target_sha256": "ede3b90998c490c2f5549ed4722dddfe1479ba986e2cf0e61c13ef205882662a"
+  },
+  "generated/torch.autograd.function.FunctionCtx.mark_non_differentiable.html": {
+    "decision": "pass",
+    "comment": "将标记对象限定为张量输出，并保留排序索引示例的含义：即使输出不求导，backward 仍须接收对应的同形零梯度。",
+    "source_sha256": "465c6ef94d8d938318b2e88798f4c8a6b26e506cf8802e9747be73eae9217834",
+    "target_sha256": "303e1c88cc91b89e1f88eec5dc9232bac469e3d6a3a81cbe7f6722c6e44ed354"
+  },
+  "generated/torch.autograd.functional.hessian.html": {
+    "decision": "pass",
+    "comment": "strict=False 时结果可能不需要梯度，也可能与输入断开连接，均已表达为可能性。返回类型区分单张量与由张量元组组成的元组，分块索引含义正确。",
+    "source_sha256": "ba1a78f15a171c5a34aac5707e8b25573bbf0bbeb725828aeef9c068ff1a0700",
+    "target_sha256": "0a7446fdcbd168039659fe3e7a0debc0073d49853f811542354abd000fe139fe"
+  },
+  "generated/torch.autograd.functional.hvp.html": {
+    "decision": "pass",
+    "comment": "Hessian 右侧的 v 须与输入大小相同，单元素输入时可省略并取含单个 1 的张量；可微计算仍可能在非严格模式下与输入断开，说明已补全。",
+    "source_sha256": "a9bbfa321c41149f0b22a40b5bc5f499237bc47d533ad1ccca5d40df8f0d1f7b",
+    "target_sha256": "e5b21bf8f0911a9f9bf1ae6cc6374f622c85d364fb4fbd7af179dd2e4ce20da2"
+  },
+  "generated/torch.autograd.functional.jacobian.html": {
+    "decision": "pass",
+    "comment": "vectorize 现在说明从逐行调用改为传入 batched_grad=True 单次调用，并完整保留实验性质、性能可能骤降以及可考虑 jacrev 或 jacfwd 的建议。",
+    "source_sha256": "d360c8eeaa4282a307ef3014a8364e1bbf7e6a16dcae572f005585eb4a97394f",
+    "target_sha256": "731dff4066d7807c039a4ed01eda5e85bf563795453b88fe0e4cafd87a1ef6be"
+  },
+  "generated/torch.autograd.functional.jvp.html": {
+    "decision": "pass",
+    "comment": "雅可比矩阵右乘的 v 与输入同尺寸，所得 jvp 与输出同形；非严格模式下的梯度说明已纠正，末段双重反向传播的效率限制及两种替代方案均已译明。",
+    "source_sha256": "c33fe6915251296c944df070d4c11aacda35221a695f3eddd1cffe80bb2c4b29",
+    "target_sha256": "c86a933304b7aec48a55bf86dd96171456667658ebdb9fbca3dc43746e2fc613"
+  },
+  "generated/torch.autograd.functional.vhp.html": {
+    "decision": "pass",
+    "comment": "确认向量左乘 Hessian 的结果与输入同形；create_graph 的说明已明确 strict=False 时可能不需梯度或与输入断开，并未禁止求梯度。",
+    "source_sha256": "3ebf310b5680c7e47149e28647930f07aeb2a1b66d89c9dbc342ce64715c2f9e",
+    "target_sha256": "d2aac5e5b5dea8c2786af30f057df2a6fd3dcf5bd44ce80f43d4334038b000e3"
+  },
+  "generated/torch.autograd.functional.vjp.html": {
+    "decision": "pass",
+    "comment": "已区分左乘向量的尺寸取自输出、vjp 结果的形状取自输入。允许省略 v 的条件是单元素输出，非严格模式下的梯度与连接状态也已准确表述。",
+    "source_sha256": "b16f3372db354a74cb74cff57e4c82ab8c744c8c88f339c2499f33c4ce6fa960",
+    "target_sha256": "4ebdcf4a40fe0e3059e4e40e5fea03de5d4cde0ab72c50755bd555c32dff7f56"
+  },
+  "generated/torch.autograd.grad_mode.set_multithreading_enabled.html": {
+    "decision": "pass",
+    "comment": "加速器对应的专用工作线程按设备数创建并跨迭代复用，禁用多线程后改由调用线程执行。前向模式 AD 从不使用多线程，因而不适用的说明已译全。",
+    "source_sha256": "12ecb1fa82567dfa8ea07fb95b04d18fd31503d71d0bb058e98857945729f80e",
+    "target_sha256": "36a484b5dbc6195d3576e3dcf8dfc1057b745163a8bc63146d7e5df777f92686"
+  },
+  "generated/torch.autograd.gradcheck.gradcheck.html": {
+    "decision": "pass",
+    "comment": "复函数段分别说明 Wirtinger 与共轭 Wirtinger 导数的数值和解析比较、按实部和虚部分开检查；不可微点处检查失败不一定意味着梯度错误的限定已恢复。",
+    "source_sha256": "321b5634387ccc8de11e8c396811180c52855f54853acbed1c78828bd4cd544d",
+    "target_sha256": "44164ca08bb9c7c34cf47b985e2367f146388b3c76c64a33f7bb417d6a35efd0"
+  },
+  "generated/torch.autograd.gradcheck.gradgradcheck.html": {
+    "decision": "pass",
+    "comment": "开头已明确比较有限差分二阶梯度与解析结果，检查对象涵盖 inputs 和 grad_outputs 中符合条件的张量。grad_outputs 可取单个张量或元素为 Tensor 或 None 的元组，类型关系清楚。",
+    "source_sha256": "da092089c771fea1cf1f40bae076bd37723d92deeec193a7e3c79215a5fe7b2a",
+    "target_sha256": "07b5609bfe2650df29f29f0c394def0de79c2f9536d2cc35c2baf1f67eded7e7"
+  },
+  "generated/torch.autograd.graph.Node.register_hook.html": {
+    "decision": "pass",
+    "comment": "钩子不应改动参数，可返回新梯度替代 grad_inputs。节点开始执行后才注册时，grad_outputs 可能为空但仍可替换输入梯度，译文保留了该例外。",
+    "source_sha256": "fa15001416178d3e3c19515eda28a484ad7f2f7e5ae2869ef73f3df8db93b842",
+    "target_sha256": "7a6813c1eeecdb687ee45e5c87c14bff20516090e4d0de29e1608d640b0fc329"
+  },
+  "generated/torch.autograd.graph.Node.register_prehook.html": {
+    "decision": "pass",
+    "comment": "预钩子在每次计算节点梯度时调用，可返回新梯度替换 grad_outputs；译文没有误写为替换 grad_inputs，移除句柄和执行顺序的说明也完整。",
+    "source_sha256": "17f305166d23445451e6fd6e930734ccd229daf0340d43f3bab9cbc3d7f0da42",
+    "target_sha256": "9afe68c6491e1c4e7ad6f5f200f4772b60135029ef81f0325685a7fd2a2fd0f3"
+  },
+  "generated/torch.autograd.profiler.KinetoStepTracker.html": {
+    "decision": "pass",
+    "comment": "译文说明分析器与多个优化器可能重复计步，按请求者记录计数并取最大值，仅全局步数增加时才调用 Kineto；暂限 Optimizer 使用的提醒也保留了。",
+    "source_sha256": "b256fa0bba0d9a2a77a8fee027d916c4d42f44cad829fd83eb5acfe99294c5ed",
+    "target_sha256": "a9893a8e9240b636da10f3f43bd9ba67b69c860ca1fd484c6bcff7817340a4d5"
+  },
+  "generated/torch.autograd.profiler.profile.key_averages.html": {
+    "decision": "pass",
+    "comment": "按事件名和输入形状联合分组、按堆栈前 n 项或重载名区分、默认排除可能造成误导的 Python 调用点均已译出。重载示例拆成两项的情况与原文相同。",
+    "source_sha256": "9c91925d9807b5e943e25c75fdeb0931777b2efba245d4832c00be1c08f8ef4b",
+    "target_sha256": "fa2c7657c8422ed3e1d4fee22c5b23d0979a8a721146320492e5016aec7a392a"
+  },
+  "generated/torch.autograd.profiler.profile.total_average.html": {
+    "decision": "pass",
+    "comment": "在单个 key 为 Total 的对象中汇总所有事件，cpu_time 表示整个会话混合各种操作后每次调用的平均时间；按操作统计另用 key_averages 的区别清楚。",
+    "source_sha256": "e049af6acc96629df90e7799cf1187b0689c1bc687b75b4acf3a113c4c64ed82",
+    "target_sha256": "d0fa89562b8a81f19b916d317861629e4d4ce7f06423092adb466ff108ad5644"
+  },
+  "generated/torch.autograd.profiler.record_function.html": {
+    "decision": "pass",
+    "comment": "代码块或函数添加的标签仅在开启 CPU 活动跟踪时显示，node_id 用于分布式分析、非分布式时不设置。原文分开的两段合读能表达该限制。",
+    "source_sha256": "d284f4a621ae1a5a12f44b5fe8103f64b453edb4469f0450b2f46fa580d794e5",
+    "target_sha256": "6e43cd81ef18e0d700755ef3fe6184c2199797bd85666040291b164c26d08b6a"
+  },
+  "generated/torch.autograd.profiler_util.EventList.html": {
+    "decision": "pass",
+    "comment": "reverse 已译明就地反转列表；key_averages 的重载示例也明确了 aten::add.Tensor 和 aten::add.out 分别聚合，并与按名称分组的描述衔接。",
+    "source_sha256": "83763f34b941ced535527b9e71680188c656c9303a346c4acbef30b2f61dbb22",
+    "target_sha256": "ba4df544ae083f4190587f692861c53beaa7a3be29aaa600305f760a718c7f3c"
+  },
+  "generated/torch.autograd.profiler_util.FunctionEvent.html": {
+    "decision": "pass",
+    "comment": "已明确 event_metadata 弃用后改用 metadata。逐项核对 concrete_inputs、kwinputs、stack 的小写 true 及 input_shapes 等的大写 True，均与原文一致，额外反引号已去除。",
+    "source_sha256": "d02bbb18a2552ae754b8febc44d2a71b1becfc663a369df003f3107f0e82cced",
+    "target_sha256": "d70391566c27f265b7c25563ac06ffbc37c1864c4d598e6232b6c111f82f28f5"
+  },
+  "generated/torch.autograd.profiler_util.FunctionEventAvg.html": {
+    "decision": "pass",
+    "comment": "同一键下的多次调用汇总为一个对象，区分累计时间、不含子事件的自身时间和每次调用的平均时间；时间以微秒计，内存以字节计，未混淆。",
+    "source_sha256": "a2a21ec2ea3fbf28fb4c1f9ce68026f79ade6af322e1b9b56bd310c5613a231d",
+    "target_sha256": "90db0847cab18aaaed1a314cb04a6d20df6d9982873ab5d3042741b0dff301da"
+  },
+  "generated/torch.autograd.profiler_util.StringTable.html": {
+    "decision": "pass",
+    "comment": "popitem 已补全删除键值对并以 (key, value) 二元组返回的动作，后进先出及字典为空时引发 KeyError 的条件准确。",
+    "source_sha256": "8ce162b4236ea76c69752d6cb9f7ca9ce6043e72c7f717b46fb39635dca002b3",
+    "target_sha256": "cb27911e33655026e53ccf15bcaef9ec18218fec76137882b48f1daa4850f393"
+  },
+  "generated/torch.compiler.allow_in_graph.html": {
+    "decision": "pass",
+    "comment": "补译明确默认 Inductor 后端或导出时若须全程视作黑盒，应创建自定义算子。后续说明与表格同样区分只跳过 Dynamo 前端和连后端也不追踪的情形。",
+    "source_sha256": "10beba4f346cf9c10bc83a557889b59926abc2587a93937a807daa4a5372d90e",
+    "target_sha256": "5364c527efc9b124a195d498e1dd8182cb32b579e2e206e90f1fd37d60be1424"
+  },
+  "generated/torch.compiler.assume_constant_result.html": {
+    "decision": "pass",
+    "comment": "标记返回结果恒定后编译器可以省去该函数，装饰器仍返回原 fn；假设错误存在风险且 torch.compile 不验证假设的警告已保留。",
+    "source_sha256": "677d5a52fd46aa5c9fa520030beaa0a4dd9b84b761e8cc255de79079d109abe6",
+    "target_sha256": "2507afd3c33d770cc6e1e3bed223d2f00dae204797aaa397d6a01f91ea299a1f"
+  },
+  "generated/torch.compiler.cudagraph_mark_step_begin.html": {
+    "decision": "pass",
+    "comment": "明确新一轮推理或训练将释放上轮张量，自动判断的前提是没有尚待调用的反向传播；判断错误时需手动标记迭代起点。",
+    "source_sha256": "c8a31b1f87bdc88bda245660c21800b600f5b89916f479a28f004bc6c6c2923b",
+    "target_sha256": "788937e541bdd269402d0481fb8c2f13092c59168c190797df485a29cbdb57c1"
+  },
+  "generated/torch.compiler.disable.html": {
+    "decision": "pass",
+    "comment": "装饰器禁用指定函数的编译，是否递归影响其调用的函数由布尔项 recursive 决定，reason 为可选的原因字符串，含义齐全。",
+    "source_sha256": "ce888c644f654dabca970cb4d5cf439f9727bb066bbdd7eaecc6e2dfaf6caad1",
+    "target_sha256": "31e3392bf667711e97e8282af8383c14882166370c69aecf43d656362a7c225c"
+  },
+  "generated/torch.compiler.keep_portable_guards_unsafe.html": {
+    "decision": "pass",
+    "comment": "仅保留在 Python 与非 Python 环境均能使用的守卫，包括张量元数据、动态形状和全局上下文；默认不安全及通过 guard_filter_fn 传入的提示均在。",
+    "source_sha256": "5119636c22f61b97f6550c49fce287a7e89aadbcd9c17cd519ff9fe2829743ad",
+    "target_sha256": "1425efdaf385775dc8a39a42c48c68fbc37b81564eb6ac0d8db9e0ba6feb5a09"
+  },
+  "generated/torch.compiler.set_stance.html": {
+    "decision": "pass",
+    "comment": "六种策略中正常使用缓存、需重编译时改用 eager 或报错、首次以 eager 或 AOT eager 运行的差别已区分；充分预热的前提、静默错误风险和 force_backend 仅限 default 的约束也完整。",
+    "source_sha256": "dccf0ef4a4cb989750673b5dbc30034b44be4eb36b26af7650a2c69e1d8650e3",
+    "target_sha256": "fb7a62877e5e29c3fe120b7334b499faebb65857117de2c6e90a3b51fc2bb2bc"
+  },
+  "generated/torch.compiler.skip_all_guards_unsafe.html": {
+    "decision": "pass",
+    "comment": "将跳过范围明确为已编译函数的全部守卫，警告虽跨两段，合读仍明确会失去 Dynamo 的全部安全保障，调用时使用 guard_filter_fn 的说明准确。",
+    "source_sha256": "35d6c9189e95255c8d770e8618c7c597a123de01ea1ad7c3f64ca6442937f0f3",
+    "target_sha256": "762965e02d670953490de09f6a0f2067b033fc19eb5a5e9abdc7b21268f634f1"
+  },
+  "generated/torch.compiler.skip_guard_on_all_nn_modules_unsafe.html": {
+    "decision": "pass",
+    "comment": "跳过的守卫覆盖用户自定义和内置两类 nn 模块。译文保留默认不安全的警示，并说明模型不改动模块属性时可减少检查延迟。",
+    "source_sha256": "62d652500fe7fe039e4ea701f4dcb3eec935bf1079da38286e334563fef15fbb",
+    "target_sha256": "8ce0f862918e80713e6e6c2cc417791c9e71219f46ff2c318ef832c049151fad"
+  },
+  "generated/torch.compiler.skip_guard_on_inbuilt_nn_modules_unsafe.html": {
+    "decision": "pass",
+    "comment": "这里仅涉及 torch.nn.Linear 一类内置模块，未扩大到自定义模块；不修改内置模块属性的使用场景和降低守卫延迟的作用均已说明。",
+    "source_sha256": "4f0ab16dfd7e26fe9522dbb7ed3fc4ce15a07254d4e510d5a0e8ca64902458e5",
+    "target_sha256": "f47a96eb5142de8aa48e08b3332ba5905f929390c3e84498505ce07aa1eeae1b"
+  },
+  "generated/torch.compiler.substitute_in_graph.html": {
+    "decision": "pass",
+    "comment": "替代处理程序只在图内联时使用，直接调用及 eager 执行仍走原函数；签名与行为需一致、常量折叠依赖纯函数和常量参数，以及跳过签名检查默认关闭均对应原文。",
+    "source_sha256": "b059361b98716a68ac1bf114875feb47d82e310587e3ec91cc3dbd7a51a9d13b",
+    "target_sha256": "8987b02ce453824fbb567edfa89943a6b4829bbbae7ed8e25385731aa12e1d29"
+  },
+  "generated/torch.func.debug_unwrap.html": {
+    "decision": "pass",
+    "comment": "从 BatchedTensor 等包装对象取出底层张量的用途清楚，限定在调试场景使用，并保留在被变换函数内部使用结果会导致未定义行为的提醒。",
+    "source_sha256": "f31a0a3a4359df4fddf2f1156813efe9321043d05e18bad1c807976e2972dbe5",
+    "target_sha256": "104141882d5123ce44082cc1ec896b4baf94b003daa85c5c79718489762723e2"
+  },
+  "generated/torch.func.functionalize.html": {
+    "decision": "pass",
+    "comment": "resize_ 现以“只有……才”表达被调整大小的张量不能是视图这一必要条件；as_strided 的重叠内存限制与输入修改后按需回写的语义也完整。",
+    "source_sha256": "ff18c1079f490a9d8bdc0e640e79f6e1a41c2dc2d3ba622ccc650ea0b0653933",
+    "target_sha256": "a12c8a2114664dc8583dccf741597bb1a8597abeeb3657dcc91dbde70902e49f"
+  },
+  "generated/torch.func.stack_module_state.html": {
+    "decision": "pass",
+    "comment": "分别按名称堆叠参数和缓冲区、生成与原参数无关的可优化新叶子节点，以及模块除参数和缓冲区值外须相同、训练或评估模式须一致的要求均准确。",
+    "source_sha256": "0113f8b075b6c4a91fe3cdde9e7702aefa229ff49ccc091bedd9036d9d282800",
+    "target_sha256": "dd609ff26f979ffdee06bbc12af9d5a1f6fdb741acfd7ecd2e156a509d69e2a8"
+  },
+  "generated/torch.func.vjp.html": {
+    "decision": "pass",
+    "comment": "情况 2 现明确是在 torch.no_grad 上下文管理器内使用 vjp，与情况 1 的函数内部使用相区分；只遵循函数内层、忽略外层上下文的说明准确。",
+    "source_sha256": "83b2fb8b82f16603a5cd299cb7fc0712436544d468614c284cf44998a46f5e12",
+    "target_sha256": "8029403f94d8105367d2f0deb645dad0b93d1d3c5496d1696a4f833616b23c15"
+  },
+  "generated/torch.func.vmap.html": {
+    "decision": "pass",
+    "comment": "已明确 torch.vmap() 是 torch.func.vmap() 的别名；末句两次使用“不直接”限定通用自动批处理和变长序列处理的支持范围，未作绝对否定。",
+    "source_sha256": "054f925f148883f177e668e08049bb0ef5910d2d7387eb6a9443f7592652e56c",
+    "target_sha256": "61d7151137d0a41f61d83196d3bf54c0721200d93e024d673064845aceeb29ee"
+  }
+}

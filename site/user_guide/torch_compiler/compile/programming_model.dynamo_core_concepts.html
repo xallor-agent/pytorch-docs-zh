@@ -2356,34 +2356,24 @@ document.write(`
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Jul 28, 2025 | 更新日期： Jul 27, 2026</p>
 <p><strong>摘要</strong></p>
 <ul class="simple">
-<li><p>Dynamo, <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>’s frontend, performs <strong>跟踪（tracing）</strong> to capture the semantics of a Python function
-(and its nested function calls) into a linear sequence of operations (the “(FX) graph”),
-residual bytecode, and “guards” (a list of conditions under which the graph and bytecode are valid).</p></li>
-<li><p>Unsupported Python features lead to <strong>图中断（graph breaks）</strong>, where Dynamo compiles a partial graph acquired from tracing,
-then runs the unsupported code, then resumes tracing.</p></li>
+<li><p>Dynamo 是 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的前端。它通过<strong>跟踪（tracing）</strong>捕获 Python 函数（及其嵌套函数调用）的语义，将其表示为线性操作序列（即“(FX) 图”）、剩余字节码和“守卫”（图和字节码有效所需满足的一组条件）。</p></li>
+<li><p>不受支持的 Python 特性会导致<strong>图中断（graph breaks）</strong>。此时，Dynamo 会先编译跟踪得到的部分图，再运行不受支持的代码，然后恢复跟踪。</p></li>
 <li><p>图中断可能会导致 torch.compile 变慢，并阻碍后端优化机会。如果您没有看到预期的性能，请检查是否存在图中断。</p></li>
 </ul>
 <section id="dynamo-tracing">
 <h2>Dynamo 跟踪<a class="headerlink" href="#dynamo-tracing" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>’s frontend (Dynamo) is a custom Python bytecode interpreter designed to allow graph compilation
-in PyTorch programs while retaining the full flexibility of Python. Given a function to be compiled, Dynamo
-interprets Python bytecode to extract sequences of PyTorch operations into 1 or more FX graphs that may be further optimized by a backend.</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的前端（Dynamo）是一个自定义 Python 字节码解释器，旨在让 PyTorch 程序能够进行图编译，同时保留 Python 的全部灵活性。给定一个待编译的函数，Dynamo 会解释 Python 字节码，将 PyTorch 操作序列提取为 1 个或多个 FX 图，后端可以进一步优化这些图。</p>
 <p><img alt="Summary diagram of Dynamo" src="../../../_images/dynamo_summary_diagram.png"></p>
 <p>例如，对于上图中的函数 <code class="docutils literal notranslate"><span class="pre">f</span></code>，Dynamo 会生成</p>
 <ul class="simple">
-<li><p>a single <strong>FX 图</strong> that takes in the original input plus some additional inputs required by the function.</p></li>
-<li><p><strong>Python 字节码</strong> that can be used as a drop-in replacement for <code class="docutils literal notranslate"><span class="pre">f</span></code>. In our example, the bytecode retrieves
-the additional inputs and passes it to the graph and also contains unoptimizable Python side effects (the list append)</p></li>
-<li><p><strong>守卫（guards）</strong> that specify the conditions under which the graph and bytecode are valid. Unless otherwise specified,
-the graph produced by Dynamo specializes on the shapes of input Tensors.</p></li>
+<li><p>单个 <strong>FX 图</strong>，它接收原始输入以及函数所需的一些额外输入。</p></li>
+<li><p><strong>Python 字节码</strong>，可直接替换 <code class="docutils literal notranslate"><span class="pre">f</span></code>。在本例中，字节码会获取额外输入并将其传给图，还包含无法优化的 Python 副作用（向列表追加元素）。</p></li>
+<li><p><strong>守卫（guards）</strong>，用于指定图和字节码有效所需满足的条件。除非另有说明，Dynamo 生成的图会针对输入张量的形状进行特化。</p></li>
 </ul>
 </section>
 <section id="graph-breaks">
 <span id="programming-model-dynamo-core-concepts-graph-breaks"></span><h2>图中断<a class="headerlink" href="#graph-breaks" title="Link to this heading">#</a></h2>
-<p>Dynamo traces your code and attempts to capture your PyTorch code into a single computation graph of PyTorch
-operators (FX graph). However, this is not always possible. When encountering code that can’t be traced, a “<strong>图中断（graph break）</strong>” occurs.
-In the default <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> settings, a graph break involves compiling the FX graph that has been determined so far,
-running the unsupported code in regular Python, then resuming tracing after the unsupported code with a new FX graph.</p>
+<p>Dynamo 会跟踪您的代码，并尝试将其中的 PyTorch 代码捕获为一个由 PyTorch 算子组成的计算图（FX 图）。但这并非总能做到。遇到无法跟踪的代码时，就会发生“<strong>图中断（graph break）</strong>”。在 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 的默认设置下，发生图中断时，Dynamo 会先编译截至此时已确定的 FX 图，再用常规 Python 运行不受支持的代码，随后从这段代码之后开始用新的 FX 图恢复跟踪。</p>
 <p>图中断是一项功能，它允许 Dynamo 在任意 Python 代码上运行，并分割出可以单独进行优化的函数式子图。</p>
 <p>然而，图中断可能会导致 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 出现意外的变慢。如果您没有获得预期的加速效果，我们建议您检查图中断并予以消除。</p>
 <p>图中断可能会发生在以下情况：</p>
@@ -2426,8 +2416,7 @@ print(f(x))
 <section id="guards">
 <h2>守卫（Guards）<a class="headerlink" href="#guards" title="Link to this heading">#</a></h2>
 <p>在我们跟踪代码的过程中，<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 会对运行时值做出一些假设。在跟踪期间，我们会生成“守卫（guards）”，也就是对这些假设的运行时检查。守卫会在对编译后函数的后续调用中运行，以确定我们是否可以重用以前编译的代码。运行时检查的示例包括常量值、类型和对象 ID。</p>
-<p>Because guards run on every call, they add some per-call overhead. If that overhead is significant for your model,
-see <a class="reference internal" href="programming_model.reducing_guard_overhead.html"><span class="doc std std-doc">减少守卫开销</span></a>.</p>
+<p>由于每次调用都会运行守卫，因此每次调用都会产生一些额外开销。如果这部分开销对您的模型影响较大，请参阅<a class="reference internal" href="programming_model.reducing_guard_overhead.html"><span class="doc std std-doc">减少守卫开销</span></a>。</p>
 <p>下面是生成的守卫的示例。<code class="docutils literal notranslate"><span class="pre">TENSOR_MATCH</span></code> 守卫会检查输入的类型、设备、数据类型（dtype）、形状（shape）等。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -2443,10 +2432,7 @@ print(fn(torch.ones(3, 3)))
 </section>
 <section id="recompilations">
 <h2>重新编译（Recompilations）<a class="headerlink" href="#recompilations" title="Link to this heading">#</a></h2>
-<p>If the guards fail for every instance of previously compiled code, then <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> must “recompile” the function,
-requiring the original code to be traced again. In the example below, recompilation is necessary because the guard checking the tensor argument’s shape failed.
-Recompilations add to overall compile time; see <a class="reference internal" href="programming_model.recompilation.html"><span class="doc std std-doc">处理重新编译</span></a> and
-<a class="reference internal" href="programming_model.reducing_compile_time.html"><span class="doc std std-doc">减少编译时间</span></a> for how to reduce that cost.</p>
+<p>如果之前编译出的每个代码实例都未通过守卫检查，<code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 就必须“重新编译”该函数，这需要重新跟踪原始代码。在下面的示例中，由于检查张量参数形状的守卫未通过，因此需要重新编译。重新编译会增加总编译时间；有关如何降低这一开销，请参阅<a class="reference internal" href="programming_model.recompilation.html"><span class="doc std std-doc">处理重新编译</span></a>和<a class="reference internal" href="programming_model.reducing_compile_time.html"><span class="doc std std-doc">减少编译时间</span></a>。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>@torch.compile
@@ -2476,7 +2462,7 @@ print(fn(torch.ones(4, 4)))
 </div>
 </div>
 </div>
-<p>For more information on dynamic shapes, see <a class="reference external" href="https://docs.google.com/document/d/1GgvOe7C8_NVOMLOCwDaYV1mXXyHMXY7ExoewHqooxrs/edit?tab=t.0#heading=h.fh8zzonyw8ng">动态形状手册</a>.</p>
+<p>有关动态形状的更多信息，请参阅<a class="reference external" href="https://docs.google.com/document/d/1GgvOe7C8_NVOMLOCwDaYV1mXXyHMXY7ExoewHqooxrs/edit?tab=t.0#heading=h.fh8zzonyw8ng">动态形状手册</a>。</p>
 </section>
 </section>
 

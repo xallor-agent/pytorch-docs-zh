@@ -2215,8 +2215,8 @@ document.write(`
 <blockquote>
 <div><p>quant1 - [dequant1 - fp32_linear - quant2] - dequant2</p>
 </div></blockquote>
-<p>方括号中的模式指的是静态量化 linear 的参考模式。在 DTypeConfig 中将 input dtype 设置为 <cite>torch.quint8</cite> 意味着我们将 <cite>torch.quint8</cite> 作为 dtype 参数传递给第一个量化算子 (quant1)。类似地，将 output dtype 设置为 <cite>torch.quint8</cite> 意味着我们将 <cite>torch.quint8</cite> 作为 dtype 参数传递给第二个量化算子 (quant2)。</p>
-<p>请注意，此处的 dtype 并非指算子的接口 dtype。例如，这里的 “input dtype” 并不是传递给量化 linear 算子的输入张量的 dtype。尽管它仍然可以与接口 dtype 相同，但情况并非总是如此，例如在动态量化中，接口 dtype 是 fp32，但在 DTypeConfig 中指定的 “input dtype” 仍将是 quint8。此处 dtype 的语义与在 observer 中指定的 dtype 语义相同。</p>
+<p>方括号中的模式指的是静态量化 linear 的参考模式。在 DTypeConfig 中将 输入 dtype 设置为 <cite>torch.quint8</cite> 意味着我们将 <cite>torch.quint8</cite> 作为 dtype 参数传递给第一个量化算子 (quant1)。类似地，将 输出 dtype 设置为 <cite>torch.quint8</cite> 意味着我们将 <cite>torch.quint8</cite> 作为 dtype 参数传递给第二个量化算子 (quant2)。</p>
+<p>请注意，此处的 dtype 并非指算子的接口 dtype。例如，这里的 “输入 dtype” 并不是传递给量化 linear 算子的输入张量的 dtype。尽管它仍然可以与接口 dtype 相同，但情况并非总是如此，例如在动态量化中，接口 dtype 是 fp32，但在 DTypeConfig 中指定的 “输入 dtype” 仍将是 quint8。此处 dtype 的语义与在观察器中指定的 dtype 语义相同。</p>
 <p>这些 dtype 将与用户 QConfig 中指定的 dtype 进行匹配。如果匹配成功，且 QConfig 满足 DTypeConfig 中指定的约束（如果有的话），那么我们将使用此 DTypeConfig 来量化给定的模式。否则，将忽略该 QConfig，且该模式不会被量化。</p>
 <p>使用示例</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">dtype_config1</span> <span class="o">=</span> <span class="n">DTypeConfig</span><span class="p">(</span>

@@ -2126,87 +2126,44 @@ document.write(`
   <section class="tex2jax_ignore mathjax_ignore" id="pytorch-design-philosophy">
 <h1>PyTorch 设计理念<a class="headerlink" href="#pytorch-design-philosophy" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Jun 10, 2022 | 更新日期： May 15, 2026</p>
-<p>This document is designed to help contributors and module maintainers
-understand the high-level design principles that have developed over
-time in PyTorch. These are not meant to be hard-and-fast rules, but to
-serve as a guide to help trade off different concerns and to resolve
-disagreements that may come up while developing PyTorch. For more
-information on contributing, module maintainership, and how to escalate a
-disagreement to the Core Maintainers, please see <a class="reference external" href="https://pytorch.org/docs/main/community/governance.html">PyTorch 治理（PyTorch Governance）</a>.</p>
+<p>本文旨在帮助贡献者和模块维护者了解 PyTorch 逐渐形成的总体设计原则。这些原则并非硬性规定，而是为权衡不同方面的需求、解决 PyTorch 开发过程中可能出现的分歧提供指导。有关如何参与贡献、担任模块维护者以及如何将分歧提交给核心维护者处理的更多信息，请参阅《<a class="reference external" href="https://pytorch.org/docs/main/community/governance.html">PyTorch 治理（PyTorch Governance）</a>》。</p>
 <section id="design-principles">
 <h2>设计原则<a class="headerlink" href="#design-principles" title="Link to this heading">#</a></h2>
 <section id="principle-1-usability-over-performance">
 <h3>原则 1：易用性胜过性能<a class="headerlink" href="#principle-1-usability-over-performance" title="Link to this heading">#</a></h3>
-<p>This principle may be surprising! As one Hacker News poster wrote:
-<em>PyTorch 太神奇了！[…] 不过我很困惑。一个机器学习框架怎么能不痴迷于速度/性能呢？</em> See <a class="reference external" href="https://news.ycombinator.com/item?id=28066093">Hacker News 上关于 PyTorch 的讨论</a>.</p>
-<p>Soumith’s blog post on <a class="reference external" href="https://soumith.ch/posts/2021/02/growing-opensource/?fbclid=IwAR1bvN_xZ8avGvu14ODJzS8Zp7jX1BOyfuGUf-zoRawpyL-s95Vjxf88W7s">发展 PyTorch 社区</a>
-goes into this in some depth, but at a high-level:</p>
+<p>这条原则可能令人意外！正如一位 Hacker News 用户在帖子中所写：“<em>PyTorch 太神奇了！[…] 不过我很困惑。一个机器学习框架怎么能不痴迷于速度/性能呢？</em>”参见 <a class="reference external" href="https://news.ycombinator.com/item?id=28066093">Hacker News 上关于 PyTorch 的讨论</a>。</p>
+<p>Soumith 在博文《<a class="reference external" href="https://soumith.ch/posts/2021/02/growing-opensource/?fbclid=IwAR1bvN_xZ8avGvu14ODJzS8Zp7jX1BOyfuGUf-zoRawpyL-s95Vjxf88W7s">发展 PyTorch 社区</a>》中对此做了较为深入的探讨，概括起来就是：</p>
 <ul class="simple">
 <li><p>PyTorch 的首要目标是易用性</p></li>
-<li><p>A secondary goal is to have <em>合理</em> performance</p></li>
+<li><p>其次是达到<em>合理</em>的性能水平</p></li>
 </ul>
 <p>我们相信，保持灵活性以支持在我们的抽象之上进行构建的研究人员，这一点至关重要。我们无法预见未来的工作负载会是什么样，但我们知道我们希望它们首先基于 PyTorch 构建，而这需要灵活性。</p>
-<p>In more concrete terms, we operate in a <em>易用性优先</em> manner and try
-to avoid jumping to <em>限制优先</em> regimes (for example, static shapes,
-graph-mode only) without a clear-eyed view of the tradeoffs. Often there
-is a temptation to impose strict user restrictions upfront because it
-can simplify implementation, but this comes with risks:</p>
+<p>具体而言，我们遵循“<em>易用性优先</em>”的原则，在尚未看清利弊时，尽量避免贸然采用“<em>限制优先</em>”的做法（例如要求形状静态不变、只允许使用图模式）。一开始就对用户施加严格的限制往往很有诱惑力，因为这可以简化实现，但也会带来风险：</p>
 <ul class="simple">
 <li><p>性能提升可能不值得给用户带来使用上的不便，要么是因为性能优势不够显著，要么是因为它只适用于相对狭窄的一部分子问题。</p></li>
 <li><p>即使性能提升非常显著，这些限制也可能会将生态系统割裂为不同的局限性组合，从而很快让用户感到费解。</p></li>
 </ul>
-<p>We want users to be able to seamlessly move their PyTorch code to
-different hardware and software platforms, to interoperate with
-different libraries and frameworks, and to experience the full richness
-of the PyTorch user experience, not a least common denominator subset.</p>
+<p>我们希望用户能够将 PyTorch 代码无缝迁移到不同的硬件和软件平台上，与不同的库和框架互操作，并充分体验 PyTorch 的丰富功能，而不必局限于各平台都支持的最小功能子集。</p>
 </section>
 <section id="principle-2-simple-over-easy">
 <h3>原则 2：简单优于便捷<a class="headerlink" href="#principle-2-simple-over-easy" title="Link to this heading">#</a></h3>
-<p>Here, we borrow from <a class="reference external" href="https://peps.python.org/pep-0020/">Python 之禅</a>:</p>
+<p>这里我们借用《<a class="reference external" href="https://peps.python.org/pep-0020/">Python 之禅</a>》中的两句话：</p>
 <ul class="simple">
 <li><p><em>显式胜于隐式</em></p></li>
 <li><p><em>简单胜于复杂</em></p></li>
 </ul>
-<p>A more concise way of describing these two goals is <a class="reference external" href="https://www.infoq.com/presentations/Simple-Made-Easy/">简单优于便捷（Simple Over Easy）</a>.
-Let’s start with an example because <em>simple</em> and <em>easy</em> are
-often used interchangeably in everyday English. Consider how one may
-model <a class="reference external" href="https://pytorch.org/docs/main/tensor_attributes.html#torch.device">设备（devices）</a>
-in PyTorch:</p>
+<p>这两个目标可以更简洁地概括为“<a class="reference external" href="https://www.infoq.com/presentations/Simple-Made-Easy/">简单优于便捷（Simple Over Easy）</a>”。由于在日常英语中，<em>simple（简单）</em>和 <em>easy（便捷）</em>这两个词经常互换使用，我们先来看一个例子。想一想，在 PyTorch 中可以如何对<a class="reference external" href="https://pytorch.org/docs/main/tensor_attributes.html#torch.device">设备（devices）</a>建模：</p>
 <ul class="simple">
-<li><p><strong>简单/显式（便于理解、调试）：</strong> every tensor is associated
-with a device. The user explicitly specifies tensor device movement.
-Operations that require cross-device movement result in an error.</p></li>
-<li><p><strong>便捷/隐式（便于使用）：</strong> the user does not have to worry about
-devices; the system figures out the globally optimal device
-placement.</p></li>
+<li><p><strong>简单/显式（便于理解、调试）：</strong>每个张量都与一个设备关联。用户显式指定张量在设备之间的移动。需要跨设备移动张量的操作会报错。</p></li>
+<li><p><strong>便捷/隐式（便于使用）：</strong>用户无需操心设备问题，系统会自行确定全局最优的设备放置方案。</p></li>
 </ul>
-<p>在这个特定案例中，并作为一种通用的设计哲学，PyTorch 倾向于提供简单且显式的构建模块，而不是为从业者提供看似更容易使用的 API。对于 PyTorch 的新用户来说，简单的方案是立即可理解且可调试的：如果你在程序中实际调用算子的地方调用了需要跨设备移动的算子，你会收到一个清晰的错误。便捷的方案可能会让新用户在起步时进展更快，但调试这样的系统可能会非常复杂：系统是如何做出决定的？接入这样一个系统的 API 是什么，对象在其中间表示（IR）中又是如何表示的？</p>
-<p>Some classic arguments in favor of this sort of design come from
-<a class="reference external" href="https://dl.acm.org/doi/book/10.5555/974938">A Note on Distributed Computation</a>
-(<strong>简而言之：</strong> Do not model resources with very different performance characteristics
-uniformly, the details will leak) and the <a class="reference external" href="http://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf">端到端原则（End-to-End Principle）</a>
-(TLDR: building smarts into the lower-layers of the stack can prevent
-building performant features at higher layers in the stack, and often
-doesn’t work anyway). For example, we could build operator-level or
-global device movement rules, but the precise choices aren’t obvious and
-building an extensible mechanism has unavoidable complexity and latency
-costs.</p>
-<p>A caveat here is that this does not mean that higher-level “easy” APIs
-are not valuable; certainly there is a value in, for example,
-higher-levels in the stack to support efficient tensor computations
-across heterogeneous compute in a large cluster. Instead, what we mean
-is that focusing on simple lower-level building blocks helps inform the
-easy API while still maintaining a good experience when users need to
-leave the beaten path. It also allows space for innovation and the
-growth of more opinionated tools at a rate we cannot support in the
-PyTorch core library, but ultimately benefit from, as evidenced by
-our <a class="reference external" href="https://pytorch.org/ecosystem/">丰富的生态系统</a>. In other
-words, not automating at the start allows us to potentially reach levels
-of good automation faster.</p>
+<p>在这个特定案例中，并作为一种通用的设计哲学，PyTorch 倾向于提供简单且显式的构建模块，而不是优先提供易用的 API。对于 PyTorch 的新用户来说，简单的方案是立即可理解且可调试的：调用需要跨设备移动张量的算子时，程序会在实际调用该算子的位置给出明确的错误提示。便捷的方案可能会让新用户在起步时进展更快，但调试这样的系统可能会非常复杂：系统是如何做出决定的？接入这样一个系统的 API 是什么，对象在其中间表示（IR）中又是如何表示的？</p>
+<p>支持这类设计的一些经典论点来自《<a class="reference external" href="https://dl.acm.org/doi/book/10.5555/974938">分布式计算札记</a>》（<strong>简而言之：</strong>不要用统一的方式对性能特征迥异的资源建模，因为底层细节终究会暴露出来）和<a class="reference external" href="http://web.mit.edu/Saltzer/www/publications/endtoend/endtoend.pdf">端到端原则（End-to-End Principle）</a>（简而言之：在软件栈底层加入智能决策机制，可能会妨碍在上层实现高性能功能，而且这些机制本身往往也不起作用）。例如，我们可以在算子层面或全局层面制定跨设备移动规则，但具体该如何选择并不显而易见，而且构建可扩展的机制必然会增加复杂性和延迟。</p>
+<p>这里需要说明的是，这并不意味着更高层的“便捷”API 没有价值。例如，在软件栈的较高层提供支持，让用户能在大型集群中利用异构计算资源高效地执行张量计算，显然很有价值。我们的意思是，专注于简单的底层构建模块，既有助于指导便捷 API 的设计，又能让有特殊需求的用户依然获得良好的体验。这也为创新留出了空间，让设计取向更鲜明的工具得以快速发展。PyTorch 核心库难以支持这样的发展速度，但最终也会从中受益。我们<a class="reference external" href="https://pytorch.org/ecosystem/">丰富的生态系统</a>便是明证。换句话说，起初不急于实现自动化，反而可能让我们更快地达到较高的自动化水平。</p>
 </section>
 <section id="principle-3-python-first-with-best-in-class-language-interoperability">
 <h3>原则 3：Python 优先，且具备业内领先的语言互操作性<a class="headerlink" href="#principle-3-python-first-with-best-in-class-language-interoperability" title="Link to this heading">#</a></h3>
-<p>This principle began as <strong>Python 优先（Python First）</strong>:</p>
+<p>这条原则最初表述为“<strong>Python 优先（Python First）</strong>”：</p>
 <blockquote>
 <div><p>PyTorch 不是一个为庞大单一的 C++ 框架提供 Python 绑定的产物。它被设计为深度融合在 Python 中。你可以像自然使用 <a class="reference external" href="https://www.numpy.org/">NumPy</a>、<a class="reference external" href="https://www.scipy.org/">SciPy</a>、<a class="reference external" href="https://scikit-learn.org/">scikit-learn</a> 或其他 Python 库一样去使用它。你可以直接用 Python 编写新的神经网络层，并使用你最喜欢的库，以及使用诸如 <a class="reference external" href="https://cython.org/">Cython</a> 和 <a class="reference external" href="http://numba.pydata.org/">Numba</a> 之类的包。我们的目标是在合适的时候绝不重复造轮子。</p>
 </div></blockquote>
@@ -2214,14 +2171,9 @@ of good automation faster.</p>
 <p>尽管如此，在 Python 中工作无疑能为我们的用户提供最佳体验：它灵活、令人熟悉，并且或许最重要的是，它拥有可供使用的庞大科学计算库和扩展生态系统。这一事实激发了我们最近的一些贡献，这些贡献试图达到一个接近 Python 易用性曲线端点的帕累托最优状态：</p>
 <ul class="simple">
 <li><p><a class="reference external" href="https://dev-discuss.pytorch.org/t/torchdynamo-an-experiment-in-dynamic-python-bytecode-transformation/361">TorchDynamo</a>，一个 Python 栈帧评估工具，能够在几乎无需用户干预的情况下加速现有的 eager 模式 PyTorch程序。</p></li>
-<li><p><a class="reference external" href="https://pytorch.org/docs/main/notes/extending.html#extending-torch">torch_function</a>
-and <a class="reference external" href="https://dev-discuss.pytorch.org/t/what-and-why-is-torch-dispatch/557">torch_dispatch</a>
-extension points, which have enabled Python-first functionality to be
-built on-top of C++ internals, such as the <a class="reference external" href="https://pytorch.org/docs/stable/fx.html">torch.fx 追踪器</a>
-and <a class="reference external" href="https://github.com/pytorch/functorch">functorch</a>
-respectively.</p></li>
+<li><p><a class="reference external" href="https://pytorch.org/docs/main/notes/extending.html#extending-torch">torch_function</a> 和 <a class="reference external" href="https://dev-discuss.pytorch.org/t/what-and-why-is-torch-dispatch/557">torch_dispatch</a> 扩展点使我们能够在 C++ 内部实现的基础上构建优先支持 Python 的功能，例如分别基于这两个扩展点构建的 <a class="reference external" href="https://pytorch.org/docs/stable/fx.html">torch.fx 追踪器</a>和 <a class="reference external" href="https://github.com/pytorch/functorch">functorch</a>。</p></li>
 </ul>
-<p>这些设计原则并不是硬性规定，而是来之不易的选择，它们是我们将 PyTorch 打造为如今这个可调试、可开发（hackable）且高度灵活框架的基石。随着我们拥有更多的贡献者和维护者，我们期待与您一起在我们的库和整个生态系统中应用这些核心原则。我们同样也对演进这些原则持开放态度，随着我们学到新事物以及人工智能领域的不断演进，我们深知这些原则也需要与时俱进。</p>
+<p>这些设计原则并不是硬性规定，而是来之不易的选择，它们是我们将 PyTorch 打造为如今这个可调试、易于修改且高度灵活框架的基石。随着我们拥有更多的贡献者和维护者，我们期待与您一起在我们的库和整个生态系统中应用这些核心原则。我们同样也对演进这些原则持开放态度，随着我们学到新事物以及人工智能领域的不断演进，我们深知这些原则也需要与时俱进。</p>
 </section>
 </section>
 </section>

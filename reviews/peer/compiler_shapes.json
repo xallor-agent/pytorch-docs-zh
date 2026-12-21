@@ -1,0 +1,74 @@
+{
+  "user_guide/torch_compiler/compile/dynamic_shapes_advanced_control_options.html": {
+    "decision": "pass",
+    "comment": "相似图要求 torch 操作调用序列与张量输入相同。复核确认已区分特化版可能内联的整数输入与因静态版内联而仅见于动态版的算术计算。PGO 标记仍可能被特化，各 rank 必须同时编译的约束准确。",
+    "source_sha256": "7c576e0dbc842371fc79d32f432fa4527548f43aa40664c599ab0b5bb1b96e14",
+    "target_sha256": "9b4f494738e587145726f41282fbe556dca3550dfc1bb1d2a80fad39e567dd36"
+  },
+  "user_guide/torch_compiler/compile/dynamic_shapes_beyond_the_basics.html": {
+    "decision": "pass",
+    "comment": "进阶主题中的 0/1 特化问题与原文一致。目录将 Backed 与 Unbacked Symints 按有无提示值区分，未误解为是否支持符号整数。",
+    "source_sha256": "8a8aec5d40a60bb9b7aebc1bb91e5eb560989873e1a301ccf8c147ac57ac1f31",
+    "target_sha256": "8440ea12c46f15ce8b3677f15110066c9a6bd4dcd69695d9b54ed9597143d8c7"
+  },
+  "user_guide/torch_compiler/compile/dynamic_shapes_core_concepts.html": {
+    "decision": "pass",
+    "comment": "保留了 s0 为 0 时不等式不成立的例外、静态来源优先于自动动态形状、PGO 和 dynamic=True 的规则。尺寸类和普通无提示值 SymInts 的默认范围分别为 [0, Inf]、[-Inf, Inf]，未混淆。",
+    "source_sha256": "5a23addd5e12f1da0d02f5e05259a0bff13f96b19396f76f214de62bb1d29614",
+    "target_sha256": "9cfa91832ed931ac81e0d3956619eed0b4d239dbd3b65d330ea16f1a20f6d722"
+  },
+  "user_guide/torch_compiler/compile/dynamic_shapes_debugging_tlparse_torch_logs.html": {
+    "decision": "pass",
+    "comment": "乘法导致 s77 特化为 5 的日志与示例一致。改用无提示值符号移除的是 0/1 特化对应的 >= 2 守卫，而非示例中的 <= 9 上界，因而允许尺寸 0 和 1。",
+    "source_sha256": "ba7101c58b0068e5eae5894fef7b9fb39576fec100153b380cb3fed9e8e89681",
+    "target_sha256": "9a435ffef3c333c0e70c36eb150d458be120b599601504224d662e215cec44ad"
+  },
+  "user_guide/torch_compiler/compile/dynamic_shapes_troubleshooting_guardon_errors.html": {
+    "decision": "pass",
+    "comment": "区分了有提示值时按示例选择分支与无提示值时可能出现的 DDE。torch._check 在编译时假定条件成立、运行时再验证，不能解决运行时确实需要两个分支的情形；长度 3、2、4 和偏移量差值的对照准确。",
+    "source_sha256": "40500b5f49413307f97b644ce9ede886baff2fabc8b41c839a2ecb7e45a3fa60",
+    "target_sha256": "e8fb3a12ea556f42309986ac20a1246a22c82f2d4254a09f432dd39e92280da7"
+  },
+  "user_guide/torch_compiler/compile/programming_model.dynamo_core_concepts.html": {
+    "decision": "pass",
+    "comment": "Dynamo 跟踪产生 FX 图、剩余字节码及守卫。默认图中断时先编译已有部分，再运行不受支持的代码并恢复跟踪；此前每个编译实例都未通过守卫检查才必须重新编译。",
+    "source_sha256": "aa4e99ec3e0dac42245ef5ddf2d029f0b3ac99dd07ea1c47025ba5d600825bb7",
+    "target_sha256": "099c4a8a48ee11d8d1e03953b6b12d3e5c8b55b55e9105c8b56026d5b12778f7"
+  },
+  "user_guide/torch_compiler/compile/programming_model.error_on_graph_break.html": {
+    "decision": "pass",
+    "comment": "两种嵌套示例中局部开关与外层设置的方向正确。表格明确 fullgraph=True 优先并保证单图，fullgraph=False 时单独启用错误开关只报告首个图中断且不保证单图。",
+    "source_sha256": "4b55f7abbca41e34141c92e4212be98ea36cd2ef2b1487ee0f471fae661d4b68",
+    "target_sha256": "c2fefa352d7619e816d854db61e276e2d176fb9dfb447ecd36c3af570c59e2dc"
+  },
+  "user_guide/torch_compiler/compile/programming_model.fullgraph_true.html": {
+    "decision": "pass",
+    "comment": "fullgraph=True 要求捕获单个 FX 图，否则因图中断报错。纯函数例外已明确为通常允许使用 torch.* 操作修改输入张量。忽略日志函数须返回 None，且区分对所有 Logger 实例与指定实例生效的范围。",
+    "source_sha256": "ec39a996c6ca5067de8c72a530640b05e050bc8d5827a32140584078fd6b90d2",
+    "target_sha256": "16376edb6ae7eb5aae5a54606b642f90dc6820c0fe838dcee61d70f70fd122f3"
+  },
+  "user_guide/torch_compiler/compile/programming_model.non_strict_tracing_model.html": {
+    "decision": "pass",
+    "comment": "非严格追踪可能在不报错时产生错误结果。纯函数约束、不得直接操作 Tensor.data_ptr()、打印仅在捕获时发生以及图仅对特化所用值有效的限制都已表达。",
+    "source_sha256": "117e99486db2f35ab822e949cd6238f1a318e649654d302ef245eb5ca44a4130",
+    "target_sha256": "e9d1da4cdbe6fe0264f46124e2c21f260533e0b047887dc1ec13d6478330ebbb"
+  },
+  "user_guide/torch_compiler/compile/programming_model.reducing_compile_time.html": {
+    "decision": "pass",
+    "comment": "mark_dynamic 必须在将输入传入已编译函数之前调用。区域编译复用重复块，嵌套编译则在同一次 torch.compile 中复用，输入条件使缓存失效时仍需重新编译，未误承诺只编译一次。",
+    "source_sha256": "e79c5e5b31463fa6b9522524c1ba2a49afb4c153beb216db22274d7c3965eaea",
+    "target_sha256": "f773d17825d281df2ce65a8a0fd6fc64160bf6c20f9efcee4bf5fada6c3ba8d7"
+  },
+  "user_guide/torch_compiler/compile/programming_model.reducing_guard_overhead.html": {
+    "decision": "pass",
+    "comment": "区分了每次调用的守卫检查与图前字节码开销，说明同时采用选项 (1) 与 (2) 的原因。预热后才可在循环中启用 skip_guard_eval_unsafe，且仍保留区分已有产物所需的最少守卫，新输入可能导致静默错误。",
+    "source_sha256": "e0d89e5b0158b088b9e0632d8988692ca39dab59ad3faaebc34910b9652b4d55",
+    "target_sha256": "5b0582d3ee52c277630aadcc697b3061b221e2f4bb3c2f61d41fccc0b86fd4e5"
+  },
+  "user_guide/torch_compiler/compile/programming_model.reporting_issues.html": {
+    "decision": "pass",
+    "comment": "后端消融和三种动态形状设置对应正确。复现脚本按推荐程度排列，首选无外部依赖且少于 100 行；复现时需核对的自动求导、形状变化、配置、上下文等条件没有遗漏。",
+    "source_sha256": "83e207cd5cc155d3fe6edbc9636b85625cb4be7696136e0e3c52ff5106481bf1",
+    "target_sha256": "b99e7cc267a7a3c340174c035d156e4c1d0096fe419905325058b0c30f0312ce"
+  }
+}

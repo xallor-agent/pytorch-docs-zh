@@ -5847,13 +5847,9 @@ document.write(`
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： May 08, 2026 | 更新日期： Nov 04, 2026</p>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p><code class="docutils literal notranslate"><span class="pre">torch.distributed.rpc</span></code> is deprecated since 2.16 and will be removed in a future
-version. See <a class="reference internal" href="../rpc.html#distributed-rpc-framework"><span class="std std-ref">分布式 RPC 框架</span></a> for alternatives.</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch.distributed.rpc</span></code> 自 2.16 起已弃用，将在未来版本中移除。有关替代方案，请参阅<a class="reference internal" href="../rpc.html#distributed-rpc-framework"><span class="std std-ref">分布式 RPC 框架</span></a>。</p>
 </div>
-<p>This note will present the detailed design for distributed autograd and walk
-through the internals of the same. Make sure you’re familiar with
-<a class="reference internal" href="../../notes/autograd.html#autograd-mechanics"><span class="std std-ref">Autograd 机制</span></a> and the <a class="reference internal" href="../rpc.html#distributed-rpc-framework"><span class="std std-ref">分布式 RPC 框架</span></a> before
-proceeding.</p>
+<p>本文将介绍分布式自动求导的详细设计，并逐步讲解其内部机制。继续阅读前，请确保您已熟悉<a class="reference internal" href="../../notes/autograd.html#autograd-mechanics"><span class="std std-ref">Autograd 机制</span></a>和<a class="reference internal" href="../rpc.html#distributed-rpc-framework"><span class="std std-ref">分布式 RPC 框架</span></a>。</p>
 <section id="background">
 <h2>背景<a class="headerlink" href="#background" title="Link to this heading">#</a></h2>
 <p>假设您有两个节点，以及一个分布在两个节点上的非常简单的模型。这可以使用 <a class="reference internal" href="../rpc.html#module-torch.distributed.rpc" title="torch.distributed.rpc"><code class="xref py py-mod docutils literal notranslate"><span class="pre">torch.distributed.rpc</span></code></a> 实现，如下所示：</p>
@@ -5882,9 +5878,7 @@ proceeding.</p>
 </section>
 <section id="autograd-recording-during-the-forward-pass">
 <span id="attaching-send-recv-functions"></span><h2>前向传播过程中的自动求导记录<a class="headerlink" href="#autograd-recording-during-the-forward-pass" title="Link to this heading">#</a></h2>
-<p>PyTorch builds the autograd graph during the forward pass and this graph is
-used to execute the backward pass. For more details see
-<a class="reference internal" href="../../notes/autograd.html#how-autograd-encodes-history"><span class="std std-ref">自动求导如何编码历史记录</span></a>.</p>
+<p>PyTorch 在前向传播期间构建自动求导图，并使用该图执行反向传播。详情请参阅<a class="reference internal" href="../../notes/autograd.html#how-autograd-encodes-history"><span class="std std-ref">自动求导如何编码历史记录</span></a>。</p>
 <p>对于分布式自动求导，我们需要在前向传播期间跟踪所有 RPC，以确保反向传播得到正确执行。为此，我们在执行 RPC 时向自动求导图中附加 <code class="docutils literal notranslate"><span class="pre">send</span></code> 和 <code class="docutils literal notranslate"><span class="pre">recv</span></code> 函数。</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">send</span></code> 函数附加到 RPC 的源端，其输出边指向 RPC 输入张量的自动求导函数。在反向传播期间，该函数的输入是从目的端作为相应 <code class="docutils literal notranslate"><span class="pre">recv</span></code> 函数的输出接收的。</p></li>
@@ -5947,17 +5941,8 @@ used to execute the backward pass. For more details see
 <p>上述代码对应的自动求导图为：</p>
 <p><img alt="distributed dependencies" src="../../_images/distributed_dependencies.png"></p>
 <p>计算此分布式自动求导图的依赖关系具有更大的挑战性，并且需要一些开销（无论是在计算上还是在网络通信上）。</p>
-<p>For performance sensitive applications we can avoid a
-lot of overhead by assuming every <code class="docutils literal notranslate"><span class="pre">send</span></code> and <code class="docutils literal notranslate"><span class="pre">recv</span></code> function are valid as
-part of the backward pass (most applications don’t perform RPCs that aren’t
-used). This simplifies the distributed autograd algorithm and is much more
-efficient, but at the cost that the application needs to be aware of the
-limitations. This algorithm is called the <a class="reference internal" href="#fast-mode-algorithm">FAST 模式算法</a> and is
-described in detail below.</p>
-<p>In the general case it might not be necessary that every <code class="docutils literal notranslate"><span class="pre">send</span></code> and <code class="docutils literal notranslate"><span class="pre">recv</span></code>
-function is valid as part of the backward pass. To address this, we have
-proposed a <a class="reference internal" href="#smart-mode-algorithm">SMART 模式算法</a> which is described in a later section.
-Please note that currently, only the <code class="docutils literal notranslate"><span class="pre">FAST</span></code> mode algorithm is implemented.</p>
+<p>对于性能敏感的应用程序，可以假定每个 <code class="docutils literal notranslate"><span class="pre">send</span></code> 和 <code class="docutils literal notranslate"><span class="pre">recv</span></code> 函数都会参与反向传播，从而避免大量开销（大多数应用程序不会发起用不到的 RPC）。这简化了分布式自动求导算法，效率也高得多，但代价是应用程序必须了解其局限性。该算法称为 <a class="reference internal" href="#fast-mode-algorithm">FAST 模式算法</a>，下文将详细介绍。</p>
+<p>在一般情况下，并非每个 <code class="docutils literal notranslate"><span class="pre">send</span></code> 和 <code class="docutils literal notranslate"><span class="pre">recv</span></code> 函数都一定会参与反向传播。为解决这个问题，我们提出了 <a class="reference internal" href="#smart-mode-algorithm">SMART 模式算法</a>，将在后面的章节中介绍。请注意，目前仅实现了 <code class="docutils literal notranslate"><span class="pre">FAST</span></code> 模式算法。</p>
 </section>
 <section id="fast-mode-algorithm">
 <span id="id2"></span><h3>FAST 模式算法<a class="headerlink" href="#fast-mode-algorithm" title="Link to this heading">#</a></h3>
@@ -5965,20 +5950,14 @@ Please note that currently, only the <code class="docutils literal notranslate">
 <p>该算法如下所示：</p>
 <ol class="arabic simple">
 <li><p>我们从拥有反向传播根节点（所有根节点必须在本地）的 worker 开始。</p></li>
-<li><p>Lookup all the <code class="docutils literal notranslate"><span class="pre">send</span></code> functions for the current
-<a class="reference internal" href="#autograd-context">分布式自动求导上下文</a>.</p></li>
+<li><p>查找所有 <code class="docutils literal notranslate"><span class="pre">send</span></code> 函数，范围限定为当前<a class="reference internal" href="#autograd-context">分布式自动求导上下文</a>。</p></li>
 <li><p>从提供的根节点和我们检索到的所有 <code class="docutils literal notranslate"><span class="pre">send</span></code> 函数开始在本地计算依赖关系。</p></li>
 <li><p>在计算完依赖关系后，使用提供的根节点启动本地自动求导引擎。</p></li>
-<li><p>当自动求导引擎执行 <code class="docutils literal notranslate"><span class="pre">recv</span></code> 函数时，<code class="docutils literal notranslate"><span class="pre">recv</span></code> 函数会通过 RPC 将输入梯度发送到相应的 worker。由于每个 <code class="docutils literal notranslate"><span class="pre">recv</span></code> 函数是在前向传播中记录的，因此它知道目标 worker ID。<code class="docutils literal notranslate"><span class="pre">recv</span></code> 函数还会将 <code class="docutils literal notranslate"><span class="pre">autograd_context_id</span></code> 和 <code class="docutils literal notranslate"><span class="pre">autograd_message_id</span></code> 发送到远程主机。</p></li>
+<li><p>自动求导引擎执行 <code class="docutils literal notranslate"><span class="pre">recv</span></code> 函数时，<code class="docutils literal notranslate"><span class="pre">recv</span></code> 函数通过 RPC 将输入梯度发送给相应的工作进程。每个 <code class="docutils literal notranslate"><span class="pre">recv</span></code> 函数都知道目标工作进程的 ID，因为该 ID 在前向传播时就已记录。<code class="docutils literal notranslate"><span class="pre">recv</span></code> 函数还会将 <code class="docutils literal notranslate"><span class="pre">autograd_context_id</span></code> 和 <code class="docutils literal notranslate"><span class="pre">autograd_message_id</span></code> 发送到远程主机。</p></li>
 <li><p>当在远程主机上接收到该请求时，我们使用 <code class="docutils literal notranslate"><span class="pre">autograd_context_id</span></code> 和 <code class="docutils literal notranslate"><span class="pre">autograd_message_id</span></code> 来查找相应的 <code class="docutils literal notranslate"><span class="pre">send</span></code> 函数。</p></li>
 <li><p>如果这是 worker 第一次收到针对给定 <code class="docutils literal notranslate"><span class="pre">autograd_context_id</span></code> 的请求，它将在本地计算依赖关系，如上述第 1-3 点所述。</p></li>
 <li><p>然后，将在步骤 6 中检索到的 <code class="docutils literal notranslate"><span class="pre">send</span></code> 函数加入队列，以在该 worker 的本地自动求导引擎上执行。</p></li>
-<li><p>Finally, instead of accumulating the gradients on the <code class="docutils literal notranslate"><span class="pre">.grad</span></code> field of the
-Tensor, we accumulate the gradients separately per
-<a class="reference internal" href="#autograd-context">分布式自动求导上下文</a>. The gradients are stored in a
-<code class="docutils literal notranslate"><span class="pre">Dict[Tensor,</span> <span class="pre">Tensor]</span></code>, which is basically a map from Tensor to its
-associated gradient and this map can be retrieved using the
-<a class="reference internal" href="../rpc.html#torch.distributed.autograd.get_gradients" title="torch.distributed.autograd.get_gradients"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_gradients()</span></code></a> API.</p></li>
+<li><p>最后，我们不在张量的 <code class="docutils literal notranslate"><span class="pre">.grad</span></code> 字段中累积梯度，而是按<a class="reference internal" href="#autograd-context">分布式自动求导上下文</a>分别累积梯度。梯度存储在 <code class="docutils literal notranslate"><span class="pre">Dict[Tensor,</span> <span class="pre">Tensor]</span></code> 中，它本质上是从张量到相应梯度的映射，可以使用 <a class="reference internal" href="../rpc.html#torch.distributed.autograd.get_gradients" title="torch.distributed.autograd.get_gradients"><code class="xref py py-meth docutils literal notranslate"><span class="pre">get_gradients()</span></code></a> API 获取此映射。</p></li>
 </ol>
 <p>作为一个示例，使用分布式自动求导的完整代码如下：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
@@ -6016,41 +5995,30 @@ associated gradient and this map can be retrieved using the
 </div>
 <p>具有依赖关系的分布式自动求导图如下所示（为简单起见，排除了 t5.sum()）：</p>
 <p><img alt="distributed dependencies computed" src="../../_images/distributed_dependencies_computed.png"></p>
-<p>The <a class="reference internal" href="#fast-mode-algorithm">FAST 模式算法</a> applied to the above example would be as follows:</p>
+<p>将 <a class="reference internal" href="#fast-mode-algorithm">FAST 模式算法</a> 应用于上述示例的过程如下：</p>
 <ol class="arabic simple">
-<li><p>On <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">0</span></code> we start from the roots <code class="docutils literal notranslate"><span class="pre">loss</span></code> and <code class="docutils literal notranslate"><span class="pre">send1</span></code> to compute
-dependencies. As a result <code class="docutils literal notranslate"><span class="pre">send1</span></code> is marked with a dependency of 1 and <code class="docutils literal notranslate"><span class="pre">mul</span></code>
-on <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">0</span></code> is marked with a dependency of 1.</p></li>
+<li><p>在 <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">0</span></code> 上，我们从根节点 <code class="docutils literal notranslate"><span class="pre">loss</span></code> 和 <code class="docutils literal notranslate"><span class="pre">send1</span></code> 开始计算依赖关系。结果，<code class="docutils literal notranslate"><span class="pre">send1</span></code> 的依赖数被标记为 1，<code class="docutils literal notranslate"><span class="pre">mul</span></code>（位于 <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">0</span></code> 上）的依赖数也被标记为 1。</p></li>
 <li><p>现在，我们在 <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">0</span></code> 上启动本地自动求导引擎。我们首先执行 <code class="docutils literal notranslate"><span class="pre">mul</span></code> 函数，并将其输出累积到自动求导上下文中作为 <code class="docutils literal notranslate"><span class="pre">t4</span></code> 的梯度。然后，我们执行 <code class="docutils literal notranslate"><span class="pre">recv2</span></code>，该函数将梯度发送到 <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">1</span></code>。</p></li>
 <li><p>由于这是 <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">1</span></code> 第一次获悉此次反向传播，它会启动依赖关系计算，并对 <code class="docutils literal notranslate"><span class="pre">send2</span></code>、<code class="docutils literal notranslate"><span class="pre">add</span></code> 和 <code class="docutils literal notranslate"><span class="pre">recv1</span></code> 的依赖进行相应标记。</p></li>
 <li><p>接下来，我们将 <code class="docutils literal notranslate"><span class="pre">send2</span></code> 排入 <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">1</span></code> 的本地自动求导引擎队列，该引擎随后又执行 <code class="docutils literal notranslate"><span class="pre">add</span></code> 和 <code class="docutils literal notranslate"><span class="pre">recv1</span></code>。</p></li>
 <li><p>当执行 <code class="docutils literal notranslate"><span class="pre">recv1</span></code> 时，它会将梯度发送回 <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">0</span></code>。</p></li>
 <li><p>由于 <code class="docutils literal notranslate"><span class="pre">Worker</span> <span class="pre">0</span></code> 已经计算了此反向传播的依赖关系，它只在本地将 <code class="docutils literal notranslate"><span class="pre">send1</span></code> 入队并执行。</p></li>
-<li><p>Finally, gradients for <code class="docutils literal notranslate"><span class="pre">t1</span></code>, <code class="docutils literal notranslate"><span class="pre">t2</span></code> and <code class="docutils literal notranslate"><span class="pre">t4</span></code> are accumulated in the
-<a class="reference internal" href="#autograd-context">分布式自动求导上下文</a>.</p></li>
+<li><p>最后，<code class="docutils literal notranslate"><span class="pre">t1</span></code>、<code class="docutils literal notranslate"><span class="pre">t2</span></code> 和 <code class="docutils literal notranslate"><span class="pre">t4</span></code> 的梯度会累积到<a class="reference internal" href="#autograd-context">分布式自动求导上下文</a>中。</p></li>
 </ol>
 </section>
 <section id="smart-mode-algorithm">
 <span id="id3"></span><h3>SMART 模式算法<a class="headerlink" href="#smart-mode-algorithm" title="Link to this heading">#</a></h3>
-<p>Full details of this algorithm are still in the works, but for the general idea
-you can refer to <strong>Distributed Autograd Algorithm Smart mode</strong> section in the
-<a class="reference external" href="https://github.com/pytorch/pytorch/issues/23110">RFC</a>.</p>
+<p>该算法的完整细节仍在制定中。如需了解基本思路，请参阅“<strong>分布式自动求导算法的 SMART 模式</strong>”一节，见 <a class="reference external" href="https://github.com/pytorch/pytorch/issues/23110">RFC</a>。</p>
 </section>
 </section>
 <section id="distributed-optimizer">
 <h2>分布式优化器<a class="headerlink" href="#distributed-optimizer" title="Link to this heading">#</a></h2>
-<p>The <a class="reference internal" href="../optim.html#torch.distributed.optim.DistributedOptimizer" title="torch.distributed.optim.DistributedOptimizer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DistributedOptimizer</span></code></a>（分布式优化器）的运行方式如下：</p>
+<p><a class="reference internal" href="../optim.html#torch.distributed.optim.DistributedOptimizer" title="torch.distributed.optim.DistributedOptimizer"><code class="xref py py-class docutils literal notranslate"><span class="pre">DistributedOptimizer</span></code></a>（分布式优化器）的运行方式如下：</p>
 <ol class="arabic simple">
 <li><p>接受要优化的远程参数列表（<code class="xref py py-class docutils literal notranslate"><span class="pre">RRef</span></code>）。这些参数也可以是包裹在本地 <code class="docutils literal notranslate"><span class="pre">RRef</span></code> 内的本地参数。</p></li>
 <li><p>接受一个 <a class="reference internal" href="../../optim.html#torch.optim.Optimizer" title="torch.optim.Optimizer"><code class="xref py py-class docutils literal notranslate"><span class="pre">Optimizer</span></code></a> 类作为要在所有不同的 <code class="docutils literal notranslate"><span class="pre">RRef</span></code> 所有者上运行的本地优化器。</p></li>
 <li><p>分布式优化器在每个 worker 节点上创建一个本地 <code class="docutils literal notranslate"><span class="pre">Optimizer</span></code> 的实例，并持有它们的 <code class="docutils literal notranslate"><span class="pre">RRef</span></code>。</p></li>
-<li><p>When <a class="reference internal" href="../optim.html#torch.distributed.optim.DistributedOptimizer.step" title="torch.distributed.optim.DistributedOptimizer.step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.distributed.optim.DistributedOptimizer.step()</span></code></a> is invoked,
-the distributed optimizer uses RPC to remotely execute all the local
-optimizers on the appropriate remote workers. A distributed autograd
-<code class="docutils literal notranslate"><span class="pre">context_id</span></code> must be provided as input to
-<a class="reference internal" href="../optim.html#torch.distributed.optim.DistributedOptimizer.step" title="torch.distributed.optim.DistributedOptimizer.step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.distributed.optim.DistributedOptimizer.step()</span></code></a>. This is used
-by local optimizers to apply gradients stored in the corresponding
-context.</p></li>
+<li><p>调用 <a class="reference internal" href="../optim.html#torch.distributed.optim.DistributedOptimizer.step" title="torch.distributed.optim.DistributedOptimizer.step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.distributed.optim.DistributedOptimizer.step()</span></code></a> 时，分布式优化器通过 RPC 在相应的远程工作节点上远程执行所有本地优化器。必须将分布式自动求导的 <code class="docutils literal notranslate"><span class="pre">context_id</span></code> 作为输入传给 <a class="reference internal" href="../optim.html#torch.distributed.optim.DistributedOptimizer.step" title="torch.distributed.optim.DistributedOptimizer.step"><code class="xref py py-meth docutils literal notranslate"><span class="pre">torch.distributed.optim.DistributedOptimizer.step()</span></code></a>。本地优化器使用它来应用存储在相应上下文中的梯度。</p></li>
 <li><p>如果多个并发的分布式优化器在同一个 worker 上更新相同的参数，这些更新将通过锁进行序列化。</p></li>
 </ol>
 </section>

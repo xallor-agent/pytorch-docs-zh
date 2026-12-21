@@ -2349,26 +2349,11 @@ document.write(`
 <span id="id1"></span><h1>Dynamo 概述<a class="headerlink" href="#dynamo-overview" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Jun 13, 2025 | 更新日期： Apr 28, 2026</p>
 <p>在阅读本节之前，请先阅读 <a class="reference internal" href="torch.compiler.html#torch-compiler-overview"><span class="std std-ref">torch.compiler</span></a>。</p>
-<p>TorchDynamo (or simply Dynamo) is a Python-level Just-In-Time (JIT) compiler designed to make
-unmodified PyTorch programs faster. Dynamo hooks into the frame evaluation
-API in CPython (<a class="reference external" href="https://peps.python.org/pep-0523/">PEP 523</a>) to
-dynamically modify Python bytecode right before it is executed. It
-rewrites Python bytecode to extract sequences of PyTorch
-operations into an <a class="reference external" href="https://pytorch.org/docs/stable/fx.html">FX 图（FX Graph）</a>
-which is then compiled with a customizable backend.
-It creates this FX Graph through bytecode analysis and is designed to
-mix Python execution with compiled backends to get the best of both
-worlds — usability and performance.</p>
-<p>Dynamo 使得试验不同的编译器后端以加快 PyTorch 代码的速度变得非常容易，只需一行装饰器 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.optimize()</span></code> 即可，为了方便起见，它被包装在了 <code class="docutils literal notranslate"><span class="pre">torch.compile()</span></code> 中。</p>
-<p>下图展示了 PyTorch 在使用和不使用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 时的运作方式</p>
+<p>TorchDynamo（简称 Dynamo）是一个 Python 层面的即时（JIT）编译器，旨在让 PyTorch 程序无需修改即可更快地运行。Dynamo 接入 CPython 的帧求值 API（<a class="reference external" href="https://peps.python.org/pep-0523/">PEP 523</a>），在 Python 字节码即将执行时动态修改它。它重写 Python 字节码，将一系列 PyTorch 操作提取到一张 <a class="reference external" href="https://pytorch.org/docs/stable/fx.html">FX 图</a>中，再用可自定义的后端编译这张图。Dynamo 通过分析字节码创建这张 FX 图，并将 Python 执行与编译后端相结合，以兼顾易用性和性能。</p>
+<p>借助 Dynamo，只需一行装饰器 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.optimize()</span></code> 就能轻松试用不同的编译器后端，加快 PyTorch 代码的运行速度。为方便使用，<code class="docutils literal notranslate"><span class="pre">torch.compile()</span></code> 封装了这个装饰器。</p>
+<p>下图展示了使用和不使用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 时 PyTorch 的工作方式：</p>
 <img alt="../../_images/TorchDynamo.png" src="../../_images/TorchDynamo.png">
-<p><code class="docutils literal notranslate"><span class="pre">TorchInductor</span></code> is one of the backends
-supported by <a class="reference external" href="https://pytorch.org/docs/stable/fx.html">Dynamo Graph</a>
-into <a class="reference external" href="https://github.com/triton-lang/triton">Triton</a> for GPUs or
-<a class="reference external" href="https://www.openmp.org/">C++/OpenMP</a> for CPUs. We have a
-<a class="reference external" href="https://hud.pytorch.org/benchmark/compilers">训练性能仪表板</a>
-that provides performance comparison for different training backends. You can read
-more in the <a class="reference external" href="https://dev-discuss.pytorch.org/t/torchinductor-a-pytorch-native-compiler-with-define-by-run-ir-and-symbolic-shapes/747">PyTorch dev-discuss 上的 TorchInductor 帖子</a>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">TorchInductor</span></code> 是 <a class="reference external" href="https://pytorch.org/docs/stable/fx.html">Dynamo 图</a>支持的后端之一，可将图转换为面向 GPU 的 <a class="reference external" href="https://github.com/triton-lang/triton">Triton</a> 或面向 CPU 的 <a class="reference external" href="https://www.openmp.org/">C++/OpenMP</a>。我们提供了一个<a class="reference external" href="https://hud.pytorch.org/benchmark/compilers">训练性能看板</a>，用于比较不同训练后端的性能。详见 <a class="reference external" href="https://dev-discuss.pytorch.org/t/torchinductor-a-pytorch-native-compiler-with-define-by-run-ir-and-symbolic-shapes/747">PyTorch dev-discuss 上介绍 TorchInductor 的帖子</a>。</p>
 <p>如需深入了解，请阅读以下章节、观看深入解析视频，并查看 dev-discuss 上的主题。</p>
 <ul class="simple">
 <li><p><a class="reference external" href="https://www.youtube.com/watch?v=egZB5Uxki0I">Dynamo 深入解析视频</a></p></li>
@@ -2376,11 +2361,11 @@ more in the <a class="reference external" href="https://dev-discuss.pytorch.org/
 </ul>
 <section id="dynamo-internals">
 <h2>Dynamo 内部原理<a class="headerlink" href="#dynamo-internals" title="Link to this heading">#</a></h2>
-<p><strong>作者</strong>: <a class="reference external" href="https://github.com/jansel">Jason Ansel</a> and <a class="reference external" href="https://github.com/youkaichao">Kaichao You</a></p>
+<p><strong>作者</strong>：<a class="reference external" href="https://github.com/jansel">Jason Ansel</a> 和 <a class="reference external" href="https://github.com/youkaichao">Kaichao You</a></p>
 <p>本节将介绍一些 Dynamo 的内部原理，并展示 Dynamo 的底层工作机制。</p>
 <section id="what-is-a-guard">
-<h3>什么是保护条件（Guard）？<a class="headerlink" href="#what-is-a-guard" title="Link to this heading">#</a></h3>
-<p>Dynamo 进行即时（JIT）运行，并根据动态属性对图进行特化。下面是使用 Dynamo 的一个基本示例。我们可以使用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 来装饰函数或方法，以启用 Dynamo 优化。</p>
+<h3>什么是守卫条件（guard）？<a class="headerlink" href="#what-is-a-guard" title="Link to this heading">#</a></h3>
+<p>Dynamo 采用即时编译方式，并根据动态属性对图进行特化。下面是使用 Dynamo 的一个基本示例。可以用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 装饰函数或方法来启用 Dynamo 优化：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">my_compiler</span><span class="p">(</span><span class="n">gm</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">fx</span><span class="o">.</span><span class="n">GraphModule</span><span class="p">,</span> <span class="n">example_inputs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">]):</span>
@@ -2398,7 +2383,7 @@ more in the <a class="reference external" href="https://dev-discuss.pytorch.org/
     <span class="n">toy_example</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">10</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">10</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>例如，上面的第一个图具有以下保护条件</p>
+<p>例如，上面的第一张图具有以下守卫条件：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">GUARDS</span><span class="p">:</span>
 <span class="nb">hasattr</span><span class="p">(</span><span class="n">L</span><span class="p">[</span><span class="s1">'a'</span><span class="p">],</span> <span class="s1">'_dynamo_dynamic_indices'</span><span class="p">)</span> <span class="o">==</span> <span class="kc">False</span>
 <span class="nb">hasattr</span><span class="p">(</span><span class="n">L</span><span class="p">[</span><span class="s1">'b'</span><span class="p">],</span> <span class="s1">'_dynamo_dynamic_indices'</span><span class="p">)</span> <span class="o">==</span> <span class="kc">False</span>
@@ -2408,22 +2393,22 @@ more in the <a class="reference external" href="https://dev-discuss.pytorch.org/
 <span class="n">check_tensor</span><span class="p">(</span><span class="n">L</span><span class="p">[</span><span class="s1">'b'</span><span class="p">],</span> <span class="n">Tensor</span><span class="p">,</span> <span class="n">DispatchKeySet</span><span class="p">(</span><span class="n">CPU</span><span class="p">,</span> <span class="n">BackendSelect</span><span class="p">,</span> <span class="n">ADInplaceOrView</span><span class="p">,</span> <span class="n">AutogradCPU</span><span class="p">),</span> <span class="n">torch</span><span class="o">.</span><span class="n">float32</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">size</span><span class="o">=</span><span class="p">[</span><span class="mi">10</span><span class="p">],</span> <span class="n">stride</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
 </pre></div>
 </div>
-<p>如果这些保护条件中的任何一个失败，图将被重新捕获并重新编译。其中有趣的保护条件是 <code class="docutils literal notranslate"><span class="pre">check_tensor</span></code>，它会检查以下 <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code> 属性</p>
+<p>只要有一个守卫条件不满足，就会重新捕获并编译该图。其中值得关注的是 <code class="docutils literal notranslate"><span class="pre">check_tensor</span></code>，它会检查 <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code> 的以下属性：</p>
 <ul class="simple">
-<li><p>张量（Tensor）的 Python 类（张量子类化等）</p></li>
+<li><p>张量的 Python 类（张量子类等）</p></li>
 <li><p>dtype</p></li>
 <li><p>device</p></li>
 <li><p>requires_grad</p></li>
-<li><p>dispatch_key（应用了线程本地的包含/排除）</p></li>
+<li><p>dispatch_key（已应用线程局部的包含和排除设置）</p></li>
 <li><p>ndim</p></li>
 <li><p>sizes*</p></li>
 <li><p>strides*</p></li>
 </ul>
-<p>完全特化模式允许后端编译器假定一个完全静态的图。遗憾的是，大多数后端都需要这样做。在非动态形状模式下，返回动态形状的算子会触发图分裂（graph break）。</p>
+<p>完全特化模式允许后端编译器假定整张图都是静态的。遗憾的是，大多数后端都要求如此。未启用动态形状模式时，返回动态形状的算子会触发图中断。</p>
 </section>
 <section id="what-is-dynamo-doing">
 <h3>Dynamo 在做什么？<a class="headerlink" href="#what-is-dynamo-doing" title="Link to this heading">#</a></h3>
-<p>如果您想更好地理解 Dynamo 在做什么，可以在运行代码时使用</p>
+<p>如果想进一步了解 Dynamo 在做什么，可以在运行代码时使用以下设置：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">TORCH_LOGS</span><span class="o">=</span><span class="s2">"+dynamo,guards,bytecode"</span>
 </pre></div>
 </div>
@@ -2432,7 +2417,7 @@ more in the <a class="reference external" href="https://dev-discuss.pytorch.org/
 <span class="n">depyf</span><span class="o">.</span><span class="n">install</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>此代码会触发有用（但很繁多）的打印输出。</p>
+<p>这段代码会打印有用但很繁杂的信息。</p>
 <p>例如，<code class="docutils literal notranslate"><span class="pre">toy_example</span></code> 中第一个图的打印输出如下：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">__compiled_fn_0</span> <span class="o">&lt;</span><span class="n">eval_with_key</span><span class="o">&gt;</span><span class="mf">.1</span>
 <span class="n">opcode</span>         <span class="n">name</span>     <span class="n">target</span>                                                  <span class="n">args</span>              <span class="n">kwargs</span>
@@ -2497,8 +2482,8 @@ more in the <a class="reference external" href="https://dev-discuss.pytorch.org/
 <span class="n">If</span> <span class="n">you</span> <span class="n">find</span> <span class="n">the</span> <span class="n">decompiled</span> <span class="n">code</span> <span class="ow">is</span> <span class="n">wrong</span><span class="p">,</span> <span class="n">please</span> <span class="n">submit</span> <span class="n">an</span> <span class="n">issue</span> <span class="n">at</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">github</span><span class="o">.</span><span class="n">com</span><span class="o">/</span><span class="n">youkaichao</span><span class="o">/</span><span class="n">depyf</span><span class="o">/</span><span class="n">issues</span><span class="o">.</span>
 </pre></div>
 </div>
-<p>在最上面您可以看到 FX 图。接着，您会看到函数的原始字节码，然后是 Dynamo 生成的修改后的字节码，以及供参考的反编译源代码。最后，您会看到上面我们介绍过的保护条件（guards）。</p>
-<p>在修改后的字节码中，<code class="docutils literal notranslate"><span class="pre">__compiled_fn_0</span></code> 是 <code class="docutils literal notranslate"><span class="pre">my_compiler()</span></code>（编译后的图）的返回值。<code class="docutils literal notranslate"><span class="pre">__resume_at_30_1</span></code> 和 <code class="docutils literal notranslate"><span class="pre">__resume_at_38_2</span></code> 都是生成的续体（continuation）函数，用于在发生图分裂（在字节码偏移量 30 和 38 处）后继续执行。这些函数的结构形式如下</p>
+<p>最上方是 FX 图。接下来是函数的原始字节码，随后是 Dynamo 生成的修改后的字节码及供参考的反编译源代码。最后是上文介绍的守卫条件。</p>
+<p>在修改后的字节码中，<code class="docutils literal notranslate"><span class="pre">__compiled_fn_0</span></code> 是 <code class="docutils literal notranslate"><span class="pre">my_compiler()</span></code> 的返回值（即编译后的图）。<code class="docutils literal notranslate"><span class="pre">__resume_at_30_1</span></code> 和 <code class="docutils literal notranslate"><span class="pre">__resume_at_38_2</span></code> 都是生成的续体函数，用于在图中断后恢复执行（分别位于字节码偏移量 30 和 38 处）。这些函数的形式如下：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">__resume_at_</span><span class="o">&lt;</span><span class="n">offset</span><span class="o">&gt;</span><span class="p">:</span>
     <span class="o">...</span> <span class="n">restore</span> <span class="n">stack</span> <span class="n">state</span> <span class="k">if</span> <span class="n">needed</span> <span class="o">...</span>
     <span class="n">JUMP_ABSOLUTE</span> <span class="o">&lt;</span><span class="n">offset</span><span class="o">&gt;</span> <span class="n">into</span> <span class="n">toy_example</span>
@@ -2509,7 +2494,7 @@ more in the <a class="reference external" href="https://dev-discuss.pytorch.org/
 </section>
 <section id="how-to-inspect-artifacts-generated-by-dynamo">
 <h3>如何检查 Dynamo 生成的中间产物？<a class="headerlink" href="#how-to-inspect-artifacts-generated-by-dynamo" title="Link to this heading">#</a></h3>
-<p>为了检查 Dynamo 生成的中间产物，有一个 API <code class="docutils literal notranslate"><span class="pre">torch._dynamo.eval_frame._debug_get_cache_entry_list</span></code>，它可以从函数的 <code class="docutils literal notranslate"><span class="pre">__code__</span></code> 对象中检索编译后的代码和保护条件。一个编译后的函数可以有多个缓存条目，每个缓存条目包含一个用于检查保护条件的生成函数，以及一个用于保存满足保护条件时将执行代码的 <code class="docutils literal notranslate"><span class="pre">types.CodeType</span></code> 对象。</p>
+<p>要检查 Dynamo 生成的产物，可以使用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.eval_frame._debug_get_cache_entry_list</span></code> API 从函数的 <code class="docutils literal notranslate"><span class="pre">__code__</span></code> 对象中获取编译后的代码和守卫条件。一个编译后的函数可以有多个缓存条目。每个条目都包含一个生成的函数，用于检查守卫条件，还包含一个 <code class="docutils literal notranslate"><span class="pre">types.CodeType</span></code> 对象，用于保存满足守卫条件时要执行的代码。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch._dynamo.eval_frame</span><span class="w"> </span><span class="kn">import</span> <span class="n">_debug_get_cache_entry_list</span><span class="p">,</span> <span class="n">innermost_fn</span>
 <span class="n">cache_entries</span> <span class="o">=</span> <span class="n">_debug_get_cache_entry_list</span><span class="p">(</span><span class="n">innermost_fn</span><span class="p">(</span><span class="n">toy_example</span><span class="p">))</span>
 <span class="n">cache_entry</span> <span class="o">=</span> <span class="n">cache_entries</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
@@ -2521,12 +2506,12 @@ more in the <a class="reference external" href="https://dev-discuss.pytorch.org/
 </pre></div>
 </div>
 <p>如果您了解 Python 字节码，您就能看懂上面的输出。</p>
-<p>对于保护函数（guard function），无需检查其字节码。我们可以直接访问其保护条件</p>
+<p>对于守卫函数，无需检查字节码。我们可以直接访问其守卫条件：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">for</span> <span class="n">code_part</span> <span class="ow">in</span> <span class="n">guard</span><span class="o">.</span><span class="n">code_parts</span><span class="p">:</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">code_part</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>输出为</p>
+<p>输出如下：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">___guarded_code</span><span class="o">.</span><span class="n">valid</span>
 <span class="n">___check_global_state</span><span class="p">()</span>
 <span class="nb">hasattr</span><span class="p">(</span><span class="n">L</span><span class="p">[</span><span class="s1">'a'</span><span class="p">],</span> <span class="s1">'_dynamo_dynamic_indices'</span><span class="p">)</span> <span class="o">==</span> <span class="kc">False</span>
@@ -2536,13 +2521,13 @@ more in the <a class="reference external" href="https://dev-discuss.pytorch.org/
 <span class="n">___check_tensors</span><span class="p">(</span><span class="n">L</span><span class="p">[</span><span class="s1">'a'</span><span class="p">],</span> <span class="n">L</span><span class="p">[</span><span class="s1">'b'</span><span class="p">],</span> <span class="n">tensor_check_names</span><span class="o">=</span><span class="n">tensor_check_names</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>只有当满足所有条件时，保护函数才会返回 true，然后执行编译后的代码。</p>
-<p>对于编译后的代码，我们无法直接访问其源文件，而必须对其进行反编译。</p>
+<p>只有满足所有条件，守卫函数才会返回 true，随后才会执行编译后的代码。</p>
+<p>对于编译后的代码，我们无法直接访问其源码，必须对其进行反编译。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">depyf</span><span class="w"> </span><span class="kn">import</span> <span class="n">decompile</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">decompile</span><span class="p">(</span><span class="n">code</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>输出为</p>
+<p>输出如下：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">toy_example</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
     <span class="n">__temp_1</span> <span class="o">=</span> <span class="n">__compiled_fn_0</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">)</span>
     <span class="n">x</span> <span class="o">=</span> <span class="n">__temp_1</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
@@ -2551,13 +2536,13 @@ more in the <a class="reference external" href="https://dev-discuss.pytorch.org/
     <span class="k">return</span> <span class="n">__resume_at_38_2</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>代码中引用的一些名称有</p>
+<p>代码中引用的一些名称如下：</p>
 <ul class="simple">
 <li><p>编译后的函数，存储在包含原始函数 <code class="docutils literal notranslate"><span class="pre">toy_example</span></code> 的模块的全局命名空间中。其中包括类似 <code class="docutils literal notranslate"><span class="pre">__compiled_fn_0</span></code> / <code class="docutils literal notranslate"><span class="pre">__resume_at_30_1</span></code> / <code class="docutils literal notranslate"><span class="pre">__resume_at_38_2</span></code> 的名称。</p></li>
-<li><p>用于检查保护条件的闭包变量。这些变量名称可以从 <code class="docutils literal notranslate"><span class="pre">guard.__code__.co_freevars</span></code> 中访问，其值存储在 <code class="docutils literal notranslate"><span class="pre">guard.__closure__</span></code> 中。这些包括类似 <code class="docutils literal notranslate"><span class="pre">___guarded_code</span></code> / <code class="docutils literal notranslate"><span class="pre">___is_grad_enabled</span></code> / <code class="docutils literal notranslate"><span class="pre">___are_deterministic_algorithms_enabled</span></code> / <code class="docutils literal notranslate"><span class="pre">___is_torch_function_enabled</span></code> / <code class="docutils literal notranslate"><span class="pre">utils_device</span></code> / <code class="docutils literal notranslate"><span class="pre">___check_tensors</span></code> / <code class="docutils literal notranslate"><span class="pre">tensor_check_names</span></code> 的名称。</p></li>
-<li><p>Argument <code class="docutils literal notranslate"><span class="pre">L</span></code> of the <code class="docutils literal notranslate"><span class="pre">guard</span></code> function. This is a dict mapping the name of arguments of <code class="docutils literal notranslate"><span class="pre">toy_example</span></code> to its values. This is only available when the function is called, where the frame evaluation API comes into play. In short, <code class="docutils literal notranslate"><span class="pre">L</span></code> is a <code class="docutils literal notranslate"><span class="pre">dict</span></code> with structure of <code class="docutils literal notranslate"><span class="pre">{'a':</span> <span class="pre">value_a,</span> <span class="pre">'b':</span> <span class="pre">value_b}</span></code>. Therefore, you can see the code uses <code class="docutils literal notranslate"><span class="pre">L['a']</span></code> to refer to the input variable <code class="docutils literal notranslate"><span class="pre">a</span></code>.</p></li>
+<li><p>用于检查守卫条件的闭包变量。可以从 <code class="docutils literal notranslate"><span class="pre">guard.__code__.co_freevars</span></code> 获取这些变量的名称，其值存储在 <code class="docutils literal notranslate"><span class="pre">guard.__closure__</span></code> 中。这些名称包括 <code class="docutils literal notranslate"><span class="pre">___guarded_code</span></code> / <code class="docutils literal notranslate"><span class="pre">___is_grad_enabled</span></code> / <code class="docutils literal notranslate"><span class="pre">___are_deterministic_algorithms_enabled</span></code> / <code class="docutils literal notranslate"><span class="pre">___is_torch_function_enabled</span></code> / <code class="docutils literal notranslate"><span class="pre">utils_device</span></code> / <code class="docutils literal notranslate"><span class="pre">___check_tensors</span></code> / <code class="docutils literal notranslate"><span class="pre">tensor_check_names</span></code> 等。</p></li>
+<li><p>参数 <code class="docutils literal notranslate"><span class="pre">L</span></code>，由 <code class="docutils literal notranslate"><span class="pre">guard</span></code> 函数接收。这个字典将 <code class="docutils literal notranslate"><span class="pre">toy_example</span></code> 的参数名映射到相应的值。只有在调用函数时才能获得这些信息，帧求值 API 正是在此时发挥作用的。简而言之，<code class="docutils literal notranslate"><span class="pre">L</span></code> 是一个 <code class="docutils literal notranslate"><span class="pre">dict</span></code>，结构为 <code class="docutils literal notranslate"><span class="pre">{'a':</span> <span class="pre">value_a,</span> <span class="pre">'b':</span> <span class="pre">value_b}</span></code>。因此，您可以看到代码使用 <code class="docutils literal notranslate"><span class="pre">L['a']</span></code> 来指代输入变量 <code class="docutils literal notranslate"><span class="pre">a</span></code>。</p></li>
 </ul>
-<p>图分裂发生在编译后的 <code class="docutils literal notranslate"><span class="pre">toy_example</span></code> 代码中，在这里我们必须使用 Python 解释器来选择要执行的后续图。</p>
+<p>在编译后的 <code class="docutils literal notranslate"><span class="pre">toy_example</span></code> 代码中可以看到图中断的位置，在此处我们必须使用 Python 解释器来选择接下来要执行的图。</p>
 <p>请注意，我们传入了一个简单的 <code class="docutils literal notranslate"><span class="pre">my_compiler</span></code> 函数作为后端编译器，因此子图代码 <code class="docutils literal notranslate"><span class="pre">__resume_at_38_2</span></code>、<code class="docutils literal notranslate"><span class="pre">__resume_at_30_1</span></code> 和 <code class="docutils literal notranslate"><span class="pre">__compiled_fn_0</span></code> 仍为 Python 代码。这也可以进行检查（请忽略函数名称，仅查看函数签名和函数体代码）：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="s2">"source code of __compiled_fn_0:"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">innermost_fn</span><span class="p">(</span><span class="n">__compiled_fn_0</span><span class="p">)</span><span class="o">.</span><span class="vm">__self__</span><span class="o">.</span><span class="n">code</span><span class="p">)</span>
@@ -2591,8 +2576,8 @@ more in the <a class="reference external" href="https://dev-discuss.pytorch.org/
     <span class="k">return</span> <span class="n">x</span> <span class="o">*</span> <span class="n">b</span>
 </pre></div>
 </div>
-<p>然而，如果我们使用其他后端（如内置的 <code class="docutils literal notranslate"><span class="pre">inductor</span></code>），子图代码将被编译为适用于 GPU 的 CUDA 核（kernels）或适用于 CPU 的 C++ 代码。</p>
-<p>总而言之，编译后的代码在概念上等同于以下代码</p>
+<p>不过，如果使用内置的 <code class="docutils literal notranslate"><span class="pre">inductor</span></code> 等其他后端，子图代码将编译为面向 GPU 的 CUDA 内核或面向 CPU 的 C++ 代码。</p>
+<p>总之，编译后的代码在概念上等同于以下代码：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">compiled_example</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
     <span class="n">L</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'a'</span><span class="p">:</span> <span class="n">a</span><span class="p">,</span> <span class="s1">'b'</span><span class="p">:</span> <span class="n">b</span><span class="p">}</span>
     <span class="k">for</span> <span class="n">guard</span><span class="p">,</span> <span class="n">code</span> <span class="ow">in</span> <span class="n">get_cache_entries</span><span class="p">():</span>
@@ -2603,7 +2588,7 @@ more in the <a class="reference external" href="https://dev-discuss.pytorch.org/
 </div>
 <p>下图展示了 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 如何转换和优化用户编写的代码：它首先从用户编写的函数中提取计算图，然后将这些图编译为经过优化的函数，接着将它们组装成一个新函数。该新函数在功能上与用户编写的代码相同，但在运行速度上得到了优化。</p>
 <img alt="../../_images/flowchart.jpg" src="../../_images/flowchart.jpg">
-<p>To learn more about how all this is implemented internally, see <a class="reference internal" href="torch.compiler_dynamo_deepdive.html#torch-compiler-dynamo-deepdive"><span class="std std-ref">Dynamo 深入解析</span></a>.</p>
+<p>要了解这一切在内部是如何实现的，请参阅 <a class="reference internal" href="torch.compiler_dynamo_deepdive.html#torch-compiler-dynamo-deepdive"><span class="std std-ref">Dynamo 深入解析</span></a>。</p>
 </section>
 </section>
 </section>
