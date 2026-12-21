@@ -1,27 +1,24 @@
+"""Hand-correct high-risk 2.16 narrative fragments found by audit."""
 from pathlib import Path
 from lxml import html
 
 ROOT=Path(__file__).resolve().parent
 FIXES={
- 'distributed/elastic/metrics.html': {
-  5:'指标可以看作时间序列数据，并由字符串元组 (metric_group, metric_name) 唯一标识。',
-  6:'torchelastic 不对 metric_group 及其与 metric_name 的关系作任何假设。用户可以自由使用这两个字段来唯一标识指标。',
-  8:'指标组 torchelastic 由 torchelastic 保留，用于它生成的平台级指标。例如，torchelastic 可以将代理重新 rendezvous 操作的延迟（毫秒）发布为 (torchelastic, agent.rendezvous.duration.ms)。',
- 11:'使用 torchelastic 指标 API 类似于使用 Python logging 框架。首先必须配置指标处理程序，然后才能添加指标数据。',
- 12:'下面的示例测量 calculate() 函数的延迟。',
- 13:'也可以使用 torch.distributed.elastic.metrics.prof() 装饰器，以便简洁地描述函数。除非传入 group，否则指标会发布到 torchelastic 组。',
- 14:'@metrics.prof 会发布以下指标。',
- 17:'默认情况下，torchelastic 将所有指标发送到 /dev/null。添加以下配置后，torchelastic 和 my_app 指标组会输出到控制台。',
- 21:'此时，my_app 组中的所有指标都会输出到 stdout：',
- 24:'指标名称默认为函数的限定名称（class_name.def_name）。如果函数不属于类，则使用叶模块名称。',
+ 'autograd.html': {
+  'Deprecated since version 2.15':'with_modules 自 PyTorch 2.15 起已弃用，未来版本将移除。无论传入何值（包括 False）都会发出警告。它只收集 TorchScript 模型的数据，而 TorchScript 本身也已弃用；在 eager 模式下不起作用。对于 eager 模型，请使用 with_stack=True 记录 nn.Module 事件。',
  },
- 'distributed/elastic/control_plane.html': {
-  3:'这是一个包装主入口函数的上下文管理器。它结合现有的 errors.record 逻辑，以及通过 TORCH_WORKER_SERVER_SOCKET 指定的 Unix 套接字暴露处理程序的新 _WorkerServer。',
+ 'cuda.html': {
+  'cuda-bindings':'这些 API 需要 cuda-bindings 包以及支持 cudaGraphNodeGetToolsId 的 CUDA 驱动（CUDA 13.1 或更高版本，或等效的 cuda-compat 包）。否则记录会静默降级为空操作，并且 ROCm 不支持此功能。请使用 is_available() 检查是否支持。',
+ },
+ 'profiler.html': {
+  'Changed in version 2.16':'2.16 版本变更：图事件节点跨度使用 enable_cuda_sync_events；独立的 enable_event_node_ids 选项已移除。',
  },
 }
-for page,mapping in FIXES.items():
- path=ROOT/'site'/page;root=html.fromstring(path.read_text(encoding='utf8'));ps=root.xpath('//article//p')
- for i,text in mapping.items():
-  if i<len(ps): ps[i].clear();ps[i].text=text
+for page, mapping in FIXES.items():
+ path=ROOT/'site'/page;root=html.fromstring(path.read_text(encoding='utf8'))
+ for needle, replacement in mapping.items():
+  for node in root.xpath('//article//p|//article//li|//article//dd'):
+   if needle in ' '.join(node.itertext()):
+    node.clear();node.text=replacement;break
  path.write_bytes(html.tostring(root,encoding='utf8',doctype='<!DOCTYPE html>'))
 print('fixed',len(FIXES),'pages')

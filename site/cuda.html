@@ -6120,12 +6120,7 @@ graph with user metadata, keyed so the annotations can be joined against
 the <code class="docutils literal notranslate"><span class="pre">graph</span> <span class="pre">node</span> <span class="pre">id</span></code> field on kernel events in profiler traces. Enable
 recording per capture with the <code class="docutils literal notranslate"><span class="pre">enable_annotations</span></code> argument of
 <a class="reference internal" href="/generated/torch.cuda.graph.html#torch.cuda.graph" title="torch.cuda.graph"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.cuda.graph</span></code></a> 参数启用单次捕获的记录，然后将捕获工作负载的特定区域包装在 <a class="reference internal" href="/generated/torch.cuda.graph_annotations.mark_kernels.html#torch.cuda.graph_annotations.mark_kernels" title="torch.cuda.graph_annotations.mark_kernels"><code class="xref py py-func docutils literal notranslate"><span class="pre">mark_kernels()</span></code></a> 作用域中。</p>
-<p>这些 API 需要 <code class="docutils literal notranslate"><span class="pre">cuda-bindings</span></code> package and a CUDA driver that
-supports <code class="docutils literal notranslate"><span class="pre">cudaGraphNodeGetToolsId</span></code> (CUDA 13.1 or newer, or an equivalent
-cuda-compat package); recording silently degrades to a no-op otherwise, and
-is not supported on ROCm. Use
-<a class="reference internal" href="/generated/torch.cuda.graph_annotations.is_available.html#torch.cuda.graph_annotations.is_available" title="torch.cuda.graph_annotations.is_available"><code class="xref py py-func docutils literal notranslate"><span class="pre">is_available()</span></code></a> 检查支持情况。</p>
-<p>返回是否支持 CUDA 图注解记录。<a class="reference external" href="https://ui.perfetto.dev">Perfetto</a> 中查看。在捕获阶段：</p><div class="admonition note"><p class="admonition-title"></p>
+<p>这些 API 需要 cuda-bindings 包以及支持 cudaGraphNodeGetToolsId 的 CUDA 驱动（CUDA 13.1 或更高版本，或等效的 cuda-compat 包）。否则记录会静默降级为空操作，并且 ROCm 不支持此功能。请使用 is_available() 检查是否支持。</p><p>返回是否支持 CUDA 图注解记录。<a class="reference external" href="https://ui.perfetto.dev">Perfetto</a> 中查看。在捕获阶段：</p><div class="admonition note"><p class="admonition-title"></p>
 <p>Keep the graphs alive until all profiles using their annotations have been
 exported. For asynchronous Cuspy exports, also call
 <code class="docutils literal notranslate"><span class="pre">prof.wait_for_exports()</span></code> before resetting or destroying the graphs.
