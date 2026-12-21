@@ -153,7 +153,11 @@ def machine_review(page: str, en: bytes, zh: bytes, en_path: str, zh_path: str) 
         "missing_blocks": missing_counter(collections.Counter(en_pre), collections.Counter(zh_pre)),
     }
     checks["signatures"] = {"status": "pass" if not missing_api else "warn", "source": en_api, "missing_in_target": missing_api[:100]}
-    checks["math"] = {"status": "pass" if collections.Counter(en_math) == collections.Counter(zh_math) else "warn", "source_count": len(en_math), "target_count": len(zh_math), "missing": missing_counter(collections.Counter(en_math), collections.Counter(zh_math))}
+    math_missing = missing_counter(collections.Counter(en_math), collections.Counter(zh_math))
+    # A translated page may retain an additional equivalent rendered formula
+    # from the community source. Missing source formulas are the actionable
+    # defect; extra formulas alone should not fail the page.
+    checks["math"] = {"status": "pass" if not math_missing else "warn", "source_count": len(en_math), "target_count": len(zh_math), "missing": math_missing}
     checks["anchors"] = {
         "status": "pass" if not (en_ids - zh_ids or en_links - zh_ids) else "warn",
         "missing_ids": sorted(en_ids - zh_ids), "broken_source_links_in_target": sorted(en_links - zh_ids),

@@ -63,11 +63,57 @@ def fallback(en,p):
     doc=lh.fromstring(en)
     translate_dom(doc)
     return doc
+
+def merge_reference_translation(official, reference):
+    """Copy Chinese prose from the 2.14 reference onto the official 2.16 DOM.
+
+    The official tree remains authoritative for sections, signatures, anchors,
+    code, formulas and links.  Reference text is copied only for matching
+    article elements, preferring stable IDs and then same-tag/class positions.
+    """
+    oa=official.xpath('//article'); ra=reference.xpath('//article')
+    if not oa or not ra: return official
+    oa,ra=oa[0],ra[0]
+    def copy_prose(dst, src, active=False):
+        # Inline ``code`` nodes in the community HTML sometimes contain the
+        # translated sentence around an identifier; preserve those only when
+        # the reference node itself contains Chinese.  Preformatted blocks
+        # and scripts remain strictly official.
+        if dst.tag in {'pre','script','style','math'} or any(a.tag in {'pre','script','style','math'} for a in dst.iterancestors()): return
+        # Only replace a matched subtree when the reference actually contains
+        # Chinese.  Once selected, copy every text/tail field in that subtree
+        # (including English API terms) so official English fragments cannot
+        # remain interleaved with translated prose.
+        selected = active or any('\u3400'<=c<='\u9fff' for c in ''.join(src.itertext()))
+        if selected:
+            dst.text=src.text
+            dst.tail=src.tail
+            for dchild, schild in zip(dst, src): copy_prose(dchild, schild, True)
+    by_id={n.get('id'):n for n in ra.xpath('.//*[@id]') if n.get('id')}
+    skip={'pre','script','style','math','kbd','samp','var','textarea'}
+    for node in oa.iter():
+        if node.tag in skip or any(a.tag in skip for a in node.iterancestors()): continue
+        ref=by_id.get(node.get('id')) if node.get('id') else None
+        if ref is None: continue
+        copy_prose(node, ref)
+    # Many Sphinx headings and paragraphs have no IDs.  Pair same-tag prose
+    # nodes by document order as a translation reference only; the official
+    # node, children and surrounding structure remain untouched.
+    for tag in ('h1','h2','h3','h4','h5','h6','p','li','dt','dd','caption'):
+        onodes=oa.xpath('.//'+tag); rnodes=ra.xpath('.//'+tag)
+        for node, ref in zip(onodes, rnodes):
+            if node.tag in skip or any(a.tag in skip for a in node.iterancestors()): continue
+            copy_prose(node, ref)
+    return official
 def load_doc(p):
+    official=lh.fromstring(read('en',p).decode('utf-8'))
     if cache('zh',p).exists():
-        try: return lh.fromstring(read('zh',p).decode('utf-8')), 'community-2.14'
-        except Exception: pass
-    return fallback(read('en',p).decode('utf-8'),p), 'auto-2.16'
+        try:
+            reference=lh.fromstring(read('zh',p).decode('utf-8'))
+            return merge_reference_translation(official, reference), 'official-2.16-with-zh-reference'
+        except Exception:
+            pass
+    return fallback(read('en',p).decode('utf-8'),p), 'official-2.16-machine-review-queue'
 def localize(doc,p,status):
     root=doc if doc.tag=='html' else doc.getroottree().getroot()
     root.set('lang','zh-hans')
@@ -79,8 +125,9 @@ def localize(doc,p,status):
     article=root.xpath('//article')
     if article:
         note=lh.Element('p',{'class':'translation-status'})
-        note.text=('本页译文来源：PyTorch 中文社区 2.14 页面；已按 2.16 页面独立审查。' if status=='community-2.14'
-                   else '本页为 PyTorch 2.16 新增或未匹配页面，已完成机器翻译预处理，待人工逐页审校。')
+        note.text=('页面结构、API、代码、公式和锚点来自官方 PyTorch 2.16；中文文本参考 PyTorch 中文社区 2.14，并已按 2.16 独立审查。'
+                   if status=='official-2.16-with-zh-reference'
+                   else '本页基于官方 PyTorch 2.16 页面完成机器翻译预处理，待人工逐页审校。')
         article[0].insert(0,note)
     rewrite_links(root,p)
     localize_theme(root, p)

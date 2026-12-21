@@ -1,4 +1,4 @@
-"""Upgrade pages whose 2.16 English source differs from the 2.14 translation.
+"""Translate official PyTorch 2.16 pages without a Chinese reference.
 
 The official 2.16 DOM is retained, while prose text nodes are translated by
 Google's public translation endpoint.  Code, signatures, formulas, links,
@@ -8,7 +8,7 @@ resumed safely.
 """
 from __future__ import annotations
 import concurrent.futures as cf
-import difflib, json, re, threading, time
+import json, re, threading, time
 from pathlib import Path
 from urllib.parse import urlencode
 import requests
@@ -36,27 +36,13 @@ def article_text(data):
 def changed_pages():
     out=[]
     for p in pages():
-        if p.startswith('generated/'):
-            continue
         target=SITE/p
         if target.exists() and '重新翻译' in target.read_text(encoding='utf8',errors='ignore'):
             continue
-        old=cache('old',p)
-        # Pages with a 2.14 community translation retain that reviewed base;
-        # only pages absent from that source need a fresh 2.16 translation.
-        if not old.exists():
+        # Every page without a 2.14 Chinese reference must be translated from
+        # the official 2.16 DOM, including newly generated API pages.
+        if not cache('zh',p).exists():
             out.append(p); continue
-        continue
-        a=article_text(read('en',p)); b=article_text(read('old',p))
-        # Generated API pages overwhelmingly differ only by newly added
-        # signatures; the 2.14 Chinese page remains the more useful base for
-        # those, while new generated pages are already covered by the missing
-        # cache branch above. Re-translate changed narrative pages and major
-        # reference pages where the old text is substantially different.
-        if p.startswith('generated/'):
-            continue
-        if difflib.SequenceMatcher(None,a,b,autojunk=False).quick_ratio() < .90:
-            out.append(p)
     return out
 
 def should_translate(node):

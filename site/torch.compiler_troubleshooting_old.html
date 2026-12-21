@@ -1,23 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-hans" data-content_root="./"><head><meta name="referrer" content="no-referrer"><style>
-header.navbar a.navbar-brand.logo img,
-footer.site-footer {
-  display: none !important;
-}
-header.navbar a.navbar-brand.logo::before {
-  font-weight: bold;
-  content: 'PyTorch';
-}
-header.navbar a.navbar-brand.logo::after {
-  content: '文档';
-}
-</style>
+<html lang="zh-hans" data-content_root="./">
 
-<style>
-#announcement-banner {
-  display: none !important;
-}
-</style><meta charset="utf-8">
+  <head>
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>PyTorch 文档 — PyTorch 2.16 中文文档</title>
@@ -36,9 +21,9 @@ header.navbar a.navbar-brand.logo::after {
 
   
   <link href="/_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
-  <link rel="preload" as="font" type="font/woff2" crossorigin="" href="/_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2">
-<link rel="preload" as="font" type="font/woff2" crossorigin="" href="/_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2">
-<link rel="preload" as="font" type="font/woff2" crossorigin="" href="/_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2">
 
     <link rel="stylesheet" type="text/css" href="/_static/pygments.css?v=03e43079">
     <link rel="stylesheet" type="text/css" href="/_static/css/theme.css?v=a6c16915">
@@ -48,6 +33,7 @@ header.navbar a.navbar-brand.logo::after {
     <link rel="stylesheet" type="text/css" href="/_static/katex-math.css?v=05624691">
     <link rel="stylesheet" type="text/css" href="/_static/sphinx-design.min.css?v=95c83b7e">
     <link rel="stylesheet" type="text/css" href="/_static/css/jit.css?v=8de1ea5d">
+    <link rel="stylesheet" type="text/css" href="/_static/css/foreach.css?v=34ac219d">
     <link rel="stylesheet" type="text/css" href="/_static/katex/katex.min.css">
   
   <!-- Pre-loaded scripts that we'll load fully later -->
@@ -55,20 +41,21 @@ header.navbar a.navbar-brand.logo::after {
 <link rel="preload" as="script" href="/_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b">
   <script src="/_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
 
-    <script src="/_static/documentation_options.js?v=75e9f1dd"></script>
+    <script src="/_static/documentation_options.js?v=e669ffae"></script>
     <script src="/_static/doctools.js?v=888ff710"></script>
     <script src="/_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="/_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="/_static/copybutton.js?v=940804e7"></script>
+    <script src="/_static/js/search-tuning.js?v=87be1517"></script>
     <script src="/_static/design-tabs.js?v=f930bc37"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'torch.compiler_troubleshooting_old';</script>
     <script>
         DOCUMENTATION_OPTIONS.theme_version = '0.15.4';
-        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://docs.pytorch.ac.cn/docs/pytorch-versions.json';
-        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.14';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = '';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.16';
         DOCUMENTATION_OPTIONS.show_version_warning_banner = false;
         </script>
-    <link rel="canonical" href="https://docs.pytorch.ac.cn/docs/stable/torch.compiler_troubleshooting_old.html">
+    <link rel="canonical" href="https://docs.pytorch.org/docs/stable/torch.compiler_troubleshooting_old.html">
     <link rel="index" title="Index" href="genindex.html">
     <link rel="search" title="搜索" href="/search.html">
 
@@ -86,18 +73,13 @@ header.navbar a.navbar-brand.logo::after {
 
 
 
-<meta name="llm:navigation-file" content="https://docs.pytorch.ac.cn/docs/stable/llms.txt">
-<meta name="llm:sitemap" content="https://docs.pytorch.ac.cn/docs/stable/sitemap.xml">
+<meta name="llm:navigation-file" content="https://docs.pytorch.org/docs/stable/llms.txt">
+<meta name="llm:sitemap" content="https://docs.pytorch.org/docs/stable/sitemap.xml">
 <meta name="llm:version" content="2.16">
 <meta name="llm:project" content="PyTorch">
 <meta name="llm:page-type" content="documentation">
-<script>
-  if (window.location.hostname === 'docs.pytorch.org' || window.location.hostname === 'docs-preview.pytorch.org') {
-    const script = document.createElement('script');
-    script.src = 'https://#/16A0DbT9yDNIaQkvZ/31b1b91a-e0b6-47ea-bde2-7f2bd13dbe5c/osano.js?variant=one';
-    document.head.appendChild(script);
-  }
-</script>
+<link rel="alternate" type="text/plain" href="https://docs.pytorch.org/docs/stable/llms.txt" title="LLM Navigation Guide">
+
 <script>
   // Cookie banner for non-LF projects
   document.addEventListener('DOMContentLoaded', function () {
@@ -146,19 +128,21 @@ header.navbar a.navbar-brand.logo::after {
 
 <link rel="stylesheet" type="text/css" href="/_static/css/theme.css" crossorigin="anonymous">
 <script type="text/javascript" src="/_static/js/theme.js"></script>
+<meta property="og:image" content="https://docs.pytorch.org/docs/stable/_static/img/pytorch_seo.png">
 <link rel="stylesheet" href="/_static/webfonts/all.min.css" crossorigin="anonymous">
+<meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob:; style-src * 'unsafe-inline'; script-src * 'unsafe-inline' 'unsafe-eval' blob:;">
 <meta name="pytorch_project" content="docs">
 <!-- Google Tag Manager (noscript) -->
-<noscript></noscript><link rel="stylesheet" href="/_static/fonts/fonts.css"><link rel="stylesheet" href="/_static/css/offline-zh.css"></head><body data-feedback-url="https://github.com/pytorch/pytorch" class="pytorch-body" data-bs-spy="scroll" data-bs-target=".bd-toc-nav" data-offset="180" data-bs-root-margin="0px 0px -60%" data-default-mode=""><!-- End Google Tag Manager (noscript) -->
+<noscript></noscript>
+<!-- End Google Tag Manager (noscript) -->
 <!-- Google Tag Manager -->
 <!-- End Google Tag Manager -->
 <!-- Facebook Pixel Code -->
 <script>
-  document.documentElement.setAttribute('data-version', '2.14');
+  document.documentElement.setAttribute('data-version', '2.16');
 </script>
 <noscript>
-  <img height="1" width="1" src="https://#/tr?id=243028289693773&amp;ev=PageView&amp;noscript=1">
-</noscript>
+  </noscript>
 <!-- End Facebook Pixel Code -->
 <!-- Repository configuration for tutorials -->
 
@@ -294,29 +278,29 @@ header.navbar a.navbar-brand.logo::after {
 <!-- RunLLM Widget Configuration -->
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="docsearch:language" content="en">
+  <meta name="docsearch:language" content="zh">
 
+  <link rel="stylesheet" href="/_static/fonts/fonts.css"><link rel="stylesheet" href="/_static/css/offline-zh.css"></head>
+
+<body data-feedback-url="https://github.com/pytorch/pytorch" class="pytorch-body">
   
 
-
-  
-
-
-  
-  
-  
-  
-  
 
   
   
-  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳转至主要内容</a></div>
+  
+  
+  
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
 
   
   <div id="pst-scroll-pixel-helper"></div>
   
   <button type="button" class="btn rounded-pill" id="pst-back-to-top">
-    <i class="fa-solid fa-arrow-up"></i>返回顶部</button>
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
 
   
   <input type="checkbox" class="sidebar-toggle" id="pst-primary-sidebar-checkbox">
@@ -467,7 +451,9 @@ document.write(`
       <li class="nav-item">
         
           
-          <a class="nav-link" href="https://pytorch.ac.cn/get-started/locally/" target="_blank" rel="noopener noreferrer">安装 PyTorch <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i></a>
+          <a class="nav-link" href="https://pytorch.org/get-started/locally/" target="_blank" rel="noopener noreferrer">
+            安装 PyTorch <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i>
+          </a>
         
       </li>
     
@@ -475,28 +461,40 @@ document.write(`
         
           
           <div class="nav-item-with-toggle">
-            <a class="nav-link nav-internal" href="/user_guide/index.html">用户指南</a>
+            <a class="nav-link nav-internal" href="/user_guide/index.html">
+              用户指南
+            </a>
           </div>
           <ul class="dropdown-menu" id="dropdown-2">
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/user_guide/pytorch_main_components.html">PyTorch 主要组件</a>
+                <a class="nav-link dropdown-item nav-internal" href="/user_guide/pytorch_main_components.html">
+                  PyTorch 主要组件
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/user_guide/torch_compiler/torch.compiler.html">torch.compiler</a>
+                <a class="nav-link dropdown-item nav-internal" href="/user_guide/torch_compiler/torch.compiler.html">
+                  torch.compiler
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/user_guide/torch_compiler/export.html">torch.export</a>
+                <a class="nav-link dropdown-item nav-internal" href="/user_guide/torch_compiler/export.html">
+                  torch.export
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes.html">开发者笔记</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes.html">
+                  开发者笔记
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/accelerator/index.html">加速器集成</a>
+                <a class="nav-link dropdown-item nav-internal" href="/accelerator/index.html">
+                  加速器集成
+                </a>
               </li>
             
           </ul>
@@ -507,328 +505,346 @@ document.write(`
         
           
           <div class="nav-item-with-toggle">
-            <a class="nav-link nav-internal" href="/pytorch-api.html">参考 API</a>
+            <a class="nav-link nav-internal" href="/pytorch-api.html">
+              API 参考
+            </a>
           </div>
           <ul class="dropdown-menu" id="dropdown-3">
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/torch.html">torch</a>
+                <a class="nav-link dropdown-item nav-internal" href="/torch.html">
+                  torch
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/nn.html">torch.nn</a>
+                <a class="nav-link dropdown-item nav-internal" href="/nn.html">
+                  torch.nn
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/nn.functional.html">torch.nn.functional</a>
+                <a class="nav-link dropdown-item nav-internal" href="/nn.functional.html">
+                  torch.nn.functional
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/tensors.html">torch.Tensor</a>
+                <a class="nav-link dropdown-item nav-internal" href="/tensors.html">
+                  torch.Tensor
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/tensor_attributes.html">张量属性</a>
+                <a class="nav-link dropdown-item nav-internal" href="/tensor_attributes.html">
+                  张量属性
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/tensor_view.html">张量视图</a>
+                <a class="nav-link dropdown-item nav-internal" href="/tensor_view.html">
+                  张量视图
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/amp.html">自动混合精度包 - torch.amp</a>
+                <a class="nav-link dropdown-item nav-internal" href="/amp.html">
+                  Automatic Mixed Precision package - torch.amp
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/autograd.html">自动微分包 - torch.autograd</a>
+                <a class="nav-link dropdown-item nav-internal" href="/autograd.html">
+                  Automatic differentiation package - torch.autograd
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/library.html">torch.library</a>
+                <a class="nav-link dropdown-item nav-internal" href="/library.html">
+                  torch.library
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/accelerator.html">torch.accelerator</a>
+                <a class="nav-link dropdown-item nav-internal" href="/accelerator.html">
+                  torch.accelerator
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/cpu.html">torch.cpu</a>
+                <a class="nav-link dropdown-item nav-internal" href="/cpu.html">
+                  torch.cpu
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/cuda.html">torch.cuda</a>
+                <a class="nav-link dropdown-item nav-internal" href="/cuda.html">
+                  torch.cuda
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/torch_cuda_memory.html">了解 CUDA 内存使用</a>
+                <a class="nav-link dropdown-item nav-internal" href="/torch_cuda_memory.html">
+                  了解 CUDA 内存使用
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/mps.html">torch.mps</a>
+                <a class="nav-link dropdown-item nav-internal" href="/mps.html">
+                  torch.mps
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/xpu.html">torch.xpu</a>
+                <a class="nav-link dropdown-item nav-internal" href="/xpu.html">
+                  torch.xpu
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/mtia.html">torch.mtia</a>
+                <a class="nav-link dropdown-item nav-internal" href="/mtia.html">
+                  torch.mtia
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/mtia/memory.html">torch.mtia.memory</a>
+                <a class="nav-link dropdown-item nav-internal" href="/meta.html">
+                  Meta device
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/mtia/mtia_graph.html">torch.mtia.mtia_graph</a>
+                <a class="nav-link dropdown-item nav-internal" href="/backends.html">
+                  torch.backends
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/meta.html">Meta 设备</a>
+                <a class="nav-link dropdown-item nav-internal" href="/user_guide/torch_compiler/export.html">
+                  torch.export
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/backends.html">torch.backends</a>
+                <a class="nav-link dropdown-item nav-internal" href="/distributed.html">
+                  Distributed communication package - torch.distributed
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/user_guide/torch_compiler/export.html">torch.export</a>
+                <a class="nav-link dropdown-item nav-internal" href="/distributions.html">
+                  Probability distributions - torch.distributions
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed.html">分布式通信包 - torch.distributed</a>
+                <a class="nav-link dropdown-item nav-internal" href="/torch.compiler_api.html">
+                  torch.compiler API 参考
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/tensor.html">torch.distributed.tensor</a>
+                <a class="nav-link dropdown-item nav-internal" href="/fft.html">
+                  torch.fft
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/algorithms.join.html">通用 Join 上下文管理器</a>
+                <a class="nav-link dropdown-item nav-internal" href="/foreach.html">
+                  torch.foreach
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/elastic.html">Torch 分布式弹性 (Torch Distributed Elastic)</a>
+                <a class="nav-link dropdown-item nav-internal" href="/func.html">
+                  torch.func
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/fsdp.html">FullyShardedDataParallel (FSDP)</a>
+                <a class="nav-link dropdown-item nav-internal" href="/futures.html">
+                  torch.futures
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/fsdp.fully_shard.html">torch.distributed.fsdp.fully_shard</a>
+                <a class="nav-link dropdown-item nav-internal" href="/fx.html">
+                  torch.fx
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/tensor.parallel.html">张量并行 - torch.distributed.tensor.parallel</a>
+                <a class="nav-link dropdown-item nav-internal" href="/fx.experimental.html">
+                  torch.fx.experimental
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/optim.html">分布式优化器</a>
+                <a class="nav-link dropdown-item nav-internal" href="/hub.html">
+                  torch.hub
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/pipelining.html">流水线并行</a>
+                <a class="nav-link dropdown-item nav-internal" href="/linalg.html">
+                  torch.linalg
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/symmetric_memory.html">PyTorch 对称内存</a>
+                <a class="nav-link dropdown-item nav-internal" href="/monitor.html">
+                  torch.monitor
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/checkpoint.html">分布式检查点 - torch.distributed.checkpoint</a>
+                <a class="nav-link dropdown-item nav-internal" href="/signal.html">
+                  torch.signal
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributions.html">概率分布 - torch.distributions</a>
+                <a class="nav-link dropdown-item nav-internal" href="/special.html">
+                  torch.special
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/torch.compiler_api.html">torch.compiler API 参考</a>
+                <a class="nav-link dropdown-item nav-internal" href="/torch.overrides.html">
+                  torch.overrides
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/fft.html">torch.fft</a>
+                <a class="nav-link dropdown-item nav-internal" href="/nativert.html">
+                  torch.nativert
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/func.html">torch.func</a>
+                <a class="nav-link dropdown-item nav-internal" href="/package.html">
+                  torch.package
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/futures.html">torch.futures</a>
+                <a class="nav-link dropdown-item nav-internal" href="/profiler.html">
+                  torch.profiler
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/fx.html">torch.fx</a>
+                <a class="nav-link dropdown-item nav-internal" href="/nn.init.html">
+                  torch.nn.init
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/fx.experimental.html">torch.fx.experimental</a>
+                <a class="nav-link dropdown-item nav-internal" href="/nn.attention.html">
+                  torch.nn.attention
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/hub.html">torch.hub</a>
+                <a class="nav-link dropdown-item nav-internal" href="/onnx.html">
+                  torch.onnx
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/linalg.html">torch.linalg</a>
+                <a class="nav-link dropdown-item nav-internal" href="/optim.html">
+                  torch.optim
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/monitor.html">torch.monitor</a>
+                <a class="nav-link dropdown-item nav-internal" href="/complex_numbers.html">
+                  复数
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/signal.html">torch.signal</a>
+                <a class="nav-link dropdown-item nav-internal" href="/quantization.html">
+                  量化
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/special.html">torch.special</a>
+                <a class="nav-link dropdown-item nav-internal" href="/random.html">
+                  torch.random
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/torch.overrides.html">torch.overrides</a>
+                <a class="nav-link dropdown-item nav-internal" href="/masked.html">
+                  torch.masked
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/nativert.html">torch.nativert</a>
+                <a class="nav-link dropdown-item nav-internal" href="/nested.html">
+                  torch.nested
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/package.html">torch.package</a>
+                <a class="nav-link dropdown-item nav-internal" href="/size.html">
+                  torch.Size
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/profiler.html">torch.profiler</a>
+                <a class="nav-link dropdown-item nav-internal" href="/sparse.html">
+                  torch.sparse
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/nn.init.html">torch.nn.init</a>
+                <a class="nav-link dropdown-item nav-internal" href="/storage.html">
+                  torch.Storage
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/nn.attention.html">torch.nn.attention</a>
+                <a class="nav-link dropdown-item nav-internal" href="/testing.html">
+                  torch.testing
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/onnx.html">torch.onnx</a>
+                <a class="nav-link dropdown-item nav-internal" href="/utils.html">
+                  torch.utils
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/optim.html">torch.optim</a>
+                <a class="nav-link dropdown-item nav-internal" href="/type_info.html">
+                  类型信息
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/complex_numbers.html">复数</a>
+                <a class="nav-link dropdown-item nav-internal" href="/config_mod.html">
+                  torch.config
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/ddp_comm_hooks.html">DDP 通信钩子</a>
+                <a class="nav-link dropdown-item nav-internal" href="/future_mod.html">
+                  torch.__future__
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/quantization.html">量化</a>
+                <a class="nav-link dropdown-item nav-internal" href="/logging.html">
+                  torch._logging
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/rpc.html">分布式 RPC 框架</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/random.html">torch.random</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/masked.html">torch.masked</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/nested.html">torch.nested</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/size.html">torch.Size</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/sparse.html">torch.sparse</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/storage.html">torch.Storage</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/testing.html">torch.testing</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils.html">torch.utils</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/benchmark.html">基准测试工具 - torch.utils.benchmark</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/checkpoint.html">torch.utils.checkpoint</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/cpp_extension.html">torch.utils.cpp_extension</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/data.html">torch.utils.data</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/deterministic.html">torch.utils.deterministic</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/jit.html">JIT 工具 - torch.utils.jit</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/dlpack.html">torch.utils.dlpack</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/mobile_optimizer.html">torch.utils.mobile_optimizer</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/model_zoo.html">torch.utils.model_zoo</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/tensorboard.html">torch.utils.tensorboard</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/module_tracker.html">torch.utils.module_tracker</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/type_info.html">类型信息</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/config_mod.html">torch.config</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/future_mod.html">torch.__future__</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/logging.html">torch._logging</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/torch_environment_variables.html">Torch 环境变量</a>
+                <a class="nav-link dropdown-item nav-internal" href="/torch_environment_variables.html">
+                  Torch Environment Variables
+                </a>
               </li>
             
           </ul>
@@ -839,112 +855,160 @@ document.write(`
         
           
           <div class="nav-item-with-toggle">
-            <a class="nav-link nav-internal" href="/notes.html">开发者笔记</a>
+            <a class="nav-link nav-internal" href="/notes.html">
+              开发者笔记
+            </a>
           </div>
           <ul class="dropdown-menu" id="dropdown-4">
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/amp_examples.html">自动混合精度示例</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/amp_examples.html">
+                  Automatic Mixed Precision examples
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/autograd.html">Autograd 机制</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/autograd.html">
+                  Autograd 机制
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/broadcasting.html">广播语义</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/broadcasting.html">
+                  广播语义
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/cpu.html">CPU 多线程与 TorchScript 推理</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/cuda.html">
+                  CUDA 语义
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/cuda.html">CUDA 语义</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/custom_operators.html">
+                  PyTorch Custom Operators Landing Page
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/custom_operators.html">PyTorch 自定义算子主页</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/ddp.html">
+                  分布式数据并行
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/ddp.html">分布式数据并行</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/extending.html">
+                  扩展 PyTorch
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/extending.html">扩展 PyTorch</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/extending.func.html">
+                  Extending torch.func with autograd.Function
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/extending.func.html">使用 autograd.Function 扩展 torch.func</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/faq.html">
+                  常见问题
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/faq.html">常见问题解答</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/get_start_xpu.html">
+                  Getting Started on Intel GPU
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/get_start_xpu.html">在 Intel GPU 上入门</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/gradcheck.html">
+                  Gradcheck mechanics
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/gradcheck.html">Gradcheck 机制</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/hip.html">
+                  HIP (ROCm) semantics
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/hip.html">HIP (ROCm) 语义</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/large_scale_deployments.html">
+                  Features for large-scale deployments
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/large_scale_deployments.html">针对大规模部署的功能</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/libtorch_stable_abi.html">
+                  LibTorch Stable ABI
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/libtorch_stable_abi.html">LibTorch 稳定 ABI</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/local_tensor_tutorial.html">
+                  LocalTensor Tutorial: Single-Process SPMD Debugging
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/local_tensor_tutorial.html">LocalTensor 教程：单进程 SPMD 调试</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/mkldnn.html">
+                  MKLDNN backend
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/mkldnn.html">MKLDNN 后端</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/modules.html">
+                  模块
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/modules.html">模块</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/mps.html">
+                  MPS backend
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/mps.html">MPS 后端</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/multiprocessing.html">
+                  Multiprocessing best practices
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/multiprocessing.html">多进程最佳实践</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/numerical_accuracy.html">
+                  数值精度
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/numerical_accuracy.html">数值精度</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/out.html">
+                  Out Notes
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/out.html">Out 参数笔记</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/randomness.html">
+                  可复现性
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/randomness.html">可复现性</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/serialization.html">
+                  序列化语义
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/serialization.html">序列化语义</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/tensor_iterator.html">
+                  TensorIterator (Python)
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/tensor_iterator.html">TensorIterator (Python)</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/windows.html">Windows 常见问题</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/windows.html">
+                  Windows FAQ
+                </a>
               </li>
             
           </ul>
@@ -955,28 +1019,52 @@ document.write(`
         
           
           <div class="nav-item-with-toggle">
-            <a class="nav-link nav-internal" href="/community/index.html">社区</a>
+            <a class="nav-link nav-internal" href="/community/index.html">
+              社区
+            </a>
           </div>
           <ul class="dropdown-menu" id="dropdown-5">
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/community/build_ci_governance.html">PyTorch 治理 | 构建 + CI</a>
+                <a class="nav-link dropdown-item nav-internal" href="/community/build_ci_governance.html">
+                  PyTorch 治理｜构建与 CI
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/community/contribution_guide.html">PyTorch 贡献指南</a>
+                <a class="nav-link dropdown-item nav-internal" href="/community/contribution_guide.html">
+                  PyTorch 贡献指南
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/community/design.html">PyTorch 设计哲学</a>
+                <a class="nav-link dropdown-item nav-internal" href="/community/design.html">
+                  PyTorch 设计理念
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/community/governance.html">PyTorch 治理 | 机制</a>
+                <a class="nav-link dropdown-item nav-internal" href="/community/governance.html">
+                  PyTorch 治理｜机制
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/community/persons_of_interest.html">PyTorch 治理 | 维护者</a>
+                <a class="nav-link dropdown-item nav-internal" href="/community/maintainer_guide.html">
+                  PyTorch 治理｜维护者指南
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="/community/persons_of_interest.html">
+                  PyTorch 治理｜维护者
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="/community/viable_strict.html">
+                  viable/strict CI Jobs
+                </a>
               </li>
             
           </ul>
@@ -986,7 +1074,9 @@ document.write(`
       <li class="nav-item">
         
           
-          <a class="nav-link" href="https://docs.pytorch.ac.cn/tutorials/" target="_blank" rel="noopener noreferrer">教程 <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i></a>
+          <a class="nav-link" href="https://docs.pytorch.org/tutorials/" target="_blank" rel="noopener noreferrer">
+            教程 <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i>
+          </a>
         
       </li>
     
@@ -1006,9 +1096,11 @@ document.write(`
       
         <div class="navbar-item"><!-- PyTorch.org site link - desktop only, two-line layout -->
 <!-- Note: The show_pytorch_org_link check is handled in layout.html's navbar_end block -->
-<a href="https://pytorch.ac.cn" class="pytorch-site-link nav-link nav-external" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Go to PyTorch.org">
+<a href="https://pytorch.org" class="pytorch-site-link nav-link nav-external" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Go to PyTorch.org">
   <span class="pytorch-site-link-text">
-    <span>前往</span> <span>pytorch.org <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i></span></span>
+    <span>前往</span>
+    <span>pytorch.org <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i></span>
+  </span>
 </a></div>
       
       
@@ -1049,7 +1141,8 @@ document.write(`
           
           
           
-          <a href="https://x.com/PyTorch" title="X" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-x-twitter fa-lg" aria-hidden="true"></i> <span class="sr-only">X</span></a>
+          <a href="https://x.com/PyTorch" title="X" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-x-twitter fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">X</span></a>
         </li>
         <li class="nav-item">
           
@@ -1060,7 +1153,8 @@ document.write(`
           
           
           
-          <a href="https://github.com/pytorch/pytorch" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i> <span class="sr-only">GitHub</span></a>
+          <a href="https://github.com/pytorch/pytorch" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
         </li>
         <li class="nav-item">
           
@@ -1071,7 +1165,8 @@ document.write(`
           
           
           
-          <a href="https://discuss.pytorch.org/" title="PyTorch Forum" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-discourse fa-lg" aria-hidden="true"></i> <span class="sr-only">PyTorch 论坛</span></a>
+          <a href="https://discuss.pytorch.org/" title="PyTorch Forum" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-discourse fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">PyTorch Forum</span></a>
         </li>
         <li class="nav-item">
           
@@ -1082,7 +1177,8 @@ document.write(`
           
           
           
-          <a href="https://pypi.ac.cn/project/torch/" title="PyPi" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i> <span class="sr-only">PyPi</span></a>
+          <a href="https://pypi.org/project/torch/" title="PyPi" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">PyPi</span></a>
         </li>
 </ul></div>
       
@@ -1176,7 +1272,9 @@ document.write(`
       <li class="nav-item">
         
           
-          <a class="nav-link" href="https://pytorch.ac.cn/get-started/locally/" target="_blank" rel="noopener noreferrer">安装 PyTorch <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i></a>
+          <a class="nav-link" href="https://pytorch.org/get-started/locally/" target="_blank" rel="noopener noreferrer">
+            安装 PyTorch <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i>
+          </a>
         
       </li>
     
@@ -1184,28 +1282,40 @@ document.write(`
         
           
           <div class="nav-item-with-toggle">
-            <a class="nav-link nav-internal" href="/user_guide/index.html">用户指南</a>
+            <a class="nav-link nav-internal" href="/user_guide/index.html">
+              用户指南
+            </a>
           </div>
           <ul class="dropdown-menu" id="dropdown-2">
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/user_guide/pytorch_main_components.html">PyTorch 主要组件</a>
+                <a class="nav-link dropdown-item nav-internal" href="/user_guide/pytorch_main_components.html">
+                  PyTorch 主要组件
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/user_guide/torch_compiler/torch.compiler.html">torch.compiler</a>
+                <a class="nav-link dropdown-item nav-internal" href="/user_guide/torch_compiler/torch.compiler.html">
+                  torch.compiler
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/user_guide/torch_compiler/export.html">torch.export</a>
+                <a class="nav-link dropdown-item nav-internal" href="/user_guide/torch_compiler/export.html">
+                  torch.export
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes.html">开发者笔记</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes.html">
+                  开发者笔记
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/accelerator/index.html">加速器集成</a>
+                <a class="nav-link dropdown-item nav-internal" href="/accelerator/index.html">
+                  加速器集成
+                </a>
               </li>
             
           </ul>
@@ -1216,328 +1326,346 @@ document.write(`
         
           
           <div class="nav-item-with-toggle">
-            <a class="nav-link nav-internal" href="/pytorch-api.html">参考 API</a>
+            <a class="nav-link nav-internal" href="/pytorch-api.html">
+              API 参考
+            </a>
           </div>
           <ul class="dropdown-menu" id="dropdown-3">
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/torch.html">torch</a>
+                <a class="nav-link dropdown-item nav-internal" href="/torch.html">
+                  torch
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/nn.html">torch.nn</a>
+                <a class="nav-link dropdown-item nav-internal" href="/nn.html">
+                  torch.nn
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/nn.functional.html">torch.nn.functional</a>
+                <a class="nav-link dropdown-item nav-internal" href="/nn.functional.html">
+                  torch.nn.functional
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/tensors.html">torch.Tensor</a>
+                <a class="nav-link dropdown-item nav-internal" href="/tensors.html">
+                  torch.Tensor
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/tensor_attributes.html">张量属性</a>
+                <a class="nav-link dropdown-item nav-internal" href="/tensor_attributes.html">
+                  张量属性
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/tensor_view.html">张量视图</a>
+                <a class="nav-link dropdown-item nav-internal" href="/tensor_view.html">
+                  张量视图
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/amp.html">自动混合精度包 - torch.amp</a>
+                <a class="nav-link dropdown-item nav-internal" href="/amp.html">
+                  Automatic Mixed Precision package - torch.amp
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/autograd.html">自动微分包 - torch.autograd</a>
+                <a class="nav-link dropdown-item nav-internal" href="/autograd.html">
+                  Automatic differentiation package - torch.autograd
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/library.html">torch.library</a>
+                <a class="nav-link dropdown-item nav-internal" href="/library.html">
+                  torch.library
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/accelerator.html">torch.accelerator</a>
+                <a class="nav-link dropdown-item nav-internal" href="/accelerator.html">
+                  torch.accelerator
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/cpu.html">torch.cpu</a>
+                <a class="nav-link dropdown-item nav-internal" href="/cpu.html">
+                  torch.cpu
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/cuda.html">torch.cuda</a>
+                <a class="nav-link dropdown-item nav-internal" href="/cuda.html">
+                  torch.cuda
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/torch_cuda_memory.html">了解 CUDA 内存使用</a>
+                <a class="nav-link dropdown-item nav-internal" href="/torch_cuda_memory.html">
+                  了解 CUDA 内存使用
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/mps.html">torch.mps</a>
+                <a class="nav-link dropdown-item nav-internal" href="/mps.html">
+                  torch.mps
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/xpu.html">torch.xpu</a>
+                <a class="nav-link dropdown-item nav-internal" href="/xpu.html">
+                  torch.xpu
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/mtia.html">torch.mtia</a>
+                <a class="nav-link dropdown-item nav-internal" href="/mtia.html">
+                  torch.mtia
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/mtia/memory.html">torch.mtia.memory</a>
+                <a class="nav-link dropdown-item nav-internal" href="/meta.html">
+                  Meta device
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/mtia/mtia_graph.html">torch.mtia.mtia_graph</a>
+                <a class="nav-link dropdown-item nav-internal" href="/backends.html">
+                  torch.backends
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/meta.html">Meta 设备</a>
+                <a class="nav-link dropdown-item nav-internal" href="/user_guide/torch_compiler/export.html">
+                  torch.export
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/backends.html">torch.backends</a>
+                <a class="nav-link dropdown-item nav-internal" href="/distributed.html">
+                  Distributed communication package - torch.distributed
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/user_guide/torch_compiler/export.html">torch.export</a>
+                <a class="nav-link dropdown-item nav-internal" href="/distributions.html">
+                  Probability distributions - torch.distributions
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed.html">分布式通信包 - torch.distributed</a>
+                <a class="nav-link dropdown-item nav-internal" href="/torch.compiler_api.html">
+                  torch.compiler API 参考
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/tensor.html">torch.distributed.tensor</a>
+                <a class="nav-link dropdown-item nav-internal" href="/fft.html">
+                  torch.fft
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/algorithms.join.html">通用 Join 上下文管理器</a>
+                <a class="nav-link dropdown-item nav-internal" href="/foreach.html">
+                  torch.foreach
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/elastic.html">Torch 分布式弹性 (Torch Distributed Elastic)</a>
+                <a class="nav-link dropdown-item nav-internal" href="/func.html">
+                  torch.func
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/fsdp.html">FullyShardedDataParallel (FSDP)</a>
+                <a class="nav-link dropdown-item nav-internal" href="/futures.html">
+                  torch.futures
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/fsdp.fully_shard.html">torch.distributed.fsdp.fully_shard</a>
+                <a class="nav-link dropdown-item nav-internal" href="/fx.html">
+                  torch.fx
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/tensor.parallel.html">张量并行 - torch.distributed.tensor.parallel</a>
+                <a class="nav-link dropdown-item nav-internal" href="/fx.experimental.html">
+                  torch.fx.experimental
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/optim.html">分布式优化器</a>
+                <a class="nav-link dropdown-item nav-internal" href="/hub.html">
+                  torch.hub
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/pipelining.html">流水线并行</a>
+                <a class="nav-link dropdown-item nav-internal" href="/linalg.html">
+                  torch.linalg
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/symmetric_memory.html">PyTorch 对称内存</a>
+                <a class="nav-link dropdown-item nav-internal" href="/monitor.html">
+                  torch.monitor
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/checkpoint.html">分布式检查点 - torch.distributed.checkpoint</a>
+                <a class="nav-link dropdown-item nav-internal" href="/signal.html">
+                  torch.signal
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributions.html">概率分布 - torch.distributions</a>
+                <a class="nav-link dropdown-item nav-internal" href="/special.html">
+                  torch.special
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/torch.compiler_api.html">torch.compiler API 参考</a>
+                <a class="nav-link dropdown-item nav-internal" href="/torch.overrides.html">
+                  torch.overrides
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/fft.html">torch.fft</a>
+                <a class="nav-link dropdown-item nav-internal" href="/nativert.html">
+                  torch.nativert
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/func.html">torch.func</a>
+                <a class="nav-link dropdown-item nav-internal" href="/package.html">
+                  torch.package
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/futures.html">torch.futures</a>
+                <a class="nav-link dropdown-item nav-internal" href="/profiler.html">
+                  torch.profiler
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/fx.html">torch.fx</a>
+                <a class="nav-link dropdown-item nav-internal" href="/nn.init.html">
+                  torch.nn.init
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/fx.experimental.html">torch.fx.experimental</a>
+                <a class="nav-link dropdown-item nav-internal" href="/nn.attention.html">
+                  torch.nn.attention
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/hub.html">torch.hub</a>
+                <a class="nav-link dropdown-item nav-internal" href="/onnx.html">
+                  torch.onnx
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/linalg.html">torch.linalg</a>
+                <a class="nav-link dropdown-item nav-internal" href="/optim.html">
+                  torch.optim
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/monitor.html">torch.monitor</a>
+                <a class="nav-link dropdown-item nav-internal" href="/complex_numbers.html">
+                  复数
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/signal.html">torch.signal</a>
+                <a class="nav-link dropdown-item nav-internal" href="/quantization.html">
+                  量化
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/special.html">torch.special</a>
+                <a class="nav-link dropdown-item nav-internal" href="/random.html">
+                  torch.random
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/torch.overrides.html">torch.overrides</a>
+                <a class="nav-link dropdown-item nav-internal" href="/masked.html">
+                  torch.masked
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/nativert.html">torch.nativert</a>
+                <a class="nav-link dropdown-item nav-internal" href="/nested.html">
+                  torch.nested
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/package.html">torch.package</a>
+                <a class="nav-link dropdown-item nav-internal" href="/size.html">
+                  torch.Size
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/profiler.html">torch.profiler</a>
+                <a class="nav-link dropdown-item nav-internal" href="/sparse.html">
+                  torch.sparse
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/nn.init.html">torch.nn.init</a>
+                <a class="nav-link dropdown-item nav-internal" href="/storage.html">
+                  torch.Storage
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/nn.attention.html">torch.nn.attention</a>
+                <a class="nav-link dropdown-item nav-internal" href="/testing.html">
+                  torch.testing
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/onnx.html">torch.onnx</a>
+                <a class="nav-link dropdown-item nav-internal" href="/utils.html">
+                  torch.utils
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/optim.html">torch.optim</a>
+                <a class="nav-link dropdown-item nav-internal" href="/type_info.html">
+                  类型信息
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/complex_numbers.html">复数</a>
+                <a class="nav-link dropdown-item nav-internal" href="/config_mod.html">
+                  torch.config
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/ddp_comm_hooks.html">DDP 通信钩子</a>
+                <a class="nav-link dropdown-item nav-internal" href="/future_mod.html">
+                  torch.__future__
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/quantization.html">量化</a>
+                <a class="nav-link dropdown-item nav-internal" href="/logging.html">
+                  torch._logging
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/distributed/rpc.html">分布式 RPC 框架</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/random.html">torch.random</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/masked.html">torch.masked</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/nested.html">torch.nested</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/size.html">torch.Size</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/sparse.html">torch.sparse</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/storage.html">torch.Storage</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/testing.html">torch.testing</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils.html">torch.utils</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/benchmark.html">基准测试工具 - torch.utils.benchmark</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/checkpoint.html">torch.utils.checkpoint</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/cpp_extension.html">torch.utils.cpp_extension</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/data.html">torch.utils.data</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/deterministic.html">torch.utils.deterministic</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/jit.html">JIT 工具 - torch.utils.jit</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/dlpack.html">torch.utils.dlpack</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/mobile_optimizer.html">torch.utils.mobile_optimizer</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/model_zoo.html">torch.utils.model_zoo</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/tensorboard.html">torch.utils.tensorboard</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/utils/module_tracker.html">torch.utils.module_tracker</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/type_info.html">类型信息</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/config_mod.html">torch.config</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/future_mod.html">torch.__future__</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/logging.html">torch._logging</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/torch_environment_variables.html">Torch 环境变量</a>
+                <a class="nav-link dropdown-item nav-internal" href="/torch_environment_variables.html">
+                  Torch Environment Variables
+                </a>
               </li>
             
           </ul>
@@ -1548,112 +1676,160 @@ document.write(`
         
           
           <div class="nav-item-with-toggle">
-            <a class="nav-link nav-internal" href="/notes.html">开发者笔记</a>
+            <a class="nav-link nav-internal" href="/notes.html">
+              开发者笔记
+            </a>
           </div>
           <ul class="dropdown-menu" id="dropdown-4">
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/amp_examples.html">自动混合精度示例</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/amp_examples.html">
+                  Automatic Mixed Precision examples
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/autograd.html">Autograd 机制</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/autograd.html">
+                  Autograd 机制
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/broadcasting.html">广播语义</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/broadcasting.html">
+                  广播语义
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/cpu.html">CPU 多线程与 TorchScript 推理</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/cuda.html">
+                  CUDA 语义
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/cuda.html">CUDA 语义</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/custom_operators.html">
+                  PyTorch Custom Operators Landing Page
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/custom_operators.html">PyTorch 自定义算子主页</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/ddp.html">
+                  分布式数据并行
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/ddp.html">分布式数据并行</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/extending.html">
+                  扩展 PyTorch
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/extending.html">扩展 PyTorch</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/extending.func.html">
+                  Extending torch.func with autograd.Function
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/extending.func.html">使用 autograd.Function 扩展 torch.func</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/faq.html">
+                  常见问题
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/faq.html">常见问题解答</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/get_start_xpu.html">
+                  Getting Started on Intel GPU
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/get_start_xpu.html">在 Intel GPU 上入门</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/gradcheck.html">
+                  Gradcheck mechanics
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/gradcheck.html">Gradcheck 机制</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/hip.html">
+                  HIP (ROCm) semantics
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/hip.html">HIP (ROCm) 语义</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/large_scale_deployments.html">
+                  Features for large-scale deployments
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/large_scale_deployments.html">针对大规模部署的功能</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/libtorch_stable_abi.html">
+                  LibTorch Stable ABI
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/libtorch_stable_abi.html">LibTorch 稳定 ABI</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/local_tensor_tutorial.html">
+                  LocalTensor Tutorial: Single-Process SPMD Debugging
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/local_tensor_tutorial.html">LocalTensor 教程：单进程 SPMD 调试</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/mkldnn.html">
+                  MKLDNN backend
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/mkldnn.html">MKLDNN 后端</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/modules.html">
+                  模块
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/modules.html">模块</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/mps.html">
+                  MPS backend
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/mps.html">MPS 后端</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/multiprocessing.html">
+                  Multiprocessing best practices
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/multiprocessing.html">多进程最佳实践</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/numerical_accuracy.html">
+                  数值精度
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/numerical_accuracy.html">数值精度</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/out.html">
+                  Out Notes
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/out.html">Out 参数笔记</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/randomness.html">
+                  可复现性
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/randomness.html">可复现性</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/serialization.html">
+                  序列化语义
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/serialization.html">序列化语义</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/tensor_iterator.html">
+                  TensorIterator (Python)
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/tensor_iterator.html">TensorIterator (Python)</a>
-              </li>
-            
-              <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/notes/windows.html">Windows 常见问题</a>
+                <a class="nav-link dropdown-item nav-internal" href="/notes/windows.html">
+                  Windows FAQ
+                </a>
               </li>
             
           </ul>
@@ -1664,28 +1840,52 @@ document.write(`
         
           
           <div class="nav-item-with-toggle">
-            <a class="nav-link nav-internal" href="/community/index.html">社区</a>
+            <a class="nav-link nav-internal" href="/community/index.html">
+              社区
+            </a>
           </div>
           <ul class="dropdown-menu" id="dropdown-5">
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/community/build_ci_governance.html">PyTorch 治理 | 构建 + CI</a>
+                <a class="nav-link dropdown-item nav-internal" href="/community/build_ci_governance.html">
+                  PyTorch 治理｜构建与 CI
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/community/contribution_guide.html">PyTorch 贡献指南</a>
+                <a class="nav-link dropdown-item nav-internal" href="/community/contribution_guide.html">
+                  PyTorch 贡献指南
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/community/design.html">PyTorch 设计哲学</a>
+                <a class="nav-link dropdown-item nav-internal" href="/community/design.html">
+                  PyTorch 设计理念
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/community/governance.html">PyTorch 治理 | 机制</a>
+                <a class="nav-link dropdown-item nav-internal" href="/community/governance.html">
+                  PyTorch 治理｜机制
+                </a>
               </li>
             
               <li class=" ">
-                <a class="nav-link dropdown-item nav-internal" href="/community/persons_of_interest.html">PyTorch 治理 | 维护者</a>
+                <a class="nav-link dropdown-item nav-internal" href="/community/maintainer_guide.html">
+                  PyTorch 治理｜维护者指南
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="/community/persons_of_interest.html">
+                  PyTorch 治理｜维护者
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="/community/viable_strict.html">
+                  viable/strict CI Jobs
+                </a>
               </li>
             
           </ul>
@@ -1695,7 +1895,9 @@ document.write(`
       <li class="nav-item">
         
           
-          <a class="nav-link" href="https://docs.pytorch.ac.cn/tutorials/" target="_blank" rel="noopener noreferrer">教程 <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i></a>
+          <a class="nav-link" href="https://docs.pytorch.org/tutorials/" target="_blank" rel="noopener noreferrer">
+            教程 <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i>
+          </a>
         
       </li>
     
@@ -1716,9 +1918,11 @@ document.write(`
         
           <div class="navbar-item"><!-- PyTorch.org site link - desktop only, two-line layout -->
 <!-- Note: The show_pytorch_org_link check is handled in layout.html's navbar_end block -->
-<a href="https://pytorch.ac.cn" class="pytorch-site-link nav-link nav-external" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Go to PyTorch.org">
+<a href="https://pytorch.org" class="pytorch-site-link nav-link nav-external" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Go to PyTorch.org">
   <span class="pytorch-site-link-text">
-    <span>前往</span> <span>pytorch.org <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i></span></span>
+    <span>前往</span>
+    <span>pytorch.org <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i></span>
+  </span>
 </a></div>
         
         
@@ -1759,7 +1963,8 @@ document.write(`
           
           
           
-          <a href="https://x.com/PyTorch" title="X" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-x-twitter fa-lg" aria-hidden="true"></i> <span class="sr-only">X</span></a>
+          <a href="https://x.com/PyTorch" title="X" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-x-twitter fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">X</span></a>
         </li>
         <li class="nav-item">
           
@@ -1770,7 +1975,8 @@ document.write(`
           
           
           
-          <a href="https://github.com/pytorch/pytorch" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i> <span class="sr-only">GitHub</span></a>
+          <a href="https://github.com/pytorch/pytorch" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
         </li>
         <li class="nav-item">
           
@@ -1781,7 +1987,8 @@ document.write(`
           
           
           
-          <a href="https://discuss.pytorch.org/" title="PyTorch Forum" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-discourse fa-lg" aria-hidden="true"></i> <span class="sr-only">PyTorch 论坛</span></a>
+          <a href="https://discuss.pytorch.org/" title="PyTorch Forum" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-discourse fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">PyTorch Forum</span></a>
         </li>
         <li class="nav-item">
           
@@ -1792,7 +1999,8 @@ document.write(`
           
           
           
-          <a href="https://pypi.ac.cn/project/torch/" title="PyPi" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i> <span class="sr-only">PyPi</span></a>
+          <a href="https://pypi.org/project/torch/" title="PyPi" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">PyPi</span></a>
         </li>
 </ul></div>
         
@@ -1843,9 +2051,21 @@ document.write(`
     <div class="header-article-items__end">
       
         <div class="header-article-item">
-<div class="rating">为此页面评分<div class="stars">
+<div class="rating">
+    Rate this Page
+    <div class="stars">
         
-        <span class="star" data-behavior="tutorial-rating" data-count="1" data-value="1">★</span> <span class="star" data-behavior="tutorial-rating" data-count="2" data-value="2">★</span> <span class="star" data-behavior="tutorial-rating" data-count="3" data-value="3">★</span> <span class="star" data-behavior="tutorial-rating" data-count="4" data-value="4">★</span> <span class="star" data-behavior="tutorial-rating" data-count="5" data-value="5">★</span></div>
+        <span class="star" data-behavior="tutorial-rating" data-count="1" data-value="1">★</span>
+        
+        <span class="star" data-behavior="tutorial-rating" data-count="2" data-value="2">★</span>
+        
+        <span class="star" data-behavior="tutorial-rating" data-count="3" data-value="3">★</span>
+        
+        <span class="star" data-behavior="tutorial-rating" data-count="4" data-value="4">★</span>
+        
+        <span class="star" data-behavior="tutorial-rating" data-count="5" data-value="5">★</span>
+        
+    </div>
 </div>
 </div>
       
@@ -1859,9 +2079,9 @@ document.write(`
 <div id="searchbox"></div>
 <div id="pytorch-article">
   <!-- Hidden breadcrumb schema for SEO only -->
-  <div style="display:none;" itemscope="" itemtype="https://schema.net.cn/BreadcrumbList">
+  <div style="display:none;" itemscope itemtype="https://schema.org/BreadcrumbList">
     
-    <div itemprop="itemListElement" itemscope="" itemtype="https://schema.net.cn/ListItem">
+    <div itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
       <meta itemprop="name" content="PyTorch 2.0 Troubleshooting (old)">
       <meta itemprop="position" content="1">
     </div>
@@ -1876,13 +2096,14 @@ document.write(`
 <div id="searchbox"></div>
                 <article class="bd-article">
                   
-  <p class="translation-status">本页译文来源：PyTorch 中文社区 2.14 页面；已按 2.16 页面独立审查。</p><section id="pytorch-2-0-troubleshooting-old">
+  <p class="translation-status">本页为 PyTorch 2.16 新增或未匹配页面，已完成机器翻译预处理，待人工逐页审校。</p><section class="tex2jax_ignore mathjax_ignore" id="pytorch-2-0-troubleshooting-old">
 <span id="torch-compiler-troubleshooting-old"></span><h1>PyTorch 2.0 故障排除 (旧版)<a class="headerlink" href="#pytorch-2-0-troubleshooting-old" title="Link to this heading">#</a></h1>
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期：2025年6月6日 | 最近更新：2026年1月8日</p>
 <p><strong>作者</strong>: <a class="reference external" href="https://github.com/mlazos">Michael Lazos</a></p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>本文档已过时，目前主要作为如何运行 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 最小化器（minifier）的参考资源。请参阅 <a class="reference external" href="https://docs.pytorch.ac.cn/docs/stable/user_guide/torch_compiler/torch.compiler_troubleshooting.html">更新后的故障排除文档</a>。此外，还提供了一份更<a class="reference external" href="https://docs.google.com/document/d/1y5CRfMLdwEoF1nTk9q8qEu1mgMUuUtvhklPKJ2emLU8/edit#heading=h.ivdr7fmrbeab">全面的 torch.compile 手册</a>。</p>
+<p>本文档已过时，目前主要作为如何运行 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> minifier.
+Please see the <a class="reference external" href="https://docs.pytorch.org/docs/main/user_guide/torch_compiler/torch.compiler_troubleshooting.html">更新后的故障排除文档</a>。此外，还提供了一份更<a class="reference external" href="https://docs.google.com/document/d/1y5CRfMLdwEoF1nTk9q8qEu1mgMUuUtvhklPKJ2emLU8/edit#heading=h.ivdr7fmrbeab">全面的 torch.compile 手册</a>。</p>
 </div>
 <p>我们正在积极开发调试工具、性能剖析器，并改进我们的错误和警告信息。下面是可用工具及其典型用法的表格。如需其他帮助，请参阅 <a class="reference internal" href="#diagnosing-runtime-errors"><span class="std std-ref">诊断运行时错误</span></a>。</p>
 <div class="pst-scrollable-table-container"><table class="table" id="id5">
@@ -1901,22 +2122,24 @@ document.write(`
 <tbody>
 <tr class="row-even"><td><p>信息日志 (Info logging)</p></td>
 <td><p>查看编译的摘要步骤</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">torch._logging.set_logs(dynamo</span> <span class="pre">=</span> <span class="pre">logging.INFO)</span></code> 或 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS="dynamo"</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch._logging.set_logs(dynamo</span> <span class="pre">=</span> <span class="pre">logging.INFO)</span></code> or <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS="dynamo"</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>调试日志 (Debug logging)</p></td>
 <td><p>查看编译的详细步骤 (打印跟踪的每条指令)</p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">torch._logging.set_logs(dynamo</span> <span class="pre">=</span> <span class="pre">logging.DEBUG)</span></code> 和 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.verbose</span> <span class="pre">=</span> <span class="pre">True</span></code>，或 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS="+dynamo"</span> <span class="pre">TORCHDYNAMO_VERBOSE=1</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">torch._logging.set_logs(dynamo</span> <span class="pre">=</span> <span class="pre">logging.DEBUG)</span></code> and
+<code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.verbose</span> <span class="pre">=</span> <span class="pre">True</span></code>, or <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS="+dynamo"</span> <span class="pre">TORCHDYNAMO_VERBOSE=1</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>适用于任何后端的最小化器</p></td>
 <td><p>寻找为任何后端重现错误的最小子图</p></td>
 <td><p>设置环境变量 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="dynamo"</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p>适用于 <code class="docutils literal notranslate"><span class="pre">TorchInductor</span></code> 的最小化器</p></td>
-<td><p>如果已知错误发生在 <code class="docutils literal notranslate"><span class="pre">AOTAutograd</span></code> 之后，寻找在 <code class="docutils literal notranslate"><span class="pre">TorchInductor</span></code> 降低（lowering）过程中重现错误的最小子图</p></td>
+<tr class="row-odd"><td><p>适用于 <code class="docutils literal notranslate"><span class="pre">TorchInductor</span></code></p></td>
+<td><p>如果已知错误发生在 <code class="docutils literal notranslate"><span class="pre">AOTAutograd</span></code> find
+smallest subgraph which reproduces errors during <code class="docutils literal notranslate"><span class="pre">TorchInductor</span></code> lowering</p></td>
 <td><p>设置环境变量 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="aot"</span></code></p></td>
 </tr>
 <tr class="row-even"><td><p>Dynamo 精度最小化器</p></td>
-<td><p>当您怀疑问题出在 <code class="docutils literal notranslate"><span class="pre">AOTAutograd</span></code> 中时，寻找重现 eager 模式模型与优化后模型之间精度问题的最小子图</p></td>
+<td><p>当您怀疑问题出在 <code class="docutils literal notranslate"><span class="pre">AOTAutograd</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="dynamo"</span> <span class="pre">TORCHDYNAMO_REPRO_LEVEL=4</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Inductor 精度最小化器</p></td>
@@ -1946,11 +2169,15 @@ document.write(`
 </tbody>
 </table>
 </div>
-<p>除了信息日志和调试日志外，您还可以使用 <a class="reference external" href="https://pytorch.ac.cn/docs/stable/logging.html">torch._logging</a> 进行更细粒度的日志记录。</p>
+<p>除了信息日志和调试日志外，您还可以使用 <a class="reference external" href="https://pytorch.org/docs/main/logging.html">torch._logging</a> 进行更细粒度的日志记录。</p>
 <section id="diagnosing-runtime-errors">
 <span id="id1"></span><h2>诊断运行时错误<a class="headerlink" href="#diagnosing-runtime-errors" title="Link to this heading">#</a></h2>
 <p>从高层次来看，TorchDynamo 堆栈由 Python 代码的图捕获（TorchDynamo）和后端编译器组成。例如，后端编译器可以由反向图跟踪（AOTAutograd）和图降低（TorchInductor）* 组成。错误可能发生在堆栈的任何组件中，并且会提供完整的堆栈跟踪。</p>
-<p>要确定错误发生在哪个组件中，您可以使用信息级日志记录 <code class="docutils literal notranslate"><span class="pre">torch._logging.set_logs(dynamo</span> <span class="pre">=</span> <span class="pre">logging.INFO)</span></code> 或 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS="dynamo"</span></code>，并查找 <code class="docutils literal notranslate"><span class="pre">Step</span> <span class="pre">#:</span> <span class="pre">...</span></code> 输出。日志记录在每一步的开始和结束时进行，因此错误应该对应的步骤是最近记录的、且其结束尚未被记录的步骤。这些步骤对应于堆栈的以下部分：</p>
+<p>要确定错误发生在哪个组件中，您可以使用信息级日志记录 <code class="docutils literal notranslate"><span class="pre">torch._logging.set_logs(dynamo</span> <span class="pre">=</span> <span class="pre">logging.INFO)</span></code> or <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS="dynamo"</span></code>
+and look for <code class="docutils literal notranslate"><span class="pre">Step</span> <span class="pre">#:</span> <span class="pre">...</span></code> outputs. Logs are made at the beginning and end of
+each step, so the step that an error should correspond to is the most recently
+logged step whose end has not yet been logged. The steps correspond to the
+following parts of the stack:</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>步骤</p></th>
@@ -1972,22 +2199,40 @@ document.write(`
 </div>
 <p>如果信息日志不够详细，您可以使用可用的后端选项。这些选项包括：</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">"eager"</span></code>：仅运行 TorchDynamo 前向图捕获，然后使用 PyTorch 运行捕获的图。这可以指示是否是 TorchDynamo 引发了错误。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">"aot_eager"</span></code>：运行 TorchDynamo 以捕获前向图，然后运行 AOTAutograd 以跟踪反向图，而不进行任何额外的后端编译器步骤。然后将使用 PyTorch eager 运行前向和反向图。这对于将问题缩小到 AOTAutograd 非常有用。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">"eager"</span></code>: only runs TorchDynamo forward graph capture and then
+runs the captured graph with PyTorch. This provides an indication as
+to whether TorchDynamo is raising the error.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">"aot_eager"</span></code>: runs TorchDynamo to capture a forward graph, and
+then AOTAutograd to trace the backward graph without any additional
+backend compiler steps. PyTorch eager will then be used to run the
+forward and backward graphs. This is useful to narrow down the issue
+to AOTAutograd.</p></li>
 </ul>
 <p>缩小问题范围的一般步骤如下：</p>
 <ol class="arabic simple">
-<li><p>使用 <code class="docutils literal notranslate"><span class="pre">"eager"</span></code> 后端运行您的程序。如果错误不再发生，则问题存在于正在使用的后端编译器中（如果使用 TorchInductor，请继续执行步骤 2。如果不是，请参阅 <a class="reference internal" href="#minifying-backend-compiler-errors"><span class="std std-ref">最小化后端编译器错误</span></a>）。如果使用 <code class="docutils literal notranslate"><span class="pre">"eager"</span></code> 后端时仍然发生错误，则是由于 <a class="reference internal" href="#torchdynamo-errors"><span class="std std-ref">Torchdynamo 错误</span></a> 导致的。</p></li>
-<li><p>此步骤仅在将 <code class="docutils literal notranslate"><span class="pre">TorchInductor</span></code> 用作后端编译器时才需要。使用 <code class="docutils literal notranslate"><span class="pre">"aot_eager"</span></code> 后端运行模型。如果此后端引发错误，则说明错误发生在 AOTAutograd 跟踪期间。如果使用此后端不再发生错误，请参阅 <a class="reference internal" href="#minifying-torchinductor-errors"><span class="std std-ref">最小化 TorchInductor 错误</span></a>。</p></li>
+<li><p>使用 <code class="docutils literal notranslate"><span class="pre">"eager"</span></code> backend. If the error no longer
+occurs, the issue is in the backend compiler that is being used (if
+using TorchInductor, proceed to step 2. If not, see
+<a class="reference internal" href="#minifying-backend-compiler-errors"><span class="std std-ref">最小化后端编译器错误</span></a>）。如果使用 <code class="docutils literal notranslate"><span class="pre">"eager"</span></code> backend, it is due to
+<a class="reference internal" href="#torchdynamo-errors"><span class="std std-ref">Torchdynamo 错误</span></a> 导致的。</p></li>
+<li><p>此步骤仅在将 <code class="docutils literal notranslate"><span class="pre">TorchInductor</span></code> is used as the backend
+compiler. Run the model with the <code class="docutils literal notranslate"><span class="pre">"aot_eager"</span></code> backend. If this
+backend raises an error then the error is occurring during
+AOTAutograd tracing. If the error no longer occurs with this backend,
+then <a class="reference internal" href="#minifying-torchinductor-errors"><span class="std std-ref">最小化 TorchInductor 错误</span></a>。</p></li>
 </ol>
 <p>以下各节将对这些情况进行逐一分析。</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>TorchInductor 后端包含 AOTAutograd 跟踪和 TorchInductor 编译器本身。我们将消除歧义，将 <code class="docutils literal notranslate"><span class="pre">TorchInductor</span></code> 称为后端，并将 TorchInductor 降低（lowering）称为将 AOTAutograd 跟踪的图进行降低的阶段。</p>
+<p>TorchInductor 后端包含 AOTAutograd 跟踪和 TorchInductor 编译器本身。我们将消除歧义，将 <code class="docutils literal notranslate"><span class="pre">TorchInductor</span></code> as the backend, and
+TorchInductor lowering as the phase which lowers the graph traced by
+AOTAutograd.</p>
 </div>
 <section id="torchdynamo-errors">
 <span id="id2"></span><h3>Torchdynamo 错误<a class="headerlink" href="#torchdynamo-errors" title="Link to this heading">#</a></h3>
-<p>如果生成的错误在使用 <code class="docutils literal notranslate"><span class="pre">"eager"</span></code> 后端时发生，则 TorchDynamo 很可能是错误的源头。下面是会生成错误的一个示例代码。</p>
+<p>如果生成的错误在使用 <code class="docutils literal notranslate"><span class="pre">"eager"</span></code> backend, then
+TorchDynamo is most likely the source of the error. Here is a sample code
+which will generate an error.</p>
 <div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch._dynamo</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dynamo</span>
@@ -2019,24 +2264,38 @@ document.write(`
 <span class="o">==========</span>
 </pre></div>
 </div>
-<p>如消息所示，您可以设置 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.verbose=True</span></code>，以获取 TorchDynamo 以及用户代码中错误的完整堆栈跟踪。除了这个标志，您还可以通过 <code class="docutils literal notranslate"><span class="pre">torch._logging.set_logs(dynamo</span> <span class="pre">=</span> <span class="pre">logging.INFO)</span></code> 或 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS="dynamo"</span></code> 来设置 TorchDynamo 的 <code class="docutils literal notranslate"><span class="pre">log_level</span></code>。这些级别包括：</p>
+<p>如消息所示，您可以设置 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.verbose=True</span></code> to get a full stack trace to both
+the error in TorchDynamo and the user code. In addition to this flag,
+you can also set the <code class="docutils literal notranslate"><span class="pre">log_level</span></code> of TorchDynamo through
+<code class="docutils literal notranslate"><span class="pre">torch._logging.set_logs(dynamo</span> <span class="pre">=</span> <span class="pre">logging.INFO)</span></code> or <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS="dynamo"</span></code>. These levels include:</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">logging.DEBUG</span></code> 或 <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS="+dynamo"</span></code>：除了下面列出的所有日志级别之外，还会打印遇到的每条指令。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">logging.INFO</span></code>：除了下面列出的所有日志级别之外，还会打印编译的每个函数（原始和修改后的字节码）以及捕获的图。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">logging.WARNING</span></code>（默认）：除了下面列出的所有日志级别之外，还会打印图断点。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">logging.ERROR</span></code>：仅打印错误。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">logging.DEBUG</span></code> or <code class="docutils literal notranslate"><span class="pre">TORCH_LOGS="+dynamo"</span></code>: Print every instruction that is
+encountered in addition to all the log levels listed below.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">logging.INFO</span></code>:
+Print each function that is compiled (original and modified bytecode)
+and the graph that is captured in addition to all the log levels listed below.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">logging.WARNING</span></code> (default): Print graph breaks in addition to all
+the log levels listed below.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">logging.ERROR</span></code>: Print errors only.</p></li>
 </ul>
 <p>如果模型非常大，日志可能会变得非常多。如果错误发生在模型 Python 代码的深处，只执行发生错误的帧以使调试更容易将非常有用。有两个工具可用于实现此目的：</p>
 <ul class="simple">
-<li><p>将环境变量 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_DEBUG_FUNCTION</span></code> 设置为所需的函数名称，将只在该名称的函数上运行 torchdynamo。</p></li>
-<li><p>启用记录/回放工具（设置 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.replay_record_enabled</span> <span class="pre">=</span> <span class="pre">True</span></code>），该工具会在遇到错误时导出执行记录。然后可以回放此记录，以仅运行发生错误的帧。</p></li>
+<li><p>将环境变量 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_DEBUG_FUNCTION</span></code>
+to the desired function name will only run torchdynamo on functions with that
+name.</p></li>
+<li><p>启用记录/回放工具（设置 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.replay_record_enabled</span> <span class="pre">=</span> <span class="pre">True</span></code>)
+which dumps an execution record when an error is encountered. This record can
+then be replayed to run only the frame where an error occurred.</p></li>
 </ul>
 </section>
 <section id="diagnosing-torchinductor-errors">
 <h3>诊断 TorchInductor 错误<a class="headerlink" href="#diagnosing-torchinductor-errors" title="Link to this heading">#</a></h3>
-<p>如果错误在使用 <code class="docutils literal notranslate"><span class="pre">"eager"</span></code> 后端时未发生，则后端编译器是错误的源头（<a class="reference external" href="https://gist.github.com/mlazos/2f13681e3cc6c43b3911f336327032de">示例错误</a>）。TorchDynamo 的后端编译器有<a class="reference internal" href="/user_guide/torch_compiler/torch.compiler.html"><span class="std std-doc">不同的选择</span></a>，其中 TorchInductor 能满足大多数用户的需求。本节重点以 TorchInductor 作为主要示例，但某些工具也可以与其他后端编译器一起使用。</p>
+<p>如果错误在使用 <code class="docutils literal notranslate"><span class="pre">"eager"</span></code> backend, then the
+backend compiler is the source of the error (<a class="reference external" href="https://gist.github.com/mlazos/2f13681e3cc6c43b3911f336327032de">示例错误</a>）。TorchDynamo 的后端编译器有<a class="reference internal" href="/user_guide/torch_compiler/torch.compiler.html"><span class="std std-doc">不同的选择</span></a>，其中 TorchInductor 能满足大多数用户的需求。本节重点以 TorchInductor 作为主要示例，但某些工具也可以与其他后端编译器一起使用。</p>
 <p>下面是我们重点关注的堆栈部分</p>
-<p>在选择 TorchInductor 作为后端时，AOTAutograd 用于从 torchdynamo 捕获的前向图生成反向图。需要注意的是，在此跟踪期间以及 TorchInductor 将前向和反向图降低到 GPU 代码或 C++ 期间都可能会发生错误。一个模型通常由成百上千个 FX 节点组成，因此精确缩小发生问题的节点范围可能非常困难。幸运的是，有一些工具可以自动将这些输入图最小化到导致问题的节点。第一步是确定错误是发生在 AOTAutograd 的反向图跟踪期间，还是发生在 TorchInductor 的降低期间。如上述步骤 2 中所述，<code class="docutils literal notranslate"><span class="pre">"aot_eager"</span></code> 后端可用于单独运行 AOTAutograd 而不进行降低。如果使用此后端仍然发生错误，这表示错误发生在 AOTAutograd 跟踪期间。</p>
+<p>在选择 TorchInductor 作为后端时，AOTAutograd 用于从 torchdynamo 捕获的前向图生成反向图。需要注意的是，在此跟踪期间以及 TorchInductor 将前向和反向图降低到 GPU 代码或 C++ 期间都可能会发生错误。一个模型通常由成百上千个 FX 节点组成，因此精确缩小发生问题的节点范围可能非常困难。幸运的是，有一些工具可以自动将这些输入图最小化到导致问题的节点。第一步是确定错误是发生在 AOTAutograd 的反向图跟踪期间，还是发生在 TorchInductor 的降低期间。如上述步骤 2 中所述，<code class="docutils literal notranslate"><span class="pre">"aot_eager"</span></code> backend can be used to run only AOTAutograd in isolation
+without lowering. If the error still occurs with this backend, this
+indicates that the error is occurring during AOTAutograd tracing.</p>
 <p>这是一个例子：</p>
 <div class="highlight-py notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
@@ -2070,11 +2329,23 @@ document.write(`
 </pre></div>
 </div>
 <p><a class="reference external" href="https://gist.github.com/mlazos/d6947854aa56d686800259a164c62100">带有完整堆栈跟踪的错误</a></p>
-<p>如果您随后将 <code class="docutils literal notranslate"><span class="pre">torch.compile(backend="inductor")</span></code> 更改为 <code class="docutils literal notranslate"><span class="pre">torch.compile(backend="aot_eager")</span></code>，它将不会报错地运行，因为 <a class="reference external" href="https://github.com/pytorch/torchdynamo/blob/d09e50fbee388d466b5252a63045643166006f77/torchinductor/lowering.py#:~:text=%23%20This%20shouldn%27t%20be,assert%20False">问题</a> 存在于 TorchInductor 降低过程中，而不在 AOTAutograd 中。</p>
+<p>如果您随后将 <code class="docutils literal notranslate"><span class="pre">torch.compile(backend="inductor")</span></code> to
+<code class="docutils literal notranslate"><span class="pre">torch.compile(backend="aot_eager")</span></code>, it will run without error, because
+<a class="reference external" href="https://github.com/pytorch/torchdynamo/blob/d09e50fbee388d466b5252a63045643166006f77/torchinductor/lowering.py#:~:text=%23%20This%20shouldn%27t%20be,assert%20False">问题</a> 存在于 TorchInductor 降低过程中，而不在 AOTAutograd 中。</p>
 </section>
 <section id="minifying-torchinductor-errors">
 <span id="id3"></span><h3>最小化 TorchInductor 错误<a class="headerlink" href="#minifying-torchinductor-errors" title="Link to this heading">#</a></h3>
-<p>从这里开始，让我们运行最小化器（minifier）以获得最小复现。设置环境变量 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="aot"</span></code>（或直接设置 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.repro_after="aot"</span></code>）将生成一个 Python 程序，该程序将 AOTAutograd 生成的图缩减为重现错误的最小子图。（参见下文我们最小化由 TorchDynamo 生成的图的示例）使用此环境变量运行该程序应该显示几乎<a class="reference external" href="https://gist.github.com/mlazos/0458ab828aa403c779fe73c012aa5982">相同的输出</a>，并且会额外输出一行指示 <code class="docutils literal notranslate"><span class="pre">minifier_launcher.py</span></code> 已写入的位置。输出目录可以通过将 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.base_dir</span></code> 设置为有效目录名来配置。最后一步是运行最小化器并检查其是否成功运行。成功的运行看起来像<a class="reference external" href="https://gist.github.com/mlazos/e6ea41ccce68a7b1b8a7a09acb1b206a">这样</a>。如果最小化器成功运行，它将生成可运行的 python 代码，重现确切的错误。在我们的示例中，是以下代码：</p>
+<p>从这里开始，让我们运行最小化器（minifier）以获得最小复现。设置环境变量 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="aot"</span></code> (or setting
+<code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.repro_after="aot"</span></code> directly) will generate a
+Python program which reduces the graph produced by AOTAutograd to the
+smallest subgraph which reproduces the error. (See below for an example
+where we minify the graph produced by TorchDynamo) Running the program
+with this environment variable should show nearly <a class="reference external" href="https://gist.github.com/mlazos/0458ab828aa403c779fe73c012aa5982">相同的输出</a>，并且会额外输出一行指示 <code class="docutils literal notranslate"><span class="pre">minifier_launcher.py</span></code> has
+been written to. The output directory is configurable by setting
+<code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.base_dir</span></code> to a valid directory name. The final
+step is to run the minifier and check that it runs successfully. A
+successful run looks like
+<a class="reference external" href="https://gist.github.com/mlazos/e6ea41ccce68a7b1b8a7a09acb1b206a">这样</a>。如果最小化器成功运行，它将生成可运行的 python 代码，重现确切的错误。在我们的示例中，是以下代码：</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">torch</span><span class="w"> </span><span class="kn">import</span> <span class="n">tensor</span><span class="p">,</span> <span class="n">device</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch.fx</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">fx</span>
@@ -2116,7 +2387,9 @@ document.write(`
 <span class="n">compiled</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">)</span>
 </pre></div>
 </div>
-<p><code class="docutils literal notranslate"><span class="pre">Repro</span></code> 模块的 <code class="docutils literal notranslate"><span class="pre">forward</span></code> 方法包含导致该问题的确切算子（op）。在提交问题单时，请附带任何已最小化的复现代码以帮助调试。</p>
+<p><code class="docutils literal notranslate"><span class="pre">forward</span></code> method of the <code class="docutils literal notranslate"><span class="pre">Repro</span></code> module contains the exact op
+which causes the issue. When filing an issue, please include any
+minified repros to aid in debugging.</p>
 </section>
 <section id="minifying-backend-compiler-errors">
 <span id="id4"></span><h3>最小化后端编译器错误<a class="headerlink" href="#minifying-backend-compiler-errors" title="Link to this heading">#</a></h3>
@@ -2147,10 +2420,13 @@ document.write(`
 <span class="n">compiled_test_backend_error</span><span class="p">()</span>
 </pre></div>
 </div>
-<p>为了在 TorchDynamo 跟踪前向图之后运行代码，您可以使用 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER</span></code> 环境变量。使用 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="dynamo"</span></code>（或 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.repro_after="dynamo"</span></code>）运行此程序，应产生<a class="reference external" href="https://gist.github.com/mlazos/244e3d5b53667e44078e194762c0c92b">此输出</a>，并在 <code class="docutils literal notranslate"><span class="pre">{torch._dynamo.config.base_dir}/repro.py</span></code> 中生成以下代码。</p>
+<p>为了在 TorchDynamo 跟踪前向图之后运行代码，您可以使用 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER</span></code> environment variable. Running
+this program with <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="dynamo"</span></code> (or
+<code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.repro_after="dynamo"</span></code>) should produce <a class="reference external" href="https://gist.github.com/mlazos/244e3d5b53667e44078e194762c0c92b">此输出</a>，并在 <code class="docutils literal notranslate"><span class="pre">{torch._dynamo.config.base_dir}/repro.py</span></code>.</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>TORCHDYNAMO_REPRO_AFTER 的另一个选项是 <code class="docutils literal notranslate"><span class="pre">"aot"</span></code>，它将在生成反向图后运行最小化器。</p>
+<p>TORCHDYNAMO_REPRO_AFTER 的另一个选项是 <code class="docutils literal notranslate"><span class="pre">"aot"</span></code>, which
+will run the minifier after the backward graph has been generated.</p>
 </div>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch._dynamo</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dynamo</span>
@@ -2184,19 +2460,23 @@ document.write(`
     <span class="n">res</span> <span class="o">=</span> <span class="n">run_fwd_maybe_bwd</span><span class="p">(</span><span class="n">opt_mod</span><span class="p">,</span> <span class="n">args</span><span class="p">)</span>
 </pre></div>
 </div>
-<p>最小化器成功将图缩减为在 <code class="docutils literal notranslate"><span class="pre">toy_compiler</span></code> 中引发错误的操作。与 <a class="reference internal" href="#minifying-torchinductor-errors"><span class="std std-ref">最小化 TorchInductor 错误</span></a> 步骤的另一个区别是，在遇到后端编译器错误后，最小化器会自动运行。运行成功后，最小化器会将 <code class="docutils literal notranslate"><span class="pre">repro.py</span></code> 写入 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.base_dir</span></code>。</p>
+<p>最小化器成功将图缩减为在 <code class="docutils literal notranslate"><span class="pre">toy_compiler</span></code>. The other difference from the procedure in
+<a class="reference internal" href="#minifying-torchinductor-errors"><span class="std std-ref">最小化 TorchInductor 错误</span></a> 步骤的另一个区别是，在遇到后端编译器错误后，最小化器会自动运行。运行成功后，最小化器会将 <code class="docutils literal notranslate"><span class="pre">repro.py</span></code> to
+<code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.base_dir</span></code>.</p>
 </section>
 </section>
 <section id="performance-profiling">
 <h2>性能剖析 (Performance Profiling)<a class="headerlink" href="#performance-profiling" title="Link to this heading">#</a></h2>
 <section id="accessing-torchdynamo-profiler">
 <h3>访问 TorchDynamo 性能剖析器<a class="headerlink" href="#accessing-torchdynamo-profiler" title="Link to this heading">#</a></h3>
-<p>TorchDynamo 具有内置的统计功能，用于收集和显示在每个编译阶段中花费的时间。这些统计数据可以通过在执行 TorchDynamo 后调用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.utils.compile_times()</span></code> 来访问。默认情况下，这将按名称返回在每个 TorchDynamo 函数中花费的编译时间的字符串表示形式。</p>
+<p>TorchDynamo 具有内置的统计功能，用于收集和显示在每个编译阶段中花费的时间。这些统计数据可以通过在执行 TorchDynamo 后调用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.utils.compile_times()</span></code> after executing
+Torch._Dynamo. By default, this returns a string representation of the
+compile times spent in each TorchDynamo function by name.</p>
 </section>
 <section id="torchinductor-debugging-using-torch-compile-debug">
 <h3>使用 TORCH_COMPILE_DEBUG 进行 TorchInductor 调试<a class="headerlink" href="#torchinductor-debugging-using-torch-compile-debug" title="Link to this heading">#</a></h3>
 <p>TorchInductor 具有内置的统计和跟踪功能，用于显示在每个编译阶段花费的时间、输出代码、输出图可视化和 IR 转储。这是一个调试工具，旨在让用户更容易地理解和排查 TorchInductor 的内部逻辑。</p>
-<p>让我们运行一个带有以下测试程序 (<code class="docutils literal notranslate"><span class="pre">repro.py</span></code>) 的示例</p>
+<p>让我们运行一个带有以下测试程序 (<code class="docutils literal notranslate"><span class="pre">repro.py</span></code>):</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 
 <span class="nd">@torch</span><span class="o">.</span><span class="n">compile</span><span class="p">()</span>
@@ -2212,21 +2492,30 @@ document.write(`
 <span class="n">y</span> <span class="o">=</span> <span class="n">test_model</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>将环境变量 <code class="docutils literal notranslate"><span class="pre">TORCH_COMPILE_DEBUG=1</span></code> 设置为 1 将导致生成一个调试跟踪目录，默认情况下该目录将位于当前目录中，名为 torch_compile_debug（这可以在 torchdynamo 配置字段 <code class="docutils literal notranslate"><span class="pre">debug_dir_root</span></code> 以及 <code class="docutils literal notranslate"><span class="pre">env</span> <span class="pre">var</span> <span class="pre">TORCH_COMPILE_DEBUG_DIR</span></code> 中覆盖）。在该目录内，每次运行都将有一个由运行的时间戳和进程 id 命名的单独文件夹</p>
+<p>将环境变量 <code class="docutils literal notranslate"><span class="pre">TORCH_COMPILE_DEBUG=1</span></code> will cause a
+debug trace directory to be created, by default this directory will be in the
+current directory and named torch_compile_debug (this can be overridden in
+the torchdynamo configuration field <code class="docutils literal notranslate"><span class="pre">debug_dir_root</span></code> and also the
+<code class="docutils literal notranslate"><span class="pre">env</span> <span class="pre">var</span> <span class="pre">TORCH_COMPILE_DEBUG_DIR</span></code>). Inside this directory, each run will
+have a separate folder named with the timestamp and process id of the run:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$ env TORCH_COMPILE_DEBUG=1 python repro.py
 $ cd torch_compile_debug
 $ ls
 run_2023_03_01_08_20_52_143510-pid_180167
 </pre></div>
 </div>
-<p>在运行文件夹中会有一个 <code class="docutils literal notranslate"><span class="pre">torchdynamo</span></code> 目录，其中包含调试日志，以及一个 <code class="docutils literal notranslate"><span class="pre">torchinductor</span></code> 文件夹，其中包含每个已编译内核的子文件夹，并带有 inductor 调试工件。</p>
+<p>在运行文件夹中会有一个 <code class="docutils literal notranslate"><span class="pre">torchdynamo</span></code> directory which contains
+debug logs, and an <code class="docutils literal notranslate"><span class="pre">torchinductor</span></code> folder which contains a subfolder for each
+compiled kernel with inductor debug artifacts.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$ cd
 run_2023_03_01_08_20_52_143510-pid_180167
 $ ls
 torchinductor  torchdynamo
 </pre></div>
 </div>
-<p>进一步进入 <code class="docutils literal notranslate"><span class="pre">torchinductor</span></code> 目录，<code class="docutils literal notranslate"><span class="pre">\*.log</span></code> 文件是编译的 AOT Autograd 阶段的日志，<code class="docutils literal notranslate"><span class="pre">model__0_forward_1.0</span></code> 包含 inductor 调试工件。</p>
+<p>进一步进入 <code class="docutils literal notranslate"><span class="pre">torchinductor</span></code> directory, the <code class="docutils literal notranslate"><span class="pre">\*.log</span></code> files are
+logs from the AOT Autograd phase of compilation, <code class="docutils literal notranslate"><span class="pre">model__0_forward_1.0</span></code> contains
+the inductor debug artifacts.</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span>$ cd torchinductor
 $ ls
 aot_model___0_debug.log  model__0_forward_1.0
@@ -2237,10 +2526,11 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
 </div>
 <p>以下是内容摘要：</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">fx_graph_readable.py</span></code> 和 <code class="docutils literal notranslate"><span class="pre">fx_graph_runnable.py</span></code> 是 inductor 接收的 <code class="docutils literal notranslate"><span class="pre">fx_graph</span></code> 的可读和可运行版本。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">fx_graph_transformed.py</span></code> 是 inductor 运行了所有 fx 步骤之后的 fx 图。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">ir\*.txt</span></code> 是融合前后的 inductor IR。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">output_code.py</span></code> 是子图编译后的 triton 内核。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fx_graph_readable.py</span></code> and <code class="docutils literal notranslate"><span class="pre">fx_graph_runnable.py</span></code> are the readable and
+runnable versions of the <code class="docutils literal notranslate"><span class="pre">fx_graph</span></code> received by inductor.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">fx_graph_transformed.py</span></code> is the fx graph after inductor has run all fx passes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ir\*.txt</span></code> is the inductor ir pre and post fusion.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">output_code.py</span></code> is the compiled triton kernel for the subgraph.</p></li>
 </ul>
 <p>以下是测试程序的<a class="reference external" href="https://gist.github.com/jansel/f4af078791ad681a0d4094adeb844396">示例调试目录内容</a></p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
@@ -2258,7 +2548,8 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
 <span class="n">y</span> <span class="o">=</span> <span class="n">test_model</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>调试跟踪中的每个文件都可以通过 <code class="docutils literal notranslate"><span class="pre">torch._inductor.config.trace.*</span></code> 来启用或禁用。性能分析（profile）和图表默认情况下都是禁用的，因为生成它们的开销很大。</p>
+<p>调试跟踪中的每个文件都可以通过 <code class="docutils literal notranslate"><span class="pre">torch._inductor.config.trace.*</span></code>. The profile and the diagram are both
+disabled by default since they are expensive to generate.</p>
 <p>这种新调试格式中的单个节点如下所示：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">buf1</span><span class="p">:</span> <span class="n">SchedulerNode</span><span class="p">(</span><span class="n">ComputedBuffer</span><span class="p">)</span>
 <span class="n">buf1</span><span class="o">.</span><span class="n">writes</span> <span class="o">=</span>
@@ -2302,7 +2593,9 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
 </section>
 <section id="identifying-the-cause-of-a-graph-break">
 <h2>识别图断点的原因<a class="headerlink" href="#identifying-the-cause-of-a-graph-break" title="Link to this heading">#</a></h2>
-<p>要识别程序中的所有图断点以及导致断点的相关原因，可以使用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.explain</span></code>。该工具在提供的函数上运行 TorchDynamo，并汇总遇到的图断点。以下是示例用法：</p>
+<p>要识别程序中的所有图断点以及导致断点的相关原因，可以使用 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.explain</span></code> can be used. This tool runs
+TorchDynamo on the supplied function and aggregates the graph breaks
+that are encountered. Here is an example usage:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch._dynamo</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dynamo</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">toy_example</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
@@ -2335,11 +2628,14 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
 </div>
 <p>输出包括</p>
 <ul class="simple">
-<li><p><code class="docutils literal notranslate"><span class="pre">out_guards</span></code> - 一个列表的列表，其中每个子列表包含必须通过的守卫，以确保跟踪的图有效。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">graphs</span></code> - 成功跟踪的图模块列表。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">ops_per_graph</span></code> - 一个列表的列表，其中每个子列表包含在图中运行的算子（ops）。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">out_guards</span></code> - a list of lists where each sublist contains the guards that must pass to ensure the traced graphs are valid.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">graphs</span></code> - a list of graph modules which were successfully traced.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ops_per_graph</span></code> - a list of lists where each sublist contains the ops that are run in the graph.</p></li>
 </ul>
-<p>要在遇到第一个图断点时抛出错误，请使用 <code class="docutils literal notranslate"><span class="pre">fullgraph</span></code> 模式。此模式禁用了 TorchDynamo 的 Python 回退，并且只有在整个程序可以转换成单个图时才会成功。示例用法：</p>
+<p>要在遇到第一个图断点时抛出错误，请使用 <code class="docutils literal notranslate"><span class="pre">fullgraph</span></code>
+mode. This mode disables TorchDynamo’s Python fallback, and only
+succeeds if the entire program is convertible into a single graph. Example
+usage:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">toy_example</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="n">b</span><span class="p">):</span>
    <span class="o">...</span>
 
@@ -2348,7 +2644,9 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
 </div>
 <section id="excessive-recompilation">
 <h3>过度重新编译<a class="headerlink" href="#excessive-recompilation" title="Link to this heading">#</a></h3>
-<p>当 TorchDynamo 编译一个函数（或其中一部分）时，它会对局部变量和全局变量做出某些假设以允许编译器优化，并将这些假设表示为在运行时检查特定值的守卫（guards）。如果这些守卫中的任何一个失败，Dynamo 将重新编译该函数（或部分），最多重新编译 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.recompile_limit</span></code> 次。如果您的程序达到了缓存限制，您首先需要确定是哪个守卫失败了，以及您程序的哪一部分触发了它。</p>
+<p>当 TorchDynamo 编译一个函数（或其中一部分）时，它会对局部变量和全局变量做出某些假设以允许编译器优化，并将这些假设表示为在运行时检查特定值的守卫（guards）。如果这些守卫中的任何一个失败，Dynamo 将重新编译该函数（或部分），最多重新编译 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.recompile_limit</span></code> times. If your program is
+hitting the cache limit, you will first need to determine which guard is
+failing and what part of your program is triggering it.</p>
 <p>如果您的程序表现出有限的动态性，您可能可以调整 TorchDynamo 缓存限制，以便能够对每种变化进行编译和缓存；但如果缓存限制过高，您可能会发现重新编译的成本超过了优化带来的任何好处。</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">torch</span><span class="o">.</span><span class="n">_dynamo</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">recompile_limit</span> <span class="o">=</span> <span class="o">&lt;</span><span class="n">your</span> <span class="n">desired</span> <span class="n">cache</span> <span class="n">limit</span><span class="o">&gt;</span>
 </pre></div>
@@ -2358,17 +2656,34 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
 </section>
 <section id="accuracy-debugging">
 <h2>精度调试<a class="headerlink" href="#accuracy-debugging" title="Link to this heading">#</a></h2>
-<p>如果您设置了环境变量 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_LEVEL=4</span></code>，精度问题也可以被最小化。它的运作采用类似的 git bisect 模式，完整的复现环境可能像这样：<code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="aot"</span> <span class="pre">TORCHDYNAMO_REPRO_LEVEL=4</span></code>。我们需要这样做，是因为下游编译器会生成代码，不管是 Triton 代码还是 C++ 后端。这些下游编译器的数值计算结果可能会存在细微的差别，但这却可能对您的训练稳定性产生巨大影响。因此，精度调试器对于我们检测代码生成（codegen）或后端编译器中的错误非常有用。</p>
+<p>如果您设置了环境变量 <code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_LEVEL=4</span></code>, it operates with a similar git bisect
+model and a full repro might be something like
+<code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_REPRO_AFTER="aot"</span> <span class="pre">TORCHDYNAMO_REPRO_LEVEL=4</span></code> the reason
+we need this is downstream compilers will codegen code whether it’s
+Triton code or the C++ backend, the numerics from those downstream
+compilers can be different in subtle ways yet have dramatic impact on
+your training stability. So the accuracy debugger is very useful for us
+to detect bugs in our codegen or with a backend compiler.</p>
 <p>如果您想确保随机数生成（random number generation）在 torch 和 triton 之间保持一致，则可以启用 <code class="docutils literal notranslate"><span class="pre">torch._inductor.config.fallback_random</span> <span class="pre">=</span> <span class="pre">True</span></code></p>
 </section>
 <section id="extended-debugging">
 <h2>扩展调试<a class="headerlink" href="#extended-debugging" title="Link to this heading">#</a></h2>
 <p>可以通过使用以下实验性标志来启用扩展调试：</p>
-<p><code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_EXTENDED_DEBUG_GUARD_ADDED</span></code> - 如果守卫的字符串表示与此标志值匹配，则提供扩展的调试信息。例如，将其设置为 “Ne(s0, 10)” 以在发出守卫时生成完整的 Python 和 C++ 回溯（backtrace）。<code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_EXTENDED_DEBUG_CREATE_SYMBOL</span></code> - 在分配特定符号时提供扩展的调试信息。例如，将其设置为 “u2” 以在创建此符号时生成完整的 Python 和 C++ 回溯。<code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_EXTENDED_DEBUG_CPP</span></code> - 为所有扩展调试设置以及错误提供扩展调试信息（C++ 回溯）。例如，将其设置为 “1”。C++ 回溯速度慢且包含的信息非常繁杂，因此默认不包含在扩展调试中。</p>
+<p><code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_EXTENDED_DEBUG_GUARD_ADDED</span></code> - provides extended debug information if the
+string representation of a guard matches this flag value. For example, set it to
+“Ne(s0, 10)” to generate full Python and C++ backtrace whenever guard was issued.
+<code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_EXTENDED_DEBUG_CREATE_SYMBOL</span></code> - provides extended debug information when
+a particular symbol is allocated. For example, set this to “u2” to generate full Python
+and C++ backtrace whenever this symbol was created.
+<code class="docutils literal notranslate"><span class="pre">TORCHDYNAMO_EXTENDED_DEBUG_CPP</span></code> - provides extended debug information (C++ backtrace)
+for all extended debug settings as well as errors. For example, set this to “1”. The C++
+backtrace is slow and very spammy so it is not included by default with extended debugging.</p>
 </section>
 <section id="cold-start-timing-and-cache-corruption-debugging">
 <h2>冷启动用时和缓存损坏调试<a class="headerlink" href="#cold-start-timing-and-cache-corruption-debugging" title="Link to this heading">#</a></h2>
-<p>为了测量冷启动编译时间或调试缓存损坏，可以传递 <code class="docutils literal notranslate"><span class="pre">TORCHINDUCTOR_FORCE_DISABLE_CACHES=1</span></code> 或设置 <code class="docutils literal notranslate"><span class="pre">torch.compiler.config.force_disable_caches</span> <span class="pre">=</span> <span class="pre">True</span></code>，这将覆盖任何其他缓存配置选项并禁用所有编译期缓存。</p>
+<p>为了测量冷启动编译时间或调试缓存损坏，可以传递 <code class="docutils literal notranslate"><span class="pre">TORCHINDUCTOR_FORCE_DISABLE_CACHES=1</span></code> or set
+<code class="docutils literal notranslate"><span class="pre">torch.compiler.config.force_disable_caches</span> <span class="pre">=</span> <span class="pre">True</span></code> which will override any
+other caching config option and disable all compile time caching.</p>
 </section>
 </section>
 
@@ -2385,13 +2700,26 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
     <div class="footer-article-item">
 <div class="feedback">
   
-<div class="rating">为此页面评分<div class="stars">
+<div class="rating">
+    Rate this Page
+    <div class="stars">
         
-        <span class="star" data-behavior="tutorial-rating" data-count="1" data-value="1">★</span> <span class="star" data-behavior="tutorial-rating" data-count="2" data-value="2">★</span> <span class="star" data-behavior="tutorial-rating" data-count="3" data-value="3">★</span> <span class="star" data-behavior="tutorial-rating" data-count="4" data-value="4">★</span> <span class="star" data-behavior="tutorial-rating" data-count="5" data-value="5">★</span></div>
+        <span class="star" data-behavior="tutorial-rating" data-count="1" data-value="1">★</span>
+        
+        <span class="star" data-behavior="tutorial-rating" data-count="2" data-value="2">★</span>
+        
+        <span class="star" data-behavior="tutorial-rating" data-count="3" data-value="3">★</span>
+        
+        <span class="star" data-behavior="tutorial-rating" data-count="4" data-value="4">★</span>
+        
+        <span class="star" data-behavior="tutorial-rating" data-count="5" data-value="5">★</span>
+        
+    </div>
 </div>
 
   <div class="feedback-send">
-    <button class="feedback-btn" onclick="openGitHubIssue()" data-bs-title="Create a GitHub Issue" data-bs-placement="bottom" data-bs-toggle="tooltip" data-gtm="feedback-btn-click">发送反馈</button>
+    <button class="feedback-btn" onclick="openGitHubIssue()" data-bs-title="Create a GitHub Issue" data-bs-placement="bottom" data-bs-toggle="tooltip" data-gtm="feedback-btn-click">Send Feedback
+    </button>
   </div>
 </div>
 
@@ -2403,7 +2731,9 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
     
   </p>
 
-  <p class="theme-version">使用 <a href="https://pydata.sphinx-doc.cn/en/stable/index.html">PyData Sphinx Theme</a> 0.15.4 构建。</p>
+  <p class="theme-version">
+    Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.15.4.
+  </p>
 </div>
 </div>
   
@@ -2427,29 +2757,30 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
     
        <div class="sidebar-secondary-item">
 <div id="pst-page-navigation-heading-2" class="page-toc tocsection onthispage">
-    <i class="fa-solid fa-list"></i> 本页内容</div>
+    <i class="fa-solid fa-list"></i> 本页目录
+  </div>
   <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="visible nav section-nav flex-column">
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#diagnosing-runtime-errors">诊断运行时错误</a><ul class="visible nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#torchdynamo-errors">Torchdynamo 错误</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#diagnosing-torchinductor-errors">诊断 TorchInductor 错误</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#minifying-torchinductor-errors">最小化 TorchInductor 错误</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#minifying-backend-compiler-errors">最小化后端编译器错误</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#diagnosing-runtime-errors">Diagnosing Runtime Errors</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#torchdynamo-errors">Torchdynamo Errors</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#diagnosing-torchinductor-errors">Diagnosing TorchInductor Errors</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#minifying-torchinductor-errors">Minifying TorchInductor Errors</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#minifying-backend-compiler-errors">Minifying Backend Compiler Errors</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#performance-profiling">性能剖析</a><ul class="visible nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#accessing-torchdynamo-profiler">访问 TorchDynamo 性能剖析器</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#torchinductor-debugging-using-torch-compile-debug">使用 TORCH_COMPILE_DEBUG 进行 TorchInductor 调试</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#graph-breaks">图断点</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#performance-profiling">Performance Profiling</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#accessing-torchdynamo-profiler">Accessing TorchDynamo Profiler</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#torchinductor-debugging-using-torch-compile-debug">TorchInductor Debugging using TORCH_COMPILE_DEBUG</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#graph-breaks">Graph Breaks</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#identifying-the-cause-of-a-graph-break">识别图断点的原因</a><ul class="visible nav section-nav flex-column">
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#excessive-recompilation">过度重新编译</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#identifying-the-cause-of-a-graph-break">Identifying the Cause of a Graph Break</a><ul class="visible nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#excessive-recompilation">Excessive Recompilation</a></li>
 </ul>
 </li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accuracy-debugging">精度调试</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#extended-debugging">扩展调试</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cold-start-timing-and-cache-corruption-debugging">冷启动用时和缓存损坏调试</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#accuracy-debugging">Accuracy Debugging</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#extended-debugging">Extended Debugging</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#cold-start-timing-and-cache-corruption-debugging">Cold Start Timing and Cache Corruption Debugging</a></li>
 </ul>
   </nav></div>
     
@@ -2458,14 +2789,22 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
   
   <div class="tocsection editthispage">
     <a href="https://github.com/pytorch/pytorch/edit/main/docs/source/torch.compiler_troubleshooting_old.md">
-      <i class="fa-solid fa-pencil"></i> 在 GitHub 上编辑</a>
+      <i class="fa-solid fa-pencil"></i>
+      
+      
+        
+          Edit on GitHub
+        
+      
+    </a>
   </div>
 </div>
     
        <div class="sidebar-secondary-item">
     <div class="tocsection sourcelink">
       <a href="https://docs.pytorch.org/docs/2.16/_sources/torch.compiler_troubleshooting_old.md.txt">
-        <i class="fa-solid fa-file-lines"></i> 显示源码</a>
+        <i class="fa-solid fa-file-lines"></i> 查看源代码
+      </a>
     </div>
 </div>
     
@@ -2474,28 +2813,28 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
 
 
 <div class="sidebar-secondary-item">
-  <div class="sidebar-heading">PyTorch 库</div>
+  <div class="sidebar-heading">PyTorch Libraries</div>
   <ul style="list-style-type: none; padding: 0; padding-bottom: 80px;">
   
-   <li><a class="nav-link nav-external" href="https://docs.pytorch.ac.cn/executorch" style="color: var(--pst-color-text-muted)">ExecuTorch</a></li>
+   <li><a class="nav-link nav-external" href="https://docs.pytorch.org/executorch" style="color: var(--pst-color-text-muted)">ExecuTorch</a></li>
   
-   <li><a class="nav-link nav-external" href="https://docs.pytorch.ac.cn/helion" style="color: var(--pst-color-text-muted)">Helion</a></li>
+   <li><a class="nav-link nav-external" href="https://docs.pytorch.org/helion" style="color: var(--pst-color-text-muted)">Helion</a></li>
   
-   <li><a class="nav-link nav-external" href="https://docs.pytorch.ac.cn/ao" style="color: var(--pst-color-text-muted)">torchao</a></li>
+   <li><a class="nav-link nav-external" href="https://docs.pytorch.org/ao" style="color: var(--pst-color-text-muted)">torchao</a></li>
   
    <li><a class="nav-link nav-external" href="https://github.com/pytorch/kineto" style="color: var(--pst-color-text-muted)">kineto</a></li>
   
    <li><a class="nav-link nav-external" href="https://github.com/pytorch/torchtitan" style="color: var(--pst-color-text-muted)">torchtitan</a></li>
   
-   <li><a class="nav-link nav-external" href="https://docs.pytorch.ac.cn/rl" style="color: var(--pst-color-text-muted)">TorchRL</a></li>
+   <li><a class="nav-link nav-external" href="https://docs.pytorch.org/rl" style="color: var(--pst-color-text-muted)">TorchRL</a></li>
   
-   <li><a class="nav-link nav-external" href="https://docs.pytorch.ac.cn/vision" style="color: var(--pst-color-text-muted)">torchvision</a></li>
+   <li><a class="nav-link nav-external" href="https://docs.pytorch.org/vision" style="color: var(--pst-color-text-muted)">torchvision</a></li>
   
-   <li><a class="nav-link nav-external" href="https://docs.pytorch.ac.cn/audio" style="color: var(--pst-color-text-muted)">torchaudio</a></li>
+   <li><a class="nav-link nav-external" href="https://docs.pytorch.org/audio" style="color: var(--pst-color-text-muted)">torchaudio</a></li>
   
-   <li><a class="nav-link nav-external" href="https://docs.pytorch.ac.cn/tensordict" style="color: var(--pst-color-text-muted)">tensordict</a></li>
+   <li><a class="nav-link nav-external" href="https://docs.pytorch.org/tensordict" style="color: var(--pst-color-text-muted)">tensordict</a></li>
   
-   <li><a class="nav-link nav-external" href="https://docs.pytorch.ac.cn/xla" style="color: var(--pst-color-text-muted)">PyTorch on XLA Devices</a></li>
+   <li><a class="nav-link nav-external" href="https://docs.pytorch.org/xla" style="color: var(--pst-color-text-muted)">PyTorch on XLA Devices</a></li>
   
   </ul>
 </div>
@@ -2523,21 +2862,21 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
   <div class="container">
     <div class="row">
       <div class="col-md-4">
-        <h2>文档</h2>
-        <p>获取 PyTorch 的全面开发者文档</p>
-        <a class="with-right-arrow" href="https://docs.pytorch.ac.cn/docs/stable/index.html">查看文档</a>
+        <h2>Docs</h2>
+        <p>Access comprehensive developer documentation for PyTorch</p>
+        <a class="with-right-arrow" href="https://docs.pytorch.org/docs/stable/index.html">View Docs</a>
       </div>
 
       <div class="col-md-4">
         <h2>教程</h2>
-        <p>为初学者和高级开发人员获取深入教程</p>
-        <a class="with-right-arrow" href="https://docs.pytorch.ac.cn/tutorials">查看教程</a>
+        <p>Get in-depth tutorials for beginners and advanced developers</p>
+        <a class="with-right-arrow" href="https://docs.pytorch.org/tutorials">View Tutorials</a>
       </div>
 
       <div class="col-md-4">
-        <h2>资源</h2>
-        <p>寻找开发资源并解答您的问题</p>
-        <a class="with-right-arrow" href="https://pytorch.ac.cn/resources">查看资源</a>
+        <h2>Resources</h2>
+        <p>Find development resources and get your questions answered</p>
+        <a class="with-right-arrow" href="https://pytorch.org/resources">View Resources</a>
       </div>
     </div>
   </div>
@@ -2552,7 +2891,8 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
 
     <div class="newsletter" id="newsletter">
 
-      <p class="newsletter__title is-style-max-width-800"><strong>保持联系</strong>以获取更新、活动信息和最新动态</p>
+      <p class="newsletter__title is-style-max-width-800"><strong>Stay in touch</strong> for updates, event info, and
+        the latest news</p>
 
 
       <script>
@@ -2564,13 +2904,15 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
       </script>
 
 
-      <p class="newsletter__privacy">通过提交此表格，我同意接收来自 LF 及其项目关于其活动、培训、研究、开发和相关公告的市场营销电子邮件。我理解我可以在任何时候使用我收到的电子邮件页脚中的链接取消订阅。 <a href="https://www.linuxfoundation.org/privacy/">隐私政策</a>。</p>
+      <p class="newsletter__privacy">By submitting this form, I consent to receive marketing emails from the LF and its
+        projects regarding their events, training, research, developments, and related announcements. I understand that
+        I can unsubscribe at any time using the links in the footers of the emails I receive. <a href="https://www.linuxfoundation.org/privacy/">Privacy Policy</a>.</p>
 
     </div>
 
     <div class="lf-grid">
       <ul class="social-links">
-        <li><a href="https://#/pytorch" target="_blank" title="PyTorch on Facebook">
+        <li><a href="https://www.facebook.com/pytorch" target="_blank" title="PyTorch on Facebook">
             <svg xmlns="http://www.w3.org/2000/svg" viewbox="-0.51 -0.26 26.45 26.45" aria-label="Facebook">
               <path fill="currentColor" d="M25.497 13.075c0-2.45-.698-4.848-2.011-6.911a12.765 12.765 0 0 0-5.398-4.73A12.671 12.671 0 0 0 11.008.38a12.705 12.705 0 0 0-6.529 2.95A12.827 12.827 0 0 0 .563 9.358a12.896 12.896 0 0 0-.07 7.201 12.831 12.831 0 0 0 3.801 6.103 12.709 12.709 0 0 0 6.471 3.078v-8.957H7.53v-3.708h3.235v-2.824c0-3.213 1.903-4.988 4.813-4.988.956.014 1.909.097 2.852.25V8.67h-1.607a1.83 1.83 0 0 0-1.518.497 1.854 1.854 0 0 0-.561 1.505v2.404h3.535l-.563 3.708h-2.97v8.957a12.725 12.725 0 0 0 7.697-4.337 12.87 12.87 0 0 0 3.054-8.328z"></path>
             </svg>
@@ -2599,7 +2941,7 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
               </path>
             </svg>
           </a></li>
-        <li><a href="https://pytorch.ac.cn/wechat" title="PyTorch on WeChat">
+        <li><a href="https://pytorch.org/wechat" title="PyTorch on WeChat">
             <svg xmlns="http://www.w3.org/2000/svg" viewbox="0.14 -0.17 38.02 33.02" aria-label="WeChat">
               <path fill="currentColor" d="M26.289 10.976a12.972 12.972 0 0 0-8.742 3.53 10.386 10.386 0 0 0-3.224 8.795c-1.326-.164-2.535-.345-3.75-.448a2.332 2.332 0 0 0-1.273.216c-1.18.666-2.311 1.418-3.652 2.255.246-1.112.405-2.087.687-3.024a1.15 1.15 0 0 0-.523-1.52C1.737 17.902.02 13.601 1.307 9.165c1.189-4.1 4.11-6.587 8.077-7.884A13.54 13.54 0 0 1 24.18 5.617a10.135 10.135 0 0 1 2.109 5.359zM10.668 9.594a1.564 1.564 0 0 0-2.095-1.472 1.52 1.52 0 0 0-.895 1.964 1.502 1.502 0 0 0 1.391.966 1.545 1.545 0 0 0 1.598-1.46v.002zm8.15-1.566a1.567 1.567 0 0 0-1.528 1.543 1.528 1.528 0 0 0 1.571 1.492 1.52 1.52 0 0 0 1.375-2.117 1.518 1.518 0 0 0-1.415-.919l-.003.001z">
               </path>
@@ -2613,7 +2955,11 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
     <div class="privacy-policy">
       <div class="copyright">
       
-        <p>© PyTorch。 版权所有 © The Linux Foundation®。保留所有权利。The Linux Foundation 拥有注册商标并使用商标。有关更多信息，包括使用条款、隐私政策和商标使用，请参阅我们的 <a href="https://www.linuxfoundation.org/legal/policies">政策</a> 页面。 <a href="https://www.linuxfoundation.org/trademark-usage">商标使用</a>。 <a href="http://www.linuxfoundation.org/privacy">隐私政策</a>。</p>
+        <p>
+          © PyTorch. Copyright © The Linux Foundation®. All rights reserved. The Linux Foundation has registered
+          trademarks and uses trademarks. For more information, including terms of use, privacy policy, and trademark
+          usage, please see our <a href="https://www.linuxfoundation.org/legal/policies">Policies</a> page. <a href="https://www.linuxfoundation.org/trademark-usage">Trademark Usage</a>. <a href="http://www.linuxfoundation.org/privacy">Privacy Policy</a>.
+        </p>
         
       </div>
     </div>
@@ -2622,9 +2968,9 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
   </div>
 </footer>
 
-<div class="cookie-banner-wrapper" data-nosnippet="">
+<div class="cookie-banner-wrapper" data-nosnippet>
   <div class="container">
-    <p class="gdpr-notice">为了分析流量并优化您的体验，我们在本网站上使用 cookie。通过点击或浏览，您同意我们使用 cookie。作为本网站的当前维护者，Facebook 的 Cookie 政策适用。了解更多信息，包括关于可用控制选项的信息：<a href="https://opensource.fb.com/legal/cookie-policy">Cookie 政策</a>。</p>
+    <p class="gdpr-notice">To analyze traffic and optimize your experience, we serve cookies on this site. By clicking or navigating, you agree to allow our usage of cookies. As the current maintainers of this site, Facebook’s Cookies Policy applies. Learn more, including about available controls: <a href="https://opensource.fb.com/legal/cookie-policy">Cookies Policy</a>.</p>
     <button class="close-button" aria-label="Close cookie banner"></button>
   </div>
 </div>
@@ -2636,14 +2982,19 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
       
         <div class="footer-item">
 
-  <p class="copyright">© Copyright PyTorch 贡献者。<br>
+  <p class="copyright">
+    
+      © Copyright PyTorch Contributors.
+      <br>
     
   </p>
 </div>
       
         <div class="footer-item">
 
-  <p class="sphinx-version">使用 <a href="https://sphinx-doc.cn/">Sphinx</a> 7.2.6 创建。<br>
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 7.2.6.
+    <br>
   </p>
 </div>
       
@@ -2654,7 +3005,9 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
     <div class="footer-items__end">
       
         <div class="footer-item">
-<p class="theme-version">使用 <a href="https://pydata.sphinx-doc.cn/en/stable/index.html">PyData Sphinx Theme</a> 0.15.4 构建。</p></div>
+<p class="theme-version">
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.15.4.
+</p></div>
       
     </div>
   
@@ -2663,7 +3016,7 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
   </footer>
   <script type="application/ld+json">
     {
-       "@context": "https://schema.net.cn",
+       "@context": "https://schema.org",
        "@type": "Article",
        "name": "PyTorch 2.0 Troubleshooting (old)",
        "headline": "PyTorch 2.0 Troubleshooting (old)",
@@ -2673,9 +3026,9 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
        "author": {
          "@type": "Organization",
          "name": "PyTorch Contributors",
-         "url": "https://pytorch.ac.cn"
+         "url": "https://pytorch.org"
        },
-       "image": "https://pytorch.ac.cn/docs/stable/_static/img/pytorch_seo.png",
+       "image": "https://pytorch.org/docs/stable/_static/img/pytorch_seo.png",
        "mainEntityOfPage": {
          "@type": "WebPage",
          "@id": "/torch.compiler_troubleshooting_old.html"
@@ -2684,8 +3037,5 @@ debug.log  fx_graph_readable.py  fx_graph_runnable.py  fx_graph_transformed.py  
        "dateModified": "Jan 08, 2026T00:00:00Z"
      }
  </script>
-  <div style="padding: 0 calc(100px + 0.75rem) 2rem; font-size: 0.9375em; text-align: center; color: #ffffff; background-color: #333333;">
-  © <script>document.write(new Date().getFullYear())</script> <em><script>document.write(location.host)</script></em>.
-  This website operates independently and is not associated with, sponsored, or endorsed by The Linux Foundation.
-  All brand names, logos, and trademarks are the property of their respective owners.
-</div></body></html>
+  <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6d0102f099d4ea5',t:'MTc5Nzc4NDU1Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6d0102f099d4ea5',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+</body></html>
