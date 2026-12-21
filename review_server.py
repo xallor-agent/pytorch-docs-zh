@@ -28,8 +28,11 @@ def queue_rows():
             except Exception: pass
     for row in rows:
         item=decisions.get(row["page"],{})
+        current_target = SITE / row["page"]
+        current_hash = sha(current_target.read_bytes()) if current_target.exists() else ""
         row.update(decision=item.get("decision",""),comment=item.get("comment",""),
-                   reviewer=item.get("reviewer",""))
+                   reviewer=item.get("reviewer",""),
+                   review_hash_matches=bool(item.get("target_sha256")) and item.get("target_sha256") == current_hash)
     return rows
 
 class Handler(SimpleHTTPRequestHandler):
