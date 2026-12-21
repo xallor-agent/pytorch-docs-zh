@@ -1,4 +1,4 @@
-"""Build the local site from the official 2.16 HTML, translating prose only."""
+"""Build the local site from the official versioned HTML, translating prose only."""
 import argparse
 import json
 import re
@@ -6,8 +6,8 @@ import shutil
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from lxml import html
-from fetch import pages, read
-from prose import ROOT, translate, curated
+from fetch import BASE, VERSION, INDEXES, pages, read
+from prose import ROOT, translate
 from theme import localize
 
 SITE = ROOT / 'site'
@@ -15,7 +15,6 @@ SITE = ROOT / 'site'
 def build_page(page):
     doc = html.fromstring(read('en', page).decode('utf8'))
     body, = doc.xpath('//article')
-    direct = page in curated()
     stats, pending = translate(page, body)
     localize(doc, page)
     for script in doc.xpath('//script[starts-with(@src,"/cdn-cgi/")]'):
@@ -25,7 +24,7 @@ def build_page(page):
         if href.startswith('/cdn-cgi/l/email-protection#') and '@' in node.text_content():
             node.set('href','mailto:'+node.text_content().strip())
         elif '_sources/' in href and not href.startswith(('https:', 'http:')):
-            node.set('href','https://docs.pytorch.org/docs/2.16/_sources/'+href.split('_sources/')[-1])
+            node.set('href',BASE+'_sources/'+href.split('_sources/')[-1])
         elif href.endswith('py-modindex.html'):
             node.set('href','/py-modindex.html')
         elif href.split('#')[0]=='context_method_mixins':
@@ -42,19 +41,22 @@ def build_page(page):
     temp = out.with_suffix('.html.tmp')
     temp.write_bytes(data)
     temp.replace(out)
-    mode = "direct" if direct else "draft" if stats["draft"] else "phrases" if stats["direct"] else "source"
+    mode = "page" if stats["page"] else "phrases" if stats["direct"] else "source"
     return page, mode, stats, pending
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("paths",nargs="*",help="Optional paths from the 2.16 inventory")
+    parser.add_argument("paths",nargs="*",help=f"Optional paths from the {VERSION} inventory")
     parser.add_argument("--jobs",type=int,default=4)
     args = parser.parse_args()
-    inventory = pages() + ['genindex.html','py-modindex.html']
+    inventory = pages() + INDEXES
     todo = args.paths or inventory
     if not set(todo)<=set(inventory):
-        raise ValueError("Not a 2.16 inventory page")
+        raise ValueError(f"Not a {VERSION} inventory page")
     shutil.copytree(ROOT/'assets'/'_static', SITE/'_static', dirs_exist_ok=True)
+    for name in ('documentation_options.js', 'js/theme.js'):
+        asset = SITE / '_static' / name
+        asset.write_bytes(asset.read_bytes().replace(b'__DOC_VERSION__', VERSION.encode()))
     state = ROOT/'reviews'/'coverage.json'
     coverage = json.loads(state.read_text(encoding="utf8")) if args.paths and state.exists() else {}
     pending = {}
@@ -66,8 +68,8 @@ def main():
             if i%500==0:
                 print(i,flush=True)
     if set(coverage)==set(inventory):
-        manifest="PyTorch 2.16 Chinese documentation\n"
-        manifest+="".join(f"{p}\tofficial-2.16-{coverage[p]['mode']}\n" for p in inventory)
+        manifest=f"PyTorch {VERSION} Chinese documentation\n"
+        manifest+="".join(f"{p}\tofficial-{VERSION}-{coverage[p]['mode']}\n" for p in inventory)
         (SITE/'BUILD-MANIFEST.txt').write_text(manifest, encoding='utf8',newline='\n')
         state.write_text(json.dumps(coverage,ensure_ascii=False,indent=2,sort_keys=True)+'\n',encoding='utf8',newline='\n')
     name = 'partial' if args.paths else 'pending'

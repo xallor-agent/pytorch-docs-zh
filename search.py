@@ -18,6 +18,7 @@ import shutil
 import unicodedata
 from html.parser import HTMLParser
 from pathlib import Path
+from fetch import VERSION
 
 
 ROOT = Path(__file__).resolve().parent
@@ -184,7 +185,7 @@ def write_page(site: Path) -> Path:
     if not template_path.exists():
         raise FileNotFoundError(f"missing template: {template_path}")
     template = _remove_secondary(template_path.read_text(encoding="utf-8", errors="replace"))
-    template = re.sub(r"<title>.*?</title>", "<title>搜索 — PyTorch 2.16 中文文档</title>", template, count=1)
+    template = re.sub(r"<title>.*?</title>", f"<title>搜索 — PyTorch {VERSION} 中文文档</title>", template, count=1)
     body = """<main id="main-content" class="bd-main" role="main">
   <div class="bd-content"><div class="bd-article-container">
     <article class="bd-article search-article">

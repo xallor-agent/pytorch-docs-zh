@@ -1,4 +1,4 @@
-"""Verify each translated article against its 2.16 source, independently of translation."""
+"""Verify each translated article against its official source, independently of translation."""
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from hashlib import sha256

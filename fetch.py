@@ -1,52 +1,103 @@
-import concurrent.futures as cf, threading, zlib, requests, time, sys, gzip, re
+"""Fetch one version of the official English documentation per cache directory."""
+import concurrent.futures as cf
+import gzip
 from pathlib import Path
+import re
+import threading
+import time
 from urllib.parse import quote
+import zlib
 
-local=threading.local()
-BASE='https://docs.pytorch.org/docs/2.16/'
-def pages():
-    inventory=Path('objects.inv')
-    if not inventory.is_file():
-        r=requests.get(BASE+'objects.inv',timeout=30)
-        r.raise_for_status()
-        if b'# Version: 2.16\n' not in r.content[:100]:
-            raise ValueError("Expected PyTorch 2.16 inventory")
-        inventory.write_bytes(r.content)
-    b=inventory.read_bytes()
-    if b'# Version: 2.16\n' not in b[:100]:
-        raise ValueError("Expected PyTorch 2.16 inventory")
-    text=zlib.decompress(b.split(b'\n',4)[-1]).decode()
-    return sorted(set(re.findall(r' std:doc -1 (\S+\.html) ',text)))
-def cache(lang,p):
-    if lang!='en':
-        raise ValueError("Only the official PyTorch 2.16 English source is supported")
-    return Path('.cache',lang,p+'.gz')
-def read(lang,p):
-    return gzip.decompress(cache(lang,p).read_bytes())
-def fetch(item):
-    lang,p=item
-    dest=cache(lang,p)
-    if dest.exists(): return
-    if not hasattr(local,'session'): local.session=requests.Session()
+import requests
+
+ROOT = Path(__file__).resolve().parent
+VERSION = (ROOT / 'VERSION').read_text().strip()
+INDEXES = ['genindex.html', 'py-modindex.html']
+local = threading.local()
+
+
+def version_tuple(version):
+    if not re.fullmatch(r'[0-9]+\.[0-9]+', version):
+        raise ValueError(f'Expected major.minor, got {version!r}')
+    return tuple(map(int, version.split('.')))
+
+
+def base_url(version):
+    version_tuple(version)
+    return f'https://docs.pytorch.org/docs/{version}/'
+
+
+BASE = base_url(VERSION)
+
+
+def inventory(data, version):
+    if f'# Version: {version}'.encode() not in data[:180].splitlines():
+        raise ValueError(f'Expected PyTorch {version} inventory')
+    text = zlib.decompress(data.split(b'\n', 4)[-1]).decode()
+    names = sorted(set(re.findall(r' std:doc -1 (\S+\.html) ', text)))
+    if 'index.html' not in names or any(
+        not re.fullmatch(r'[\w./-]+\.html', p) or p.startswith('/') or '..' in p.split('/')
+        for p in names
+    ):
+        raise ValueError('Invalid documentation inventory')
+    return names
+
+
+def pages(version=VERSION):
+    url = base_url(version)
+    path = ROOT / '.cache' / version / 'objects.inv'
+    if path.is_file():
+        return inventory(path.read_bytes(), version)
+    response = requests.get(url + 'objects.inv', timeout=30)
+    response.raise_for_status()
+    names = inventory(response.content, version)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(response.content)
+    return names
+
+
+def cache(lang, p, version=VERSION):
+    if lang != 'en':
+        raise ValueError('Only official English source is supported')
+    return ROOT / '.cache' / version / lang / (p + '.gz')
+
+
+def read(lang, p, version=VERSION):
+    return gzip.decompress(cache(lang, p, version).read_bytes())
+
+
+def fetch(page, version):
+    dest = cache('en', page, version)
+    if dest.exists():
+        return
+    if not hasattr(local, 'session'):
+        local.session = requests.Session()
+    url = base_url(version) + quote(page)
     for i in range(3):
         try:
-            r=local.session.get(BASE+quote(p),timeout=30)
-            if r.status_code==404: return (item,404)
-            if r.status_code==429: time.sleep(20)
+            r = local.session.get(url, timeout=30)
             r.raise_for_status()
-            b=r.content
-            if b'<article' not in b or b'lang="en"' not in b[:500]: return (item,'invalid',r.url)
-            dest.parent.mkdir(parents=True,exist_ok=True)
-            dest.write_bytes(gzip.compress(b,compresslevel=2,mtime=0))
-            return
-        except Exception as e:
-            if i==2: return (item,str(e))
-            time.sleep(2+i)
-if __name__=='__main__':
-    jobs=[('en',p) for p in pages()]
-    jobs.extend([('en','genindex.html'),('en','py-modindex.html')])
-    print(len(jobs),flush=True)
-    with cf.ThreadPoolExecutor(12) as pool:
-        for i,res in enumerate(pool.map(fetch,jobs)):
-            if res: print(res,flush=True)
-            if i%100==0: print(i, time.strftime('%H:%M:%S'),flush=True)
+            break
+        except requests.RequestException as exc:
+            if i == 2:
+                raise
+            time.sleep(20 if getattr(exc.response, 'status_code', None) == 429 else 2 + i)
+    if not r.url.startswith(base_url(version)) or b'<article' not in r.content or b'lang="en"' not in r.content[:500]:
+        raise ValueError(f'Not a {version} English page: {r.url}')
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_suffix('.tmp')
+    tmp.write_bytes(gzip.compress(r.content, compresslevel=2, mtime=0))
+    tmp.replace(dest)
+
+
+def download(version):
+    jobs = pages(version) + INDEXES
+    with cf.ThreadPoolExecutor(max_workers=8) as pool:
+        for i, _ in enumerate(pool.map(lambda p: fetch(p, version), jobs), 1):
+            if i % 500 == 0:
+                print(i, flush=True)
+    print(f'{version}: {len(jobs)} pages ready')
+
+
+if __name__ == '__main__':
+    download(VERSION)

@@ -3,6 +3,7 @@ from collections import Counter
 from pathlib import Path
 import json
 import hashlib
+from fetch import VERSION
 
 ROOT = Path(__file__).resolve().parent
 REV = ROOT / "reviews"
@@ -51,7 +52,7 @@ def main():
         signals = ",".join(s["kind"] for s in report["language_review"]["signals"])
         if coverage[page]["possible_untranslated"]:
             signals = (signals+",check_prose").strip(",")
-        out.append("\t".join([page,tech,signals,"official-2.16-"+coverage[page]["mode"],f"reviewer-{batch:02d}",state]))
+        out.append("\t".join([page,tech,signals,f"official-{VERSION}-"+coverage[page]["mode"],f"reviewer-{batch:02d}",state]))
     (REV / "manual_queue.tsv").write_text("\n".join(out)+"\n",encoding="utf8",newline="\n")
     (REV / "language_summary.json").write_text(json.dumps(counts,indent=2)+"\n",encoding="utf8",newline="\n")
     print(counts)

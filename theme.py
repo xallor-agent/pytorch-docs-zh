@@ -1,4 +1,4 @@
-"""Offline Chinese theme adjustments for the PyTorch 2.16 HTML tree.
+"""Offline Chinese theme adjustments for the PyTorch HTML tree.
 
 ``localize`` deliberately operates on the document shell only.  The article
 node is excluded so generated API text and examples remain byte-for-byte
@@ -8,6 +8,7 @@ untouched.  It is safe to call this function more than once.
 from __future__ import annotations
 
 from lxml import html
+from fetch import VERSION
 
 
 def _select(root, selector):
@@ -73,7 +74,7 @@ _TEXT = {
     "Site navigation": "站点导航",
     "Version switcher list": "版本列表",
     "Go to": "前往",
-    "Choose version": "版本：2.16 中文",
+    "Choose version": f"版本：{VERSION} 中文",
     "Version warning": "版本提示",
     "Previous": "上一页",
     "Next": "下一页",
@@ -152,14 +153,14 @@ def localize(doc: html.HtmlElement, p: str | None = None) -> html.HtmlElement:
     if title:
         headings = root.xpath("//article//h1")
         heading = headings[0].text_content().rstrip("# ").strip() if headings else ""
-        title[0].text = (heading or (p or "PyTorch").split("/")[-1].removesuffix(".html")) + " — PyTorch 2.16 中文文档"
+        title[0].text = (heading or (p or "PyTorch").split("/")[-1].removesuffix(".html")) + f" — PyTorch {VERSION} 中文文档"
     for meta in _select(root, "head meta"):
         if meta.get("name") in {"docsearch:language", "llm:language"}:
             meta.set("content", "zh")
         if meta.get("name") == "llm:description":
-            meta.set("content", "PyTorch 2.16 中文文档")
+            meta.set("content", f"PyTorch {VERSION} 中文文档")
         if meta.get("name") == "llm:version":
-            meta.set("content", "2.16")
+            meta.set("content", VERSION)
 
     # Theme configuration must not point at the online version manifest.
     for script in _select(root, "head script"):
@@ -215,11 +216,11 @@ def localize(doc: html.HtmlElement, p: str | None = None) -> html.HtmlElement:
             node.getparent().remove(node)
     for button in _select(root, ".version-switcher__button"):
         if not in_article(button):
-            button.text = "版本：2.16 中文"
-            button.set("aria-label", "当前版本：2.16 中文")
+            button.text = f"版本：{VERSION} 中文"
+            button.set("aria-label", f"当前版本：{VERSION} 中文")
     for node in _outside_article(root):
         if node.tag == "script" and node.text and "Choose version" in node.text:
-            node.text = node.text.replace("Choose version", "版本：2.16 中文")
+            node.text = node.text.replace("Choose version", f"版本：{VERSION} 中文")
     return doc
 
 

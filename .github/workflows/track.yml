@@ -1,0 +1,47 @@
+name: Track stable PyTorch documentation
+on:
+  schedule:
+    - cron: '17 0 * * *'
+  workflow_dispatch:
+
+concurrency: pytorch-docs-upgrade
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    if: github.ref_name == github.event.repository.default_branch
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install lxml requests
+      - name: Prepare one draft per stable documentation version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(python upgrade.py check)
+          if [[ -z "$version" ]]; then
+            echo "No new stable documentation." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          branch="codex/upgrade-$version"
+          count=$(gh pr list --state all --head "$branch" --json number --jq length)
+          if [[ "$count" != 0 ]]; then exit 0; fi
+          existing=$(git ls-remote origin "refs/heads/$branch")
+          if [[ -n "$existing" ]]; then
+            git fetch origin "$branch"
+            git switch -c "$branch" FETCH_HEAD
+          else
+            git switch -c "$branch"
+            python upgrade.py prepare "$version"
+            git add VERSION upgrade.json translations/pages site
+            git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Prepare PyTorch $version documentation delta"
+            git push origin "$branch"
+          fi
+          jq -r '"PyTorch " + .base + " → " + .target, "", "待翻译及逐页复核。详见 upgrade.json。", "", (.summary | to_entries[] | "- \(.key): \(.value)")' upgrade.json > "$RUNNER_TEMP/report.md"
+          cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
+          gh pr create --draft --base "$GITHUB_REF_NAME" --head "$branch" --title "PyTorch $version 中文文档增量更新" --body-file "$RUNNER_TEMP/report.md"

@@ -460,10 +460,10 @@ function openGitHubIssue() {
 (function () {
   function boot() {
     document.querySelectorAll(".version-switcher__button").forEach(function (button) {
-      button.textContent = "2.16 中文";
+      button.textContent = "__DOC_VERSION__ 中文";
       button.removeAttribute("data-bs-toggle");
       button.disabled = true;
-      button.setAttribute("aria-label", "当前版本：2.16 中文");
+      button.setAttribute("aria-label", "当前版本：__DOC_VERSION__ 中文");
     });
     document.querySelectorAll(".bd-links__title, .sidebar-heading").forEach(function (node) {
       const words = {"Section Navigation":"章节导航", "PyTorch Libraries":"PyTorch 库"};

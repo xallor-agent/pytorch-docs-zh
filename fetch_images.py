@@ -1,5 +1,6 @@
-"""Fetch missing images and downloads only from the official 2.16 site."""
+"""Fetch missing images and downloads only from the official site."""
 from pathlib import Path
+from fetch import BASE
 from urllib.parse import urlsplit
 from posixpath import normpath
 from lxml import html
@@ -19,7 +20,7 @@ for p in SITE.rglob('*.html'):
 def one(rel):
     out=SITE/rel; out.parent.mkdir(parents=True,exist_ok=True)
     try:
-        r=requests.get('https://docs.pytorch.org/docs/2.16/'+rel,timeout=20)
+        r=requests.get(BASE+rel,timeout=20)
         r.raise_for_status()
         if r.content and 'text/html' not in r.headers.get('Content-Type',''):
             out.write_bytes(r.content); return rel

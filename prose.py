@@ -91,16 +91,6 @@ def label(n, page):
             return special[value]
     return WORDS.get(value)
 
-@lru_cache(None)
-def curated():
-    entries={}
-    for path in sorted((ROOT/'translations').glob("*.json")):
-        group=json.loads(path.read_text(encoding="utf8"))
-        if entries.keys() & group.keys():
-            raise ValueError("Duplicate page: "+path.name)
-        entries.update(group)
-    return entries
-
 WORDS.update({"Functional optimizer API":"函数式优化器 API", "AdamW with BF16 optimizer state":"使用 BF16 优化器状态的 AdamW"})
 WORDS.update({
     "broadcasting to a common shape":"广播到共同的形状","type promotion":"类型提升",
@@ -141,26 +131,10 @@ def page_text(group):
     return json.loads(path.read_text(encoding='utf8')) if path.exists() else {}
 
 def translate(page, root):
-    fixed=curated().get(page)
-    draft={} if fixed else page_text(group_name(page)).get(page,{})
-    used=set()
-    if fixed:
-        for tag, texts in fixed.items():
-            nodes = root.xpath(".//"+tag)
-            if len(nodes)!=len(texts):
-                raise ValueError((page,len(nodes),len(texts)))
-            for n,t in zip(nodes,texts):
-                if t is not None:
-                    if protected(n) or any(protected(a) for a in n.iterancestors()):
-                        raise ValueError((page,"protected",tag,t))
-                    put(n,t)
-                    used.add(n)
+    translations=page_text(group_name(page)).get(page,{})
     counts=Counter()
     leftovers=[]
     for n in units(root):
-        if n in used:
-            counts['direct']+=1
-            continue
         s=template(n)
         # Some paragraphs contain only inline elements and punctuation.
         # An exact paragraph key can translate that punctuation too.
@@ -169,13 +143,13 @@ def translate(page, root):
             continue
         if n.tag == 'strong' and (n.tail or '').lstrip().startswith('(') and s in ('to','backend'):
             continue
+        if translations and (text:=translations.get(segment_key(n))):
+            put(n,text)
+            counts['page']+=1
+            continue
         if s.startswith('Created On:'):
             n.text=n.text.replace('Created On:', '创建日期：').replace('Last Updated On:', '更新日期：')
             counts['date']+=1
-            continue
-        if draft and (text:=draft.get(segment_key(n))):
-            put(n,text)
-            counts['draft']+=1
             continue
         if not has_words:
             continue
