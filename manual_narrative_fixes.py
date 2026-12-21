@@ -13,6 +13,10 @@ FIXES={
  'profiler.html': {
   'Changed in version 2.16':'2.16 版本变更：图事件节点跨度使用 enable_cuda_sync_events；独立的 enable_event_node_ids 选项已移除。',
  },
+ 'distributed/elastic/agent.html': {
+  '本节描述了高级类和概念':'本节描述与理解 torchelastic 中 agent 角色相关的高级类和概念。',
+  '返回  WorkerGroup  for the given  role .':'返回给定 role 对应的 WorkerGroup。',
+ },
 }
 for page, mapping in FIXES.items():
  path=ROOT/'site'/page;root=html.fromstring(path.read_text(encoding='utf8'))

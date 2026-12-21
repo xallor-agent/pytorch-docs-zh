@@ -5869,75 +5869,10 @@ document.write(`
 </section>
 <section id="concepts">
 <h2>概念<a class="headerlink" href="#concepts" title="Link to this heading">#</a></h2>
-<p>本节描述了高级类和概念
-与理解角色的作用相关 <code class="docutils literal notranslate"><span class="pre">agent</span></code> in torchelastic.</p>
-<dl class="py class">
+<p>本节描述与理解 torchelastic 中 agent 角色相关的高级类和概念。</p><dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.ElasticAgent">
 <em class="property"><span class="pre">班级</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">torch.distributed.elastic.agent.server。</span></span><span class="sig-name descname"><span class="pre">弹性代理</span></span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L391"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.ElasticAgent" title="Link to this definition">#</a></dt>
-<dd><p>代理进程，负责管理一个或多个工作进程。</p>
-<p>假定工作进程是常规分布式 PyTorch 脚本。
-当代理创建工作进程时，代理提供
-工作进程正确初始化的必要信息
-火炬工艺组。</p>
-<p>确切的部署拓扑和代理与工作人员的比例取决于
-关于代理及用户岗位安置的具体实施
-偏好。例如，要在 GPU 上运行分布式训练作业
-8 个训练器（每个 GPU 一个），每个训练器可以：</p>
-<ol class="arabic simple">
-<li><p>使用 8 个单 GPU 实例，每个实例放置一个代理，管理
-每个代理 1 名工人。</p></li>
-<li><p>使用 4 个双 GPU 实例，每个实例放置一个代理，管理
-每个代理 2 名工作人员。</p></li>
-<li><p>使用 2 个四核 GPU 实例，每个实例放置一个代理，管理
-每个代理 4 名工作人员。</p></li>
-<li><p>使用 1 x 8 GPU 实例，每个实例放置一个代理，管理
-每个代理 8 名工人。</p></li>
-</ol>
-<p>用法</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">group_result</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>
- <span class="k">if</span> <span class="n">group_result</span><span class="o">.</span><span class="n">is_failed</span><span class="p">():</span>
-   <span class="c1"># workers failed</span>
-   <span class="n">failure</span> <span class="o">=</span> <span class="n">group_result</span><span class="o">.</span><span class="n">failures</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-   <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s2">"worker 0 failed with exit code : </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">failure</span><span class="o">.</span><span class="n">exit_code</span><span class="p">)</span>
- <span class="k">else</span><span class="p">:</span>
-   <span class="k">return</span> <span class="n">group_result</span><span class="o">.</span><span class="n">return_values</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="c1"># return rank 0's results</span>
-</pre></div>
-</div>
-<dl class="py method">
-<dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.ElasticAgent.get_worker_group">
-<em class="property"><span class="pre">抽象的</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">获取工作组</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">角色</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'默认'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L441"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.ElasticAgent.get_worker_group" title="Link to this definition">#</a></dt>
-<dd><p>返回 <code class="docutils literal notranslate"><span class="pre">WorkerGroup</span></code> for the given <code class="docutils literal notranslate"><span class="pre">role</span></code>.</p>
-<p>请注意，工作组是一个可变对象，因此在
-多线程/进程环境它可能会改变状态。
-鼓励（但不要求）实施者返回
-防御性只读副本。</p>
-<dl class="field-list simple">
-<dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#torch.distributed.elastic.agent.server.WorkerGroup" title="torch.distributed.elastic.agent.server.api.WorkerGroup"><em>工人组</em></a></p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py method">
-<dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.ElasticAgent.run">
-<em class="property"><span class="pre">抽象的</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">跑步</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">角色</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'默认'</span></span></em><span class="sig-paren">)</span><a class="reference external" href="https://github.com/pytorch/pytorch/blob/v2.16.0/torch/distributed/elastic/agent/server/api.py#L426"><span class="viewcode-link"><span class="pre">[来源]</span></span></a><a class="headerlink" href="#torch.distributed.elastic.agent.server.ElasticAgent.run" title="Link to this definition">#</a></dt>
-<dd><p>运行代理。</p>
-<p>支持在失败时重试工作组最多 <code class="docutils literal notranslate"><span class="pre">max_restarts</span></code>.</p>
-<dl class="field-list simple">
-<dt class="field-odd">退货<span class="colon">:</span></dt>
-<dd class="field-odd"><p>执行结果，包含返回值或
-由工作人员的全局排名映射的每个工作人员的故障详细信息。</p>
-</dd>
-<dt class="field-even">提高<span class="colon">:</span></dt>
-<dd class="field-even"><p><strong>例外 - 与工作进程无关的任何其他故障</strong> – </p>
-</dd>
-<dt class="field-odd">返回类型<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="#torch.distributed.elastic.agent.server.api.RunResult" title="torch.distributed.elastic.agent.server.api.RunResult"><em>运行结果</em></a></p>
-</dd>
-</dl>
-</dd></dl>
-
-</dd></dl>
+<dd>返回给定 role 对应的 WorkerGroup。</dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="torch.distributed.elastic.agent.server.WorkerSpec">
