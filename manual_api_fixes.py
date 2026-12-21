@@ -75,6 +75,15 @@ FIXES={
  14:'允许 A 为非批量的 torch.sparse_csr_tensor，但仅在 left=True 时有效。',
  23:'如果矩阵 A 或批量 A 中的任一矩阵不可逆，则引发 RuntimeError。',
  },
+ 'generated/torch.linalg.lu_solve.html': {
+  2:'令 K 为 R 或 C。此函数根据给定的 LU 分解，计算与 X ∈ K^{n×k} 相关的线性方程组解，其中 A ∈ K^{n×n}、B ∈ K^{n×k}，方程组为 AX = B。',
+  4:'如果 left=False，则返回满足 XA = B 的矩阵 X。',
+  5:'如果 adjoint=True 且 left=True，则根据 A 的 LU 分解求解 AᴴX = B；left=False 时情况类似。',
+  6:'当 A 为复数矩阵时，Aᴴ 表示共轭转置；当 A 为实数矩阵时，表示转置。',
+  7:'支持 float、double、cfloat 和 cdouble 输入，也支持矩阵批次；如果输入是矩阵批次，输出具有相同的批次维度。',
+  8:'LU 张量的形状为 (*, n, n)（left=False 时为 (*, k, k)），其中 * 表示零个或多个批次维度，LU 来自 lu_factor()。',
+  9:'pivots 张量的形状为 (*, n)（left=False 时为 (*, k)），其中 * 表示零个或多个批次维度，pivots 来自 lu_factor()。',
+ },
  'generated/torch.addmv.html': {
   1:'计算矩阵 mat 与向量 vec 的矩阵-向量乘积，并将向量 input 加到最终结果中。',
   2:'如果 mat 是形状为 (n × m) 的张量、vec 是大小为 m 的一维张量，则 input 必须可广播为大小为 n 的一维张量，out 也将是大小为 n 的一维张量。',
