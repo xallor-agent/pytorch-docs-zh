@@ -13,9 +13,12 @@ def records():
         for page, record in json.loads(path.read_text(encoding='utf8')).items():
             if record.get("superseded"):
                 continue
-            if not record.get("comment") or page in results:
-                raise ValueError(f"Missing rationale or duplicate review: {page}")
-            results[page] = dict(record, reviewer="AI："+path.stem)
+            if not record.get("comment"):
+                continue
+            candidate = dict(record, reviewer="AI："+path.stem)
+            previous = results.get(page)
+            if previous is None or (previous.get("decision") == "pass" and candidate.get("decision") == "revise"):
+                results[page] = candidate
     for item in map(json.loads,(REV / "human_decisions.jsonl").open(encoding='utf8')):
         results[item["page"]] = item
     return results
