@@ -2180,60 +2180,13 @@ document.write(`
 <p class="admonition-title">警告</p>
 <p>该 API 目前处于实验性阶段，可能会发生变化。</p>
 </div>
-<p>When <code class="docutils literal notranslate"><span class="pre">f_globals</span></code> is passed and a global is itself the source of a kept
-guard, the returned callable re-reads that global from it before every call,
-so it is not safe to share between threads that rebind such a global
-concurrently, with or without the GIL; load the artifact once per thread
-instead.</p>
+<p>如果传入了 <code class="docutils literal notranslate"><span class="pre">f_globals</span></code>，并且某个全局变量本身是保留下来的守卫的检查源，那么返回的可调用对象在每次调用前都会从该字典中重新读取这个全局变量。因此，如果多个线程并发地重新绑定这种全局变量，无论是否有 GIL，在线程间共享该可调用对象都不安全。请改为在每个线程中各加载一次编译产物。</p>
 <dl class="field-list simple">
 <dt class="field-odd">参数<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>file</strong> (<a class="reference external" href="https://docs.python.org/3/library/io.html#io.IOBase" title="(in Python v3.15)"><em>IOBase</em></a>) – 包含序列化已编译函数的类文件（file-like）对象。</p></li>
-<li><p><strong>f_globals</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a><em>] </em><em>| </em><em>None</em>) – Optional live global scope enclosing the compiled function,
-and the scope its kept guards resolve globals against,
-symbolic-shape guards included: whether one installs as a
-Python lambda (the default) or as a C++ guard under
-<code class="docutils literal notranslate"><span class="pre">enable_cpp_symbolic_shape_guards</span></code>, its global operands
-resolve here. When a kept guard reads a global – which,
-beyond a symbolic-shape guard on a global with a dynamic
-dim, takes a <code class="docutils literal notranslate"><span class="pre">guard_filter_fn</span></code> that keeps global guards,
-since the default drops them all – pass <code class="docutils literal notranslate"><span class="pre">vars(mod)</span></code> for
-the module <code class="docutils literal notranslate"><span class="pre">mod</span></code> that DEFINED the original function rather
-than a dict of a few extra names: every global a kept guard
-reads has to be bound here with a value that satisfies it,
-or else the call raises <code class="docutils literal notranslate"><span class="pre">RuntimeError:</span> <span class="pre">GuardManager</span> <span class="pre">check</span>
-<span class="pre">failed</span></code> rather than recompiling. Under the default filter
-no other kept guard reads a global, so this dict only widens
-what the bytecode merges over (below) with nothing checking
-it; pass only the names the load cannot otherwise resolve,
-if any. Passing <code class="docutils literal notranslate"><span class="pre">{}</span></code> is
-an empty guard scope, not the same as omitting the argument,
-which resolves the guards against the scope rebuilt from the
-artifact instead. The
-dict is held by reference and written into: the load may
-add the Dynamo-generated globals a kept guard is rooted at,
-and <code class="docutils literal notranslate"><span class="pre">__builtins__</span></code> when it has to build the builtins dict
-one of those names holds, never overwriting a key it already
-binds, and a global rebound in it afterwards is what the
-guards check on the next call. The compiled bytecode reads a
-load-time snapshot of this dict merged over the globals
-serialized with the artifact, so a name this dict omits
-still resolves there; on top of that, a global that is
-itself the source of a kept guard is re-read from this dict
-on every call, so a rebind the guards ACCEPT – a
-same-metadata swap under a kept <code class="docutils literal notranslate"><span class="pre">TENSOR_MATCH</span></code>, which
-checks metadata, not values – is what the call computes
-with, and a store the compiled function itself makes to
-such a global does not carry over to its next call. A
-global that is not itself a kept guard’s source keeps its
-load-time value – one only a symbolic-shape guard reads
-included – and so does a container a guard reaches only
-through a sub-path such as <code class="docutils literal notranslate"><span class="pre">D['a']</span></code>, whose other members
-nothing certifies: a rebind of either is not seen, even
-when the guard on <code class="docutils literal notranslate"><span class="pre">D['a']</span></code> passes. The re-read is not
-atomic with the guard check before it, and it writes into
-the loaded callable’s own globals, shared by every call of
-it; the user guide covers both.</p></li>
+<li><p><strong>f_globals</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><em>object</em></a><em>] </em><em>| </em><em>None</em>）– 可选。已编译函数所在的实时全局作用域，保留下来的守卫也在此作用域中解析全局变量，包括符号形状守卫。无论符号形状守卫是以 Python lambda 的形式安装（默认方式），还是在启用 <code class="docutils literal notranslate"><span class="pre">enable_cpp_symbolic_shape_guards</span></code> 时以 C++ 守卫的形式安装，它的全局操作数都在这里解析。如果保留下来的守卫会读取全局变量（除了对具有动态维度的全局变量进行检查的符号形状守卫外，这要求使用会保留全局守卫的 <code class="docutils literal notranslate"><span class="pre">guard_filter_fn</span></code>，因为默认会过滤掉所有全局守卫），请传入 <code class="docutils literal notranslate"><span class="pre">vars(mod)</span></code>，其中 <code class="docutils literal notranslate"><span class="pre">mod</span></code> 是定义原始函数的模块，而不要只传入一个包含少量额外名称的字典。保留下来的守卫所读取的每个全局变量都必须在这里绑定到满足守卫条件的值，否则调用时会抛出 <code class="docutils literal notranslate"><span class="pre">RuntimeError:</span> <span class="pre">GuardManager</span> <span class="pre">check</span>
+<span class="pre">failed</span></code>，而不会重新编译。使用默认过滤器时，其他保留下来的守卫都不会读取全局变量，因此这个字典只会扩展字节码合并后可用的全局变量范围（见下文），没有守卫检查这些额外的变量。此时只需传入加载时无法通过其他方式解析的名称（如有）。传入 <code class="docutils literal notranslate"><span class="pre">{}</span></code> 表示使用空的守卫作用域，这与省略该参数不同：省略时，守卫会在从编译产物重建的作用域中解析变量。加载过程会保留对该字典的引用并向其中写入内容：它可能会添加由 Dynamo 生成、作为保留守卫根节点的全局变量；如果需要构建某个此类名称所指的内置对象字典，还可能添加 <code class="docutils literal notranslate"><span class="pre">__builtins__</span></code>，但绝不会覆盖字典中已有的键。之后如果在该字典中重新绑定某个全局变量，守卫将在下次调用时检查重新绑定后的值。编译后的字节码读取的是加载时的快照，其中该字典的内容覆盖了随编译产物一起序列化的全局变量，因此该字典中省略的名称仍可在后者中解析。此外，如果全局变量本身是保留守卫的检查源，每次调用时都会从该字典中重新读取它。因此，只要守卫接受了重新绑定（例如保留了只检查元数据、不检查值的 <code class="docutils literal notranslate"><span class="pre">TENSOR_MATCH</span></code> 时，用元数据相同的对象替换原对象），本次调用就会使用新绑定的值进行计算；而已编译函数本身对这类全局变量的赋值不会延续到下一次调用。若全局变量本身不是保留守卫的检查源（包括仅由符号形状守卫读取的变量），它就会保留加载时的值。如果守卫只通过 <code class="docutils literal notranslate"><span class="pre">D['a']</span></code> 这样的子路径访问某个容器，该容器也会保留加载时的值，因为没有任何检查能保证其余成员符合要求。即使针对 <code class="docutils literal notranslate"><span class="pre">D['a']</span></code> 的守卫检查通过，对上述变量或容器的重新绑定也不会生效。重新读取与之前的守卫检查并不构成原子操作，而且重新读取的值会写入已加载的可调用对象自身的全局作用域，该对象的所有调用都共享这个作用域。用户指南介绍了这两点。</p></li>
 <li><p><strong>external_data</strong> (<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><em>dict</em></a><em>[</em><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><em>str</em></a><em>, </em><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><em>Any</em></a><em>] </em><em>| </em><em>None</em>) – 要加载到已编译函数运行环境中的可选数据。它应该包含与调用 save_compiled_function() 返回的 AOTCompileResult.external_data 相同的数据。</p></li>
 </ul>
 </dd>

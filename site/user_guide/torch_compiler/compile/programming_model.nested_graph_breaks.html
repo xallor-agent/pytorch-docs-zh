@@ -2385,9 +2385,7 @@ document.write(`
 </pre></div>
 </div>
 <p>关于嵌套图中断的恢复语义可能会让人困惑，因此我们在此描述其行为。</p>
-<p>Recall that in <code class="docutils literal notranslate"><span class="pre">fullgraph=False</span></code>, <a class="reference internal" href="programming_model.dynamo_core_concepts.html#programming-model-dynamo-core-concepts-graph-breaks"><span class="std std-ref">图中断的处理方式</span></a> by compiling the FX graph that has been determined so far,
-running the unsupported code in regular Python, then resuming tracing after the unsupported code with a new FX graph.
-Resuming a function is actually a fairly complicated technical feat, so resuming tracing is only supported on top-level functions.</p>
+<p>回顾一下，在 <code class="docutils literal notranslate"><span class="pre">fullgraph=False</span></code> 中，<a class="reference internal" href="programming_model.dynamo_core_concepts.html#programming-model-dynamo-core-concepts-graph-breaks"><span class="std std-ref">图中断的处理方式</span></a> 的做法是：编译当前确定的 FX 图，在普通 Python 中运行不支持的代码，然后在不支持的代码之后使用新的 FX 图恢复跟踪。恢复函数实际上是一项相当复杂的技术工作，因此目前只支持在顶层函数中恢复跟踪。</p>
 <p>因此，我们可以在上述限制下，通过以下方式在嵌套图中断之后恢复跟踪</p>
 <p>首先，考虑下面的示例，其中 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 从 <code class="docutils literal notranslate"><span class="pre">f</span></code> 开始跟踪，并一直跟踪到遇到 <code class="docutils literal notranslate"><span class="pre">inner1</span></code> 中的图中断为止。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">inner1</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
@@ -2410,7 +2408,7 @@ Resuming a function is actually a fairly complicated technical feat, so resuming
 <span class="n">f</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>Since we can only resume from top-level functions, we graph break on the <code class="docutils literal notranslate"><span class="pre">inner2</span></code> call in <code class="docutils literal notranslate"><span class="pre">f</span></code>.</p>
+<p>由于只能从顶层函数恢复跟踪，我们会在 <code class="docutils literal notranslate"><span class="pre">inner2</span></code> 调用处的 <code class="docutils literal notranslate"><span class="pre">f</span></code> 中断图。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># The semantics of torch.compile(f)(x) is roughly this:</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">compiled_f_semantics</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
     <span class="n">y</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="mi">16</span>
@@ -2448,7 +2446,7 @@ Resuming a function is actually a fairly complicated technical feat, so resuming
 <span class="n">compiled_f_semantics</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>Then we graph break on the <code class="docutils literal notranslate"><span class="pre">inner1</span></code> call in <code class="docutils literal notranslate"><span class="pre">inner2</span></code>.</p>
+<p>然后我们会在 <code class="docutils literal notranslate"><span class="pre">inner1</span></code> 调用处的 <code class="docutils literal notranslate"><span class="pre">inner2</span></code> 中断图。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">compiled_inner2_semantics</span><span class="p">(</span><span class="n">x</span><span class="p">):</span>
     <span class="n">y</span> <span class="o">=</span> <span class="n">x</span> <span class="o">+</span> <span class="mi">4</span>
     <span class="n">z</span> <span class="o">=</span> <span class="n">inner1</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
@@ -2524,8 +2522,7 @@ Resuming a function is actually a fairly complicated technical feat, so resuming
 <span class="n">compiled_f_semantics</span><span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">randn</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
 </pre></div>
 </div>
-<p>Note in particular that we traced 3 top-level functions, and that we traced the same graph break 3 times.
-<strong>这解释了为什么在使用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 时，你可能会遇到重复的图中断。</strong></p>
+<p>特别要注意，我们跟踪了 3 个顶层函数，并且对同一个图中断进行了 3 次跟踪。<strong>这解释了为什么在使用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 时，你可能会遇到重复的图中断。</strong></p>
 <p>总而言之，嵌套图中断是通过以下方式处理的</p>
 <ul class="simple">
 <li><p>从顶级函数一直跟踪到嵌套的图中断</p></li>

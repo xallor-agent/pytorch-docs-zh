@@ -456,7 +456,14 @@
     "p: Most of the tensor and autograd operations in PyTorch Python API are also available in the C++ API. These include:": "PyTorch Python API 中的大多数张量（tensor）和自动求导（autograd）操作在 C++ API 中也同样可用。这些包括",
     "h2: Authoring Models in C++{0} | #": "在 C++ 中构建模型{0}",
     "p: We provide the full capability of authoring and training a neural net model purely in C++, with familiar components such as {0} / {1} / {2} that closely resemble the Python API. | torch::nn | torch::nn::functional | torch::optim": "我们提供了纯粹在 C++ 中构建和训练神经网络模型的完整能力，其中包含与 Python API 非常相似的常用组件，例如 {0} / {1} / {2}。",
-    "h2: Packaging for C++{0} | #": "C++ 打包{0}"
+    "h2: Packaging for C++{0} | #": "C++ 打包{0}",
+    "p: {0} methods such as {1} / {2} / {3}. For the full list of methods available, please see: {4} | torch::Tensor | add | reshape | clone | https://pytorch.org/cppdocs/api/classat_1_1_tensor.html": "{0} 方法（例如 {1}、{2} 和 {3}）。完整方法列表请参阅：{4}",
+    "p: C++ tensor indexing API that looks and behaves the same as the Python API. For details on its usage, please see: {0} | https://pytorch.org/cppdocs/notes/tensor_indexing.html": "C++ 张量索引 API 的外观和行为与 Python API 相同。有关用法详情，请参阅：{0}",
+    "p: The tensor autograd APIs and the {0} package that are crucial for building dynamic neural networks in C++ frontend. For more details, please see: {1} | torch::autograd | https://pytorch.org/tutorials/advanced/cpp_autograd.html": "用于在 C++ 前端构建动态神经网络的张量 autograd API 和 {0} 包。有关详情，请参阅：{1}",
+    "p: For an overview of the PyTorch C++ model authoring and training API, please see: {0} | https://pytorch.org/cppdocs/frontend.html": "有关 PyTorch C++ 模型编写和训练 API 的概览，请参阅：{0}",
+    "p: For a detailed tutorial on how to use the API, please see: {0} | https://pytorch.org/tutorials/advanced/cpp_frontend.html": "有关如何使用该 API 的详细教程，请参阅：{0}",
+    "p: Docs for components such as {0} / {1} / {2} can be found at: {3} | torch::nn | torch::nn::functional | torch::optim | https://pytorch.org/cppdocs/api/library_root.html": "有关 {0}、{1} 和 {2} 等组件的文档，请参阅：{3}",
+    "p: For guidance on how to install and link with libtorch (the library that contains all of the above C++ APIs), please see: {0}. Note that on Linux there are two types of libtorch binaries provided: one compiled with GCC pre-cxx11 ABI and the other with GCC cxx11 ABI, and you should make the selection based on the GCC ABI your system is using. | https://pytorch.org/cppdocs/installing.html": "有关如何安装并链接 libtorch（包含上述所有 C++ API 的库）的指南，请参阅 {0}。请注意，Linux 上提供两种 libtorch 二进制文件：一种使用 GCC pre-cxx11 ABI 编译，另一种使用 GCC cxx11 ABI 编译；应根据系统使用的 GCC ABI 选择。"
   },
   "cpu.html": {
     "p: This package implements abstractions found in {0} to facilitate writing device-agnostic code. | torch.cuda": "此包实现了 {0} 中发现的抽象，以方便编写与设备无关的代码。",
@@ -1951,7 +1958,9 @@
     "p: If necessary, {0} will be wrapped in an {1} | res | Parameter": "如果需要，{0} 将被包装在 {1} 中",
     "p: The parameter/buffer in the module will be swapped via {0} with {1} | swap_tensors() | res": "模块中的参数/缓冲区将通过 {0} 与 {1} 进行交换",
     "p: {0} ({1}) – Whether to use {2} or not. | value | bool | swap_tensors()": "{0} ({1}) – 是否使用 {2}。",
-    "p: See {0} for more information. | set_swap_module_params_on_conversion()": "请参阅 {0} 以获取更多信息。"
+    "p: See {0} for more information. | set_swap_module_params_on_conversion()": "请参阅 {0} 以获取更多信息。",
+    "p: Sets whether to use {0} instead of setting {1} to change the existing parameters in-place when converting an {2} and instead of {3} when loading a state dict into an {4}. | swap_tensors() | .data | nn.Module | param.copy_(state_dict[key]) | nn.Module": "设置是否使用 {0}，而不是设置 {1}；转换 {2} 时使用前者原地更改参数，加载状态字典时使用 {3}（目标为 {4}）。",
+    "p: Returns whether to use {0} instead of setting .data to change the existing parameters in-place when converting an {1}. Defaults to {2}. | swap_tensors() | nn.Module | False": "返回是否使用 {0} 原地更改现有参数，而不是在转换 {1} 时设置 .data。默认为 {2}。"
   },
   "futures.html": {
     "span: Distributed RPC Framework": "分布式 RPC 框架",
@@ -3307,7 +3316,9 @@
     "p: {0} : recommended maximum allocation size (i.e., device.recommendedMaxWorkingSetSize) | 1.0": "{0}：推荐的最大分配大小（即 device.recommendedMaxWorkingSetSize）",
     "p: {0}: allows limits beyond the device.recommendedMaxWorkingSetSize | >1.0": "{0}：允许超出 device.recommendedMaxWorkingSetSize 的限制",
     "p: e.g., value 0.95 means we allocate up to 95% of recommended maximum allocation size; beyond that, the allocations would fail with OOM error.": "例如，值为 0.95 表示我们最多分配推荐最大分配大小的 95%；超过该值，分配将因 OOM（内存溢出）错误而失败。",
-    "strong: low watermark ratio": "最低水位线比例 (low watermark ratio)"
+    "strong: low watermark ratio": "最低水位线比例 (low watermark ratio)",
+    "p: Set log options bitmask to {0}. See {1} enum in {2}. | MPSProfiler | LogOptions | aten/src/ATen/mps/MPSProfiler.h": "将日志选项位掩码设置为 {0}。请参阅 {1} 枚举（位于 {2}）。",
+    "p: Caps the Metal language version used by the MPS backend, given as {0} (e.g. {1}). Setting it below {2} loads the Metal 3 shader library and disables the MetalPerformancePrimitives kernels, even on macOS 26. | major.minor | 3.1 | 4.0": "限制 MPS 后端使用的 Metal 语言版本上限，以 {0} 指定（例如 {1}）。低于 {2} 会加载 Metal 3 着色器库，并禁用 MetalPerformancePrimitives 内核，即使在 macOS 26 上也是如此。"
   },
   "mtia.html": {
     "p: The MTIA backend is implemented out of the tree, only interfaces are defined here.": "MTIA 后端是树外实现的，此处仅定义接口。",
@@ -5432,7 +5443,11 @@
     "p: We plan to delete {0} in 2.10 if there are no blockers, or in the earliest PyTorch version until all the blockers are cleared. | torch.ao.quantization": "如果没有阻碍，我们计划在 2.10 版本中删除 {0}，或者在清除所有阻碍后的最早 PyTorch 版本中删除。",
     "h2: Quantization API Reference (Kept since APIs are still public){0} | #": "量化 API 参考（由于 API 仍公开而保留）{0}",
     "span: Quantization API Reference": "量化 API 参考",
-    "p: We are centralizing all quantization related development to {0}, please checkout our new doc page: {1} | torchao | https://docs.pytorch.org/ao/stable/index.html": "我们正在将所有量化相关开发集中到 {0}，请参阅我们的新文档页面：{1}"
+    "p: We are centralizing all quantization related development to {0}, please checkout our new doc page: {1} | torchao | https://docs.pytorch.org/ao/stable/index.html": "我们正在将所有量化相关开发集中到 {0}，请参阅我们的新文档页面：{1}",
+    "p: {0} ({1}, {2}): please migrate to use torchao eager mode {3} API instead. | Eager 模式量化 | torch.ao.quantization.quantize | torch.ao.quantization.quantize_dynamic | quantize_": "{0}（{1}、{2}）：请迁移到 torchao eager mode {3} API。",
+    "p: {0} ({1}, {2}): please migrate to use torchao pt2e quantization API instead ({3}, {4}). | FX 图模式量化 | torch.ao.quantization.quantize_fx.prepare_fx | torch.ao.quantization.quantize_fx.convert_fx | torchao.quantization.pt2e.quantize_pt2e.prepare_pt2e | torchao.quantization.pt2e.quantize_pt2e.convert_pt2e": "{0}（{1}、{2}）：请迁移到 torchao pt2e 量化 API（{3}、{4}）。",
+    "p: {0} has been migrated to torchao ({1}); see {2} for more details. | pt2e 量化 | pytorch/ao | pytorch/ao#2259": "{0} 已迁移到 torchao（{1}）；详情请参阅 {2}。",
+    "p: The {0} contains documentation of quantization APIs, such as quantization passes, quantized tensor operations, and supported quantized modules and functions. | 量化 API 参考": "{0} 包含量化 API 的文档，例如量化 pass、量化张量操作以及支持的量化模块和函数。"
   },
   "random.html": {
     "p: Forks the RNG, so that when you return, the RNG is reset to the state that it was previously in.": "分支（fork）随机数生成器（RNG），以便在返回时，随机数生成器重置为之前的状态。",
@@ -6475,7 +6490,7 @@
     "p: Returns the type if {0} is not provided, else casts this object to the specified type. | dtype": "如果未提供 {0}，则返回类型；否则将该对象转换为指定的类型。",
     "p: Returns this tensor cast to the type of the given tensor.": "返回转换为给定张量类型的此张量。",
     "p: See {0} | torch.unbind()": "参见 {0}",
-    "p: Fills {0} tensor with numbers sampled from the continuous uniform distribution: | self": "使用连续均匀分布中采样的数字填充 {0} 张量",
+    "p: Fills {0} tensor with numbers sampled from the continuous uniform distribution: | self": "用连续均匀分布中采样的数值填充 {0} 张量。",
     "p: Returns the unique elements of the input tensor.": "返回输入张量中的唯一元素。",
     "p: Eliminates all but the first element from every consecutive group of equivalent elements.": "在每个连续的等值元素组中，除第一个元素外，消除其余所有元素。",
     "p: See {0} | torch.unsqueeze()": "参见 {0}",
@@ -6506,8 +6521,22 @@
     "p: To create a tensor with the same size (and similar types) as another tensor, use {0} tensor creation ops (see {1}). | torch.*_like | Creation Ops": "要创建与另一个张量大小相同（类型相近）的张量，请使用 {0} 张量创建操作（参见 {1}）。",
     "p: Returns a view of a matrix (2-D tensor) conjugated and transposed.": "返回矩阵（2D 张量）的共轭转置视图。",
     "p: Fills each location of {0} with an independent sample from {1}. | self | \\text{Bernoulli}(\\texttt{p})": "将 {0} 的每个位置填入来自 {1} 的独立样本。",
-    "p: Accumulate the elements of {0} times {1} into the {2} tensor by adding to the indices in the order given by {3}. | alpha | source | self | index": "将 {0} 乘以 {1} 后，按照 {3} 给出的索引顺序累加到 {2} 张量中。",
-    "p: Copies the elements of {0} into the {1} tensor by selecting the indices in the order given by {2}. | tensor | self | index": "按照 {2} 给出的索引顺序，将 {0} 的元素复制到 {1} 张量中。"
+    "p: Accumulate the elements of {0} times {1} into the {2} tensor by adding to the indices in the order given by {3}. | alpha | source | self | index": "将 {0} 的元素累加到 {1} 张量中，按照 {2} 给出的索引顺序，并使用 {3} 参数指定的归约方式。",
+    "p: Copies the elements of {0} into the {1} tensor by selecting the indices in the order given by {2}. | tensor | self | index": "将 {0} 的元素复制到 {1} 张量中，并按照 {2} 给出的顺序选择索引。",
+    "p: Accumulate the elements of {0} times {1} into the {2} tensor by adding to the indices in the order given in {3}. | alpha | source | self | index": "将 {0} 的元素累加到 {1} 张量中，按照 {2} 给出的索引顺序，并使用 {3} 参数指定的归约方式。",
+    "p: Copies the elements of {0} into the {1} tensor by selecting the indices in the order given in {2}. | tensor | self | index": "将 {0} 的元素复制到 {1} 张量中，并按照 {2} 给出的顺序选择索引。",
+    "p: Fills the elements of the {0} tensor with value {1} by selecting the indices in the order given in {2}. | self | value | index": "用 {0} 张量的元素填充，填充值为 {1}，索引顺序由 {2} 给出。",
+    "p: Puts values from the tensor {0} into the tensor {1} using the indices specified in {2} (which is a tuple of Tensors). | values | self | indices": "将张量 {0} 的值写入张量 {1}，使用 {2}（一个 Tensor 元组）中指定的索引。",
+    "p: Accumulate the elements of {0} into the {1} tensor by accumulating to the indices in the order given in {2} using the reduction given by the {3} argument. | source | self | index | reduce": "将 {0} 的元素累加到 {1} 张量中，按照 {2} 给出的索引顺序，并使用 {3} 参数指定的归约方式。",
+    "p: Makes a {0} instance with the same data pointer as {1}. | cls | self": "创建 {0} 实例，其数据指针与 {1} 相同。",
+    "p: Applies {0} for each element in {1} tensor and the given {2} and stores the results in {3} tensor. | callable | self | tensor | self": "将 {0} 应用于 {1} 张量的每个元素，使用给定的 {2}，并将结果存储在 {3} 张量中。",
+    "p: Copies elements from {0} into {1} tensor at positions where the {2} is True. | source | self | mask": "将 {0} 的元素复制到 {1} 张量中，位置由 {2} 为 True 指定。",
+    "p: Fills elements of {0} tensor with {1} where {2} is True. | self | value | mask": "{0} 张量中，将 {1} 填入由 {2} 为 True 确定的位置。",
+    "p: Fills {0} tensor with numbers sampled from the discrete uniform distribution over {1}. | self | [from, to - 1]": "用离散均匀分布中采样的数值填充 {0} 张量，采样范围为 {1}。",
+    "p: Adds all values from the tensor {0} into {1} at the indices specified in the {2} tensor in a similar fashion as {3}. | src | self | index | scatter_()": "将张量 {0} 的所有值添加到 {1} 中，索引由 {2} 张量指定，方式类似于 {3}。",
+    "p: Reduces all values from the {0} tensor to the indices specified in the {1} tensor in the {2} tensor using the applied reduction defined via the {3} argument ({4}, {5}, {6}, {7}, {8}). | src | index | self | reduce | \"sum\" | \"prod\" | \"mean\" | \"amax\" | \"amin\"": "将 {0} 张量的所有值按 {1} 张量中的索引归约到 {2} 张量中，归约方式由 {3} 参数指定（{4}、{5}、{6}、{7}、{8}）。",
+    "span: sparse tensor": "稀疏张量",
+    "p: Returns a new {0} with values from a strided tensor {1} filtered by the indices of the sparse tensor {2}. | sparse tensor | self | mask": "返回新的 {0}，其值来自步幅张量 {1}，并按照稀疏张量 {2} 的索引进行筛选。"
   },
   "testing.html": {
     "p: Asserts that {0} and {1} are close. | actual | expected": "断言 {0} 和 {1} 是否接近。",
@@ -7329,7 +7358,8 @@
     "a: CUDA Environment Variables": "CUDA 环境变量",
     "a: MPS Environment Variables": "MPS 环境变量",
     "a: Debugging Environment Variables": "调试环境变量",
-    "a: Miscellaneous Environment Variables": "其他环境变量"
+    "a: Miscellaneous Environment Variables": "其他环境变量",
+    "a: PYTORCH NCCL Backend Environment Variables": "PYTORCH NCCL 后端环境变量"
   },
   "torch_nccl_environment_variables.html": {
     "strong: Description": "描述"
@@ -7353,7 +7383,7 @@
     "p: A {0} provides the following attributes: | torch.iinfo": "A {0} 提供以下属性",
     "p: The smallest representable number.": "最小可表示数。",
     "p: The numerical properties of a {0} can be accessed through either the {1} or the {2}. | torch.dtype | torch.finfo | torch.iinfo": "{0} 的数值属性可通过 {1} 或 {2} 访问。",
-    "p: {0} returns the smallest {1} number, but there are smaller subnormal numbers. See https://en.wikipedia.org/wiki/Denormal_number for more information. | smallest_normal | 正规": "{0} 返回最小的 {1} 数值，但还存在更小的次正规数。更多信息请参阅 https://en.wikipedia.org/wiki/Denormal_number。"
+    "p: {0} returns the smallest {1} number, but there are smaller subnormal numbers. See https://en.wikipedia.org/wiki/Denormal_number for more information. | smallest_normal | 正规": "{0} 返回最小的 {1} 数；但还存在更小的次正规数。更多信息请参阅 https://en.wikipedia.org/wiki/Denormal_number。"
   },
   "utils.html": {
     "p: Return a string containing the C++ stack trace of the current thread.": "返回一个包含当前线程的 C++ 堆栈跟踪的字符串。",

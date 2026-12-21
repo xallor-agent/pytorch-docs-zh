@@ -2455,8 +2455,7 @@ for _ in range(5):
 </div>
 </div>
 </div>
-<p>If you do not need the integer specialized, set the flag below so Dynamo treats it as dynamic instead of recompiling.
-See <a class="reference internal" href="dynamic_shapes_advanced_control_options.html#dynamic-shapes-advanced-control-options"><span class="std std-ref">控制动态行为的高级选项</span></a> for related static/dynamic control flags.</p>
+<p>如果不需要针对整数进行特化，请设置下面的标志，使 Dynamo 将其视为动态值，而不是重新编译。有关静态/动态控制标志，请参阅 <a class="reference internal" href="dynamic_shapes_advanced_control_options.html#dynamic-shapes-advanced-control-options"><span class="std std-ref">控制动态行为的高级选项</span></a>。</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>torch._dynamo.config.allow_unspec_int_on_nn_module = True
@@ -2472,17 +2471,7 @@ torch._dynamo.config.allow_unspec_int_on_nn_module = False
 </section>
 <section id="changing-the-cache-size-limit">
 <span id="programming-model-recompilation-changing-cache-size-limit"></span><h2>修改缓存大小限制<a class="headerlink" href="#changing-the-cache-size-limit" title="Link to this heading">#</a></h2>
-<p>There is a limit to how many times a function can be recompiled,
-determined by <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.cache_size_limit</span></code> and <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.accumulated_cache_size_limit</span></code>
-(The exact difference between these 2 values is detailed in <a class="reference external" href="https://github.com/pytorch/pytorch/blob/4ce6e6ec8890a3f6ee604c9efb3ff153825ce575/torch/_dynamo/cache_size.py#L14"><code class="docutils literal notranslate"><span class="pre">torch/_dynamo/cache_size.py</span></code></a>).
-If the Dynamo cache limit is hit, then all future compilation attempts <strong>都将导致该函数被跳过（以 eager 模式运行）</strong>.
-Dynamo will still attempt to use previously compiled bytecode for future function calls, if the guards pass.
-Note that in the case of a recompilation limit hit, <strong>所有嵌套函数调用都将被跳过</strong>
-(Dynamo will try to use previously compiled bytecode for the nested functions).
-Dynamo will also issue a warning containing the affected function and which limit was hit.
-In the example below, each function call results in a recompile attempt.
-When we hit the cache size limit (by default, 8), we stop attempting to recompile.
-(Note that we set <code class="docutils literal notranslate"><span class="pre">dynamic=False</span></code> for demonstration purposes to force recompilation every time).</p>
+<p>函数最多可重新编译的次数由 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.cache_size_limit</span></code> 和 <code class="docutils literal notranslate"><span class="pre">torch._dynamo.config.accumulated_cache_size_limit</span></code> 决定（这 2 个值的确切差异详见 <a class="reference external" href="https://github.com/pytorch/pytorch/blob/4ce6e6ec8890a3f6ee604c9efb3ff153825ce575/torch/_dynamo/cache_size.py#L14"><code class="docutils literal notranslate"><span class="pre">torch/_dynamo/cache_size.py</span></code></a>）。如果达到 Dynamo 缓存限制，之后所有编译尝试 <strong>都将导致该函数被跳过（以 eager 模式运行）</strong>。只要守卫通过，Dynamo 仍会尝试为后续调用使用已编译的字节码。注意，达到重新编译限制时，<strong>所有嵌套函数调用都将被跳过</strong>（Dynamo 会尝试为嵌套函数使用已编译的字节码）。Dynamo 还会发出包含受影响函数和触发限制信息的警告。示例中，每次函数调用都会尝试重新编译；达到缓存大小限制（默认值为 8）后，将停止尝试重新编译。（示例将 <code class="docutils literal notranslate"><span class="pre">dynamic=False</span></code> 设为强制每次重新编译。）</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-none notranslate"><div class="highlight"><pre><span></span>@torch.compile(dynamic=False)
@@ -2508,9 +2497,7 @@ for i in range(1, 10):
 </div>
 </div>
 </div>
-<p>Reducing recompilations is one way to lower compile time; for other levers
-(regional and hierarchical compilation, measuring compile time), see
-<a class="reference internal" href="programming_model.reducing_compile_time.html"><span class="doc std std-doc">缩短编译时间</span></a>.</p>
+<p>减少重新编译是降低编译时间的一种方法；关于其他手段（区域编译、分层编译和测量编译时间），请参阅 <a class="reference internal" href="programming_model.reducing_compile_time.html"><span class="doc std std-doc">缩短编译时间</span></a>。</p>
 </section>
 <section id="graph-breaking-to-reduce-recompilation-costs">
 <h2>通过图中断（Graph Breaking）降低重新编译成本<a class="headerlink" href="#graph-breaking-to-reduce-recompilation-costs" title="Link to this heading">#</a></h2>
