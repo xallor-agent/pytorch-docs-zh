@@ -112,6 +112,16 @@ FIXES={
   8:'torch.linalg.solve() 使用数值稳定的算法计算 A^{-1} @ B。',
  12:'如果 n < 0 且矩阵 A 或批量矩阵中的任一矩阵不可逆，则引发 RuntimeError。',
  },
+ 'generated/torch.linalg.lstsq.html': {
+  5:'driver 选择使用的后端函数。对于 CPU 输入，有效值为 gels、gelsy、gelsd 和 gelss。选择 CPU 驱动程序时可参考以下因素：',
+  6:'如果 A 条件良好（条件数不大），或者可以接受一定的精度损失，可使用默认驱动程序。',
+  8:'如果 A 满秩，可使用 gels（QR 分解）。',
+  9:'如果 A 条件不佳，可使用 gelsd（三对角化约简和 SVD 分解）；遇到内存问题时可使用 gelss（完整 SVD 分解）。',
+ 12:'对于 CUDA 输入，唯一有效的驱动程序是 gels，它假设 A 满秩。',
+ 21:'此函数比单独计算 X = A.pinverse() @ B 更快且数值更稳定。',
+ 23:'rcond 可能在未来的 PyTorch 版本中改变。建议使用固定值，以避免破坏性变化。',
+ 26:'用于确定 A 的有效秩。如果 rcond=None，则将 rcond 设置为 A 的数据类型机器精度乘以 max(m, n)。默认值：None。',
+ },
  'generated/torch.addmv.html': {
   1:'计算矩阵 mat 与向量 vec 的矩阵-向量乘积，并将向量 input 加到最终结果中。',
   2:'如果 mat 是形状为 (n × m) 的张量、vec 是大小为 m 的一维张量，则 input 必须可广播为大小为 n 的一维张量，out 也将是大小为 n 的一维张量。',
