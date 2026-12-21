@@ -17,6 +17,21 @@ FIXES={
   6:'此外，与 gather() 的要求一样，index 中的值必须处于 0 到 self.size(dim) - 1（含）之间。',
   8:'当索引不唯一时，行为是不确定的（会任意选择 src 中的值），梯度也会不正确，因为它会传播到源中对应同一索引的所有位置。',
  },
+ 'generated/torch.Tensor.scatter_add_.html': {
+  1:'以与 scatter_() 类似的方式，将 src 的元素在 index 指定的位置加到 self 中。对于 src 中的每个值，其目标索引在 dim 之外的维度取自 src 中的索引，在 dim 维度取自 index 中对应的值。',
+  3:'self、index 和 src 必须具有相同维数。对所有维度 d 都必须满足 index.size(d) <= src.size(d)，并且对所有 d != dim 都满足 index.size(d) <= self.size(d)。注意：index 和 src 不会广播。index 为空时，始终直接返回原张量，不再进行其他检查。',
+  9:'要分散并相加的元素索引，可以为空，也可以与 src 具有相同形状。为空时操作返回未改变的 self。',
+ },
+ 'generated/torch.Tensor.scatter_reduce_.html': {
+  1:'按照 reduce 参数指定的归约操作，将 src 张量的元素归约到 self 张量中 index 指定的位置。对于 src 中的每个值，其目标索引在 dim 之外的维度取自 src 中的索引，在 dim 维度取自 index 中对应的值。如果 include_self=True，则 self 中的值也参与归约。',
+  2:'self、index 和 src 必须具有相同维数。对所有维度 d 都必须满足 index.size(d) <= src.size(d)，并且对所有 d != dim 都满足 index.size(d) <= self.size(d)。注意：index 和 src 不会广播。',
+ 14:'是否将 self 张量中的值包含在归约中。',
+ },
+ 'generated/torch.index_select.html': {
+  1:'返回一个新张量：沿 input 的 dim 维度，使用 index 中的条目进行索引。',
+  2:'返回张量不与原始张量 input 共享存储。dim 维度的大小等于 index 的长度，其他维度与原始张量相同。',
+  4:'返回张量不与原始张量共享存储。如果 out 的形状与预期不同，则会静默调整为正确形状，并在必要时重新分配底层存储。',
+ },
  'generated/torch.addmv.html': {
   1:'计算矩阵 mat 与向量 vec 的矩阵-向量乘积，并将向量 input 加到最终结果中。',
   2:'如果 mat 是形状为 (n × m) 的张量、vec 是大小为 m 的一维张量，则 input 必须可广播为大小为 n 的一维张量，out 也将是大小为 n 的一维张量。',
