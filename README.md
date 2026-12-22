@@ -5,12 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://pytorch.xallor.com/"><strong>浏览教程</strong></a>
-  · <a href="https://pytorch.xallor.com/index.html"><strong>查阅文档</strong></a>
-  · <a href="https://pytorch.xallor.com/search.html">搜索文档</a>
-  · <a href="https://github.com/xallor-agent/pytorch-docs-zh/archive/refs/heads/main.zip">下载离线版（ZIP）</a>
-  · <a href="docs/README.md#本地阅读">离线阅读指南</a>
-  · <a href="https://github.com/xallor-agent/pytorch-docs-zh/issues/new">反馈翻译问题</a>
+  <a href="https://pytorch.xallor.com/"><strong>pytorch.xallor.com</strong></a>
 </p>
 
 <picture>
@@ -46,4 +41,4 @@ torch.matmul(input, other, *, out=None) → Tensor
 
 ---
 
-[本地阅读与维护](docs/README.md) · [翻译与评审](reviews/README.md) · [版本更新](docs/UPGRADE.md) · [来源与许可](SOURCES.md)
+[维护指南](docs/README.md) · [翻译与评审](reviews/README.md) · [版本更新](docs/UPGRADE.md) · [来源与许可](SOURCES.md)
