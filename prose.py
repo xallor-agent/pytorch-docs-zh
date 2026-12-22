@@ -1,14 +1,13 @@
 """Chinese prose templates; numbered slots retain original inline markup."""
 from pathlib import Path
-from lxml import html
 from fetch import read
+from review import body
 import json, re, sys
 
 ROOT = Path(__file__).resolve().parent
 
 def article(page):
-    source = read('en', page).decode()
-    return html.fromstring(source[source.index("<article"):source.index("</article>")+10])
+    return body(read('en', page))
 
 def template(node):
     return " ".join(((node.text or "") + "".join(
@@ -72,12 +71,24 @@ def units(root):
         yield from units(c)
 
 def put(node, text):
-    parts = SLOT.split(text)
-    if parts[1::2] != list(map(str, range(len(node)))):
+    # Literal shapes such as {128} x {1} can coexist with an inline slot {1}.
+    if SLOT.findall(text) != SLOT.findall(template(node)):
         raise ValueError((template(node), text))
+    markers = iter(SLOT.finditer(text))
+    start = 0
+    parts = []
+    preceding = node.text
+    for child in node:
+        for _ in SLOT.finditer(preceding or ''):
+            next(markers)
+        slot = next(markers)
+        parts.append(text[start:slot.start()])
+        start = slot.end()
+        preceding = child.tail
+    parts.append(text[start:])
     node.text = parts[0] or None
-    for c,tail in zip(node, parts[2::2]):
-        c.tail = tail or None
+    for child, tail in zip(node, parts[1:]):
+        child.tail = tail or None
 
 def label(n, page):
     value = (n.text or '').strip()

@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html data-content_root="../" lang="zh-hans">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="width=device-width, initial-scale=1" name="viewport">
+<meta content="2024-01-02T23:03:06+00:00" property="article:modified_time">
+<title>整体轨迹分析简介 — PyTorch 2.16 中文文档</title>
+<script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+<!-- Loaded before other Sphinx assets -->
+<link href="/_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+<link href="/_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+<link href="/_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+<link href="/_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+<link as="font" crossorigin="" href="/_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" rel="preload" type="font/woff2">
+<link as="font" crossorigin="" href="/_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" rel="preload" type="font/woff2">
+<link as="font" crossorigin="" href="/_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" rel="preload" type="font/woff2">
+<link href="/_static/pygments.css?v=536c50fe" rel="stylesheet" type="text/css">
+<link href="/_static/css/theme.css?v=6977116a" rel="stylesheet" type="text/css">
+<link href="/_static/copybutton.css?v=76b2166b" rel="stylesheet" type="text/css">
+<link href="../_static/sg_gallery.css?v=d2d258e8" rel="stylesheet" type="text/css">
+<link href="../_static/sg_gallery-binder.css?v=f4aeca0c" rel="stylesheet" type="text/css">
+<link href="../_static/sg_gallery-dataframe.css?v=2082cf3c" rel="stylesheet" type="text/css">
+<link href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" rel="stylesheet" type="text/css">
+<link href="https://docs.pytorch.org/tutorials/beginner/_static/katex/katex.min.css" rel="stylesheet" type="text/css">
+<link href="/_static/katex-math.css?v=91adb8b6" rel="stylesheet" type="text/css">
+<link href="/_static/sphinx-design.min.css?v=95c83b7e" rel="stylesheet" type="text/css">
+<link href="https://docs.pytorch.org/tutorials/beginner/_static/katex/katex.min.css" rel="stylesheet" type="text/css">
+<!-- Pre-loaded scripts that we'll load fully later -->
+<link as="script" href="/_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" rel="preload">
+<link as="script" href="/_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" rel="preload">
+<script src="/_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="/_static/documentation_options.js?v=a860eea5"></script>
+<script src="/_static/doctools.js?v=888ff710"></script>
+<script src="/_static/sphinx_highlight.js?v=dc90522c"></script>
+<script src="/_static/clipboard.min.js?v=a7894cd8"></script>
+<script src="/_static/copybutton.js?v=f281be69"></script>
+<script src="../_static/katex.min.js?v=be8ff15f"></script>
+<script src="../_static/auto-render.min.js?v=ad136472"></script>
+<script src="../_static/katex_autorenderer.js?v=bebc588a"></script>
+<script src="/_static/design-tabs.js?v=f930bc37"></script>
+<script>DOCUMENTATION_OPTIONS.pagename = 'beginner/hta_intro_tutorial';</script>
+<link href="https://docs.pytorch.org/tutorials/beginner/hta_intro_tutorial.html" rel="canonical">
+<link href="../genindex.html" rel="index" title="索引">
+<link href="/search.html" rel="search" title="搜索">
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<meta content="zh" name="docsearch:language">
+<meta content="Jan 02, 2024" name="docbuild:last-update">
+<!-- LLM/AI Agent: See /llms.txt for comprehensive navigation guidance -->
+<!-- Machine-readable LLM metadata -->
+<meta content="documentation" name="llm:site-type">
+<meta content="PyTorch" name="llm:framework">
+<meta content="PyTorch 2.16 中文文档" name="llm:description">
+<meta content="https://docs.pytorch.org/tutorials/llms.txt" name="llm:navigation-file">
+<meta content="https://docs.pytorch.org/tutorials/sitemap.xml" name="llm:sitemap">
+<meta content="2.16" name="llm:version">
+<meta content="PyTorch Tutorials" name="llm:project">
+<meta content="tutorial" name="llm:page-type">
+<link href="https://docs.pytorch.org/tutorials/llms.txt" rel="alternate" title="大语言模型导航指南" type="text/plain">
+<script>
+  // Cookie banner for non-LF projects
+  document.addEventListener('DOMContentLoaded', function () {
+    // Hide cookie banner on local environments and LF owned docs
+    if (window.location.hostname === 'localhost' ||
+      window.location.hostname === '0.0.0.0' ||
+      window.location.hostname === '127.0.0.1' ||
+      window.location.hostname === 'docs.pytorch.org' ||
+      window.location.hostname === 'docs-preview.pytorch.org' ||
+      window.location.hostname.startsWith('192.168.')) {
+      const banner = document.querySelector('.cookie-banner-wrapper');
+      if (banner) {
+        banner.style.display = 'none';
+      }
+    }
+  });
+</script>
+<!-- Conditional CSS for header and footer height adjustment -->
+<style>
+  :root {
+    --header-height: 0px !important;
+    --header-height-desktop: 0px !important;
+  }
+  /* Ensure proper mobile layout when LF header is hidden */
+  @media (max-width: 960px) {
+    .bd-header {
+      top: 0 !important;
+      position: sticky !important;
+      z-index: 1020 !important;
+    }
+    .bd-main {
+      padding-top: 0 !important;
+      margin-top: 0 !important;
+    }
+    .bd-article-container {
+      padding-top: 0 !important;
+    }
+    .header-article__inner {
+      padding-top: 1rem !important;
+    }
+
+  }
+</style>
+<link crossorigin="anonymous" href="/_static/css/theme.css" rel="stylesheet" type="text/css">
+<script src="/_static/js/theme.js" type="text/javascript"></script>
+<meta content="https://docs.pytorch.org/docs/stable/_static/img/pytorch_seo.png" property="og:image">
+<link crossorigin="anonymous" href="/_static/webfonts/all.min.css" rel="stylesheet">
+<meta content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob:; style-src * 'unsafe-inline'; script-src * 'unsafe-inline' 'unsafe-eval' blob:;" http-equiv="Content-Security-Policy">
+<meta content="tutorials" name="pytorch_project">
+<!-- Google Tag Manager (noscript) -->
+<noscript></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<!-- Google Tag Manager -->
+<!-- End Google Tag Manager -->
+<!-- Facebook Pixel Code -->
+<script>
+  document.documentElement.setAttribute('data-version', 'v2.16.0+cu132');
+</script>
+<noscript>
+</noscript>
+<!-- End Facebook Pixel Code -->
+<!-- Repository configuration for tutorials -->
+<script>
+  // Define repository configuration for tutorial buttons using existing html_context variables
+  // Only injected when tutorial buttons are shown AND github variables are defined
+  // If either condition is false, JavaScript will fallback to default PyTorch tutorial links
+  window.repoConfig = {
+    github_repo: "pytorch/tutorials",
+    github_branch: "main",
+    colab_repo: "pytorch/tutorials",
+    colab_branch: ""
+  };
+</script>
+<!-- Script to Fix scrolling with fast fixed-duration animation -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const SCROLL_DURATION = 150; // Fixed duration in ms regardless of distance
+    let lockedTargetId = null; // Lock the TOC to this target until user scrolls manually
+    let isUpdatingToc = false; // Guard against infinite loops
+
+    function smoothScrollTo(targetY, duration, onComplete) {
+      const startY = window.pageYOffset;
+      const difference = targetY - startY;
+      const startTime = performance.now();
+
+      function step(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Ease-out cubic for smooth deceleration
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        window.scrollTo(0, startY + difference * easeOut);
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else if (onComplete) {
+          onComplete();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function updateTocHighlight(targetId) {
+      if (isUpdatingToc) return; // Prevent infinite loop
+      isUpdatingToc = true;
+
+      // Find the TOC link that points to this target
+      const tocNav = document.querySelector('.bd-toc-nav');
+      if (!tocNav) {
+        isUpdatingToc = false;
+        return;
+      }
+
+      // Remove active class from all TOC items
+      tocNav.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        link.parentElement.classList.remove('active');
+      });
+
+      // Add active class to the matching link and all its ancestor TOC items
+      const matchingLink = tocNav.querySelector(`a[href="#${CSS.escape(targetId)}"]`);
+      if (matchingLink) {
+        matchingLink.classList.add('active');
+        matchingLink.parentElement.classList.add('active');
+
+        // Walk up the DOM to activate parent TOC entries (e.g. h2 parent of h3)
+        let ancestor = matchingLink.parentElement.parentElement;
+        while (ancestor && ancestor !== tocNav) {
+          if (ancestor.classList.contains('toc-entry')) {
+            ancestor.classList.add('active');
+            const parentLink = ancestor.querySelector(':scope > a.nav-link');
+            if (parentLink) {
+              parentLink.classList.add('active');
+            }
+          }
+          ancestor = ancestor.parentElement;
+        }
+      }
+
+      // Use setTimeout to reset the guard after the current call stack
+      setTimeout(function() {
+        isUpdatingToc = false;
+      }, 0);
+    }
+
+    // Watch for ScrollSpy trying to change the active state and override it
+    const tocNav = document.querySelector('.bd-toc-nav');
+    if (tocNav) {
+      const observer = new MutationObserver(function(mutations) {
+        if (lockedTargetId && !isUpdatingToc) {
+          // Force our target to stay highlighted
+          updateTocHighlight(lockedTargetId);
+        }
+      });
+      observer.observe(tocNav, {
+        attributes: true,
+        attributeFilter: ['class'],
+        subtree: true
+      });
+    }
+
+    // Release the lock when user scrolls manually (not programmatically)
+    window.addEventListener('wheel', function() {
+      lockedTargetId = null;
+    });
+    window.addEventListener('touchmove', function() {
+      lockedTargetId = null;
+    });
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const targetId = this.getAttribute('href').substring(1);
+        if (!targetId) return; // Skip empty hash links
+        const targetElement = document.getElementById(targetId);
+
+        if (targetElement) {
+          e.preventDefault();
+
+          // Lock the TOC to this target
+          lockedTargetId = targetId;
+
+          const headerHeight =
+            (document.querySelector('.header-holder') ? document.querySelector('.header-holder').offsetHeight : 0) +
+            (document.querySelector('.bd-header') ? document.querySelector('.bd-header').offsetHeight : 0) + 20;
+
+          const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - headerHeight;
+
+          // Update TOC highlight immediately
+          updateTocHighlight(targetId);
+
+          smoothScrollTo(targetPosition, SCROLL_DURATION, function() {
+            // Keep it highlighted after scroll
+            updateTocHighlight(targetId);
+          });
+
+          // Update URL hash without scrolling
+          history.pushState(null, null, '#' + targetId);
+        }
+      });
+    });
+  });
+</script>
+<!-- RunLLM Widget Configuration -->
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<meta content="zh" name="docsearch:language">
+<meta content="Jan 02, 2024" name="docbuild:last-update">
+<link rel="stylesheet" href="https://docs.pytorch.org/tutorials/beginner/_static/fonts/fonts.css"><link rel="stylesheet" href="https://docs.pytorch.org/tutorials/beginner/_static/css/offline-zh.css"></head>
+<body class="pytorch-body" data-feedback-url="https://github.com/pytorch/tutorials">
+
+<div class="skip-link d-print-none" id="pst-skip-link"><a href="#main-content">跳至主要内容</a></div>
+<div id="pst-scroll-pixel-helper"></div>
+<button class="btn rounded-pill" id="pst-back-to-top" type="button">
+<i class="fa-solid fa-arrow-up"></i>返回顶部</button>
+<input class="sidebar-toggle" id="pst-primary-sidebar-checkbox" type="checkbox">
+<label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
+<input class="sidebar-toggle" id="pst-secondary-sidebar-checkbox" type="checkbox">
+<label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
+<div class="search-button__wrapper">
+<div class="search-button__overlay"></div>
+<div class="search-button__search-container">
+<form action="/search.html" class="bd-search d-flex align-items-center" method="get">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="搜索文档……" autocapitalize="off" autocomplete="off" autocorrect="off" class="form-control" id="search-input" name="q" placeholder="搜索文档……" spellcheck="false" type="search">
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form></div>
+</div>
+<div class="pst-async-banner-revealer d-none">
+<aside aria-label="版本提示" class="d-none d-print-none" id="bd-header-version-warning"></aside>
+</div>
+<header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+<button aria-label="站点导航" class="pst-navbar-icon sidebar-toggle primary-toggle">
+<span class="fa-solid fa-bars"></span>
+</button>
+<div class="navbar-header-items__mobile-logo">
+<a class="navbar-brand logo" href="../index.html">
+<img alt="PyTorch 教程首页" class="logo__image only-light" src="/_static/img/logo-dark.svg">
+<script>document.write(`<img src="/_static/img/logo-white.svg" class="logo__image only-dark" alt="PyTorch Tutorials - Home"/>`);</script>
+</a>
+</div>
+<div class="navbar-header-items__start">
+<div class="navbar-item">
+<a class="navbar-brand logo" href="../index.html">
+<img alt="PyTorch 教程首页" class="logo__image only-light" src="/_static/img/logo-dark.svg">
+<script>document.write(`<img src="/_static/img/logo-white.svg" class="logo__image only-dark" alt="PyTorch Tutorials - Home"/>`);</script>
+</a>
+</div>
+<div class="navbar-item desktop-only-version">
+<a class="version" href="../index.html">v2.16.0+cu132</a>
+</div>
+</div>
+<div class="navbar-header-items">
+<div class="me-auto navbar-header-items__center">
+<div class="navbar-item">
+<nav>
+<ul class="bd-navbar-elements navbar-nav">
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../intro.html">
+              入门
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-1">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="basics/intro.html">
+                  学习基础知识
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="introyt/introyt_index.html">
+                  PyTorch 简介：YouTube 系列视频
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="deep_learning_60min_blitz.html">
+                  用 PyTorch 学习深度学习：60 分钟快速入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="pytorch_with_examples.html">
+                  通过示例学习 PyTorch
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="nn_tutorial.html">
+                  torch.nn 究竟是什么？
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="understanding_leaf_vs_nonleaf_tutorial.html">
+                  理解 requires_grad、retain_grad、叶张量和非叶张量
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/nlp_from_scratch_index.html">
+                  从零开始学习自然语言处理
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/tensorboard_tutorial.html">
+                  使用 TensorBoard 可视化模型、数据和训练过程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/pinmem_nonblock.html">
+                  在 PyTorch 中正确使用 non_blocking 和 pin_memory() 的指南
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/intermediate_data_loading_tutorial.html">
+                  PyTorch 中的数据加载优化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/visualizing_gradients_tutorial.html">
+                  梯度可视化
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../compilers_index.html">
+              编译器
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-2">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_compile_tutorial.html">
+                  torch.compile 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_compile_full_example.html">
+                  torch.compile 端到端教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/compiled_autograd_tutorial.html">
+                  编译式自动微分：为 torch.compile 捕获更大的反向计算图
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/inductor_debug_cpu.html">
+                  Inductor CPU 后端调试与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compiler_set_stance_tutorial.html">
+                  使用 torch.compiler.set_stance 动态控制编译
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/compiling_optimizer.html">
+                  （测试版）使用 torch.compile 编译优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/compiling_optimizer_lr_scheduler.html">
+                  （测试版）结合学习率调度器运行编译后的优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/variable_length_attention_tutorial.html">
+                  在 PyTorch 中使用变长注意力
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compile_user_defined_triton_kernel_tutorial.html">
+                  在 torch.compile 中使用自定义 Triton 内核
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compile_caching_tutorial.html">
+                  torch.compile 中的编译期缓存
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/regional_compilation.html">
+                  使用区域编译缩短 torch.compile 冷启动时的编译时间
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_export_tutorial.html">
+                  torch.export 教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_export_aoti_python.html">
+                  适用于 Python 运行时的 torch.export AOTInductor 教程（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="onnx/intro_onnx.html">
+                  ONNX 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="onnx/export_simple_model_to_onnx_tutorial.html">
+                  将 PyTorch 模型导出为 ONNX
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="onnx/onnx_registry_tutorial.html">
+                  扩展 ONNX 导出器的算子支持
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="onnx/export_control_flow_model_to_onnx_tutorial.html">
+                  将带有控制流的模型导出为 ONNX
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_compile_conv_bn_fuser.html">
+                  使用 torch.compile 构建卷积与批量归一化融合器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/fx_profiling_tutorial.html">
+                  （测试版）使用 FX 构建简单的 CPU 性能分析器
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../domains.html">
+              应用领域
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-3">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torchvision_tutorial.html">
+                  TorchVision 目标检测模型微调教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="transfer_learning_tutorial.html">
+                  计算机视觉迁移学习教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="fgsm_tutorial.html">
+                  生成对抗样本
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="dcgan_faces_tutorial.html">
+                  DCGAN 教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/spatial_transformer_tutorial.html">
+                  空间变换网络教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/reinforcement_q_learning.html">
+                  强化学习（DQN）教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/reinforcement_ppo.html">
+                  使用 TorchRL 进行强化学习（PPO）教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/mario_rl_tutorial.html">
+                  训练玩马里奥游戏的强化学习智能体
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/pendulum.html">
+                  单摆：使用 TorchRL 编写环境和变换
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torchrec_intro_tutorial.html">
+                  TorchRec 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/sharding.html">
+                  探索 TorchRec 分片
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../distributed.html">
+              分布式
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-4">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="dist_overview.html">
+                  PyTorch 分布式概览
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="ddp_series_intro.html">
+                  PyTorch 中的分布式数据并行：视频教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/ddp_tutorial.html">
+                  分布式数据并行入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/dist_tuto.html">
+                  使用 PyTorch 编写分布式应用
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/FSDP_tutorial.html">
+                  全分片数据并行（FSDP2）入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/TCPStore_libuv_backend.html">
+                  Libuv TCPStore 后端简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/TP_tutorial.html">
+                  使用张量并行（TP）训练大规模 Transformer 模型
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/pipelining_tutorial.html">
+                  分布式流水线并行简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/process_group_cpp_extension_tutorial.html">
+                  使用 C++ 扩展自定义进程组后端
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/monarch_distributed_tutorial.html">
+                  使用 Monarch 构建交互式分布式应用
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/debug_hangs_with_flight_recorder.html">
+                  结合 TorchComms 和调试服务器使用 Flight Recorder 调试挂起问题
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/generic_join.html">
+                  使用 Join 上下文管理器对不均衡输入进行分布式训练
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="distributed_training_with_ray_tutorial.html">
+                  使用 PyTorch 和 Ray Train 进行大规模分布式训练
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../deep-dive.html">
+              深入学习
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-5">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="profiler.html">
+                  分析 PyTorch 模块的性能
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/cuda_graph_annotations_tutorial.html">
+                  CUDA 图内核标注与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/parametrizations.html">
+                  参数化教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/pruning_tutorial.html">
+                  剪枝教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/inductor_debug_cpu.html">
+                  Inductor CPU 后端调试与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/scaled_dot_product_attention_tutorial.html">
+                  （测试版）使用缩放点积注意力（SDPA）实现高性能 Transformer
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="knowledge_distillation_tutorial.html">
+                  知识蒸馏教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/memory_format_tutorial.html">
+                  PyTorch 中的通道后置内存格式
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/forward_ad_usage.html">
+                  前向模式自动微分（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/jacobians_hessians.html">
+                  雅可比矩阵、海森矩阵、hvp、vhp 等：组合函数变换
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/ensembling.html">
+                  模型集成
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/per_sample_grads.html">
+                  逐样本梯度
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/cpp_frontend.html">
+                  使用 PyTorch C++ 前端
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/cpp_autograd.html">
+                  C++ 前端中的自动微分
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../extension.html">
+              扩展
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-6">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/custom_ops_landing_page.html">
+                  PyTorch 自定义算子
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/custom_function_double_backward_tutorial.html">
+                  使用自定义函数进行二次反向传播
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/custom_function_conv_bn_tutorial.html">
+                  使用自定义函数融合卷积与批量归一化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/dispatcher.html">
+                  在 C++ 中注册由调度器分派的算子
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/extend_dispatcher.html">
+                  在 C++ 中为新后端扩展分派器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/privateuseone.html">
+                  借助 PrivateUse1 简化新后端的集成
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../ecosystem.html">
+              生态系统
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-7">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="hyperparameter_tuning_tutorial.html">
+                  使用 Ray Tune 调优超参数
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="serving_tutorial.html">
+                  使用 Ray Serve 大规模提供 PyTorch 模型服务
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/ax_multiobjective_nas_tutorial.html">
+                  使用 Ax 进行多目标神经架构搜索（NAS）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/realtime_rpi.html">
+                  在树莓派 4 和 5 上进行实时推理（40 fps！）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="mosaic_memory_profiling_tutorial.html">
+                  Mosaic：PyTorch 内存分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="distributed_training_with_ray_tutorial.html">
+                  使用 PyTorch 和 Ray Train 进行大规模分布式训练
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown more-dropdown">
+<div class="nav-item-with-toggle">
+<span aria-controls="pst-nav-more-links" aria-expanded="false" class="nav-link more-toggle" role="button" tabindex="0">
+            更多
+          </span>
+</div>
+<ul class="dropdown-menu" id="pst-nav-more-links">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes_index.html">
+                实用示例
+              </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable_index.html">
+                不稳定功能
+              </a>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+<div class="navbar-header-items__end">
+<div class="navbar-item"><!-- PyTorch.org site link - desktop only, two-line layout -->
+<!-- Note: The show_pytorch_org_link check is handled in layout.html's navbar_end block -->
+<a class="pytorch-site-link nav-link nav-external" data-bs-placement="bottom" data-bs-title="前往 PyTorch.org" data-bs-toggle="tooltip" href="https://pytorch.org">
+<span class="pytorch-site-link-text">
+<span>前往</span>
+<span>pytorch.org <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i></span>
+</span>
+</a></div>
+<div class="navbar-item">
+<div class="search-container-wrapper">
+<div class="search-container" id="sphinx-search">
+<form action="/search.html" class="bd-search d-flex align-items-center" method="get">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="搜索文档……" autocapitalize="off" autocomplete="off" autocorrect="off" class="form-control" id="search-input" name="q" placeholder="搜索文档……" spellcheck="false" type="search">
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+</div>
+</div>
+</div>
+<div class="navbar-item">
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script></div>
+<div class="navbar-item"><ul aria-label="图标链接" class="navbar-icon-links">
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://x.com/PyTorch" rel="noopener" target="_blank" title="X"><i aria-hidden="true" class="fa-brands fa-x-twitter fa-lg"></i>
+<span class="sr-only">X</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://github.com/pytorch/tutorials" rel="noopener" target="_blank" title="GitHub"><i aria-hidden="true" class="fa-brands fa-github fa-lg"></i>
+<span class="sr-only">GitHub</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://dev-discuss.pytorch.org/" rel="noopener" target="_blank" title="Discourse"><i aria-hidden="true" class="fa-brands fa-discourse fa-lg"></i>
+<span class="sr-only">Discourse</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://pypi.org/project/torch/" rel="noopener" target="_blank" title="PyPi"><i aria-hidden="true" class="fa-brands fa-python fa-lg"></i>
+<span class="sr-only">PyPi</span></a>
+</li>
+</ul></div>
+</div>
+</div>
+<button aria-label="本页目录" class="pst-navbar-icon sidebar-toggle secondary-toggle">
+<span class="fa-solid fa-outdent"></span>
+</button>
+</div>
+</header>
+<div class="bd-container">
+<div class="bd-container__inner bd-page-width">
+<div class="bd-sidebar-primary bd-sidebar hide-on-wide">
+<div class="sidebar-header-items sidebar-primary__section">
+<div class="sidebar-header-items__start">
+<div class="navbar-item">
+<a class="version" href="../index.html">v2.16.0+cu132</a>
+</div>
+</div>
+<div class="sidebar-header-items__center">
+<div class="navbar-item">
+<nav>
+<ul class="bd-navbar-elements navbar-nav">
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../intro.html">
+              入门
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-1">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="basics/intro.html">
+                  学习基础知识
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="introyt/introyt_index.html">
+                  PyTorch 简介：YouTube 系列视频
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="deep_learning_60min_blitz.html">
+                  用 PyTorch 学习深度学习：60 分钟快速入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="pytorch_with_examples.html">
+                  通过示例学习 PyTorch
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="nn_tutorial.html">
+                  torch.nn 究竟是什么？
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="understanding_leaf_vs_nonleaf_tutorial.html">
+                  理解 requires_grad、retain_grad、叶张量和非叶张量
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/nlp_from_scratch_index.html">
+                  从零开始学习自然语言处理
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/tensorboard_tutorial.html">
+                  使用 TensorBoard 可视化模型、数据和训练过程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/pinmem_nonblock.html">
+                  在 PyTorch 中正确使用 non_blocking 和 pin_memory() 的指南
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/intermediate_data_loading_tutorial.html">
+                  PyTorch 中的数据加载优化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/visualizing_gradients_tutorial.html">
+                  梯度可视化
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../compilers_index.html">
+              编译器
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-2">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_compile_tutorial.html">
+                  torch.compile 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_compile_full_example.html">
+                  torch.compile 端到端教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/compiled_autograd_tutorial.html">
+                  编译式自动微分：为 torch.compile 捕获更大的反向计算图
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/inductor_debug_cpu.html">
+                  Inductor CPU 后端调试与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compiler_set_stance_tutorial.html">
+                  使用 torch.compiler.set_stance 动态控制编译
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/compiling_optimizer.html">
+                  （测试版）使用 torch.compile 编译优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/compiling_optimizer_lr_scheduler.html">
+                  （测试版）结合学习率调度器运行编译后的优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/variable_length_attention_tutorial.html">
+                  在 PyTorch 中使用变长注意力
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compile_user_defined_triton_kernel_tutorial.html">
+                  在 torch.compile 中使用自定义 Triton 内核
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compile_caching_tutorial.html">
+                  torch.compile 中的编译期缓存
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/regional_compilation.html">
+                  使用区域编译缩短 torch.compile 冷启动时的编译时间
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_export_tutorial.html">
+                  torch.export 教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_export_aoti_python.html">
+                  适用于 Python 运行时的 torch.export AOTInductor 教程（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="onnx/intro_onnx.html">
+                  ONNX 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="onnx/export_simple_model_to_onnx_tutorial.html">
+                  将 PyTorch 模型导出为 ONNX
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="onnx/onnx_registry_tutorial.html">
+                  扩展 ONNX 导出器的算子支持
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="onnx/export_control_flow_model_to_onnx_tutorial.html">
+                  将带有控制流的模型导出为 ONNX
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_compile_conv_bn_fuser.html">
+                  使用 torch.compile 构建卷积与批量归一化融合器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/fx_profiling_tutorial.html">
+                  （测试版）使用 FX 构建简单的 CPU 性能分析器
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../domains.html">
+              应用领域
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-3">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torchvision_tutorial.html">
+                  TorchVision 目标检测模型微调教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="transfer_learning_tutorial.html">
+                  计算机视觉迁移学习教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="fgsm_tutorial.html">
+                  生成对抗样本
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="dcgan_faces_tutorial.html">
+                  DCGAN 教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/spatial_transformer_tutorial.html">
+                  空间变换网络教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/reinforcement_q_learning.html">
+                  强化学习（DQN）教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/reinforcement_ppo.html">
+                  使用 TorchRL 进行强化学习（PPO）教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/mario_rl_tutorial.html">
+                  训练玩马里奥游戏的强化学习智能体
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/pendulum.html">
+                  单摆：使用 TorchRL 编写环境和变换
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torchrec_intro_tutorial.html">
+                  TorchRec 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/sharding.html">
+                  探索 TorchRec 分片
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../distributed.html">
+              分布式
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-4">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="dist_overview.html">
+                  PyTorch 分布式概览
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="ddp_series_intro.html">
+                  PyTorch 中的分布式数据并行：视频教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/ddp_tutorial.html">
+                  分布式数据并行入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/dist_tuto.html">
+                  使用 PyTorch 编写分布式应用
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/FSDP_tutorial.html">
+                  全分片数据并行（FSDP2）入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/TCPStore_libuv_backend.html">
+                  Libuv TCPStore 后端简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/TP_tutorial.html">
+                  使用张量并行（TP）训练大规模 Transformer 模型
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/pipelining_tutorial.html">
+                  分布式流水线并行简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/process_group_cpp_extension_tutorial.html">
+                  使用 C++ 扩展自定义进程组后端
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/monarch_distributed_tutorial.html">
+                  使用 Monarch 构建交互式分布式应用
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/debug_hangs_with_flight_recorder.html">
+                  结合 TorchComms 和调试服务器使用 Flight Recorder 调试挂起问题
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/generic_join.html">
+                  使用 Join 上下文管理器对不均衡输入进行分布式训练
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="distributed_training_with_ray_tutorial.html">
+                  使用 PyTorch 和 Ray Train 进行大规模分布式训练
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../deep-dive.html">
+              深入学习
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-5">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="profiler.html">
+                  分析 PyTorch 模块的性能
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/cuda_graph_annotations_tutorial.html">
+                  CUDA 图内核标注与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/parametrizations.html">
+                  参数化教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/pruning_tutorial.html">
+                  剪枝教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/inductor_debug_cpu.html">
+                  Inductor CPU 后端调试与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/scaled_dot_product_attention_tutorial.html">
+                  （测试版）使用缩放点积注意力（SDPA）实现高性能 Transformer
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="knowledge_distillation_tutorial.html">
+                  知识蒸馏教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/memory_format_tutorial.html">
+                  PyTorch 中的通道后置内存格式
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/forward_ad_usage.html">
+                  前向模式自动微分（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/jacobians_hessians.html">
+                  雅可比矩阵、海森矩阵、hvp、vhp 等：组合函数变换
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/ensembling.html">
+                  模型集成
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/per_sample_grads.html">
+                  逐样本梯度
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/cpp_frontend.html">
+                  使用 PyTorch C++ 前端
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/cpp_autograd.html">
+                  C++ 前端中的自动微分
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../extension.html">
+              扩展
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-6">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/custom_ops_landing_page.html">
+                  PyTorch 自定义算子
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/custom_function_double_backward_tutorial.html">
+                  使用自定义函数进行二次反向传播
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/custom_function_conv_bn_tutorial.html">
+                  使用自定义函数融合卷积与批量归一化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/dispatcher.html">
+                  在 C++ 中注册由调度器分派的算子
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/extend_dispatcher.html">
+                  在 C++ 中为新后端扩展分派器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/privateuseone.html">
+                  借助 PrivateUse1 简化新后端的集成
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../ecosystem.html">
+              生态系统
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-7">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="hyperparameter_tuning_tutorial.html">
+                  使用 Ray Tune 调优超参数
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="serving_tutorial.html">
+                  使用 Ray Serve 大规模提供 PyTorch 模型服务
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/ax_multiobjective_nas_tutorial.html">
+                  使用 Ax 进行多目标神经架构搜索（NAS）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/realtime_rpi.html">
+                  在树莓派 4 和 5 上进行实时推理（40 fps！）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="mosaic_memory_profiling_tutorial.html">
+                  Mosaic：PyTorch 内存分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="distributed_training_with_ray_tutorial.html">
+                  使用 PyTorch 和 Ray Train 进行大规模分布式训练
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../recipes_index.html">
+              实用示例
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-8">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/defining_a_neural_network.html">
+                  在 PyTorch 中定义神经网络
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_logs.html">
+                  （测试版）结合 torch.compile 使用 TORCH_LOGS Python API
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/what_is_state_dict.html">
+                  PyTorch 中的 state_dict 是什么
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/warmstarting_model_using_parameters_from_a_different_model.html">
+                  在 PyTorch 中使用另一个模型的参数热启动模型
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/zeroing_out_gradients.html">
+                  在 PyTorch 中将梯度清零
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/profiler_recipe.html">
+                  PyTorch 性能分析器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/Captum_Recipe.html">
+                  使用 Captum 解释模型
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/tensorboard_with_pytorch.html">
+                  如何在 PyTorch 中使用 TensorBoard
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/amp_recipe.html">
+                  自动混合精度
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/tuning_guide.html">
+                  性能调优指南
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/compiling_optimizer.html">
+                  （测试版）使用 torch.compile 编译优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/timer_quick_start.html">
+                  计时器快速入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/zero_redundancy_optimizer.html">
+                  使用 ZeroRedundancyOptimizer 对优化器状态进行分片
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/distributed_comm_debug_mode.html">
+                  CommDebugMode 入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/benchmark.html">
+                  PyTorch 基准测试
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/module_load_state_dict_tips.html">
+                  从检查点加载 nn.Module 的技巧
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/reasoning_about_shapes.html">
+                  在 PyTorch 中推断形状
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/swap_tensors.html">
+                  nn.Module 中针对 load_state_dict 和张量子类的扩展点
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_export_aoti_python.html">
+                  适用于 Python 运行时的 torch.export AOTInductor 教程（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/tensorboard_with_pytorch.html">
+                  如何在 PyTorch 中使用 TensorBoard
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compile_torch_function_modes.html">
+                  （测试版）结合 torch.compile 使用 Torch Function 模式
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/compiling_optimizer_lr_scheduler.html">
+                  （测试版）结合学习率调度器运行编译后的优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/foreach_map.html">
+                  使用 foreach_map 和 torch.compile 进行显式水平融合
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compile_user_defined_triton_kernel_tutorial.html">
+                  在 torch.compile 中使用自定义 Triton 内核
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compile_caching_tutorial.html">
+                  torch.compile 中的编译期缓存
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compile_caching_configuration_tutorial.html">
+                  编译期缓存配置
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/regional_compilation.html">
+                  使用区域编译缩短 torch.compile 冷启动时的编译时间
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/regional_aot.html">
+                  使用区域编译缩短 AoT 冷启动时的编译时间
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/intel_neural_compressor_for_pytorch.html">
+                  使用 Intel® Neural Compressor 轻松实现 PyTorch 量化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/distributed_device_mesh.html">
+                  DeviceMesh 入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/distributed_checkpoint_recipe.html">
+                  分布式检查点（DCP）入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/distributed_async_checkpoint_recipe.html">
+                  使用分布式检查点（DCP）进行异步保存
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/debug_mode_tutorial.html">
+                  DebugMode：记录已分派的操作并进行数值调试
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../unstable_index.html">
+              不稳定功能
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-9">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/context_parallel.html">
+                  上下文并行简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/flight_recorder_tutorial.html">
+                  使用 Flight Recorder 调试卡住的作业
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/inductor_cpp_wrapper_tutorial.html">
+                  TorchInductor C++ 包装器教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/inductor_windows.html">
+                  如何在 Windows CPU/XPU 上使用 torch.compile
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/vmap_recipe.html">
+                  torch.vmap
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/nestedtensor.html">
+                  嵌套张量入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/maskedtensor_overview.html">
+                  MaskedTensor 概览
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/maskedtensor_sparsity.html">
+                  MaskedTensor 稀疏性
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/maskedtensor_advanced_semantics.html">
+                  MaskedTensor 高级语义
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/maskedtensor_adagrad.html">
+                  使用 MaskedTensor 为 Adagrad 高效编写“稀疏”语义
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/python_extension_autoload.html">
+                  自动加载源码树外扩展
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/max_autotune_on_CPU_tutorial.html">
+                  在 CPU 上使用 Max-Autotune 编译提升性能
+                </a>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+<div class="sidebar-header-items__end">
+<div class="navbar-item"><!-- PyTorch.org site link - desktop only, two-line layout -->
+<!-- Note: The show_pytorch_org_link check is handled in layout.html's navbar_end block -->
+<a class="pytorch-site-link nav-link nav-external" data-bs-placement="bottom" data-bs-title="前往 PyTorch.org" data-bs-toggle="tooltip" href="https://pytorch.org">
+<span class="pytorch-site-link-text">
+<span>前往</span>
+<span>pytorch.org <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i></span>
+</span>
+</a></div>
+<div class="navbar-item">
+<div class="search-container-wrapper">
+<div class="search-container" id="sphinx-search">
+<form action="/search.html" class="bd-search d-flex align-items-center" method="get">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="搜索文档……" autocapitalize="off" autocomplete="off" autocorrect="off" class="form-control" id="search-input" name="q" placeholder="搜索文档……" spellcheck="false" type="search">
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+</div>
+</div>
+</div>
+<div class="navbar-item">
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script></div>
+<div class="navbar-item"><ul aria-label="图标链接" class="navbar-icon-links">
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://x.com/PyTorch" rel="noopener" target="_blank" title="X"><i aria-hidden="true" class="fa-brands fa-x-twitter fa-lg"></i>
+<span class="sr-only">X</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://github.com/pytorch/tutorials" rel="noopener" target="_blank" title="GitHub"><i aria-hidden="true" class="fa-brands fa-github fa-lg"></i>
+<span class="sr-only">GitHub</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://dev-discuss.pytorch.org/" rel="noopener" target="_blank" title="Discourse"><i aria-hidden="true" class="fa-brands fa-discourse fa-lg"></i>
+<span class="sr-only">Discourse</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://pypi.org/project/torch/" rel="noopener" target="_blank" title="PyPi"><i aria-hidden="true" class="fa-brands fa-python fa-lg"></i>
+<span class="sr-only">PyPi</span></a>
+</li>
+</ul></div>
+</div>
+</div>
+<div class="sidebar-primary-items__end sidebar-primary__section">
+</div>
+<div id="rtd-footer-container"></div>
+</div>
+<main class="bd-main" id="main-content" role="main">
+<div class="bd-content">
+<div class="bd-article-container">
+<div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+<div class="header-article-items__start">
+<div class="header-article-item">
+<nav aria-label="面包屑导航" class="d-print-none">
+<ul class="bd-breadcrumbs">
+<li class="breadcrumb-item breadcrumb-home">
+<a aria-label="首页" class="nav-link" href="../index.html">
+<i class="fa-solid fa-home"></i>
+</a>
+</li>
+<li aria-current="page" class="breadcrumb-item active">简介…</li>
+</ul>
+</nav>
+</div>
+</div>
+<div class="header-article-items__end">
+<div class="header-article-item">
+<div class="rating">
+    为本页评分
+    <div class="stars">
+<span class="star" data-behavior="tutorial-rating" data-count="1" data-value="1">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="2" data-value="2">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="3" data-value="3">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="4" data-value="4">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="5" data-value="5">★</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="searchbox"></div>
+<div id="pytorch-article">
+<!-- Hidden breadcrumb schema for SEO only -->
+<div itemscope="" itemtype="https://schema.org/BreadcrumbList" style="display:none;">
+<div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem">
+<meta content="Introduction to Holistic Trace Analysis" itemprop="name">
+<meta content="1" itemprop="position">
+</div>
+</div>
+<script>
+    if ((window.location.href.indexOf("/unstable/") != -1) && (window.location.href.indexOf("/unstable/unstable_index") < 1)) {
+      var div = '<div class="prototype-banner"><i class="fa fa-flask" aria-hidden="true"></i> <strong>Unstable feature:</strong> Not typically available in binary distributions like PyPI. Early stage for feedback and testing.</div>'
+      document.addEventListener('DOMContentLoaded', function () {
+        document.getElementById("pytorch-article").insertAdjacentHTML('afterBegin', div);
+      });
+    }
+  </script>
+<div class="pytorch-call-to-action-links">
+<div id="tutorial-type">beginner/hta_intro_tutorial</div>
+<a data-behavior="call-to-action-event" data-response="Run in Google Colab" id="colab-link" target="_blank">
+<div id="google-colab-link">
+<img class="call-to-action-img" src="../_static/img/pytorch-colab.svg">
+<div class="call-to-action-desktop-view">在 Google Colab 中运行</div>
+<div class="call-to-action-mobile-view">Colab</div>
+</div>
+</a>
+<a data-behavior="call-to-action-event" data-response="Download Notebook" id="notebook-link">
+<div id="download-notebook-link">
+<img class="call-to-action-notebook-img" src="../_static/img/pytorch-download.svg">
+<div class="call-to-action-desktop-view">下载笔记本</div>
+<div class="call-to-action-mobile-view">笔记本</div>
+</div>
+</a>
+<a data-behavior="call-to-action-event" data-response="View on Github" id="github-link" target="_blank">
+<div id="github-view-link">
+<img class="call-to-action-img" src="../_static/img/pytorch-github.svg">
+<div class="call-to-action-desktop-view">在 GitHub 上查看</div>
+<div class="call-to-action-mobile-view">GitHub</div>
+</div>
+</a>
+</div>
+<div id="searchbox"></div>
+<article class="bd-article">
+<section id="introduction-to-holistic-trace-analysis">
+<h1>整体轨迹分析简介<a class="headerlink" href="#introduction-to-holistic-trace-analysis" title="Link to this heading">#</a></h1><p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： 2024 年 1 月 2 日 | 最后更新： 2024 年 1 月 5 日 | 最后验证： 2024 年 11 月 5 日</p>
+<p><strong>作者：</strong> <a class="reference external" href="https://github.com/anupambhatnagar">Anupam Bhatnagar</a></p>
+<p>在本教程中，我们演示如何使用整体轨迹分析（HTA）来分析分布式训练任务的轨迹。要开始使用，请按照以下步骤操作。</p>
+<section id="installing-hta">
+<h2>安装 HTA<a class="headerlink" href="#installing-hta" title="Link to this heading">#</a></h2>
+<p>我们建议使用 Conda 环境来安装 HTA。要安装 Anaconda，请参阅<a class="reference external" href="https://docs.anaconda.com/anaconda/install/index.html">Anaconda 官方文档</a>。</p>
+<ol class="arabic">
+<li><p>使用 pip 安装 HTA：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">pip</span> <span class="n">install</span> <span class="n">HolisticTraceAnalysis</span>
+</pre></div>
+</div>
+</li>
+<li><p>（可选且推荐）设置 Conda 环境：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># create the environment env_name</span>
+<span class="n">conda</span> <span class="n">create</span> <span class="o">-</span><span class="n">n</span> <span class="n">env_name</span>
+
+<span class="c1"># activate the environment</span>
+<span class="n">conda</span> <span class="n">activate</span> <span class="n">env_name</span>
+
+<span class="c1"># When you are done, deactivate the environment by running ``conda deactivate``</span>
+</pre></div>
+</div>
+</li>
+</ol>
+</section>
+<section id="getting-started">
+<h2>快速入门<a class="headerlink" href="#getting-started" title="Link to this heading">#</a></h2>
+<p>启动 Jupyter notebook，并将<code class="docutils literal notranslate"><span class="pre">trace_dir</span></code>变量设置为轨迹所在的位置。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">hta.trace_analysis</span><span class="w"> </span><span class="kn">import</span> <span class="n">TraceAnalysis</span>
+<span class="n">trace_dir</span> <span class="o">=</span> <span class="s2">"/path/to/folder/with/traces"</span>
+<span class="n">analyzer</span> <span class="o">=</span> <span class="n">TraceAnalysis</span><span class="p">(</span><span class="n">trace_dir</span><span class="o">=</span><span class="n">trace_dir</span><span class="p">)</span>
+</pre></div>
+</div>
+<section id="temporal-breakdown">
+<h3>时间分解<a class="headerlink" href="#temporal-breakdown" title="Link to this heading">#</a></h3>
+<p>为了有效利用 GPU，关键在于了解它们在特定任务中是如何花费时间的。它们主要从事计算、通信、内存事件，还是处于空闲状态？时间分解功能提供了对这三类时间花费的详细分析。</p>
+<ul class="simple">
+<li><p>空闲时间 - GPU 处于空闲状态。</p></li>
+<li><p>计算时间 - GPU 用于矩阵乘法或向量运算。</p></li>
+<li><p>非计算时间 - GPU 用于通信或内存事件。</p></li>
+</ul>
+<p>为了实现高训练效率，代码应最大化计算时间，并最小化空闲时间和非计算时间。以下函数会生成一个数据帧，提供每个 rank 时间使用情况的详细分解。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">analyzer</span> <span class="o">=</span> <span class="n">TraceAnalysis</span><span class="p">(</span><span class="n">trace_dir</span> <span class="o">=</span> <span class="s2">"/path/to/trace/folder"</span><span class="p">)</span>
+<span class="n">time_spent_df</span> <span class="o">=</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">get_temporal_breakdown</span><span class="p">()</span>
+</pre></div>
+</div>
+<img alt="../_images/temporal_breakdown_df.png" src="../_images/temporal_breakdown_df.png">
+<p>当 <code class="docutils literal notranslate"><span class="pre">visualize</span></code> 参数被设置为 <code class="docutils literal notranslate"><span class="pre">True</span></code>（在 <a class="reference external" href="https://hta.readthedocs.io/en/latest/source/api/trace_analysis_api.html#hta.trace_analysis.TraceAnalysis.get_temporal_breakdown">get_temporal_breakdown</a> 函数中）时，它还会生成一个条形图，表示按 rank 的细分。</p>
+<img alt="../_images/temporal_breakdown_plot.png" src="../_images/temporal_breakdown_plot.png">
+</section>
+<section id="idle-time-breakdown">
+<h3>空闲时间分解<a class="headerlink" href="#idle-time-breakdown" title="Link to this heading">#</a></h3>
+<p>深入了解 GPU 处于空闲状态的时间量及背后的原因，有助于指导优化策略。当 GPU 上没有内核运行时，即视为空闲。我们开发了一种算法，将<cite>空闲</cite>时间划分为三个不同的类别：</p>
+<ul class="simple">
+<li><p><strong>主机等待：</strong>指 GPU 上因 CPU 入队内核速度不够快、无法让 GPU 保持充分利用而产生的空闲时间。这类低效问题可以通过检查导致变慢的 CPU 算子、增大批大小以及应用算子融合来解决。</p></li>
+<li><p><strong>内核等待：</strong>这指的是在 GPU 上启动连续内核所产生的短暂开销。归因于该类别的空闲时间可以通过使用 CUDA Graph 优化来最小化。</p></li>
+<li><p><strong>其他等待：</strong> 此类别包含由于信息不足而目前无法归因的空闲时间。可能的原因包括使用 CUDA 事件同步 CUDA 流，以及内核启动的延迟。</p></li>
+</ul>
+<p>主机等待时间可以理解为 GPU 因 CPU 而停滞的时间。为了将空闲时间归因于内核等待，我们使用以下启发式方法：</p>
+<blockquote>
+<div><div class="line-block">
+<div class="line"><strong>连续内核之间的间隔 &lt; 阈值</strong></div>
+</div>
+</div></blockquote>
+<p>默认阈值是30纳秒，可通过<code class="docutils literal notranslate"><span class="pre">consecutive_kernel_delay</span></code>参数进行配置。默认情况下，空闲时间分解仅针对rank 0计算。为了计算其他rank的分解，请使用<code class="docutils literal notranslate"><span class="pre">ranks</span></code>参数，该参数在<a class="reference external" href="https://hta.readthedocs.io/en/latest/source/api/trace_analysis_api.html#hta.trace_analysis.TraceAnalysis.get_idle_time_breakdown">get_idle_time_breakdown</a>函数中。空闲时间分解可以按如下方式生成：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">analyzer</span> <span class="o">=</span> <span class="n">TraceAnalysis</span><span class="p">(</span><span class="n">trace_dir</span> <span class="o">=</span> <span class="s2">"/path/to/trace/folder"</span><span class="p">)</span>
+<span class="n">idle_time_df</span> <span class="o">=</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">get_idle_time_breakdown</span><span class="p">()</span>
+</pre></div>
+</div>
+<img alt="../_images/idle_time_breakdown_percentage.png" src="../_images/idle_time_breakdown_percentage.png">
+<p>该函数返回一个数据帧元组。第一个数据帧包含每个 rank 上每个流的按类别划分的空闲时间。</p>
+<a class="reference internal image-reference" href="../_images/idle_time.png"><img alt="../_images/idle_time.png" class="align-center" src="../_images/idle_time.png" style="width: 380.0px; height: 466.0px;"></a>
+<p>当 <code class="docutils literal notranslate"><span class="pre">show_idle_interval_stats</span></code> 设置为 <code class="docutils literal notranslate"><span class="pre">True</span></code> 时，会生成第二个数据帧。它包含每个 rank 上每个流的空闲时间汇总统计信息。</p>
+<a class="reference internal image-reference" href="../_images/idle_time_summary.png"><img alt="../_images/idle_time_summary.png" src="../_images/idle_time_summary.png" style="width: 703.0px; height: 504.0px;"></a>
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>默认情况下，空闲时间分解显示每个空闲时间类别的百分比。将 <code class="docutils literal notranslate"><span class="pre">visualize_pctg</span></code> 参数设置为 <code class="docutils literal notranslate"><span class="pre">False</span></code> 后，函数会在 y 轴上渲染绝对时间。</p>
+</div>
+</section>
+<section id="kernel-breakdown">
+<h3>内核分解<a class="headerlink" href="#kernel-breakdown" title="Link to this heading">#</a></h3>
+<p>内核分解功能将每个内核类型（如通信 (COMM)、计算 (COMP) 和内存 (MEM)）在所有 rank 上的耗时进行分解，并展示每个类别耗时的占比。下图以饼图形式展示了每个类别耗时的百分比：</p>
+<img alt="../_images/kernel_type_breakdown.png" class="align-center" src="../_images/kernel_type_breakdown.png">
+<p>内核分解可按如下方式计算：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">analyzer</span> <span class="o">=</span> <span class="n">TraceAnalysis</span><span class="p">(</span><span class="n">trace_dir</span> <span class="o">=</span> <span class="s2">"/path/to/trace/folder"</span><span class="p">)</span>
+<span class="n">kernel_type_metrics_df</span><span class="p">,</span> <span class="n">kernel_metrics_df</span> <span class="o">=</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">get_gpu_kernel_breakdown</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>该函数返回的第一个数据帧包含用于生成饼图的原始值。</p>
+<section id="kernel-duration-distribution">
+<h4>内核持续时间分布<a class="headerlink" href="#kernel-duration-distribution" title="Link to this heading">#</a></h4>
+<p><a class="reference external" href="https://hta.readthedocs.io/en/latest/source/api/trace_analysis_api.html#hta.trace_analysis.TraceAnalysis.get_gpu_kernel_breakdown">get_gpu_kernel_breakdown</a> 返回的第二个数据帧包含每个内核的持续时间汇总统计信息。具体来说，其中包括每个 rank 上每个内核的计数、最小值、最大值、平均值、标准差、总和以及内核类型。</p>
+<img alt="../_images/kernel_metrics_df.png" class="align-center" src="../_images/kernel_metrics_df.png">
+<p>HTA 利用这些数据创建多种可视化图表来识别性能瓶颈。</p>
+<ol class="arabic simple">
+<li><p>每个 rank 上每种内核类型的排名靠前内核的饼图。</p></li>
+<li><p>每个排名靠前内核以及每种内核类型在所有 rank 上的平均持续时间的条形图。</p></li>
+</ol>
+<img alt="../_images/pie_charts.png" src="../_images/pie_charts.png">
+<div class="admonition tip">
+<p class="admonition-title">提示</p>
+<p>所有图像均使用 plotly 生成。将鼠标悬停在图形上时，右上角会显示模式栏，用户可通过它缩放、平移、选择和下载图形。</p>
+</div>
+<p>上面的饼图显示了计算、通信和内存中排名前5的内核。类似的饼图也会为每个rank生成。可以使用<code class="docutils literal notranslate"><span class="pre">num_kernels</span></code>参数来配置饼图显示前k个内核，该参数传递给<cite>get_gpu_kernel_breakdown</cite>函数。此外，<code class="docutils literal notranslate"><span class="pre">duration_ratio</span></code>参数可用于调整需要分析的时间百分比。如果同时指定了<code class="docutils literal notranslate"><span class="pre">num_kernels</span></code>和<code class="docutils literal notranslate"><span class="pre">duration_ratio</span></code>，则<code class="docutils literal notranslate"><span class="pre">num_kernels</span></code>优先。</p>
+<img alt="../_images/comm_across_ranks.png" src="../_images/comm_across_ranks.png">
+<p>上面的条形图展示了 NCCL AllReduce 内核在所有 rank 上的平均持续时间。黑色线条表示每个 rank 上的最短和最长耗时。</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p>使用 jupyter-lab 时，请将“image_renderer”参数的值设置为“jupyterlab”，否则图形将无法在笔记本中渲染。</p>
+</div>
+<p>有关此功能的详细演练，请参阅仓库 examples 文件夹中的 <a class="reference external" href="https://github.com/facebookresearch/HolisticTraceAnalysis/blob/main/examples/kernel_breakdown_demo.ipynb">gpu_kernel_breakdown
+notebook</a>。</p>
+</section>
+</section>
+<section id="communication-computation-overlap">
+<h3>通信计算重叠<a class="headerlink" href="#communication-computation-overlap" title="Link to this heading">#</a></h3>
+<p>在分布式训练中，大量时间花费在 GPU 之间的通信和同步事件上。要实现高 GPU 效率（如 TFLOPS/GPU），关键是要让等待执行的计算内核始终多于 GPU 可同时执行的数量。换句话说，GPU 不应因未解决的数据依赖而被阻塞。衡量计算被数据依赖阻塞程度的一种方法是计算通信计算重叠。如果通信事件与计算事件重叠，就能观察到更高的 GPU 效率。缺乏通信与计算重叠会导致 GPU 空闲，从而造成低效率。总而言之，更高的通信计算重叠是可取的。为了计算每个 rank 的重叠百分比，我们测量以下比率：</p>
+<blockquote>
+<div><div class="line-block">
+<div class="line"><strong>（通信期间花费在计算上的时间）/（花费在通信上的时间）</strong></div>
+</div>
+</div></blockquote>
+<p>通信计算重叠可以按如下方式计算：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">analyzer</span> <span class="o">=</span> <span class="n">TraceAnalysis</span><span class="p">(</span><span class="n">trace_dir</span> <span class="o">=</span> <span class="s2">"/path/to/trace/folder"</span><span class="p">)</span>
+<span class="n">overlap_df</span> <span class="o">=</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">get_comm_comp_overlap</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>该函数返回一个包含每个 rank 重叠百分比的数据帧。</p>
+<a class="reference internal image-reference" href="../_images/overlap_df.png"><img alt="../_images/overlap_df.png" class="align-center" src="../_images/overlap_df.png" style="width: 253.0px; height: 309.0px;"></a>
+<p>当 <code class="docutils literal notranslate"><span class="pre">visualize</span></code> 参数设置为 True 时，<a class="reference external" href="https://hta.readthedocs.io/en/latest/source/api/trace_analysis_api.html#hta.trace_analysis.TraceAnalysis.get_comm_comp_overlap">get_comm_comp_overlap</a> 函数还会生成一个表示各 rank 重叠情况的条形图。</p>
+<img alt="../_images/overlap_plot.png" src="../_images/overlap_plot.png">
+</section>
+<section id="augmented-counters">
+<h3>增强计数器<a class="headerlink" href="#augmented-counters" title="Link to this heading">#</a></h3>
+<section id="memory-bandwidth-queue-length-counters">
+<h4>内存带宽与队列长度计数器<a class="headerlink" href="#memory-bandwidth-queue-length-counters" title="Link to this heading">#</a></h4>
+<p>内存带宽计数器测量的是通过内存复制（memcpy）和内存设置（memset）事件沿 H2D、D2H 和 D2D 方向复制数据时所使用的内存复制带宽。HTA 还会计算每个 CUDA 流上未完成操作的数量。我们将其称为 <strong>队列长度</strong>。当流上的队列长度为 1024 或更大时，新事件无法在该流上调度，CPU 将停滞，直到 GPU 流上的事件处理完毕。</p>
+<p><a class="reference external" href="https://hta.readthedocs.io/en/latest/source/api/trace_analysis_api.html#hta.trace_analysis.TraceAnalysis.generate_trace_with_counters">generate_trace_with_counters</a> API 会输出一个新的轨迹文件，其中包含内存带宽和队列长度计数器。新的轨迹文件包含表示 memcpy/memset 操作所使用的内存带宽的轨道，以及每个流上队列长度的轨道。默认情况下，这些计数器是使用 rank 0 的轨迹文件生成的，新文件名称中包含后缀 <code class="docutils literal notranslate"><span class="pre">_with_counters</span></code>。用户可以选择使用 <code class="docutils literal notranslate"><span class="pre">ranks</span></code> 参数通过 <code class="docutils literal notranslate"><span class="pre">generate_trace_with_counters</span></code> API 为多个 rank 生成计数器。</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">analyzer</span> <span class="o">=</span> <span class="n">TraceAnalysis</span><span class="p">(</span><span class="n">trace_dir</span> <span class="o">=</span> <span class="s2">"/path/to/trace/folder"</span><span class="p">)</span>
+<span class="n">analyzer</span><span class="o">.</span><span class="n">generate_trace_with_counters</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>生成的含增强计数器的轨迹文件截图。</p>
+<a class="reference internal image-reference" href="../_images/mem_bandwidth_queue_length.png"><img alt="../_images/mem_bandwidth_queue_length.png" src="../_images/mem_bandwidth_queue_length.png" style="width: 806.0px; height: 877.0px;"></a>
+<p>HTA 还通过以下 API 提供内存复制带宽和队列长度计数器的摘要，以及代码中已分析部分的计数器时间序列：</p>
+<ul class="simple">
+<li><p><a class="reference external" href="https://hta.readthedocs.io/en/latest/source/api/trace_analysis_api.html#hta.trace_analysis.TraceAnalysis.get_memory_bw_summary">get_memory_bw_summary</a></p></li>
+<li><p><a class="reference external" href="https://hta.readthedocs.io/en/latest/source/api/trace_analysis_api.html#hta.trace_analysis.TraceAnalysis.get_queue_length_summary">get_queue_length_summary</a></p></li>
+<li><p><a class="reference external" href="https://hta.readthedocs.io/en/latest/source/api/trace_analysis_api.html#hta.trace_analysis.TraceAnalysis.get_memory_bw_time_series">get_memory_bw_time_series</a></p></li>
+<li><p><a class="reference external" href="https://hta.readthedocs.io/en/latest/source/api/trace_analysis_api.html#hta.trace_analysis.TraceAnalysis.get_queue_length_time_series">get_queue_length_time_series</a></p></li>
+</ul>
+<p>要查看摘要和时间序列，请使用：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># generate summary</span>
+<span class="n">mem_bw_summary</span> <span class="o">=</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">get_memory_bw_summary</span><span class="p">()</span>
+<span class="n">queue_len_summary</span> <span class="o">=</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">get_queue_length_summary</span><span class="p">()</span>
+
+<span class="c1"># get time series</span>
+<span class="n">mem_bw_series</span> <span class="o">=</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">get_memory_bw_time_series</span><span class="p">()</span>
+<span class="n">queue_len_series</span> <span class="o">=</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">get_queue_length_series</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>摘要包含计数、最小值、最大值、平均值、标准差、第 25、50 和 75 百分位数。</p>
+<a class="reference internal image-reference" href="../_images/queue_length_summary.png"><img alt="../_images/queue_length_summary.png" class="align-center" src="../_images/queue_length_summary.png" style="width: 503.0px; height: 430.0px;"></a>
+<p>时间序列只包含值发生变化时的数据点。一旦出现某个值，时间序列就会保持不变，直到下一次更新。内存带宽和队列长度时间序列函数返回一个字典，其键是 rank，值是该 rank 的时间序列。默认情况下，时间序列仅针对 rank 0 计算。</p>
+</section>
+</section>
+<section id="cuda-kernel-launch-statistics">
+<h3>CUDA 内核启动统计<a class="headerlink" href="#cuda-kernel-launch-statistics" title="Link to this heading">#</a></h3>
+<img alt="../_images/cuda_kernel_launch.png" src="../_images/cuda_kernel_launch.png">
+<p>对于在 GPU 上启动的每个事件，CPU 上都有一个对应的调度事件，例如 <code class="docutils literal notranslate"><span class="pre">CudaLaunchKernel</span></code>、<code class="docutils literal notranslate"><span class="pre">CudaMemcpyAsync</span></code>、<code class="docutils literal notranslate"><span class="pre">CudaMemsetAsync</span></code>。这些事件通过轨迹中的公共关联 ID 链接起来——参见上图。此功能计算 CPU 运行时事件及对应 GPU 内核各自的持续时间，以及启动延迟，例如 GPU 内核开始与 CPU 算子结束之间的差值。内核启动信息可以按如下方式生成：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">analyzer</span> <span class="o">=</span> <span class="n">TraceAnalysis</span><span class="p">(</span><span class="n">trace_dir</span><span class="o">=</span><span class="s2">"/path/to/trace/dir"</span><span class="p">)</span>
+<span class="n">kernel_info_df</span> <span class="o">=</span> <span class="n">analyzer</span><span class="o">.</span><span class="n">get_cuda_kernel_launch_stats</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>生成的数据帧截图如下。</p>
+<a class="reference internal image-reference" href="../_images/cuda_kernel_launch_stats.png"><img alt="../_images/cuda_kernel_launch_stats.png" class="align-center" src="../_images/cuda_kernel_launch_stats.png" style="width: 394.0px; height: 333.0px;"></a>
+<p>根据 CPU 算子和 GPU 内核各自的持续时间以及启动延迟，可以发现以下问题：</p>
+<ul class="simple">
+<li><p><strong>短 GPU 内核</strong> - 持续时间小于相应 CPU 运行时事件的 GPU 内核。</p></li>
+<li><p><strong>运行时事件离群值</strong> - 持续时间过长的 CPU 运行时事件。</p></li>
+<li><p><strong>启动延迟离群值</strong> - 调度耗时过长的 GPU 内核。</p></li>
+</ul>
+<p>HTA 会为上述三类中的每一类生成分布图。</p>
+<p><strong>短 GPU 内核</strong></p>
+<p>通常，CPU 端的启动时间在 5-20 微秒之间。在某些情况下，GPU 执行时间低于启动时间本身。下图帮助我们了解此类实例在代码中出现的频率。</p>
+<img alt="../_images/short_gpu_kernels.png" src="../_images/short_gpu_kernels.png">
+<p><strong>运行时事件离群值</strong></p>
+<p>运行时离群值取决于用于对离群值进行分类的阈值，因此 <a class="reference external" href="https://hta.readthedocs.io/en/latest/source/api/trace_analysis_api.html#hta.trace_analysis.TraceAnalysis.get_cuda_kernel_launch_stats">get_cuda_kernel_launch_stats</a> API 提供了 <code class="docutils literal notranslate"><span class="pre">runtime_cutoff</span></code> 参数来配置该值。</p>
+<img alt="../_images/runtime_outliers.png" src="../_images/runtime_outliers.png">
+<p><strong>启动延迟离群值</strong></p>
+<p>启动延迟离群值取决于用于对离群值进行分类的阈值，因此 <cite>get_cuda_kernel_launch_stats</cite> API 提供了 <code class="docutils literal notranslate"><span class="pre">launch_delay_cutoff</span></code> 参数来配置该值。</p>
+<img alt="../_images/launch_delay_outliers.png" src="../_images/launch_delay_outliers.png">
+</section>
+</section>
+<section id="conclusion">
+<h2>总结<a class="headerlink" href="#conclusion" title="Link to this heading">#</a></h2>
+<p>在本教程中，你学习了如何安装和使用 HTA，这是一个能够帮助你分析分布式训练工作流中瓶颈的性能工具。要了解如何使用 HTA 工具分析轨迹差异，请参阅 <a class="reference external" href="/tutorials/beginner/hta_trace_diff_tutorial.html">使用整体轨迹分析工具比较轨迹差异</a>。</p>
+</section>
+</section>
+</article>
+</div>
+<footer class="bd-footer-article">
+<div class="footer-article-items footer-article__inner">
+<div class="footer-article-item">
+<div class="feedback">
+<div class="rating">
+    为本页评分
+    <div class="stars">
+<span class="star" data-behavior="tutorial-rating" data-count="1" data-value="1">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="2" data-value="2">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="3" data-value="3">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="4" data-value="4">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="5" data-value="5">★</span>
+</div>
+</div>
+<div class="feedback-send">
+<button class="feedback-btn" data-bs-placement="bottom" data-bs-title="在 GitHub 上创建议题" data-bs-toggle="tooltip" data-gtm="feedback-btn-click" onclick="openGitHubIssue()">发送反馈
+    </button>
+</div>
+</div>
+<div class="prev-next-area">
+</div>
+<div class="footer-info">
+<p class="copyright"></p>
+<p class="theme-version">
+    构建主题： <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.15.4.
+  </p>
+</div>
+</div>
+</div>
+</footer>
+<footer class="prev-next-footer d-print-none">
+<div class="prev-next-area">
+</div>
+</footer>
+</div>
+<div class="bd-sidebar-secondary bd-toc">
+<div class="sidebar-secondary-items sidebar-secondary__inner">
+<div class="sidebar-secondary-item">
+<div class="page-toc tocsection onthispage" id="pst-page-navigation-heading-2">
+<i class="fa-solid fa-list"></i> 本页目录
+  </div>
+<nav aria-labelledby="pst-page-navigation-heading-2" class="bd-toc-nav page-toc">
+<ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#installing-hta">安装 HTA</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#getting-started">快速入门</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#temporal-breakdown">时间分解</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#idle-time-breakdown">空闲时间分解</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel-breakdown">内核分解</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#kernel-duration-distribution">内核持续时间分布</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#communication-computation-overlap">通信计算重叠</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#augmented-counters">增强计数器</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#memory-bandwidth-queue-length-counters">内存带宽与队列长度计数器</a></li>
+</ul>
+</li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cuda-kernel-launch-statistics">CUDA 内核启动统计</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conclusion">总结</a></li>
+</ul>
+</nav></div>
+<div class="sidebar-secondary-item">
+<div class="sidebar-heading">PyTorch 库</div>
+<ul style="list-style-type: none; padding: 0; padding-bottom: 80px;">
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/executorch" style="color: var(--pst-color-text-muted)">ExecuTorch</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/helion" style="color: var(--pst-color-text-muted)">Helion</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/ao" style="color: var(--pst-color-text-muted)">torchao</a></li>
+<li><a class="nav-link nav-external" href="https://github.com/pytorch/kineto" style="color: var(--pst-color-text-muted)">kineto</a></li>
+<li><a class="nav-link nav-external" href="https://github.com/pytorch/torchtitan" style="color: var(--pst-color-text-muted)">torchtitan</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/rl" style="color: var(--pst-color-text-muted)">TorchRL</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/vision" style="color: var(--pst-color-text-muted)">torchvision</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/audio" style="color: var(--pst-color-text-muted)">torchaudio</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/tensordict" style="color: var(--pst-color-text-muted)">tensordict</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/xla" style="color: var(--pst-color-text-muted)">在 XLA 设备上使用 PyTorch</a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<footer class="bd-footer-content">
+</footer>
+</main>
+</div>
+</div>
+<!-- Scripts loaded after <body> so the DOM is not blocked -->
+<script src="/_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="/_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+<div class="container-fluid docs-tutorials-resources" id="docs-tutorials-resources">
+<div class="container">
+<div class="row">
+<div class="col-md-4">
+<h2>文档</h2>
+<p>查阅全面的 PyTorch 开发者文档</p>
+<a class="with-right-arrow" href="https://docs.pytorch.org/docs/stable/index.html">查看文档</a>
+</div>
+<div class="col-md-4">
+<h2>教程</h2>
+<p>获取面向初学者和高级开发者的深入教程</p>
+<a class="with-right-arrow" href="/tutorials/index.html">查看教程</a>
+</div>
+<div class="col-md-4">
+<h2>资源</h2>
+<p>查找开发资源，获得问题解答</p>
+<a class="with-right-arrow" href="https://pytorch.org/resources">查看资源</a>
+</div>
+</div>
+</div>
+</div>
+<footer class="site-footer">
+<div class="container footer-container">
+<div class="newsletter" id="newsletter">
+<p class="newsletter__title is-style-max-width-800"><strong>保持联系</strong> ，获取更新、活动信息和最新消息</p>
+<p class="newsletter__privacy">提交此表单即表示我同意接收 LF 及其项目发送的有关活动、培训、研究、进展和相关公告的营销邮件。我了解自己随时可以通过所收邮件底部的链接退订。 <a href="https://www.linuxfoundation.org/privacy/">隐私政策</a>.</p>
+</div>
+<div class="lf-grid">
+<ul class="social-links">
+<li><a href="https://www.facebook.com/pytorch" target="_blank" title="PyTorch 的 Facebook 主页">
+<svg aria-label="Facebook" viewbox="-0.51 -0.26 26.45 26.45" xmlns="http://www.w3.org/2000/svg">
+<path d="M25.497 13.075c0-2.45-.698-4.848-2.011-6.911a12.765 12.765 0 0 0-5.398-4.73A12.671 12.671 0 0 0 11.008.38a12.705 12.705 0 0 0-6.529 2.95A12.827 12.827 0 0 0 .563 9.358a12.896 12.896 0 0 0-.07 7.201 12.831 12.831 0 0 0 3.801 6.103 12.709 12.709 0 0 0 6.471 3.078v-8.957H7.53v-3.708h3.235v-2.824c0-3.213 1.903-4.988 4.813-4.988.956.014 1.909.097 2.852.25V8.67h-1.607a1.83 1.83 0 0 0-1.518.497 1.854 1.854 0 0 0-.561 1.505v2.404h3.535l-.563 3.708h-2.97v8.957a12.725 12.725 0 0 0 7.697-4.337 12.87 12.87 0 0 0 3.054-8.328z" fill="currentColor"></path>
+</svg>
+</a></li>
+<li><a href="https://twitter.com/pytorch" target="_blank" title="PyTorch 的 X 主页">
+<svg aria-label="X" viewbox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+<path d="M178.57 127.15 290.27 0h-26.46l-97.03 110.38L89.34 0H0l117.13 166.93L0 300.25h26.46l102.4-116.59 81.8 116.59h89.34M36.01 19.54H76.66l187.13 262.13h-40.66" fill="currentColor"></path>
+</svg>
+</a></li>
+<li><a href="https://www.youtube.com/pytorch" target="_blank" title="PyTorch 的 YouTube 频道">
+<svg aria-label="YouTube" viewbox="0.21 0.27 34.45 25.07" xmlns="http://www.w3.org/2000/svg">
+<path d="M33.729 6.084s-.327-2.33-1.317-3.356a4.691 4.691 0 0 0-3.32-1.432c-4.634-.34-11.589-.34-11.589-.34h-.014s-6.954 0-11.59.342a4.692 4.692 0 0 0-3.32 1.432c-.993 1.025-1.315 3.354-1.315 3.354a52.189 52.189 0 0 0-.331 5.473v2.566c.014 1.829.125 3.656.331 5.472 0 0 .322 2.33 1.316 3.36 1.26 1.345 2.916 1.3 3.653 1.445 2.65.26 11.263.34 11.263.34s6.96-.01 11.597-.353a4.691 4.691 0 0 0 3.32-1.432c.993-1.026 1.316-3.356 1.316-3.356.206-1.817.316-3.644.33-5.473v-2.57a52.26 52.26 0 0 0-.33-5.472zM14.076 17.232V7.729l8.951 4.768-8.95 4.735z" fill="currentColor"></path>
+</svg>
+</a></li>
+<li><a href="https://www.linkedin.com/company/pytorch" target="_blank" title="PyTorch 的 LinkedIn 主页">
+<svg aria-label="LinkedIn" viewbox="-10.23 -10.23 531.96 531.96" xmlns="http://www.w3.org/2000/svg">
+<rect fill="currentColor" height="512" rx="0" width="512"></rect>
+<circle cx="142" cy="138" fill="#000" r="37"></circle>
+<path d="M244 194v198M142 194v198" stroke="#000" stroke-width="66"></path>
+<path d="M276 282c0-20 13-40 36-40 24 0 33 18 33 45v105h66V279c0-61-32-89-76-89-34 0-51 19-59 32" fill="#000"></path>
+</svg>
+</a></li>
+<li><a href="https://pytorch.slack.com" target="_blank" title="PyTorch 的 Slack 频道">
+<svg aria-label="Slack" viewbox="0.16 -0.03 21.19 21.19" xmlns="http://www.w3.org/2000/svg">
+<path d="M4.896 13.27a2.147 2.147 0 0 1-2.141 2.142A2.147 2.147 0 0 1 .613 13.27c0-1.178.963-2.141 2.142-2.141h2.141v2.141zm1.08 0c0-1.178.962-2.141 2.141-2.141s2.142.963 2.142 2.141v5.363a2.147 2.147 0 0 1-2.142 2.141 2.147 2.147 0 0 1-2.141-2.142V13.27zm2.141-8.6a2.147 2.147 0 0 1-2.141-2.14c0-1.18.962-2.142 2.141-2.142s2.142.963 2.142 2.141v2.142H8.117zm0 1.08c1.179 0 2.141.962 2.141 2.141a2.147 2.147 0 0 1-2.141 2.142H2.755A2.147 2.147 0 0 1 .613 7.89c0-1.179.963-2.141 2.142-2.141h5.362zm8.599 2.141c0-1.179.963-2.141 2.141-2.141 1.179 0 2.143.962 2.143 2.14a2.147 2.147 0 0 1-2.142 2.142h-2.141V7.89zm-1.08 0a2.147 2.147 0 0 1-2.141 2.142 2.147 2.147 0 0 1-2.141-2.142V2.53c0-1.178.962-2.141 2.141-2.141s2.142.963 2.142 2.141v5.362zm-2.141 8.6c1.179 0 2.142.962 2.142 2.14a2.147 2.147 0 0 1-2.142 2.142 2.147 2.147 0 0 1-2.141-2.141V16.49h2.141zm0-1.08a2.147 2.147 0 0 1-2.141-2.141c0-1.179.962-2.142 2.141-2.142h5.362c1.179 0 2.142.963 2.142 2.142a2.147 2.147 0 0 1-2.142 2.142h-5.362z" fill="currentColor">
+</path>
+</svg>
+</a></li>
+<li><a href="https://pytorch.org/wechat" title="PyTorch 的微信账号">
+<svg aria-label="微信" viewbox="0.14 -0.17 38.02 33.02" xmlns="http://www.w3.org/2000/svg">
+<path d="M26.289 10.976a12.972 12.972 0 0 0-8.742 3.53 10.386 10.386 0 0 0-3.224 8.795c-1.326-.164-2.535-.345-3.75-.448a2.332 2.332 0 0 0-1.273.216c-1.18.666-2.311 1.418-3.652 2.255.246-1.112.405-2.087.687-3.024a1.15 1.15 0 0 0-.523-1.52C1.737 17.902.02 13.601 1.307 9.165c1.189-4.1 4.11-6.587 8.077-7.884A13.54 13.54 0 0 1 24.18 5.617a10.135 10.135 0 0 1 2.109 5.359zM10.668 9.594a1.564 1.564 0 0 0-2.095-1.472 1.52 1.52 0 0 0-.895 1.964 1.502 1.502 0 0 0 1.391.966 1.545 1.545 0 0 0 1.598-1.46v.002zm8.15-1.566a1.567 1.567 0 0 0-1.528 1.543 1.528 1.528 0 0 0 1.571 1.492 1.52 1.52 0 0 0 1.375-2.117 1.518 1.518 0 0 0-1.415-.919l-.003.001z" fill="currentColor">
+</path>
+<path d="M33.914 32.137c-1.075-.478-2.062-1.196-3.11-1.306-1.049-.11-2.145.494-3.24.605a10.821 10.821 0 0 1-8.781-2.864c-4.682-4.33-4.013-10.97 1.403-14.518 4.811-3.154 11.874-2.102 15.268 2.273a8.671 8.671 0 0 1-1.002 12.095c-1.046.929-1.422 1.693-.751 2.917.102.257.174.525.213.798zM21.68 20.292a1.264 1.264 0 1 0 .01-2.528 1.264 1.264 0 0 0-.01 2.528zm7.887-2.526a1.266 1.266 0 0 0-1.256 1.21 1.247 1.247 0 1 0 1.256-1.21z" fill="currentColor">
+</path>
+</svg>
+</a></li>
+</ul>
+</div>
+<div class="privacy-policy">
+<div class="copyright">
+<p>
+          © PyTorch。版权所有 © The Linux Foundation®。保留所有权利。The Linux Foundation 持有注册商标并使用商标。有关使用条款、隐私政策和商标使用等更多信息，请参阅我们的 <a href="https://www.linuxfoundation.org/legal/policies">政策</a> 页面。 <a href="https://www.linuxfoundation.org/trademark-usage">商标使用</a>. <a href="http://www.linuxfoundation.org/privacy">隐私政策</a>.
+        </p>
+</div>
+</div>
+</div>
+</footer>
+<div class="cookie-banner-wrapper" data-nosnippet="">
+<div class="container">
+<p class="gdpr-notice">为分析流量并优化您的体验，本站使用 Cookie。点击或浏览即表示您同意我们使用 Cookie。本站目前由 Facebook 维护，适用 Facebook 的 Cookie 政策。了解更多信息，包括可用的控制选项： <a href="https://opensource.fb.com/legal/cookie-policy">Cookie 政策</a>.</p>
+<button aria-label="关闭 Cookie 横幅" class="close-button"></button>
+</div>
+</div>
+<footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+<div class="footer-items__start">
+<div class="footer-item">
+<p class="copyright">© 版权所有 2024，PyTorch。<br>
+</p>
+</div>
+<div class="footer-item">
+<p class="sphinx-version">
+    生成工具： <a href="https://www.sphinx-doc.org/">Sphinx</a> 7.2.6.
+    <br>
+</p>
+</div>
+</div>
+<div class="footer-items__end">
+<div class="footer-item">
+<p class="theme-version">
+  构建主题： <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.15.4.
+</p></div>
+</div>
+</div>
+</footer>
+<script type="application/ld+json">
+    {
+       "@context": "https://schema.org",
+       "@type": "Article",
+       "name": "Introduction to Holistic Trace Analysis",
+       "headline": "Introduction to Holistic Trace Analysis",
+       "description": "PyTorch Documentation. Explore PyTorch, an open-source machine learning library that accelerates the path from research prototyping to production deployment.",
+       "url": "/beginner/hta_intro_tutorial.html",
+       "articleBody": "Introduction to Holistic Trace Analysis# Author: Anupam Bhatnagar In this tutorial, we demonstrate how to use Holistic Trace Analysis (HTA) to analyze traces from a distributed training job. To get started follow the steps below. Installing HTA# We recommend using a Conda environment to install HTA. To install Anaconda, see the official Anaconda documentation. Install HTA using pip: pip install HolisticTraceAnalysis (Optional and recommended) Set up a Conda environment: # create the environment env_name conda create -n env_name # activate the environment conda activate env_name # When you are done, deactivate the environment by running ``conda deactivate`` Getting Started# Launch a Jupyter notebook and set the trace_dir variable to the location of the traces. from hta.trace_analysis import TraceAnalysis trace_dir = \"/path/to/folder/with/traces\" analyzer = TraceAnalysis(trace_dir=trace_dir) Temporal Breakdown# To effectively utilize the GPUs, it is crucial to understand how they are spending time for a specific job. Are they primarily engaged in computation, communication, memory events, or are they idle? The temporal breakdown feature provides a detailed analysis of the time spent in these three categories. Idle time - GPU is idle. Compute time - GPU is being used for matrix multiplications or vector operations. Non-compute time - GPU is being used for communication or memory events. To achieve high training efficiency, the code should maximize compute time and minimize idle time and non-compute time. The following function generates a dataframe that provides a detailed breakdown of the temporal usage for each rank. analyzer = TraceAnalysis(trace_dir = \"/path/to/trace/folder\") time_spent_df = analyzer.get_temporal_breakdown() When the visualize argument is set to True in the get_temporal_breakdown function it also generates a bar graph representing the breakdown by rank. Idle Time Breakdown# Gaining insight into the amount of time the GPU spends idle and the reasons behind it can help guide optimization strategies. A GPU is considered idle when no kernel is running on it. We have developed an algorithm to categorize the Idle time into three distinct categories: Host wait: refers to the idle time on the GPU that is caused by the CPU not enqueuing kernels quickly enough to keep the GPU fully utilized. These types of inefficiencies can be addressed by examining the CPU operators that are contributing to the slowdown, increasing the batch size and applying operator fusion. Kernel wait: This refers to brief overhead associated with launching consecutive kernels on the GPU. The idle time attributed to this category can be minimized by using CUDA Graph optimizations. Other wait: This category includes idle time that cannot currently be attributed due to insufficient information. The likely causes include synchronization among CUDA streams using CUDA events and delays in launching kernels. The host wait time can be interpreted as the time when the GPU is stalling due to the CPU. To attribute the idle time as kernel wait we use the following heuristic: gap between consecutive kernels \u003c threshold The default threshold value is 30 nanoseconds and can be configured using the consecutive_kernel_delay argument. By default, the idle time breakdown is computed for rank 0 only. In order to calculate the breakdown for other ranks, use the ranks argument in the get_idle_time_breakdown function. The idle time breakdown can be generated as follows: analyzer = TraceAnalysis(trace_dir = \"/path/to/trace/folder\") idle_time_df = analyzer.get_idle_time_breakdown() The function returns a tuple of dataframes. The first dataframe contains the idle time by category on each stream for each rank. The second dataframe is generated when show_idle_interval_stats is set to True. It contains the summary statistics of the idle time for each stream on each rank. Tip By default, the idle time breakdown presents the percentage of each of the idle time categories. Setting the visualize_pctg argument to False, the function renders with absolute time on the y-axis. Kernel Breakdown# The kernel breakdown feature breaks down the time spent for each kernel type, such as communication (COMM), computation (COMP), and memory (MEM), across all ranks and presents the proportion of time spent in each category. Here is the percentage of time spent in each category as a pie chart: The kernel breakdown can be calculated as follows: analyzer = TraceAnalysis(trace_dir = \"/path/to/trace/folder\") kernel_type_metrics_df, kernel_metrics_df = analyzer.get_gpu_kernel_breakdown() The first dataframe returned by the function contains the raw values used to generate the pie chart. Kernel Duration Distribution# The second dataframe returned by get_gpu_kernel_breakdown contains duration summary statistics for each kernel. In particular, this includes the count, min, max, average, standard deviation, sum, and kernel type for each kernel on each rank. Using this data HTA creates many visualizations to identify performance bottlenecks. Pie charts of the top kernels for each kernel type for each rank. Bar graphs of the average duration across all ranks for each of the top kernels and for each kernel type. Tip All images are generated using plotly. Hovering on the graph shows the mode bar on the top right which allows the user to zoom, pan, select, and download the graph. The pie charts above show the top 5 computation, communication, and memory kernels. Similar pie charts are generated for each rank. The pie charts can be configured to show the top k kernels using the num_kernels argument passed to the get_gpu_kernel_breakdown function. Additionally, the duration_ratio argument can be used to tune the percentage of time that needs to be analyzed. If both num_kernels and duration_ratio are specified, then num_kernels takes precedence. The bar graph above shows the average duration of the NCCL AllReduce kernel across all the ranks. The black lines indicate the minimum and maximum time taken on each rank. Warning When using jupyter-lab set the \u201cimage_renderer\u201d argument value to \u201cjupyterlab\u201d otherwise the graphs will not render in the notebook. For a detailed walkthrough of this feature see the gpu_kernel_breakdown notebook in the examples folder of the repo. Communication Computation Overlap# In distributed training, a significant amount of time is spent in communication and synchronization events between GPUs. To achieve high GPU efficiency (such as TFLOPS/GPU), it is crucial to keep the GPU oversubscribed with computation kernels. In other words, the GPU should not be blocked due to unresolved data dependencies. One way to measure the extent to which computation is blocked by data dependencies is to calculate the communication computation overlap. Higher GPU efficiency is observed if communication events overlap computation events. Lack of communication and computation overlap will lead to the GPU being idle, resulting in low efficiency. To sum up, a higher communication computation overlap is desirable. To calculate the overlap percentage for each rank, we measure the following ratio: (time spent in computation while communicating) / (time spent in communication) The communication computation overlap can be calculated as follows: analyzer = TraceAnalysis(trace_dir = \"/path/to/trace/folder\") overlap_df = analyzer.get_comm_comp_overlap() The function returns a dataframe containing the overlap percentage for each rank. When the visualize argument is set to True, the get_comm_comp_overlap function also generates a bar graph representing the overlap by rank. Augmented Counters# Memory Bandwidth \u0026 Queue Length Counters# Memory bandwidth counters measure the memory copy bandwidth used while copying the data from H2D, D2H and D2D by memory copy (memcpy) and memory set (memset) events. HTA also computes the number of outstanding operations on each CUDA stream. We refer to this as queue length. When the queue length on a stream is 1024 or larger new events cannot be scheduled on that stream and the CPU will stall until the events on the GPU stream have processed. The generate_trace_with_counters API outputs a new trace file with the memory bandwidth and queue length counters. The new trace file contains tracks which indicate the memory bandwidth used by memcpy/memset operations and tracks for the queue length on each stream. By default, these counters are generated using the rank 0 trace file, and the new file contains the suffix _with_counters in its name. Users have the option to generate the counters for multiple ranks by using the ranks argument in the generate_trace_with_counters API. analyzer = TraceAnalysis(trace_dir = \"/path/to/trace/folder\") analyzer.generate_trace_with_counters() A screenshot of the generated trace file with augmented counters. HTA also provides a summary of the memory copy bandwidth and queue length counters as well as the time series of the counters for the profiled portion of the code using the following API: get_memory_bw_summary get_queue_length_summary get_memory_bw_time_series get_queue_length_time_series To view the summary and time series, use: # generate summary mem_bw_summary = analyzer.get_memory_bw_summary() queue_len_summary = analyzer.get_queue_length_summary() # get time series mem_bw_series = analyzer.get_memory_bw_time_series() queue_len_series = analyzer.get_queue_length_series() The summary contains the count, min, max, mean, standard deviation, 25th, 50th, and 75th percentile. The time series only contains the points when a value changes. Once a value is observed the time series stays constant until the next update. The memory bandwidth and queue length time series functions return a dictionary whose key is the rank and the value is the time series for that rank. By default, the time series is computed for rank 0 only. CUDA Kernel Launch Statistics# For each event launched on the GPU, there is a corresponding scheduling event on the CPU, such as CudaLaunchKernel, CudaMemcpyAsync, CudaMemsetAsync. These events are linked by a common correlation ID in the trace - see the figure above. This feature computes the duration of the CPU runtime event, its corresponding GPU kernel and the launch delay, for example, the difference between GPU kernel starting and CPU operator ending. The kernel launch info can be generated as follows: analyzer = TraceAnalysis(trace_dir=\"/path/to/trace/dir\") kernel_info_df = analyzer.get_cuda_kernel_launch_stats() A screenshot of the generated dataframe is given below. The duration of the CPU op, GPU kernel, and the launch delay allow us to find the following: Short GPU kernels - GPU kernels with duration less than the corresponding CPU runtime event. Runtime event outliers - CPU runtime events with excessive duration. Launch delay outliers - GPU kernels which take too long to be scheduled. HTA generates distribution plots for each of the aforementioned three categories. Short GPU kernels Typically, the launch time on the CPU side ranges from 5-20 microseconds. In some cases, the GPU execution time is lower than the launch time itself. The graph below helps us to find how frequently such instances occur in the code. Runtime event outliers The runtime outliers depend on the cutoff used to classify the outliers, hence the get_cuda_kernel_launch_stats API provides the runtime_cutoff argument to configure the value. Launch delay outliers The launch delay outliers depend on the cutoff used to classify the outliers, hence the get_cuda_kernel_launch_stats API provides the launch_delay_cutoff argument to configure the value. Conclusion# In this tutorial, you have learned how to install and use HTA, a performance tool that enables you analyze bottlenecks in your distributed training workflows. To learn how you can use the HTA tool to perform trace diff analysis, see Trace Diff using Holistic Trace Analysis.",
+       "author": {
+         "@type": "Organization",
+         "name": "PyTorch Contributors",
+         "url": "https://pytorch.org"
+       },
+       "image": "https://pytorch.org/docs/stable/_static/img/pytorch_seo.png",
+       "mainEntityOfPage": {
+         "@type": "WebPage",
+         "@id": "/beginner/hta_intro_tutorial.html"
+       },
+       "datePublished": "2023-01-01T00:00:00Z",
+       "dateModified": "2023-01-01T00:00:00Z"
+     }
+ </script>
+</body></html>

@@ -1076,7 +1076,7 @@ document.write(`
       <li class="nav-item">
         
           
-          <a class="nav-link" href="https://docs.pytorch.org/tutorials/" target="_blank" rel="noopener noreferrer">
+          <a class="nav-link" href="/tutorials/index.html" target="_blank" rel="noopener noreferrer">
             教程 <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i>
           </a>
         
@@ -1895,7 +1895,7 @@ document.write(`
       <li class="nav-item">
         
           
-          <a class="nav-link" href="https://docs.pytorch.org/tutorials/" target="_blank" rel="noopener noreferrer">
+          <a class="nav-link" href="/tutorials/index.html" target="_blank" rel="noopener noreferrer">
             教程 <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i>
           </a>
         
@@ -5836,7 +5836,7 @@ document.write(`
 <p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： Feb 02, 2022 | 更新日期： Oct 15, 2026</p>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p>新代码请优先使用 <a class="reference internal" href="fsdp.fully_shard.html#torch.distributed.fsdp.fully_shard" title="torch.distributed.fsdp.fully_shard"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.distributed.fsdp.fully_shard()</span></code></a>（FSDP2）。请参阅<a class="reference external" href="https://docs.pytorch.org/tutorials/intermediate/FSDP_tutorial.html#fsdp1-to-fsdp2-migration-guide">迁移指南</a>。</p>
+<p>新代码请优先使用 <a class="reference internal" href="fsdp.fully_shard.html#torch.distributed.fsdp.fully_shard" title="torch.distributed.fsdp.fully_shard"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.distributed.fsdp.fully_shard()</span></code></a>（FSDP2）。请参阅<a class="reference external" href="/tutorials/intermediate/FSDP_tutorial.html#fsdp1-to-fsdp2-migration-guide">迁移指南</a>。</p>
 </div>
 <dl class="py class" id="module-torch.distributed.fsdp">
 <dt class="sig sig-object py" id="torch.distributed.fsdp.FullyShardedDataParallel">
@@ -5925,7 +5925,7 @@ document.write(`
 <li><p><strong>limit_all_gathers</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>）– 如果为 <code class="docutils literal notranslate"><span class="pre">True</span></code>，FSDP 会显式同步 CPU 线程，确保只有连续的<em>两</em>个 FSDP 实例占用 GPU 内存（正在计算的当前实例与预取了 all-gather 的下一个实例）。如果为 <code class="docutils literal notranslate"><span class="pre">False</span></code>，FSDP 允许 CPU 线程发起 all-gather 而不做额外同步。（默认值：<code class="docutils literal notranslate"><span class="pre">True</span></code>）我们常将此功能称为“限速器”。只有在内存压力较小且受 CPU 限制的特定工作负载下，才应将此标志设为 <code class="docutils literal notranslate"><span class="pre">False</span></code>，此时 CPU 线程可以尽快启动所有内核，无需担心 GPU 内存占用。</p></li>
 <li><p><strong>use_orig_params</strong>（<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)"><em>bool</em></a>）– 设为 <code class="docutils literal notranslate"><span class="pre">True</span></code> 时，FSDP 使用 <code class="docutils literal notranslate"><span class="pre">module</span></code> 的原始参数。FSDP 通过 <code class="xref py py-meth docutils literal notranslate"><span class="pre">nn.Module.named_parameters()</span></code> 向用户公开这些原始参数，而非 FSDP 内部的 <code class="xref py py-class docutils literal notranslate"><span class="pre">FlatParameter</span></code>。这意味着优化器对原始参数执行更新，从而可为每个原始参数分别设置超参数。FSDP 保留原始参数变量，并在未分片和已分片两种形式间切换其数据；这些数据始终分别是底层未分片或已分片 <code class="xref py py-class docutils literal notranslate"><span class="pre">FlatParameter</span></code> 的视图。按当前算法，分片形式始终为 1 维，原始张量结构会丢失。对于给定的 rank，某个原始参数的数据可能全部存在、部分存在或完全不存在。完全不存在时，其数据类似大小为 0 的空张量。用户编写程序时不应依赖给定原始参数在分片形式下具体有哪些数据。必须设为 <code class="docutils literal notranslate"><span class="pre">True</span></code> 才能使用 <code class="docutils literal notranslate"><span class="pre">torch.compile()</span></code>。设为 <code class="docutils literal notranslate"><span class="pre">False</span></code> 时，FSDP 内部的 <code class="xref py py-class docutils literal notranslate"><span class="pre">FlatParameter</span></code> 会通过 <code class="xref py py-meth docutils literal notranslate"><span class="pre">nn.Module.named_parameters()</span></code> 向用户公开。（默认值：<code class="docutils literal notranslate"><span class="pre">False</span></code>）</p></li>
 <li><p><strong>ignored_states</strong>（<em>Optional</em><em>[</em><em>Iterable</em><em>[</em><em>torch.nn.Parameter</em><em>]</em><em>]</em><em>, </em><em>Optional</em><em>[</em><em>Iterable</em><em>[</em><a class="reference internal" href="../generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><em>torch.nn.Module</em></a><em>]</em><em>]</em>）– 要忽略的参数或模块，不由此 FSDP 实例管理，即这些参数不会分片，其梯度也不会跨 rank 归约。此参数整合了现有的 <code class="docutils literal notranslate"><span class="pre">ignored_modules</span></code> 参数，我们可能很快就会弃用 <code class="docutils literal notranslate"><span class="pre">ignored_modules</span></code>。为了向后兼容，我们同时保留 <code class="docutils literal notranslate"><span class="pre">ignored_states</span></code> 和 <code class="docutils literal notranslate"><span class="pre">ignored_modules</span></code>，但 FSDP 只允许将其中一个指定为非 <code class="docutils literal notranslate"><span class="pre">None</span></code> 值。</p></li>
-<li><p><strong>device_mesh</strong>（<em>Optional</em><em>[</em><a class="reference internal" href="../distributed.html#torch.distributed.device_mesh.DeviceMesh" title="torch.distributed.device_mesh.DeviceMesh"><em>DeviceMesh</em></a><em>]</em>）– 可以用 DeviceMesh 替代 process_group。传入 device_mesh 时，FSDP 将使用底层进程组进行 all-gather 和 reduce-scatter 集合通信。因此这两个参数必须互斥。对于 <code class="docutils literal notranslate"><span class="pre">ShardingStrategy.HYBRID_SHARD</span></code> 等混合分片策略，用户可以传入 2 维 DeviceMesh 代替进程组元组。对于 2 维 FSDP + TP，用户必须传入 device_mesh 而非 process_group。有关 DeviceMesh 的更多信息，请访问：<a class="reference external" href="https://pytorch.org/tutorials/recipes/distributed_device_mesh.html">https://pytorch.org/tutorials/recipes/distributed_device_mesh.html</a></p></li>
+<li><p><strong>device_mesh</strong>（<em>Optional</em><em>[</em><a class="reference internal" href="../distributed.html#torch.distributed.device_mesh.DeviceMesh" title="torch.distributed.device_mesh.DeviceMesh"><em>DeviceMesh</em></a><em>]</em>）– 可以用 DeviceMesh 替代 process_group。传入 device_mesh 时，FSDP 将使用底层进程组进行 all-gather 和 reduce-scatter 集合通信。因此这两个参数必须互斥。对于 <code class="docutils literal notranslate"><span class="pre">ShardingStrategy.HYBRID_SHARD</span></code> 等混合分片策略，用户可以传入 2 维 DeviceMesh 代替进程组元组。对于 2 维 FSDP + TP，用户必须传入 device_mesh 而非 process_group。有关 DeviceMesh 的更多信息，请访问：<a class="reference external" href="/tutorials/recipes/distributed_device_mesh.html">https://pytorch.org/tutorials/recipes/distributed_device_mesh.html</a></p></li>
 </ul>
 </dd>
 </dl>
@@ -7270,7 +7270,7 @@ document.write(`
       <div class="col-md-4">
         <h2>教程</h2>
         <p>Get in-depth tutorials for beginners and advanced developers</p>
-        <a class="with-right-arrow" href="https://docs.pytorch.org/tutorials">View Tutorials</a>
+        <a class="with-right-arrow" href="/tutorials/index.html">View Tutorials</a>
       </div>
 
       <div class="col-md-4">

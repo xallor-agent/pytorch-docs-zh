@@ -253,6 +253,7 @@ function openGitHubIssue() {
 ;$(document).ready(function() {
   // Build an array from each tag that's present
   var tagList = [];
+  var tagLabels = new Map([["all", "全部"]]);
   var tutorialsPerPage = 8;
   var currentPage = 1;
 
@@ -260,8 +261,12 @@ function openGitHubIssue() {
   if ($(".tutorials-card-container").length > 0) {
     tagList = $(".tutorials-card-container").map(function() {
       if ($(this).data("tags")) {
-        return $(this).data("tags").split(",").map(function(item) {
-          return item.trim();
+        // Match translated card labels by position; filtering uses the original keys.
+        var labels = $(this).find("p.tags").text().split(",");
+        return $(this).data("tags").split(",").map(function(item, index) {
+          var key = item.trim();
+          if (key && labels[index]) tagLabels.set(key, labels[index].trim());
+          return key;
         });
       }
       return [];
@@ -314,14 +319,14 @@ function openGitHubIssue() {
     if (totalPages <= 1) return; // Don't show pagination if only one page
 
     var paginationHtml = '<div class="tutorials-pagination">';
-    paginationHtml += '<button class="page-btn prev" disabled>&laquo; Prev</button>';
+    paginationHtml += '<button class="page-btn prev" disabled>&laquo; 上一页</button>';
 
     for (var i = 1; i <= totalPages; i++) {
       var activeClass = i === currentPage ? 'active' : '';
       paginationHtml += '<button class="page-btn page-number ' + activeClass + '" data-page="' + i + '">' + i + '</button>';
     }
 
-    paginationHtml += '<button class="page-btn next">Next &raquo;</button>';
+    paginationHtml += '<button class="page-btn next">下一页 &raquo;</button>';
     paginationHtml += '</div>';
 
     // Append pagination after tutorials container
@@ -440,7 +445,7 @@ function openGitHubIssue() {
     filterAndShowTutorials();
   });
 
-  // Remove hyphens if they are present in the filter buttons
+  // Remove hyphens if they are present in the card body
   $(".tags").each(function(){
     var tags = $(this).text().split(",");
     tags.forEach(function(tag, i) {
@@ -449,10 +454,10 @@ function openGitHubIssue() {
     $(this).html(tags.join(", "));
   });
 
-  // Remove hyphens if they are present in the card body
+  // Use the same display labels for cards and filter buttons.
   $(".tutorial-filter").each(function(){
-    var tag = $(this).text();
-    $(this).html(tag.replace(/-/, ' '));
+    var tag = tagLabels.get($(this).data("tag")) || $(this).text();
+    $(this).text(tag.replace(/-/, ' '));
   });
 });
 

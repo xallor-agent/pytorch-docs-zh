@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import threading
 import time
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 import zlib
 
 import requests
@@ -32,16 +32,43 @@ BASE = base_url(VERSION)
 TUTORIALS = 'https://docs.pytorch.org/tutorials/'
 
 
+def tutorial_path(url):
+    """Return the inventory path for a tutorial URL, including legacy host/extension forms."""
+    ref = urlsplit(url)
+    if ref.hostname not in ('docs.pytorch.org', 'pytorch.org'):
+        return None
+    path = ref.path.lstrip('/')
+    if path.rstrip('/') == 'tutorials':
+        return 'tutorials/index.html' if 'tutorials/index.html' in tutorials() else None
+    if path.startswith('tutorials/'):
+        if path in tutorials():
+            return path
+        if path + '.html' in tutorials():
+            return path + '.html'
+
+
 @lru_cache(None)
 def tutorials(version=VERSION):
-    # Tutorials has no versioned URL. Only use the archived official pages for this release.
-    root = ROOT / 'sources' / version
-    return {p.relative_to(root).as_posix()[:-3]: p
-            for p in (root / 'tutorials').rglob('*.html.gz')}
+    # Tutorials publishes its own Sphinx inventory at a rolling URL.
+    path = ROOT / 'sources' / version / 'tutorials' / 'objects.inv'
+    if not path.exists():
+        response = requests.get(TUTORIALS + 'objects.inv', timeout=30)
+        response.raise_for_status()
+        names = inventory(response.content, version, tutorial=True)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(response.content)
+    else:
+        names = inventory(path.read_bytes(), version, tutorial=True)
+    return frozenset('tutorials/' + name for name in names + ['404.html', 'genindex.html'])
 
 
-def inventory(data, version):
-    if f'# Version: {version}'.encode() not in data[:180].splitlines():
+def inventory(data, version, tutorial=False):
+    header = data[:180].splitlines()
+    if tutorial:
+        if (b'# Project: PyTorch Tutorials' not in header or
+                not any(line.startswith(f'# Version: v{version}.'.encode()) for line in header)):
+            raise ValueError(f'Expected PyTorch Tutorials {version} inventory')
+    elif f'# Version: {version}'.encode() not in header:
         raise ValueError(f'Expected PyTorch {version} inventory')
     text = zlib.decompress(data.split(b'\n', 4)[-1]).decode()
     names = sorted(set(re.findall(r' std:doc -1 (\S+\.html) ', text)))
@@ -111,11 +138,6 @@ def fetch(page, version):
 
 
 def download(version):
-    if version != VERSION:
-        # Never mistake the separate Tutorials inventory for deleted pages.
-        for page in tutorials():
-            fetch(page, version)
-        tutorials.cache_clear()
     jobs = pages(version) + INDEXES
     with cf.ThreadPoolExecutor(max_workers=8) as pool:
         for i, _ in enumerate(pool.map(lambda p: fetch(p, version), jobs), 1):

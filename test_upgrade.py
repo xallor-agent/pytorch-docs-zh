@@ -67,13 +67,23 @@ class UpgradeTests(unittest.TestCase):
             (cache / 'objects.inv').write_bytes(b'# inventory\n# Project: PyTorch\n# Version: 2.17\n# compressed\n' + zlib.compress(manifest.encode()))
             for page, content in {**files, 'genindex.html': '', 'py-modindex.html': ''}.items():
                 (cache / 'en' / (page + '.gz')).write_bytes(gzip.compress(raw(content)))
+            # The tutorials site publishes a separate inventory, even for unchanged docs.
+            tutorials = root / 'sources/2.17/tutorials'
+            tutorials.mkdir(parents=True)
+            (tutorials / 'objects.inv').write_bytes(
+                b'# inventory\n# Project: PyTorch Tutorials\n# Version: v2.17.0+cu132\n# compressed\n'
+                + zlib.compress(b'index std:doc -1 index.html -\n'))
+            for name in ('index', '404', 'genindex'):
+                page = raw('<p>New tutorial.</p>', 'PyTorch Tutorials 2.17.0+cu132')
+                (tutorials / (name + '.html.gz')).write_bytes(gzip.compress(page))
             run('git', 'init', '-q', '-b', 'codex/upgrade-2.17')
             run('git', 'config', 'core.autocrlf', 'false')
             run('git', 'add', '.')
             run('git', '-c', 'user.name=test', '-c', 'user.email=test@example.org', 'commit', '-qm', 'fixture')
             cli('upgrade.py', 'prepare', '2.17')
             plan = json.loads((root / 'upgrade.json').read_bytes())
-            self.assertEqual(plan['summary'], dict(added=1, deleted=1, changed=2, unchanged=1, segments=2))
+            self.assertEqual(plan['summary'], dict(added=4, deleted=1, changed=2, unchanged=1, segments=5))
+            self.assertIn('tutorials/index.html', plan['pages'])
             self.assertFalse((root / 'site/delete.html').exists())
             self.assertNotIn('delete.html', json.loads(translations.read_bytes()))
             cli('build.py')

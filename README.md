@@ -8,11 +8,11 @@ python -m http.server 8216 --bind 127.0.0.1 --directory site
 
 打开 [首页](http://127.0.0.1:8216/)，按 Ctrl+K 搜索。也可查看[总索引](http://127.0.0.1:8216/genindex.html)和 [Python 模块索引](http://127.0.0.1:8216/py-modindex.html)。站外链接及部分源码入口需要联网。
 
-首页的 [PyTorch 概览](http://127.0.0.1:8216/tutorials/beginner/deep_learning_60min_blitz.html) 和 [学习基础知识](http://127.0.0.1:8216/tutorials/beginner/basics/intro.html) 包含 14 页本地中文教程。插图、笔记本与示例下载保存在本地。其他 Tutorials 课程、嵌入视频和 Colab 仍由外部站点提供。
+[中文教程首页](http://127.0.0.1:8216/tutorials/index.html) 收录 PyTorch Tutorials 2.16 官方清单中的 280 页，包含 101 页入门、62 页中级、29 页高级、55 页实用配方、22 页实验性内容以及 11 页首页、分类与运行时间等内容。另有教程索引和 404 页。可以从 [60 分钟入门](http://127.0.0.1:8216/tutorials/beginner/deep_learning_60min_blitz.html)、[学习基础知识](http://127.0.0.1:8216/tutorials/beginner/basics/intro.html) 或 [从零学习 NLP](http://127.0.0.1:8216/tutorials/intermediate/nlp_from_scratch_index.html) 开始。嵌入视频、Colab 和迁移至其他项目的教程仍需联网。
 
 ## 翻译原则
 
-[官方 2.16](https://docs.pytorch.org/docs/2.16/index.html) 的主文档清单加上上述两个系列的[官方教程快照](SOURCES.md)构成本地站点。每次构建都从对应的官方 HTML 开始，只翻译自然语言。页内签名、示例、数学公式和行内代码原样保留。翻译状态、审查意见不写入正文。
+[官方 2.16](https://docs.pytorch.org/docs/2.16/index.html) 的主文档清单加上[官方教程快照](SOURCES.md)构成本地站点。每次构建都从对应的官方 HTML 开始，只翻译自然语言。页内签名、示例、数学公式和行内代码原样保留。翻译状态、审查意见不写入正文。
 
 译文保存在 `translations/pages/`，按页面、原文及行内元素匹配。`{0}`、`{1}` 等占位符保留原有行内元素；通用短语在 `translations/phrases/`。构建清单中的 `page` 指页内译文，`source` 指原样保留的内容，例如只包含签名的页面。每页的独立评审见 [reviews/peer/](reviews/peer/)。
 

@@ -1,0 +1,2253 @@
+<!DOCTYPE html>
+<html data-content_root="../" lang="zh-hans">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="width=device-width, initial-scale=1" name="viewport">
+<meta content="An end-to-end example of how to use AOTInductor for Python runtime." name="description">
+<meta content="torch.export, AOTInductor, torch._inductor.aoti_compile_and_package, aot_compile, torch._export.aoti_load_package" name="keywords">
+<meta content="2022-07-20T23:02:43+00:00" property="article:modified_time">
+<title>torch.export 面向 Python 运行时的 AOTInductor 教程（Beta） — PyTorch 2.16 中文文档</title>
+<script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+<!-- Loaded before other Sphinx assets -->
+<link href="/_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+<link href="/_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+<link href="/_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+<link href="/_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+<link as="font" crossorigin="" href="/_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" rel="preload" type="font/woff2">
+<link as="font" crossorigin="" href="/_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" rel="preload" type="font/woff2">
+<link as="font" crossorigin="" href="/_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" rel="preload" type="font/woff2">
+<link href="/_static/pygments.css?v=536c50fe" rel="stylesheet" type="text/css">
+<link href="/_static/css/theme.css?v=6977116a" rel="stylesheet" type="text/css">
+<link href="/_static/copybutton.css?v=76b2166b" rel="stylesheet" type="text/css">
+<link href="../_static/sg_gallery.css?v=d2d258e8" rel="stylesheet" type="text/css">
+<link href="../_static/sg_gallery-binder.css?v=f4aeca0c" rel="stylesheet" type="text/css">
+<link href="../_static/sg_gallery-dataframe.css?v=2082cf3c" rel="stylesheet" type="text/css">
+<link href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" rel="stylesheet" type="text/css">
+<link href="https://docs.pytorch.org/tutorials/recipes/_static/katex/katex.min.css" rel="stylesheet" type="text/css">
+<link href="/_static/katex-math.css?v=91adb8b6" rel="stylesheet" type="text/css">
+<link href="/_static/sphinx-design.min.css?v=95c83b7e" rel="stylesheet" type="text/css">
+<link href="https://docs.pytorch.org/tutorials/recipes/_static/katex/katex.min.css" rel="stylesheet" type="text/css">
+<!-- Pre-loaded scripts that we'll load fully later -->
+<link as="script" href="/_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" rel="preload">
+<link as="script" href="/_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" rel="preload">
+<script src="/_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="/_static/documentation_options.js?v=a860eea5"></script>
+<script src="/_static/doctools.js?v=888ff710"></script>
+<script src="/_static/sphinx_highlight.js?v=dc90522c"></script>
+<script src="/_static/clipboard.min.js?v=a7894cd8"></script>
+<script src="/_static/copybutton.js?v=f281be69"></script>
+<script src="../_static/katex.min.js?v=be8ff15f"></script>
+<script src="../_static/auto-render.min.js?v=ad136472"></script>
+<script src="../_static/katex_autorenderer.js?v=bebc588a"></script>
+<script src="/_static/design-tabs.js?v=f930bc37"></script>
+<script>DOCUMENTATION_OPTIONS.pagename = 'recipes/torch_export_aoti_python';</script>
+<link href="https://docs.pytorch.org/tutorials/recipes/torch_export_aoti_python.html" rel="canonical">
+<link href="../genindex.html" rel="index" title="索引">
+<link href="/search.html" rel="search" title="搜索">
+<link href="../beginner/onnx/intro_onnx.html" rel="next" title="ONNX 简介">
+<link href="../intermediate/torch_export_tutorial.html" rel="prev" title="torch.export 教程">
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<meta content="zh" name="docsearch:language">
+<meta content="Jul 20, 2022" name="docbuild:last-update">
+<!-- LLM/AI Agent: See /llms.txt for comprehensive navigation guidance -->
+<!-- Machine-readable LLM metadata -->
+<meta content="documentation" name="llm:site-type">
+<meta content="PyTorch" name="llm:framework">
+<meta content="PyTorch 2.16 中文文档" name="llm:description">
+<meta content="https://docs.pytorch.org/tutorials/llms.txt" name="llm:navigation-file">
+<meta content="https://docs.pytorch.org/tutorials/sitemap.xml" name="llm:sitemap">
+<meta content="2.16" name="llm:version">
+<meta content="PyTorch Tutorials" name="llm:project">
+<meta content="documentation" name="llm:page-type">
+<link href="https://docs.pytorch.org/tutorials/llms.txt" rel="alternate" title="大语言模型导航指南" type="text/plain">
+<script>
+  // Cookie banner for non-LF projects
+  document.addEventListener('DOMContentLoaded', function () {
+    // Hide cookie banner on local environments and LF owned docs
+    if (window.location.hostname === 'localhost' ||
+      window.location.hostname === '0.0.0.0' ||
+      window.location.hostname === '127.0.0.1' ||
+      window.location.hostname === 'docs.pytorch.org' ||
+      window.location.hostname === 'docs-preview.pytorch.org' ||
+      window.location.hostname.startsWith('192.168.')) {
+      const banner = document.querySelector('.cookie-banner-wrapper');
+      if (banner) {
+        banner.style.display = 'none';
+      }
+    }
+  });
+</script>
+<!-- Conditional CSS for header and footer height adjustment -->
+<style>
+  :root {
+    --header-height: 0px !important;
+    --header-height-desktop: 0px !important;
+  }
+  /* Ensure proper mobile layout when LF header is hidden */
+  @media (max-width: 960px) {
+    .bd-header {
+      top: 0 !important;
+      position: sticky !important;
+      z-index: 1020 !important;
+    }
+    .bd-main {
+      padding-top: 0 !important;
+      margin-top: 0 !important;
+    }
+    .bd-article-container {
+      padding-top: 0 !important;
+    }
+    .header-article__inner {
+      padding-top: 1rem !important;
+    }
+
+  }
+</style>
+<link crossorigin="anonymous" href="/_static/css/theme.css" rel="stylesheet" type="text/css">
+<script src="/_static/js/theme.js" type="text/javascript"></script>
+<meta content="https://docs.pytorch.org/docs/stable/_static/img/pytorch_seo.png" property="og:image">
+<link crossorigin="anonymous" href="/_static/webfonts/all.min.css" rel="stylesheet">
+<meta content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob:; style-src * 'unsafe-inline'; script-src * 'unsafe-inline' 'unsafe-eval' blob:;" http-equiv="Content-Security-Policy">
+<meta content="tutorials" name="pytorch_project">
+<!-- Google Tag Manager (noscript) -->
+<noscript></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<!-- Google Tag Manager -->
+<!-- End Google Tag Manager -->
+<!-- Facebook Pixel Code -->
+<script>
+  document.documentElement.setAttribute('data-version', 'v2.16.0+cu132');
+</script>
+<noscript>
+</noscript>
+<!-- End Facebook Pixel Code -->
+<!-- Repository configuration for tutorials -->
+<script>
+  // Define repository configuration for tutorial buttons using existing html_context variables
+  // Only injected when tutorial buttons are shown AND github variables are defined
+  // If either condition is false, JavaScript will fallback to default PyTorch tutorial links
+  window.repoConfig = {
+    github_repo: "pytorch/tutorials",
+    github_branch: "main",
+    colab_repo: "pytorch/tutorials",
+    colab_branch: ""
+  };
+</script>
+<!-- Script to Fix scrolling with fast fixed-duration animation -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const SCROLL_DURATION = 150; // Fixed duration in ms regardless of distance
+    let lockedTargetId = null; // Lock the TOC to this target until user scrolls manually
+    let isUpdatingToc = false; // Guard against infinite loops
+
+    function smoothScrollTo(targetY, duration, onComplete) {
+      const startY = window.pageYOffset;
+      const difference = targetY - startY;
+      const startTime = performance.now();
+
+      function step(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Ease-out cubic for smooth deceleration
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        window.scrollTo(0, startY + difference * easeOut);
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else if (onComplete) {
+          onComplete();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function updateTocHighlight(targetId) {
+      if (isUpdatingToc) return; // Prevent infinite loop
+      isUpdatingToc = true;
+
+      // Find the TOC link that points to this target
+      const tocNav = document.querySelector('.bd-toc-nav');
+      if (!tocNav) {
+        isUpdatingToc = false;
+        return;
+      }
+
+      // Remove active class from all TOC items
+      tocNav.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        link.parentElement.classList.remove('active');
+      });
+
+      // Add active class to the matching link and all its ancestor TOC items
+      const matchingLink = tocNav.querySelector(`a[href="#${CSS.escape(targetId)}"]`);
+      if (matchingLink) {
+        matchingLink.classList.add('active');
+        matchingLink.parentElement.classList.add('active');
+
+        // Walk up the DOM to activate parent TOC entries (e.g. h2 parent of h3)
+        let ancestor = matchingLink.parentElement.parentElement;
+        while (ancestor && ancestor !== tocNav) {
+          if (ancestor.classList.contains('toc-entry')) {
+            ancestor.classList.add('active');
+            const parentLink = ancestor.querySelector(':scope > a.nav-link');
+            if (parentLink) {
+              parentLink.classList.add('active');
+            }
+          }
+          ancestor = ancestor.parentElement;
+        }
+      }
+
+      // Use setTimeout to reset the guard after the current call stack
+      setTimeout(function() {
+        isUpdatingToc = false;
+      }, 0);
+    }
+
+    // Watch for ScrollSpy trying to change the active state and override it
+    const tocNav = document.querySelector('.bd-toc-nav');
+    if (tocNav) {
+      const observer = new MutationObserver(function(mutations) {
+        if (lockedTargetId && !isUpdatingToc) {
+          // Force our target to stay highlighted
+          updateTocHighlight(lockedTargetId);
+        }
+      });
+      observer.observe(tocNav, {
+        attributes: true,
+        attributeFilter: ['class'],
+        subtree: true
+      });
+    }
+
+    // Release the lock when user scrolls manually (not programmatically)
+    window.addEventListener('wheel', function() {
+      lockedTargetId = null;
+    });
+    window.addEventListener('touchmove', function() {
+      lockedTargetId = null;
+    });
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const targetId = this.getAttribute('href').substring(1);
+        if (!targetId) return; // Skip empty hash links
+        const targetElement = document.getElementById(targetId);
+
+        if (targetElement) {
+          e.preventDefault();
+
+          // Lock the TOC to this target
+          lockedTargetId = targetId;
+
+          const headerHeight =
+            (document.querySelector('.header-holder') ? document.querySelector('.header-holder').offsetHeight : 0) +
+            (document.querySelector('.bd-header') ? document.querySelector('.bd-header').offsetHeight : 0) + 20;
+
+          const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - headerHeight;
+
+          // Update TOC highlight immediately
+          updateTocHighlight(targetId);
+
+          smoothScrollTo(targetPosition, SCROLL_DURATION, function() {
+            // Keep it highlighted after scroll
+            updateTocHighlight(targetId);
+          });
+
+          // Update URL hash without scrolling
+          history.pushState(null, null, '#' + targetId);
+        }
+      });
+    });
+  });
+</script>
+<!-- RunLLM Widget Configuration -->
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<meta content="zh" name="docsearch:language">
+<meta content="Jul 20, 2022" name="docbuild:last-update">
+<link rel="stylesheet" href="https://docs.pytorch.org/tutorials/recipes/_static/fonts/fonts.css"><link rel="stylesheet" href="https://docs.pytorch.org/tutorials/recipes/_static/css/offline-zh.css"></head>
+<body class="pytorch-body" data-feedback-url="https://github.com/pytorch/tutorials">
+
+<div class="skip-link d-print-none" id="pst-skip-link"><a href="#main-content">跳至主要内容</a></div>
+<div id="pst-scroll-pixel-helper"></div>
+<button class="btn rounded-pill" id="pst-back-to-top" type="button">
+<i class="fa-solid fa-arrow-up"></i>返回顶部</button>
+<input class="sidebar-toggle" id="pst-primary-sidebar-checkbox" type="checkbox">
+<label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
+<input class="sidebar-toggle" id="pst-secondary-sidebar-checkbox" type="checkbox">
+<label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
+<div class="search-button__wrapper">
+<div class="search-button__overlay"></div>
+<div class="search-button__search-container">
+<form action="/search.html" class="bd-search d-flex align-items-center" method="get">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="搜索文档……" autocapitalize="off" autocomplete="off" autocorrect="off" class="form-control" id="search-input" name="q" placeholder="搜索文档……" spellcheck="false" type="search">
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form></div>
+</div>
+<div class="pst-async-banner-revealer d-none">
+<aside aria-label="版本提示" class="d-none d-print-none" id="bd-header-version-warning"></aside>
+</div>
+<header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+<button aria-label="站点导航" class="pst-navbar-icon sidebar-toggle primary-toggle">
+<span class="fa-solid fa-bars"></span>
+</button>
+<div class="navbar-header-items__mobile-logo">
+<a class="navbar-brand logo" href="../index.html">
+<img alt="PyTorch 教程首页" class="logo__image only-light" src="/_static/img/logo-dark.svg">
+<script>document.write(`<img src="/_static/img/logo-white.svg" class="logo__image only-dark" alt="PyTorch Tutorials - Home"/>`);</script>
+</a>
+</div>
+<div class="navbar-header-items__start">
+<div class="navbar-item">
+<a class="navbar-brand logo" href="../index.html">
+<img alt="PyTorch 教程首页" class="logo__image only-light" src="/_static/img/logo-dark.svg">
+<script>document.write(`<img src="/_static/img/logo-white.svg" class="logo__image only-dark" alt="PyTorch Tutorials - Home"/>`);</script>
+</a>
+</div>
+<div class="navbar-item desktop-only-version">
+<a class="version" href="../index.html">v2.16.0+cu132</a>
+</div>
+</div>
+<div class="navbar-header-items">
+<div class="me-auto navbar-header-items__center">
+<div class="navbar-item">
+<nav>
+<ul class="bd-navbar-elements navbar-nav">
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../intro.html">
+              入门
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-1">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/basics/intro.html">
+                  学习基础知识
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/introyt/introyt_index.html">
+                  PyTorch 简介：YouTube 系列视频
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/deep_learning_60min_blitz.html">
+                  用 PyTorch 学习深度学习：60 分钟快速入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/pytorch_with_examples.html">
+                  通过示例学习 PyTorch
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/nn_tutorial.html">
+                  torch.nn 究竟是什么？
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/understanding_leaf_vs_nonleaf_tutorial.html">
+                  理解 requires_grad、retain_grad、叶张量和非叶张量
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/nlp_from_scratch_index.html">
+                  从零开始学习自然语言处理
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/tensorboard_tutorial.html">
+                  使用 TensorBoard 可视化模型、数据和训练过程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/pinmem_nonblock.html">
+                  在 PyTorch 中正确使用 non_blocking 和 pin_memory() 的指南
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/intermediate_data_loading_tutorial.html">
+                  PyTorch 中的数据加载优化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/visualizing_gradients_tutorial.html">
+                  梯度可视化
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../compilers_index.html">
+              编译器
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-2">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_compile_tutorial.html">
+                  torch.compile 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_compile_full_example.html">
+                  torch.compile 端到端教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/compiled_autograd_tutorial.html">
+                  编译式自动微分：为 torch.compile 捕获更大的反向计算图
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/inductor_debug_cpu.html">
+                  Inductor CPU 后端调试与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="torch_compiler_set_stance_tutorial.html">
+                  使用 torch.compiler.set_stance 动态控制编译
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="compiling_optimizer.html">
+                  （测试版）使用 torch.compile 编译优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="compiling_optimizer_lr_scheduler.html">
+                  （测试版）结合学习率调度器运行编译后的优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/variable_length_attention_tutorial.html">
+                  在 PyTorch 中使用变长注意力
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="torch_compile_user_defined_triton_kernel_tutorial.html">
+                  在 torch.compile 中使用自定义 Triton 内核
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="torch_compile_caching_tutorial.html">
+                  torch.compile 中的编译期缓存
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="regional_compilation.html">
+                  使用区域编译缩短 torch.compile 冷启动时的编译时间
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_export_tutorial.html">
+                  torch.export 教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="#">
+                  适用于 Python 运行时的 torch.export AOTInductor 教程（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/onnx/intro_onnx.html">
+                  ONNX 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/onnx/export_simple_model_to_onnx_tutorial.html">
+                  将 PyTorch 模型导出为 ONNX
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/onnx/onnx_registry_tutorial.html">
+                  扩展 ONNX 导出器的算子支持
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/onnx/export_control_flow_model_to_onnx_tutorial.html">
+                  将带有控制流的模型导出为 ONNX
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_compile_conv_bn_fuser.html">
+                  使用 torch.compile 构建卷积与批量归一化融合器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/fx_profiling_tutorial.html">
+                  （测试版）使用 FX 构建简单的 CPU 性能分析器
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../domains.html">
+              应用领域
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-3">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torchvision_tutorial.html">
+                  TorchVision 目标检测模型微调教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/transfer_learning_tutorial.html">
+                  计算机视觉迁移学习教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/fgsm_tutorial.html">
+                  生成对抗样本
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/dcgan_faces_tutorial.html">
+                  DCGAN 教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/spatial_transformer_tutorial.html">
+                  空间变换网络教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/reinforcement_q_learning.html">
+                  强化学习（DQN）教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/reinforcement_ppo.html">
+                  使用 TorchRL 进行强化学习（PPO）教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/mario_rl_tutorial.html">
+                  训练玩马里奥游戏的强化学习智能体
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/pendulum.html">
+                  单摆：使用 TorchRL 编写环境和变换
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torchrec_intro_tutorial.html">
+                  TorchRec 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/sharding.html">
+                  探索 TorchRec 分片
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../distributed.html">
+              分布式
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-4">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/dist_overview.html">
+                  PyTorch 分布式概览
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/ddp_series_intro.html">
+                  PyTorch 中的分布式数据并行：视频教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/ddp_tutorial.html">
+                  分布式数据并行入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/dist_tuto.html">
+                  使用 PyTorch 编写分布式应用
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/FSDP_tutorial.html">
+                  全分片数据并行（FSDP2）入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/TCPStore_libuv_backend.html">
+                  Libuv TCPStore 后端简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/TP_tutorial.html">
+                  使用张量并行（TP）训练大规模 Transformer 模型
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/pipelining_tutorial.html">
+                  分布式流水线并行简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/process_group_cpp_extension_tutorial.html">
+                  使用 C++ 扩展自定义进程组后端
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/monarch_distributed_tutorial.html">
+                  使用 Monarch 构建交互式分布式应用
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/debug_hangs_with_flight_recorder.html">
+                  结合 TorchComms 和调试服务器使用 Flight Recorder 调试挂起问题
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/generic_join.html">
+                  使用 Join 上下文管理器对不均衡输入进行分布式训练
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/distributed_training_with_ray_tutorial.html">
+                  使用 PyTorch 和 Ray Train 进行大规模分布式训练
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../deep-dive.html">
+              深入学习
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-5">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/profiler.html">
+                  分析 PyTorch 模块的性能
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/cuda_graph_annotations_tutorial.html">
+                  CUDA 图内核标注与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/parametrizations.html">
+                  参数化教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/pruning_tutorial.html">
+                  剪枝教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/inductor_debug_cpu.html">
+                  Inductor CPU 后端调试与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/scaled_dot_product_attention_tutorial.html">
+                  （测试版）使用缩放点积注意力（SDPA）实现高性能 Transformer
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/knowledge_distillation_tutorial.html">
+                  知识蒸馏教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/memory_format_tutorial.html">
+                  PyTorch 中的通道后置内存格式
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/forward_ad_usage.html">
+                  前向模式自动微分（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/jacobians_hessians.html">
+                  雅可比矩阵、海森矩阵、hvp、vhp 等：组合函数变换
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/ensembling.html">
+                  模型集成
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/per_sample_grads.html">
+                  逐样本梯度
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/cpp_frontend.html">
+                  使用 PyTorch C++ 前端
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/cpp_autograd.html">
+                  C++ 前端中的自动微分
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../extension.html">
+              扩展
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-6">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/custom_ops_landing_page.html">
+                  PyTorch 自定义算子
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/custom_function_double_backward_tutorial.html">
+                  使用自定义函数进行二次反向传播
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/custom_function_conv_bn_tutorial.html">
+                  使用自定义函数融合卷积与批量归一化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/dispatcher.html">
+                  在 C++ 中注册由调度器分派的算子
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/extend_dispatcher.html">
+                  在 C++ 中为新后端扩展分派器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/privateuseone.html">
+                  借助 PrivateUse1 简化新后端的集成
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../ecosystem.html">
+              生态系统
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-7">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/hyperparameter_tuning_tutorial.html">
+                  使用 Ray Tune 调优超参数
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/serving_tutorial.html">
+                  使用 Ray Serve 大规模提供 PyTorch 模型服务
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/ax_multiobjective_nas_tutorial.html">
+                  使用 Ax 进行多目标神经架构搜索（NAS）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/realtime_rpi.html">
+                  在树莓派 4 和 5 上进行实时推理（40 fps！）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/mosaic_memory_profiling_tutorial.html">
+                  Mosaic：PyTorch 内存分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/distributed_training_with_ray_tutorial.html">
+                  使用 PyTorch 和 Ray Train 进行大规模分布式训练
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown more-dropdown">
+<div class="nav-item-with-toggle">
+<span aria-controls="pst-nav-more-links" aria-expanded="false" class="nav-link more-toggle" role="button" tabindex="0">
+            更多
+          </span>
+</div>
+<ul class="dropdown-menu" id="pst-nav-more-links">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes_index.html">
+                实用示例
+              </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable_index.html">
+                不稳定功能
+              </a>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+<div class="navbar-header-items__end">
+<div class="navbar-item"><!-- PyTorch.org site link - desktop only, two-line layout -->
+<!-- Note: The show_pytorch_org_link check is handled in layout.html's navbar_end block -->
+<a class="pytorch-site-link nav-link nav-external" data-bs-placement="bottom" data-bs-title="前往 PyTorch.org" data-bs-toggle="tooltip" href="https://pytorch.org">
+<span class="pytorch-site-link-text">
+<span>前往</span>
+<span>pytorch.org <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i></span>
+</span>
+</a></div>
+<div class="navbar-item">
+<div class="search-container-wrapper">
+<div class="search-container" id="sphinx-search">
+<form action="/search.html" class="bd-search d-flex align-items-center" method="get">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="搜索文档……" autocapitalize="off" autocomplete="off" autocorrect="off" class="form-control" id="search-input" name="q" placeholder="搜索文档……" spellcheck="false" type="search">
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+</div>
+</div>
+</div>
+<div class="navbar-item">
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script></div>
+<div class="navbar-item"><ul aria-label="图标链接" class="navbar-icon-links">
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://x.com/PyTorch" rel="noopener" target="_blank" title="X"><i aria-hidden="true" class="fa-brands fa-x-twitter fa-lg"></i>
+<span class="sr-only">X</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://github.com/pytorch/tutorials" rel="noopener" target="_blank" title="GitHub"><i aria-hidden="true" class="fa-brands fa-github fa-lg"></i>
+<span class="sr-only">GitHub</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://dev-discuss.pytorch.org/" rel="noopener" target="_blank" title="Discourse"><i aria-hidden="true" class="fa-brands fa-discourse fa-lg"></i>
+<span class="sr-only">Discourse</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://pypi.org/project/torch/" rel="noopener" target="_blank" title="PyPi"><i aria-hidden="true" class="fa-brands fa-python fa-lg"></i>
+<span class="sr-only">PyPi</span></a>
+</li>
+</ul></div>
+</div>
+</div>
+<button aria-label="本页目录" class="pst-navbar-icon sidebar-toggle secondary-toggle">
+<span class="fa-solid fa-outdent"></span>
+</button>
+</div>
+</header>
+<div class="bd-container">
+<div class="bd-container__inner bd-page-width">
+<div class="bd-sidebar-primary bd-sidebar">
+<div class="sidebar-header-items sidebar-primary__section">
+<div class="sidebar-header-items__start">
+<div class="navbar-item">
+<a class="version" href="../index.html">v2.16.0+cu132</a>
+</div>
+</div>
+<div class="sidebar-header-items__center">
+<div class="navbar-item">
+<nav>
+<ul class="bd-navbar-elements navbar-nav">
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../intro.html">
+              入门
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-1">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/basics/intro.html">
+                  学习基础知识
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/introyt/introyt_index.html">
+                  PyTorch 简介：YouTube 系列视频
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/deep_learning_60min_blitz.html">
+                  用 PyTorch 学习深度学习：60 分钟快速入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/pytorch_with_examples.html">
+                  通过示例学习 PyTorch
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/nn_tutorial.html">
+                  torch.nn 究竟是什么？
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/understanding_leaf_vs_nonleaf_tutorial.html">
+                  理解 requires_grad、retain_grad、叶张量和非叶张量
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/nlp_from_scratch_index.html">
+                  从零开始学习自然语言处理
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/tensorboard_tutorial.html">
+                  使用 TensorBoard 可视化模型、数据和训练过程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/pinmem_nonblock.html">
+                  在 PyTorch 中正确使用 non_blocking 和 pin_memory() 的指南
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/intermediate_data_loading_tutorial.html">
+                  PyTorch 中的数据加载优化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/visualizing_gradients_tutorial.html">
+                  梯度可视化
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../compilers_index.html">
+              编译器
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-2">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_compile_tutorial.html">
+                  torch.compile 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_compile_full_example.html">
+                  torch.compile 端到端教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/compiled_autograd_tutorial.html">
+                  编译式自动微分：为 torch.compile 捕获更大的反向计算图
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/inductor_debug_cpu.html">
+                  Inductor CPU 后端调试与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="torch_compiler_set_stance_tutorial.html">
+                  使用 torch.compiler.set_stance 动态控制编译
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="compiling_optimizer.html">
+                  （测试版）使用 torch.compile 编译优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="compiling_optimizer_lr_scheduler.html">
+                  （测试版）结合学习率调度器运行编译后的优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/variable_length_attention_tutorial.html">
+                  在 PyTorch 中使用变长注意力
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="torch_compile_user_defined_triton_kernel_tutorial.html">
+                  在 torch.compile 中使用自定义 Triton 内核
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="torch_compile_caching_tutorial.html">
+                  torch.compile 中的编译期缓存
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="regional_compilation.html">
+                  使用区域编译缩短 torch.compile 冷启动时的编译时间
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_export_tutorial.html">
+                  torch.export 教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="#">
+                  适用于 Python 运行时的 torch.export AOTInductor 教程（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/onnx/intro_onnx.html">
+                  ONNX 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/onnx/export_simple_model_to_onnx_tutorial.html">
+                  将 PyTorch 模型导出为 ONNX
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/onnx/onnx_registry_tutorial.html">
+                  扩展 ONNX 导出器的算子支持
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/onnx/export_control_flow_model_to_onnx_tutorial.html">
+                  将带有控制流的模型导出为 ONNX
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_compile_conv_bn_fuser.html">
+                  使用 torch.compile 构建卷积与批量归一化融合器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/fx_profiling_tutorial.html">
+                  （测试版）使用 FX 构建简单的 CPU 性能分析器
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../domains.html">
+              应用领域
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-3">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torchvision_tutorial.html">
+                  TorchVision 目标检测模型微调教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/transfer_learning_tutorial.html">
+                  计算机视觉迁移学习教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/fgsm_tutorial.html">
+                  生成对抗样本
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/dcgan_faces_tutorial.html">
+                  DCGAN 教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/spatial_transformer_tutorial.html">
+                  空间变换网络教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/reinforcement_q_learning.html">
+                  强化学习（DQN）教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/reinforcement_ppo.html">
+                  使用 TorchRL 进行强化学习（PPO）教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/mario_rl_tutorial.html">
+                  训练玩马里奥游戏的强化学习智能体
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/pendulum.html">
+                  单摆：使用 TorchRL 编写环境和变换
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torchrec_intro_tutorial.html">
+                  TorchRec 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/sharding.html">
+                  探索 TorchRec 分片
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../distributed.html">
+              分布式
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-4">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/dist_overview.html">
+                  PyTorch 分布式概览
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/ddp_series_intro.html">
+                  PyTorch 中的分布式数据并行：视频教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/ddp_tutorial.html">
+                  分布式数据并行入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/dist_tuto.html">
+                  使用 PyTorch 编写分布式应用
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/FSDP_tutorial.html">
+                  全分片数据并行（FSDP2）入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/TCPStore_libuv_backend.html">
+                  Libuv TCPStore 后端简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/TP_tutorial.html">
+                  使用张量并行（TP）训练大规模 Transformer 模型
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/pipelining_tutorial.html">
+                  分布式流水线并行简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/process_group_cpp_extension_tutorial.html">
+                  使用 C++ 扩展自定义进程组后端
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/monarch_distributed_tutorial.html">
+                  使用 Monarch 构建交互式分布式应用
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/debug_hangs_with_flight_recorder.html">
+                  结合 TorchComms 和调试服务器使用 Flight Recorder 调试挂起问题
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/generic_join.html">
+                  使用 Join 上下文管理器对不均衡输入进行分布式训练
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/distributed_training_with_ray_tutorial.html">
+                  使用 PyTorch 和 Ray Train 进行大规模分布式训练
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../deep-dive.html">
+              深入学习
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-5">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/profiler.html">
+                  分析 PyTorch 模块的性能
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/cuda_graph_annotations_tutorial.html">
+                  CUDA 图内核标注与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/parametrizations.html">
+                  参数化教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/pruning_tutorial.html">
+                  剪枝教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/inductor_debug_cpu.html">
+                  Inductor CPU 后端调试与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/scaled_dot_product_attention_tutorial.html">
+                  （测试版）使用缩放点积注意力（SDPA）实现高性能 Transformer
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/knowledge_distillation_tutorial.html">
+                  知识蒸馏教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/memory_format_tutorial.html">
+                  PyTorch 中的通道后置内存格式
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/forward_ad_usage.html">
+                  前向模式自动微分（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/jacobians_hessians.html">
+                  雅可比矩阵、海森矩阵、hvp、vhp 等：组合函数变换
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/ensembling.html">
+                  模型集成
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/per_sample_grads.html">
+                  逐样本梯度
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/cpp_frontend.html">
+                  使用 PyTorch C++ 前端
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/cpp_autograd.html">
+                  C++ 前端中的自动微分
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../extension.html">
+              扩展
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-6">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/custom_ops_landing_page.html">
+                  PyTorch 自定义算子
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/custom_function_double_backward_tutorial.html">
+                  使用自定义函数进行二次反向传播
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/custom_function_conv_bn_tutorial.html">
+                  使用自定义函数融合卷积与批量归一化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/dispatcher.html">
+                  在 C++ 中注册由调度器分派的算子
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/extend_dispatcher.html">
+                  在 C++ 中为新后端扩展分派器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../advanced/privateuseone.html">
+                  借助 PrivateUse1 简化新后端的集成
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../ecosystem.html">
+              生态系统
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-7">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/hyperparameter_tuning_tutorial.html">
+                  使用 Ray Tune 调优超参数
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/serving_tutorial.html">
+                  使用 Ray Serve 大规模提供 PyTorch 模型服务
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/ax_multiobjective_nas_tutorial.html">
+                  使用 Ax 进行多目标神经架构搜索（NAS）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/realtime_rpi.html">
+                  在树莓派 4 和 5 上进行实时推理（40 fps！）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/mosaic_memory_profiling_tutorial.html">
+                  Mosaic：PyTorch 内存分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/distributed_training_with_ray_tutorial.html">
+                  使用 PyTorch 和 Ray Train 进行大规模分布式训练
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../recipes_index.html">
+              实用示例
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-8">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="recipes/defining_a_neural_network.html">
+                  在 PyTorch 中定义神经网络
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="torch_logs.html">
+                  （测试版）结合 torch.compile 使用 TORCH_LOGS Python API
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="recipes/what_is_state_dict.html">
+                  PyTorch 中的 state_dict 是什么
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="recipes/warmstarting_model_using_parameters_from_a_different_model.html">
+                  在 PyTorch 中使用另一个模型的参数热启动模型
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="recipes/zeroing_out_gradients.html">
+                  在 PyTorch 中将梯度清零
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="recipes/profiler_recipe.html">
+                  PyTorch 性能分析器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="recipes/Captum_Recipe.html">
+                  使用 Captum 解释模型
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="recipes/tensorboard_with_pytorch.html">
+                  如何在 PyTorch 中使用 TensorBoard
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="recipes/amp_recipe.html">
+                  自动混合精度
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="recipes/tuning_guide.html">
+                  性能调优指南
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="compiling_optimizer.html">
+                  （测试版）使用 torch.compile 编译优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="recipes/timer_quick_start.html">
+                  计时器快速入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="zero_redundancy_optimizer.html">
+                  使用 ZeroRedundancyOptimizer 对优化器状态进行分片
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="distributed_comm_debug_mode.html">
+                  CommDebugMode 入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="recipes/benchmark.html">
+                  SyntaxError
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="recipes/module_load_state_dict_tips.html">
+                  从检查点加载 nn.Module 的技巧
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="recipes/reasoning_about_shapes.html">
+                  在 PyTorch 中推断形状
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="recipes/swap_tensors.html">
+                  nn.Module 中针对 load_state_dict 和张量子类的扩展点
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="#">
+                  适用于 Python 运行时的 torch.export AOTInductor 教程（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="recipes/tensorboard_with_pytorch.html">
+                  如何在 PyTorch 中使用 TensorBoard
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="torch_compile_torch_function_modes.html">
+                  （测试版）结合 torch.compile 使用 Torch Function 模式
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="compiling_optimizer_lr_scheduler.html">
+                  （测试版）结合学习率调度器运行编译后的优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="foreach_map.html">
+                  使用 foreach_map 和 torch.compile 进行显式水平融合
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="torch_compile_user_defined_triton_kernel_tutorial.html">
+                  在 torch.compile 中使用自定义 Triton 内核
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="torch_compile_caching_tutorial.html">
+                  torch.compile 中的编译期缓存
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="torch_compile_caching_configuration_tutorial.html">
+                  编译期缓存配置
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="regional_compilation.html">
+                  使用区域编译缩短 torch.compile 冷启动时的编译时间
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="regional_aot.html">
+                  使用区域编译缩短 AoT 冷启动时的编译时间
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="intel_neural_compressor_for_pytorch.html">
+                  使用 Intel® Neural Compressor 轻松实现 PyTorch 量化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="distributed_device_mesh.html">
+                  DeviceMesh 入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="distributed_checkpoint_recipe.html">
+                  分布式检查点（DCP）入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="distributed_async_checkpoint_recipe.html">
+                  使用分布式检查点（DCP）进行异步保存
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="debug_mode_tutorial.html">
+                  DebugMode：记录已分派的操作并进行数值调试
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../unstable_index.html">
+              不稳定功能
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-9">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/context_parallel.html">
+                  上下文并行简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/flight_recorder_tutorial.html">
+                  使用 Flight Recorder 调试卡住的作业
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/inductor_cpp_wrapper_tutorial.html">
+                  TorchInductor C++ 包装器教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/inductor_windows.html">
+                  如何在 Windows CPU/XPU 上使用 torch.compile
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/vmap_recipe.html">
+                  torch.vmap
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/nestedtensor.html">
+                  嵌套张量入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/maskedtensor_overview.html">
+                  MaskedTensor 概览
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/maskedtensor_sparsity.html">
+                  MaskedTensor 稀疏性
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/maskedtensor_advanced_semantics.html">
+                  MaskedTensor 高级语义
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/maskedtensor_adagrad.html">
+                  使用 MaskedTensor 为 Adagrad 高效编写“稀疏”语义
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/python_extension_autoload.html">
+                  自动加载源码树外扩展
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/max_autotune_on_CPU_tutorial.html">
+                  在 CPU 上使用 Max-Autotune 编译提升性能
+                </a>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+<div class="sidebar-header-items__end">
+<div class="navbar-item"><!-- PyTorch.org site link - desktop only, two-line layout -->
+<!-- Note: The show_pytorch_org_link check is handled in layout.html's navbar_end block -->
+<a class="pytorch-site-link nav-link nav-external" data-bs-placement="bottom" data-bs-title="前往 PyTorch.org" data-bs-toggle="tooltip" href="https://pytorch.org">
+<span class="pytorch-site-link-text">
+<span>前往</span>
+<span>pytorch.org <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i></span>
+</span>
+</a></div>
+<div class="navbar-item">
+<div class="search-container-wrapper">
+<div class="search-container" id="sphinx-search">
+<form action="/search.html" class="bd-search d-flex align-items-center" method="get">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="搜索文档……" autocapitalize="off" autocomplete="off" autocorrect="off" class="form-control" id="search-input" name="q" placeholder="搜索文档……" spellcheck="false" type="search">
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+</div>
+</div>
+</div>
+<div class="navbar-item">
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script></div>
+<div class="navbar-item"><ul aria-label="图标链接" class="navbar-icon-links">
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://x.com/PyTorch" rel="noopener" target="_blank" title="X"><i aria-hidden="true" class="fa-brands fa-x-twitter fa-lg"></i>
+<span class="sr-only">X</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://github.com/pytorch/tutorials" rel="noopener" target="_blank" title="GitHub"><i aria-hidden="true" class="fa-brands fa-github fa-lg"></i>
+<span class="sr-only">GitHub</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://dev-discuss.pytorch.org/" rel="noopener" target="_blank" title="Discourse"><i aria-hidden="true" class="fa-brands fa-discourse fa-lg"></i>
+<span class="sr-only">Discourse</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://pypi.org/project/torch/" rel="noopener" target="_blank" title="PyPi"><i aria-hidden="true" class="fa-brands fa-python fa-lg"></i>
+<span class="sr-only">PyPi</span></a>
+</li>
+</ul></div>
+</div>
+</div>
+<div class="sidebar-primary-items__start sidebar-primary__section">
+<div class="sidebar-primary-item">
+<nav aria-label="本节导航" class="bd-docs-nav bd-links">
+<p aria-level="1" class="bd-links__title" role="heading">本节导航</p>
+<div class="bd-toc-item navbar-nav"><ul class="current nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="recipes/defining_a_neural_network.html">在 PyTorch 中定义神经网络</a></li>
+<li class="toctree-l1"><a class="reference internal" href="torch_logs.html">（测试版）结合 torch.compile 使用 TORCH_LOGS Python API</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recipes/what_is_state_dict.html">PyTorch 中的 state_dict 是什么</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recipes/warmstarting_model_using_parameters_from_a_different_model.html">在 PyTorch 中使用另一个模型的参数热启动模型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recipes/zeroing_out_gradients.html">在 PyTorch 中将梯度清零</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recipes/profiler_recipe.html">PyTorch 性能分析器</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recipes/Captum_Recipe.html">使用 Captum 解释模型</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recipes/tensorboard_with_pytorch.html">如何在 PyTorch 中使用 TensorBoard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recipes/amp_recipe.html">自动混合精度</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recipes/tuning_guide.html">性能调优指南</a></li>
+<li class="toctree-l1"><a class="reference internal" href="compiling_optimizer.html">（测试版）使用 torch.compile 编译优化器</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recipes/timer_quick_start.html">计时器快速入门</a></li>
+<li class="toctree-l1"><a class="reference internal" href="zero_redundancy_optimizer.html">使用 ZeroRedundancyOptimizer 对优化器状态进行分片</a></li>
+<li class="toctree-l1"><a class="reference internal" href="distributed_comm_debug_mode.html"><code class="docutils literal notranslate"><span class="pre">CommDebugMode</span></code> 入门</a></li>
+<li class="toctree-l1"><a class="reference internal" href="torch_export_challenges_solutions.html">torch.export 流程演示、常见难题及解决方案</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recipes/benchmark.html">SyntaxError</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recipes/module_load_state_dict_tips.html">从检查点加载 <code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 的技巧</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recipes/reasoning_about_shapes.html">在 PyTorch 中推断形状</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recipes/swap_tensors.html"><code class="docutils literal notranslate"><span class="pre">nn.Module</span></code> 中针对 <code class="docutils literal notranslate"><span class="pre">load_state_dict</span></code> 和张量子类的扩展点</a></li>
+<li class="toctree-l1 current active"><a class="current reference internal" href="#">适用于 Python 运行时的 <code class="docutils literal notranslate"><span class="pre">torch.export</span></code> AOTInductor 教程（测试版）</a></li>
+<li class="toctree-l1"><a class="reference internal" href="recipes/tensorboard_with_pytorch.html">如何在 PyTorch 中使用 TensorBoard</a></li>
+<li class="toctree-l1"><a class="reference internal" href="torch_compile_torch_function_modes.html">（测试版）结合 torch.compile 使用 Torch Function 模式</a></li>
+<li class="toctree-l1"><a class="reference internal" href="compiling_optimizer_lr_scheduler.html">（测试版）结合学习率调度器运行编译后的优化器</a></li>
+<li class="toctree-l1"><a class="reference internal" href="foreach_map.html">使用 foreach_map 和 torch.compile 进行显式水平融合</a></li>
+<li class="toctree-l1"><a class="reference internal" href="torch_compile_user_defined_triton_kernel_tutorial.html">在 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 中使用自定义 Triton 内核</a></li>
+<li class="toctree-l1"><a class="reference internal" href="torch_compile_caching_tutorial.html"><code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 中的编译期缓存</a></li>
+<li class="toctree-l1"><a class="reference internal" href="torch_compile_caching_configuration_tutorial.html">编译期缓存配置</a></li>
+<li class="toctree-l1"><a class="reference internal" href="regional_compilation.html">使用区域编译缩短 torch.compile 冷启动时的编译时间</a></li>
+<li class="toctree-l1"><a class="reference internal" href="regional_aot.html">使用区域编译缩短 AoT 冷启动时的编译时间</a></li>
+<li class="toctree-l1"><a class="reference internal" href="intel_neural_compressor_for_pytorch.html">使用 Intel® Neural Compressor 轻松实现 PyTorch 量化</a></li>
+<li class="toctree-l1"><a class="reference internal" href="distributed_device_mesh.html">DeviceMesh 入门</a></li>
+<li class="toctree-l1"><a class="reference internal" href="distributed_checkpoint_recipe.html">分布式检查点（DCP）入门</a></li>
+<li class="toctree-l1"><a class="reference internal" href="distributed_async_checkpoint_recipe.html">使用分布式检查点（DCP）进行异步保存</a></li>
+<li class="toctree-l1"><a class="reference internal" href="debug_mode_tutorial.html">DebugMode：记录已分派的操作并进行数值调试</a></li>
+</ul>
+</div>
+</nav></div>
+</div>
+<div class="sidebar-primary-items__end sidebar-primary__section">
+</div>
+<div id="rtd-footer-container"></div>
+</div>
+<main class="bd-main" id="main-content" role="main">
+<div class="bd-content">
+<div class="bd-article-container">
+<div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+<div class="header-article-items__start">
+<div class="header-article-item">
+<nav aria-label="面包屑导航" class="d-print-none">
+<ul class="bd-breadcrumbs">
+<li class="breadcrumb-item breadcrumb-home">
+<a aria-label="首页" class="nav-link" href="../index.html">
+<i class="fa-solid fa-home"></i>
+</a>
+</li>
+<li class="breadcrumb-item"><a class="nav-link" href="../compilers_index.html">编译器</a></li>
+<li aria-current="page" class="breadcrumb-item active"><code... li="">
+</code...></li></ul>
+</nav>
+</div>
+</div>
+<div class="header-article-items__end">
+<div class="header-article-item">
+<div class="rating">
+    为本页评分
+    <div class="stars">
+<span class="star" data-behavior="tutorial-rating" data-count="1" data-value="1">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="2" data-value="2">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="3" data-value="3">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="4" data-value="4">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="5" data-value="5">★</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="searchbox"></div>
+<div id="pytorch-article">
+<!-- Hidden breadcrumb schema for SEO only -->
+<div itemscope="" itemtype="https://schema.org/BreadcrumbList" style="display:none;">
+<div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem">
+<link href="../compilers_index.html" itemprop="item">
+<meta content="Compilers" itemprop="name">
+<meta content="1" itemprop="position">
+</div>
+<div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem">
+<meta content="&lt;code class=" docutils="" itemprop="name" literal="" notranslate><span class="pre">torch.export</span> AOTInductor Tutorial for Python runtime (Beta)"&gt;
+      <meta content="2" itemprop="position">
+</div>
+</div>
+<script>
+    if ((window.location.href.indexOf("/unstable/") != -1) && (window.location.href.indexOf("/unstable/unstable_index") < 1)) {
+      var div = '<div class="prototype-banner"><i class="fa fa-flask" aria-hidden="true"></i> <strong>Unstable feature:</strong> Not typically available in binary distributions like PyPI. Early stage for feedback and testing.</div>'
+      document.addEventListener('DOMContentLoaded', function () {
+        document.getElementById("pytorch-article").insertAdjacentHTML('afterBegin', div);
+      });
+    }
+  </script>
+<div class="pytorch-call-to-action-links">
+<div id="tutorial-type">recipes/torch_export_aoti_python</div>
+<a data-behavior="call-to-action-event" data-response="Run in Google Colab" id="colab-link" target="_blank">
+<div id="google-colab-link">
+<img class="call-to-action-img" src="../_static/img/pytorch-colab.svg">
+<div class="call-to-action-desktop-view">在 Google Colab 中运行</div>
+<div class="call-to-action-mobile-view">Colab</div>
+</div>
+</a>
+<a data-behavior="call-to-action-event" data-response="Download Notebook" id="notebook-link">
+<div id="download-notebook-link">
+<img class="call-to-action-notebook-img" src="../_static/img/pytorch-download.svg">
+<div class="call-to-action-desktop-view">下载笔记本</div>
+<div class="call-to-action-mobile-view">笔记本</div>
+</div>
+</a>
+<a data-behavior="call-to-action-event" data-response="View on Github" id="github-link" target="_blank">
+<div id="github-view-link">
+<img class="call-to-action-img" src="../_static/img/pytorch-github.svg">
+<div class="call-to-action-desktop-view">在 GitHub 上查看</div>
+<div class="call-to-action-mobile-view">GitHub</div>
+</div>
+</a>
+</div>
+<div id="searchbox"></div>
+<article class="bd-article">
+<div class="sphx-glr-download-link-note admonition note">
+<p class="admonition-title">注意</p>
+<p><a class="reference internal" href="#sphx-glr-download-recipes-torch-export-aoti-python-py"><span class="std std-ref">跳至文末</span></a>下载完整的示例代码。</p>
+</div>
+<section class="sphx-glr-example-title" id="torch-export-aotinductor-tutorial-for-python-runtime-beta">
+<span id="sphx-glr-recipes-torch-export-aoti-python-py"></span><h1><code class="docutils literal notranslate"><span class="pre">torch.export</span></code> 面向 Python 运行时的 AOTInductor 教程（Beta）<a class="headerlink" href="#torch-export-aotinductor-tutorial-for-python-runtime-beta" title="Link to this heading">#</a></h1><p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： 2024 年 8 月 23 日 | 最后更新： 2025 年 1 月 24 日 | 最后验证： 2024 年 11 月 5 日</p>
+<p><strong>作者：</strong> Ankith Gunapal、Bin Bao、Angela Yi</p>
+<div class="admonition warning">
+<p class="admonition-title">警告</p>
+<p><code class="docutils literal notranslate"><span class="pre">torch._inductor.aoti_compile_and_package</span></code> 和 <code class="docutils literal notranslate"><span class="pre">torch._inductor.aoti_load_package</span></code> 目前处于 Beta 状态，可能会发生破坏向后兼容性的变更。本教程提供了一个示例，演示如何使用这些 API 通过 Python 运行时进行模型部署。</p>
+</div>
+<p><a class="reference external" href="https://pytorch.org/docs/stable/torch.compiler_aot_inductor.html#">此前</a>已经展示了如何使用 AOTInductor 对 PyTorch 导出的模型进行提前编译，即生成一个可在非 Python 环境中运行的构件。在本教程中，你将学习一个端到端的示例，了解如何将 AOTInductor 用于 Python 运行时。</p>
+<p><strong>目录</strong></p>
+<nav class="contents local" id="contents">
+<ul class="simple">
+<li><p><a class="reference internal" href="#prerequisites" id="id1">前置条件</a></p></li>
+<li><p><a class="reference internal" href="#what-you-will-learn" id="id2">学习目标</a></p></li>
+<li><p><a class="reference internal" href="#model-compilation" id="id3">模型编译</a></p></li>
+<li><p><a class="reference internal" href="#model-inference-in-python" id="id4">Python 中的模型推理</a></p></li>
+<li><p><a class="reference internal" href="#when-to-use-aotinductor-with-a-python-runtime" id="id5">何时将 AOTInductor 与 Python 运行时一起使用</a></p></li>
+<li><p><a class="reference internal" href="#conclusion" id="id6">结论</a></p></li>
+</ul>
+</nav>
+<section id="prerequisites">
+<h2><a class="toc-backref" href="#id1" role="doc-backlink">前置条件</a><a class="headerlink" href="#prerequisites" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>PyTorch 2.6 或更高版本</p></li>
+<li><p>对 <code class="docutils literal notranslate"><span class="pre">torch.export</span></code> 和 AOTInductor 有基本了解</p></li>
+<li><p>完成 <a class="reference external" href="https://pytorch.org/docs/stable/torch.compiler_aot_inductor.html#">AOTInductor：对通过 torch.export 导出的模型进行提前编译</a> 教程</p></li>
+</ul>
+</section>
+<section id="what-you-will-learn">
+<h2><a class="toc-backref" href="#id2" role="doc-backlink">学习目标</a><a class="headerlink" href="#what-you-will-learn" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>如何将 AOTInductor 用于 Python 运行时。</p></li>
+<li><p>如何将 <a class="reference external" href="https://docs.pytorch.org/docs/stable/user_guide/torch_compiler/torch.compiler_aot_inductor.html#torch._inductor.aoti_compile_and_package" title="(in PyTorch v2.16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch._inductor.aoti_compile_and_package()</span></code></a> 与 <a class="reference external" href="https://docs.pytorch.org/docs/stable/user_guide/torch_compiler/export/api_reference.html#torch.export.export" title="(in PyTorch v2.16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.export()</span></code></a> 结合使用以生成编译后的构件</p></li>
+<li><p>如何使用 <code class="xref py py-func docutils literal notranslate"><span class="pre">torch._export.aot_load()</span></code> 在 Python 运行时中加载并运行该构件。</p></li>
+<li><p>何时将 AOTInductor 与 Python 运行时一起使用</p></li>
+</ul>
+</section>
+<section id="model-compilation">
+<h2><a class="toc-backref" href="#id3" role="doc-backlink">模型编译</a><a class="headerlink" href="#model-compilation" title="Link to this heading">#</a></h2>
+<p>我们将以 TorchVision 预训练的 <code class="docutils literal notranslate"><span class="pre">ResNet18</span></code> 模型为例。</p>
+<p>第一步是使用 <a class="reference external" href="https://docs.pytorch.org/docs/stable/user_guide/torch_compiler/export/api_reference.html#torch.export.export" title="(in PyTorch v2.16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.export.export()</span></code></a> 将模型导出为图表示。要了解更多关于使用此函数的信息，可以查阅 <a class="reference external" href="https://pytorch.org/docs/main/export.html">文档</a> 或 <a class="reference external" href="/tutorials/intermediate/torch_export_tutorial.html">教程</a>。</p>
+<p>一旦我们导出了 PyTorch 模型并获得 <code class="docutils literal notranslate"><span class="pre">ExportedProgram</span></code>，就可以使用 <a class="reference external" href="https://docs.pytorch.org/docs/stable/user_guide/torch_compiler/torch.compiler_aot_inductor.html#torch._inductor.aoti_compile_and_package" title="(in PyTorch v2.16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch._inductor.aoti_compile_and_package()</span></code></a> 调用 AOTInductor，将程序编译到指定设备，并将生成的内容保存为“.pt2”构件。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>该 API 支持与 <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.compile.html#torch.compile" title="(in PyTorch v2.16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compile()</span></code></a> 相同的可用选项，例如 <code class="docutils literal notranslate"><span class="pre">mode</span></code> 和 <code class="docutils literal notranslate"><span class="pre">max_autotune</span></code>（适用于希望启用 CUDA graphs 并利用基于 Triton 的矩阵乘法和卷积的用户）。</p>
+</div>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch._inductor</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torchvision.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">ResNet18_Weights</span><span class="p">,</span> <a class="sphx-glr-backref-module-torchvision-models sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html#torchvision.models.resnet18" title="torchvision.models.resnet18"><span class="n">resnet18</span></a>
+
+<span class="n">model</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torchvision-models sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html#torchvision.models.resnet18" title="torchvision.models.resnet18"><span class="n">resnet18</span></a><span class="p">(</span><span class="n">weights</span><span class="o">=</span><a class="sphx-glr-backref-module-torchvision-models sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html#torchvision.models.ResNet18_Weights" title="torchvision.models.ResNet18_Weights"><span class="n">ResNet18_Weights</span><span class="o">.</span><span class="n">DEFAULT</span></a><span class="p">)</span>
+<a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-method" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.eval" title="torch.nn.Module.eval"><span class="n">model</span><span class="o">.</span><span class="n">eval</span></a><span class="p">()</span>
+
+<span class="k">with</span> <a class="sphx-glr-backref-module-torch-autograd-grad_mode sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/generated/torch.autograd.grad_mode.inference_mode.html#torch.autograd.grad_mode.inference_mode" title="torch.autograd.grad_mode.inference_mode"><span class="n">torch</span><span class="o">.</span><span class="n">inference_mode</span></a><span class="p">():</span>
+    <span class="n">inductor_configs</span> <span class="o">=</span> <span class="p">{}</span>
+
+    <span class="k">if</span> <a class="sphx-glr-backref-module-torch-cuda sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.cuda.is_available.html#torch.cuda.is_available" title="torch.cuda.is_available"><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span></a><span class="p">():</span>
+        <span class="n">device</span> <span class="o">=</span> <span class="s2">"cuda"</span>
+        <span class="n">inductor_configs</span><span class="p">[</span><span class="s2">"max_autotune"</span><span class="p">]</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">device</span> <span class="o">=</span> <span class="s2">"cpu"</span>
+
+    <span class="n">model</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-method" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.to" title="torch.nn.Module.to"><span class="n">model</span><span class="o">.</span><span class="n">to</span></a><span class="p">(</span><span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+    <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">example_inputs</span></a> <span class="o">=</span> <span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.randn.html#torch.randn" title="torch.randn"><span class="n">torch</span><span class="o">.</span><span class="n">randn</span></a><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">224</span><span class="p">,</span> <span class="mi">224</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">),)</span>
+
+    <a class="sphx-glr-backref-module-torch-export sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/user_guide/torch_compiler/export/api_reference.html#torch.export.ExportedProgram" title="torch.export.ExportedProgram"><span class="n">exported_program</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-export sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/user_guide/torch_compiler/export/api_reference.html#torch.export.export" title="torch.export.export"><span class="n">torch</span><span class="o">.</span><span class="n">export</span><span class="o">.</span><span class="n">export</span></a><span class="p">(</span>
+        <span class="n">model</span><span class="p">,</span>
+        <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">example_inputs</span></a><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="n">path</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-_inductor sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/user_guide/torch_compiler/torch.compiler_aot_inductor.html#torch._inductor.aoti_compile_and_package" title="torch._inductor.aoti_compile_and_package"><span class="n">torch</span><span class="o">.</span><span class="n">_inductor</span><span class="o">.</span><span class="n">aoti_compile_and_package</span></a><span class="p">(</span>
+        <a class="sphx-glr-backref-module-torch-export sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/user_guide/torch_compiler/export/api_reference.html#torch.export.ExportedProgram" title="torch.export.ExportedProgram"><span class="n">exported_program</span></a><span class="p">,</span>
+        <span class="n">package_path</span><span class="o">=</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">getcwd</span><span class="p">(),</span> <span class="s2">"resnet18.pt2"</span><span class="p">),</span>
+        <span class="n">inductor_configs</span><span class="o">=</span><span class="n">inductor_configs</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Downloading: "https://download.pytorch.org/models/resnet18-f37072fd.pth" to /var/lib/ci-user/.cache/torch/hub/checkpoints/resnet18-f37072fd.pth
+
+  0%|          | 0.00/44.7M [00:00&lt;?, ?B/s]
+ 39%|███▉      | 17.5M/44.7M [00:00&lt;00:00, 182MB/s]
+ 95%|█████████▍| 42.2M/44.7M [00:00&lt;00:00, 226MB/s]
+100%|██████████| 44.7M/44.7M [00:00&lt;00:00, 221MB/s]
+W1217 23:10:59.490000 1125825 torch/_inductor/utils.py:2301] Not enough SMs to use max_autotune_gemm mode
+</pre></div>
+</div>
+<p><code class="xref py py-func docutils literal notranslate"><span class="pre">aoti_compile_and_package()</span></code> 的结果是一个“resnet18.pt2”构件，可以在 Python 和 C++ 中加载并执行。</p>
+<p>该构件本身包含大量 AOTInductor 生成的代码，例如生成的 C++ 运行器文件、由 C++ 文件编译而来的共享库，以及在针对 CUDA 优化时生成的 CUDA 二进制文件（即 cubin 文件）。</p>
+<p>从结构上看，该构件是一个结构化的 <code class="docutils literal notranslate"><span class="pre">.zip</span></code> 文件，遵循以下规范：</p>
+<p>我们可以使用以下命令来查看构件的内容：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>$<span class="w"> </span>unzip<span class="w"> </span>-l<span class="w"> </span>resnet18.pt2
+</pre></div>
+</div>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">Archive</span><span class="p">:</span>  <a class="sphx-glr-backref-module-torchvision-models sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html#torchvision.models.resnet18" title="torchvision.models.resnet18"><span class="n">resnet18</span></a><span class="o">.</span><span class="n">pt2</span>
+  <span class="n">Length</span>      <span class="n">Date</span>    <span class="n">Time</span>    <span class="n">Name</span>
+<span class="o">---------</span>  <span class="o">----------</span> <span class="o">-----</span>   <span class="o">----</span>
+        <span class="mi">1</span>  <span class="mi">01</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">2025</span> <span class="mi">16</span><span class="p">:</span><span class="mi">40</span>   <span class="n">version</span>
+        <span class="mi">3</span>  <span class="mi">01</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">2025</span> <span class="mi">16</span><span class="p">:</span><span class="mi">40</span>   <span class="n">archive_format</span>
+    <span class="mi">10088</span>  <span class="mi">01</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">2025</span> <span class="mi">16</span><span class="p">:</span><span class="mi">40</span>   <span class="n">data</span><span class="o">/</span><span class="n">aotinductor</span><span class="o">/</span><span class="n">model</span><span class="o">/</span><span class="n">cagzt6akdaczvxwtbvqe34otfe5jlorktbqlojbzqjqvbfsjlge4</span><span class="o">.</span><span class="n">cubin</span>
+    <span class="mi">17160</span>  <span class="mi">01</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">2025</span> <span class="mi">16</span><span class="p">:</span><span class="mi">40</span>   <span class="n">data</span><span class="o">/</span><span class="n">aotinductor</span><span class="o">/</span><span class="n">model</span><span class="o">/</span><span class="n">c6oytfjmt5w4c7onvtm6fray7clirxt7q5xjbwx3hdydclmwoujz</span><span class="o">.</span><span class="n">cubin</span>
+    <span class="mi">16616</span>  <span class="mi">01</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">2025</span> <span class="mi">16</span><span class="p">:</span><span class="mi">40</span>   <span class="n">data</span><span class="o">/</span><span class="n">aotinductor</span><span class="o">/</span><span class="n">model</span><span class="o">/</span><span class="n">c7ydp7nocyz323hij4tmlf2kcedmwlyg6r57gaqzcsy3huneamu6</span><span class="o">.</span><span class="n">cubin</span>
+    <span class="mi">17776</span>  <span class="mi">01</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">2025</span> <span class="mi">16</span><span class="p">:</span><span class="mi">40</span>   <span class="n">data</span><span class="o">/</span><span class="n">aotinductor</span><span class="o">/</span><span class="n">model</span><span class="o">/</span><span class="n">cyqdf46ordevqhiddvpdpp3uzwatfbzdpl3auj2nx23uxvplnne2</span><span class="o">.</span><span class="n">cubin</span>
+    <span class="mi">10856</span>  <span class="mi">01</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">2025</span> <span class="mi">16</span><span class="p">:</span><span class="mi">40</span>   <span class="n">data</span><span class="o">/</span><span class="n">aotinductor</span><span class="o">/</span><span class="n">model</span><span class="o">/</span><span class="n">cpzfebfgrusqslui7fxsuoo4tvwulmrxirc5tmrpa4mvrbdno7kn</span><span class="o">.</span><span class="n">cubin</span>
+    <span class="mi">14608</span>  <span class="mi">01</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">2025</span> <span class="mi">16</span><span class="p">:</span><span class="mi">40</span>   <span class="n">data</span><span class="o">/</span><span class="n">aotinductor</span><span class="o">/</span><span class="n">model</span><span class="o">/</span><span class="n">c5ukeoz5wmaszd7vczdz2qhtt6n7tdbl3b6wuy4rb2se24fjwfoy</span><span class="o">.</span><span class="n">cubin</span>
+    <span class="mi">11376</span>  <span class="mi">01</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">2025</span> <span class="mi">16</span><span class="p">:</span><span class="mi">40</span>   <span class="n">data</span><span class="o">/</span><span class="n">aotinductor</span><span class="o">/</span><span class="n">model</span><span class="o">/</span><span class="n">csu3nstcp56tsjfycygaqsewpu64l5s6zavvz7537cm4s4cv2k3r</span><span class="o">.</span><span class="n">cubin</span>
+    <span class="mi">10984</span>  <span class="mi">01</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">2025</span> <span class="mi">16</span><span class="p">:</span><span class="mi">40</span>   <span class="n">data</span><span class="o">/</span><span class="n">aotinductor</span><span class="o">/</span><span class="n">model</span><span class="o">/</span><span class="n">cp76lez4glmgq7gedf2u25zvvv6rksv5lav4q22dibd2zicbgwj3</span><span class="o">.</span><span class="n">cubin</span>
+    <span class="mi">14736</span>  <span class="mi">01</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">2025</span> <span class="mi">16</span><span class="p">:</span><span class="mi">40</span>   <span class="n">data</span><span class="o">/</span><span class="n">aotinductor</span><span class="o">/</span><span class="n">model</span><span class="o">/</span><span class="n">c2bb5p6tnwz4elgujqelsrp3unvkgsyiv7xqxmpvuxcm4jfl7pc2</span><span class="o">.</span><span class="n">cubin</span>
+    <span class="mi">11376</span>  <span class="mi">01</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">2025</span> <span class="mi">16</span><span class="p">:</span><span class="mi">40</span>   <span class="n">data</span><span class="o">/</span><span class="n">aotinductor</span><span class="o">/</span><span class="n">model</span><span class="o">/</span><span class="n">c6eopmb2b4ngodwsayae4r5q6ni3jlfogfbdk3ypg56tgpzhubfy</span><span class="o">.</span><span class="n">cubin</span>
+    <span class="mi">11624</span>  <span class="mi">01</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">2025</span> <span class="mi">16</span><span class="p">:</span><span class="mi">40</span>   <span class="n">data</span><span class="o">/</span><span class="n">aotinductor</span><span class="o">/</span><span class="n">model</span><span class="o">/</span><span class="n">chmwe6lvoekzfowdbiizitm3haiiuad5kdm6sd2m6mv6dkn2zk32</span><span class="o">.</span><span class="n">cubin</span>
+    <span class="mi">15632</span>  <span class="mi">01</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">2025</span> <span class="mi">16</span><span class="p">:</span><span class="mi">40</span>   <span class="n">data</span><span class="o">/</span><span class="n">aotinductor</span><span class="o">/</span><span class="n">model</span><span class="o">/</span><span class="n">c3jop5g344hj3ztsu4qm6ibxyaaerlhkzh2e6emak23rxfje6jam</span><span class="o">.</span><span class="n">cubin</span>
+    <span class="mi">25472</span>  <span class="mi">01</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">2025</span> <span class="mi">16</span><span class="p">:</span><span class="mi">40</span>   <span class="n">data</span><span class="o">/</span><span class="n">aotinductor</span><span class="o">/</span><span class="n">model</span><span class="o">/</span><span class="n">chaiixybeiuuitm2nmqnxzijzwgnn2n7uuss4qmsupgblfh3h5hk</span><span class="o">.</span><span class="n">cubin</span>
+   <span class="mi">139389</span>  <span class="mi">01</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">2025</span> <span class="mi">16</span><span class="p">:</span><span class="mi">40</span>   <span class="n">data</span><span class="o">/</span><span class="n">aotinductor</span><span class="o">/</span><span class="n">model</span><span class="o">/</span><span class="n">cvk6qzuybruhwxtfblzxiov3rlrziv5fkqc4mdhbmantfu3lmd6t</span><span class="o">.</span><span class="n">cpp</span>
+       <span class="mi">27</span>  <span class="mi">01</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">2025</span> <span class="mi">16</span><span class="p">:</span><span class="mi">40</span>   <span class="n">data</span><span class="o">/</span><span class="n">aotinductor</span><span class="o">/</span><span class="n">model</span><span class="o">/</span><span class="n">cvk6qzuybruhwxtfblzxiov3rlrziv5fkqc4mdhbmantfu3lmd6t_metadata</span><span class="o">.</span><span class="n">json</span>
+ <span class="mi">47195424</span>  <span class="mi">01</span><span class="o">-</span><span class="mi">08</span><span class="o">-</span><span class="mi">2025</span> <span class="mi">16</span><span class="p">:</span><span class="mi">40</span>   <span class="n">data</span><span class="o">/</span><span class="n">aotinductor</span><span class="o">/</span><span class="n">model</span><span class="o">/</span><span class="n">cvk6qzuybruhwxtfblzxiov3rlrziv5fkqc4mdhbmantfu3lmd6t</span><span class="o">.</span><span class="n">so</span>
+<span class="o">---------</span>                     <span class="o">-------</span>
+ <span class="mi">47523148</span>                     <span class="mi">18</span> <span class="n">files</span>
+</pre></div>
+</div>
+</section>
+<section id="model-inference-in-python">
+<h2><a class="toc-backref" href="#id4" role="doc-backlink">Python 中的模型推理</a><a class="headerlink" href="#model-inference-in-python" title="Link to this heading">#</a></h2>
+<p>要在 Python 中加载并运行该构件，我们可以使用 <a class="reference external" href="https://docs.pytorch.org/docs/stable/user_guide/torch_compiler/torch.compiler_aot_inductor.html#torch._inductor.aoti_load_package" title="(in PyTorch v2.16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch._inductor.aoti_load_package()</span></code></a>。</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch._inductor</span>
+
+<span class="n">model_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">getcwd</span><span class="p">(),</span> <span class="s2">"resnet18.pt2"</span><span class="p">)</span>
+
+<span class="n">compiled_model</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-_inductor sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/user_guide/torch_compiler/torch.compiler_aot_inductor.html#torch._inductor.aoti_load_package" title="torch._inductor.aoti_load_package"><span class="n">torch</span><span class="o">.</span><span class="n">_inductor</span><span class="o">.</span><span class="n">aoti_load_package</span></a><span class="p">(</span><span class="n">model_path</span><span class="p">)</span>
+<a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">example_inputs</span></a> <span class="o">=</span> <span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.randn.html#torch.randn" title="torch.randn"><span class="n">torch</span><span class="o">.</span><span class="n">randn</span></a><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">224</span><span class="p">,</span> <span class="mi">224</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">),)</span>
+
+<span class="k">with</span> <a class="sphx-glr-backref-module-torch-autograd-grad_mode sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/generated/torch.autograd.grad_mode.inference_mode.html#torch.autograd.grad_mode.inference_mode" title="torch.autograd.grad_mode.inference_mode"><span class="n">torch</span><span class="o">.</span><span class="n">inference_mode</span></a><span class="p">():</span>
+    <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">output</span></a> <span class="o">=</span> <span class="n">compiled_model</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">example_inputs</span></a><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="when-to-use-aotinductor-with-a-python-runtime">
+<h2><a class="toc-backref" href="#id5" role="doc-backlink">何时将 AOTInductor 与 Python 运行时一起使用</a><a class="headerlink" href="#when-to-use-aotinductor-with-a-python-runtime" title="Link to this heading">#</a></h2>
+<p>使用 AOTInductor 搭配 Python 运行时的原因主要有两个：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">torch._inductor.aoti_compile_and_package</span></code> 会生成一个单一的序列化构件。这对于部署时的模型版本管理以及跟踪模型随时间的性能表现非常有用。</p></li>
+<li><p>由于 <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.compile.html#torch.compile" title="(in PyTorch v2.16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.compile()</span></code></a> 是 JIT 编译器，首次编译会带来预热成本。你的部署需要考虑首次推理所花费的编译时间。而使用 AOTInductor 时，编译会通过 <code class="docutils literal notranslate"><span class="pre">torch.export.export</span></code> 和 <code class="docutils literal notranslate"><span class="pre">torch._inductor.aoti_compile_and_package</span></code> 提前完成。在部署时，加载模型后运行推理不再有任何额外成本。</p></li>
+</ul>
+<p>下面的章节展示了使用 AOTInductor 在首次推理时实现的加速效果。</p>
+<p>我们定义了一个工具函数 <code class="docutils literal notranslate"><span class="pre">timed</span></code> 来测量推理所花费的时间。</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">timed</span><span class="p">(</span><span class="n">fn</span><span class="p">):</span>
+    <span class="c1"># Returns the result of running `fn()` and the time it took for `fn()` to run,</span>
+    <span class="c1"># in seconds. We use CUDA events and synchronization for accurate</span>
+    <span class="c1"># measurement on CUDA enabled devices.</span>
+    <span class="k">if</span> <a class="sphx-glr-backref-module-torch-cuda sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.cuda.is_available.html#torch.cuda.is_available" title="torch.cuda.is_available"><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span></a><span class="p">():</span>
+        <span class="n">start</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-cuda sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/generated/torch.cuda.Event.html#torch.cuda.Event" title="torch.cuda.Event"><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">Event</span></a><span class="p">(</span><span class="n">enable_timing</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">end</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-cuda sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/generated/torch.cuda.Event.html#torch.cuda.Event" title="torch.cuda.Event"><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">Event</span></a><span class="p">(</span><span class="n">enable_timing</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="n">start</span><span class="o">.</span><span class="n">record</span><span class="p">()</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+
+    <span class="n">result</span> <span class="o">=</span> <span class="n">fn</span><span class="p">()</span>
+    <span class="k">if</span> <a class="sphx-glr-backref-module-torch-cuda sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.cuda.is_available.html#torch.cuda.is_available" title="torch.cuda.is_available"><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span></a><span class="p">():</span>
+        <span class="n">end</span><span class="o">.</span><span class="n">record</span><span class="p">()</span>
+        <a class="sphx-glr-backref-module-torch-cuda sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.cuda.synchronize.html#torch.cuda.synchronize" title="torch.cuda.synchronize"><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">synchronize</span></a><span class="p">()</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">end</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
+
+    <span class="c1"># Measure time taken to execute the function in miliseconds</span>
+    <span class="k">if</span> <a class="sphx-glr-backref-module-torch-cuda sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.cuda.is_available.html#torch.cuda.is_available" title="torch.cuda.is_available"><span class="n">torch</span><span class="o">.</span><span class="n">cuda</span><span class="o">.</span><span class="n">is_available</span></a><span class="p">():</span>
+        <span class="n">duration</span> <span class="o">=</span> <span class="n">start</span><span class="o">.</span><span class="n">elapsed_time</span><span class="p">(</span><span class="n">end</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">duration</span> <span class="o">=</span> <span class="p">(</span><span class="n">end</span> <span class="o">-</span> <span class="n">start</span><span class="p">)</span> <span class="o">*</span> <span class="mi">1000</span>
+
+    <span class="k">return</span> <span class="n">result</span><span class="p">,</span> <span class="n">duration</span>
+</pre></div>
+</div>
+<p>让我们使用 AOTInductor 测量首次推理的时间。</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">torch</span><span class="o">.</span><span class="n">_dynamo</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+
+<span class="n">model</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-_inductor sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/user_guide/torch_compiler/torch.compiler_aot_inductor.html#torch._inductor.aoti_load_package" title="torch._inductor.aoti_load_package"><span class="n">torch</span><span class="o">.</span><span class="n">_inductor</span><span class="o">.</span><span class="n">aoti_load_package</span></a><span class="p">(</span><span class="n">model_path</span><span class="p">)</span>
+<a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">example_inputs</span></a> <span class="o">=</span> <span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.randn.html#torch.randn" title="torch.randn"><span class="n">torch</span><span class="o">.</span><span class="n">randn</span></a><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">224</span><span class="p">,</span> <span class="mi">224</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">),)</span>
+
+<span class="k">with</span> <a class="sphx-glr-backref-module-torch-autograd-grad_mode sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/generated/torch.autograd.grad_mode.inference_mode.html#torch.autograd.grad_mode.inference_mode" title="torch.autograd.grad_mode.inference_mode"><span class="n">torch</span><span class="o">.</span><span class="n">inference_mode</span></a><span class="p">():</span>
+    <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">_</span></a><span class="p">,</span> <span class="n">time_taken</span> <span class="o">=</span> <span class="n">timed</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">model</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">example_inputs</span></a><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Time taken for first inference for AOTInductor is </span><span class="si">{</span><span class="n">time_taken</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> ms"</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>Time taken for first inference for AOTInductor is 3.76 ms
+</pre></div>
+</div>
+<p>让我们使用 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 测量首次推理的时间。</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">torch</span><span class="o">.</span><span class="n">_dynamo</span><span class="o">.</span><span class="n">reset</span><span class="p">()</span>
+
+<span class="n">model</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torchvision-models sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html#torchvision.models.resnet18" title="torchvision.models.resnet18"><span class="n">resnet18</span></a><span class="p">(</span><span class="n">weights</span><span class="o">=</span><a class="sphx-glr-backref-module-torchvision-models sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html#torchvision.models.ResNet18_Weights" title="torchvision.models.ResNet18_Weights"><span class="n">ResNet18_Weights</span><span class="o">.</span><span class="n">DEFAULT</span></a><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">device</span><span class="p">)</span>
+<a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-method" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.eval" title="torch.nn.Module.eval"><span class="n">model</span><span class="o">.</span><span class="n">eval</span></a><span class="p">()</span>
+
+<span class="n">model</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.compile.html#torch.compile" title="torch.compile"><span class="n">torch</span><span class="o">.</span><span class="n">compile</span></a><span class="p">(</span><span class="n">model</span><span class="p">)</span>
+<a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">example_inputs</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.randn.html#torch.randn" title="torch.randn"><span class="n">torch</span><span class="o">.</span><span class="n">randn</span></a><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">224</span><span class="p">,</span> <span class="mi">224</span><span class="p">,</span> <span class="n">device</span><span class="o">=</span><span class="n">device</span><span class="p">)</span>
+
+<span class="k">with</span> <a class="sphx-glr-backref-module-torch-autograd-grad_mode sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/generated/torch.autograd.grad_mode.inference_mode.html#torch.autograd.grad_mode.inference_mode" title="torch.autograd.grad_mode.inference_mode"><span class="n">torch</span><span class="o">.</span><span class="n">inference_mode</span></a><span class="p">():</span>
+    <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">_</span></a><span class="p">,</span> <span class="n">time_taken</span> <span class="o">=</span> <span class="n">timed</span><span class="p">(</span><span class="k">lambda</span><span class="p">:</span> <span class="n">model</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">example_inputs</span></a><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Time taken for first inference for torch.compile is </span><span class="si">{</span><span class="n">time_taken</span><span class="si">:</span><span class="s2">.2f</span><span class="si">}</span><span class="s2"> ms"</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>/usr/local/lib/python3.12/dist-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning.
+  warn_once(FP_FUSION_DEFAULT_WARNING)
+Time taken for first inference for torch.compile is 4659.24 ms
+</pre></div>
+</div>
+<p>我们可以看到，与 <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code> 相比，使用 AOTInductor 在首次推理时间上实现了大幅加速。</p>
+</section>
+<section id="conclusion">
+<h2><a class="toc-backref" href="#id6" role="doc-backlink">结论</a><a class="headerlink" href="#conclusion" title="Link to this heading">#</a></h2>
+<p>在本教程中，我们学习了如何通过编译和加载预训练的 <code class="docutils literal notranslate"><span class="pre">ResNet18</span></code> 模型，有效地将 AOTInductor 用于 Python 运行时。这一过程展示了生成编译构件并在 Python 环境中运行它的实际应用。我们还探讨了在模型部署中使用 AOTInductor 的优势，即在首次推理时间上的加速。</p>
+<p class="sphx-glr-timing"><strong>脚本总运行时间：</strong>（0 分 29.526 秒）</p>
+<div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-recipes-torch-export-aoti-python-py">
+<div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
+<p><a class="reference download internal" download="" href="../_downloads/e769735d67aa2b6875a4acd4d5bd2fb5/torch_export_aoti_python.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">torch_export_aoti_python.ipynb</span></code></a></p>
+</div>
+<div class="sphx-glr-download sphx-glr-download-python docutils container">
+<p><a class="reference download internal" download="" href="../_downloads/c336d4946233fb6b466f499da1a95891/torch_export_aoti_python.py"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Python</span> <span class="pre">source</span> <span class="pre">code:</span> <span class="pre">torch_export_aoti_python.py</span></code></a></p>
+</div>
+<div class="sphx-glr-download sphx-glr-download-zip docutils container">
+<p><a class="reference download internal" download="" href="../_downloads/e8d207b27021493afce13beee5a5b4fb/torch_export_aoti_python.zip"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">zipped:</span> <span class="pre">torch_export_aoti_python.zip</span></code></a></p>
+</div>
+</div>
+</section>
+</section>
+</article>
+</div>
+<footer class="bd-footer-article">
+<div class="footer-article-items footer-article__inner">
+<div class="footer-article-item">
+<div class="feedback">
+<div class="rating">
+    为本页评分
+    <div class="stars">
+<span class="star" data-behavior="tutorial-rating" data-count="1" data-value="1">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="2" data-value="2">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="3" data-value="3">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="4" data-value="4">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="5" data-value="5">★</span>
+</div>
+</div>
+<div class="feedback-send">
+<button class="feedback-btn" data-bs-placement="bottom" data-bs-title="在 GitHub 上创建议题" data-bs-toggle="tooltip" data-gtm="feedback-btn-click" onclick="openGitHubIssue()">发送反馈
+    </button>
+</div>
+</div>
+<div class="prev-next-area">
+<a class="left-prev" href="../intermediate/torch_export_tutorial.html" title="上一页">
+<i class="fa-solid fa-angle-left"></i>
+<div class="prev-next-info">
+<p class="prev-next-subtitle">上一页</p>
+<p class="prev-next-title">torch.export 教程</p>
+</div>
+</a>
+<a class="right-next" href="../beginner/onnx/intro_onnx.html" title="下一页">
+<div class="prev-next-info">
+<p class="prev-next-subtitle">下一页</p>
+<p class="prev-next-title">ONNX 简介</p>
+</div>
+<i class="fa-solid fa-angle-right"></i>
+</a>
+</div>
+<div class="footer-info">
+<p class="copyright"></p>
+<p class="theme-version">
+    构建主题： <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.15.4.
+  </p>
+</div>
+</div>
+</div>
+</footer>
+<footer class="prev-next-footer d-print-none">
+<div class="prev-next-area">
+<a class="left-prev" href="../intermediate/torch_export_tutorial.html" title="上一页">
+<i class="fa-solid fa-angle-left"></i>
+<div class="prev-next-info">
+<p class="prev-next-subtitle">上一页</p>
+<p class="prev-next-title">torch.export 教程</p>
+</div>
+</a>
+<a class="right-next" href="../beginner/onnx/intro_onnx.html" title="下一页">
+<div class="prev-next-info">
+<p class="prev-next-subtitle">下一页</p>
+<p class="prev-next-title">ONNX 简介</p>
+</div>
+<i class="fa-solid fa-angle-right"></i>
+</a>
+</div>
+</footer>
+</div>
+<div class="bd-sidebar-secondary bd-toc">
+<div class="sidebar-secondary-items sidebar-secondary__inner">
+<div class="sidebar-secondary-item">
+<div class="page-toc tocsection onthispage" id="pst-page-navigation-heading-2">
+<i class="fa-solid fa-list"></i> 本页目录
+  </div>
+<nav aria-labelledby="pst-page-navigation-heading-2" class="bd-toc-nav page-toc">
+<ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#prerequisites">前置条件</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#what-you-will-learn">学习目标</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model-compilation">模型编译</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#model-inference-in-python">Python 中的模型推理</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#when-to-use-aotinductor-with-a-python-runtime">何时将 AOTInductor 与 Python 运行时一起使用</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#conclusion">结论</a></li>
+</ul>
+</nav></div>
+<div class="sidebar-secondary-item">
+<div class="sidebar-heading">PyTorch 库</div>
+<ul style="list-style-type: none; padding: 0; padding-bottom: 80px;">
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/executorch" style="color: var(--pst-color-text-muted)">ExecuTorch</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/helion" style="color: var(--pst-color-text-muted)">Helion</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/ao" style="color: var(--pst-color-text-muted)">torchao</a></li>
+<li><a class="nav-link nav-external" href="https://github.com/pytorch/kineto" style="color: var(--pst-color-text-muted)">kineto</a></li>
+<li><a class="nav-link nav-external" href="https://github.com/pytorch/torchtitan" style="color: var(--pst-color-text-muted)">torchtitan</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/rl" style="color: var(--pst-color-text-muted)">TorchRL</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/vision" style="color: var(--pst-color-text-muted)">torchvision</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/audio" style="color: var(--pst-color-text-muted)">torchaudio</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/tensordict" style="color: var(--pst-color-text-muted)">tensordict</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/xla" style="color: var(--pst-color-text-muted)">在 XLA 设备上使用 PyTorch</a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<footer class="bd-footer-content">
+</footer>
+</main>
+</div>
+</div>
+<!-- Scripts loaded after <body> so the DOM is not blocked -->
+<script src="/_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="/_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+<div class="container-fluid docs-tutorials-resources" id="docs-tutorials-resources">
+<div class="container">
+<div class="row">
+<div class="col-md-4">
+<h2>文档</h2>
+<p>查阅全面的 PyTorch 开发者文档</p>
+<a class="with-right-arrow" href="https://docs.pytorch.org/docs/stable/index.html">查看文档</a>
+</div>
+<div class="col-md-4">
+<h2>教程</h2>
+<p>获取面向初学者和高级开发者的深入教程</p>
+<a class="with-right-arrow" href="/tutorials/index.html">查看教程</a>
+</div>
+<div class="col-md-4">
+<h2>资源</h2>
+<p>查找开发资源，获得问题解答</p>
+<a class="with-right-arrow" href="https://pytorch.org/resources">查看资源</a>
+</div>
+</div>
+</div>
+</div>
+<footer class="site-footer">
+<div class="container footer-container">
+<div class="newsletter" id="newsletter">
+<p class="newsletter__title is-style-max-width-800"><strong>保持联系</strong> ，获取更新、活动信息和最新消息</p>
+<p class="newsletter__privacy">提交此表单即表示我同意接收 LF 及其项目发送的有关活动、培训、研究、进展和相关公告的营销邮件。我了解自己随时可以通过所收邮件底部的链接退订。 <a href="https://www.linuxfoundation.org/privacy/">隐私政策</a>.</p>
+</div>
+<div class="lf-grid">
+<ul class="social-links">
+<li><a href="https://www.facebook.com/pytorch" target="_blank" title="PyTorch 的 Facebook 主页">
+<svg aria-label="Facebook" viewbox="-0.51 -0.26 26.45 26.45" xmlns="http://www.w3.org/2000/svg">
+<path d="M25.497 13.075c0-2.45-.698-4.848-2.011-6.911a12.765 12.765 0 0 0-5.398-4.73A12.671 12.671 0 0 0 11.008.38a12.705 12.705 0 0 0-6.529 2.95A12.827 12.827 0 0 0 .563 9.358a12.896 12.896 0 0 0-.07 7.201 12.831 12.831 0 0 0 3.801 6.103 12.709 12.709 0 0 0 6.471 3.078v-8.957H7.53v-3.708h3.235v-2.824c0-3.213 1.903-4.988 4.813-4.988.956.014 1.909.097 2.852.25V8.67h-1.607a1.83 1.83 0 0 0-1.518.497 1.854 1.854 0 0 0-.561 1.505v2.404h3.535l-.563 3.708h-2.97v8.957a12.725 12.725 0 0 0 7.697-4.337 12.87 12.87 0 0 0 3.054-8.328z" fill="currentColor"></path>
+</svg>
+</a></li>
+<li><a href="https://twitter.com/pytorch" target="_blank" title="PyTorch 的 X 主页">
+<svg aria-label="X" viewbox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+<path d="M178.57 127.15 290.27 0h-26.46l-97.03 110.38L89.34 0H0l117.13 166.93L0 300.25h26.46l102.4-116.59 81.8 116.59h89.34M36.01 19.54H76.66l187.13 262.13h-40.66" fill="currentColor"></path>
+</svg>
+</a></li>
+<li><a href="https://www.youtube.com/pytorch" target="_blank" title="PyTorch 的 YouTube 频道">
+<svg aria-label="YouTube" viewbox="0.21 0.27 34.45 25.07" xmlns="http://www.w3.org/2000/svg">
+<path d="M33.729 6.084s-.327-2.33-1.317-3.356a4.691 4.691 0 0 0-3.32-1.432c-4.634-.34-11.589-.34-11.589-.34h-.014s-6.954 0-11.59.342a4.692 4.692 0 0 0-3.32 1.432c-.993 1.025-1.315 3.354-1.315 3.354a52.189 52.189 0 0 0-.331 5.473v2.566c.014 1.829.125 3.656.331 5.472 0 0 .322 2.33 1.316 3.36 1.26 1.345 2.916 1.3 3.653 1.445 2.65.26 11.263.34 11.263.34s6.96-.01 11.597-.353a4.691 4.691 0 0 0 3.32-1.432c.993-1.026 1.316-3.356 1.316-3.356.206-1.817.316-3.644.33-5.473v-2.57a52.26 52.26 0 0 0-.33-5.472zM14.076 17.232V7.729l8.951 4.768-8.95 4.735z" fill="currentColor"></path>
+</svg>
+</a></li>
+<li><a href="https://www.linkedin.com/company/pytorch" target="_blank" title="PyTorch 的 LinkedIn 主页">
+<svg aria-label="LinkedIn" viewbox="-10.23 -10.23 531.96 531.96" xmlns="http://www.w3.org/2000/svg">
+<rect fill="currentColor" height="512" rx="0" width="512"></rect>
+<circle cx="142" cy="138" fill="#000" r="37"></circle>
+<path d="M244 194v198M142 194v198" stroke="#000" stroke-width="66"></path>
+<path d="M276 282c0-20 13-40 36-40 24 0 33 18 33 45v105h66V279c0-61-32-89-76-89-34 0-51 19-59 32" fill="#000"></path>
+</svg>
+</a></li>
+<li><a href="https://pytorch.slack.com" target="_blank" title="PyTorch 的 Slack 频道">
+<svg aria-label="Slack" viewbox="0.16 -0.03 21.19 21.19" xmlns="http://www.w3.org/2000/svg">
+<path d="M4.896 13.27a2.147 2.147 0 0 1-2.141 2.142A2.147 2.147 0 0 1 .613 13.27c0-1.178.963-2.141 2.142-2.141h2.141v2.141zm1.08 0c0-1.178.962-2.141 2.141-2.141s2.142.963 2.142 2.141v5.363a2.147 2.147 0 0 1-2.142 2.141 2.147 2.147 0 0 1-2.141-2.142V13.27zm2.141-8.6a2.147 2.147 0 0 1-2.141-2.14c0-1.18.962-2.142 2.141-2.142s2.142.963 2.142 2.141v2.142H8.117zm0 1.08c1.179 0 2.141.962 2.141 2.141a2.147 2.147 0 0 1-2.141 2.142H2.755A2.147 2.147 0 0 1 .613 7.89c0-1.179.963-2.141 2.142-2.141h5.362zm8.599 2.141c0-1.179.963-2.141 2.141-2.141 1.179 0 2.143.962 2.143 2.14a2.147 2.147 0 0 1-2.142 2.142h-2.141V7.89zm-1.08 0a2.147 2.147 0 0 1-2.141 2.142 2.147 2.147 0 0 1-2.141-2.142V2.53c0-1.178.962-2.141 2.141-2.141s2.142.963 2.142 2.141v5.362zm-2.141 8.6c1.179 0 2.142.962 2.142 2.14a2.147 2.147 0 0 1-2.142 2.142 2.147 2.147 0 0 1-2.141-2.141V16.49h2.141zm0-1.08a2.147 2.147 0 0 1-2.141-2.141c0-1.179.962-2.142 2.141-2.142h5.362c1.179 0 2.142.963 2.142 2.142a2.147 2.147 0 0 1-2.142 2.142h-5.362z" fill="currentColor">
+</path>
+</svg>
+</a></li>
+<li><a href="https://pytorch.org/wechat" title="PyTorch 的微信账号">
+<svg aria-label="微信" viewbox="0.14 -0.17 38.02 33.02" xmlns="http://www.w3.org/2000/svg">
+<path d="M26.289 10.976a12.972 12.972 0 0 0-8.742 3.53 10.386 10.386 0 0 0-3.224 8.795c-1.326-.164-2.535-.345-3.75-.448a2.332 2.332 0 0 0-1.273.216c-1.18.666-2.311 1.418-3.652 2.255.246-1.112.405-2.087.687-3.024a1.15 1.15 0 0 0-.523-1.52C1.737 17.902.02 13.601 1.307 9.165c1.189-4.1 4.11-6.587 8.077-7.884A13.54 13.54 0 0 1 24.18 5.617a10.135 10.135 0 0 1 2.109 5.359zM10.668 9.594a1.564 1.564 0 0 0-2.095-1.472 1.52 1.52 0 0 0-.895 1.964 1.502 1.502 0 0 0 1.391.966 1.545 1.545 0 0 0 1.598-1.46v.002zm8.15-1.566a1.567 1.567 0 0 0-1.528 1.543 1.528 1.528 0 0 0 1.571 1.492 1.52 1.52 0 0 0 1.375-2.117 1.518 1.518 0 0 0-1.415-.919l-.003.001z" fill="currentColor">
+</path>
+<path d="M33.914 32.137c-1.075-.478-2.062-1.196-3.11-1.306-1.049-.11-2.145.494-3.24.605a10.821 10.821 0 0 1-8.781-2.864c-4.682-4.33-4.013-10.97 1.403-14.518 4.811-3.154 11.874-2.102 15.268 2.273a8.671 8.671 0 0 1-1.002 12.095c-1.046.929-1.422 1.693-.751 2.917.102.257.174.525.213.798zM21.68 20.292a1.264 1.264 0 1 0 .01-2.528 1.264 1.264 0 0 0-.01 2.528zm7.887-2.526a1.266 1.266 0 0 0-1.256 1.21 1.247 1.247 0 1 0 1.256-1.21z" fill="currentColor">
+</path>
+</svg>
+</a></li>
+</ul>
+</div>
+<div class="privacy-policy">
+<div class="copyright">
+<p>
+          © PyTorch。版权所有 © The Linux Foundation®。保留所有权利。The Linux Foundation 持有注册商标并使用商标。有关使用条款、隐私政策和商标使用等更多信息，请参阅我们的 <a href="https://www.linuxfoundation.org/legal/policies">政策</a> 页面。 <a href="https://www.linuxfoundation.org/trademark-usage">商标使用</a>. <a href="http://www.linuxfoundation.org/privacy">隐私政策</a>.
+        </p>
+</div>
+</div>
+</div>
+</footer>
+<div class="cookie-banner-wrapper" data-nosnippet="">
+<div class="container">
+<p class="gdpr-notice">为分析流量并优化您的体验，本站使用 Cookie。点击或浏览即表示您同意我们使用 Cookie。本站目前由 Facebook 维护，适用 Facebook 的 Cookie 政策。了解更多信息，包括可用的控制选项： <a href="https://opensource.fb.com/legal/cookie-policy">Cookie 政策</a>.</p>
+<button aria-label="关闭 Cookie 横幅" class="close-button"></button>
+</div>
+</div>
+<footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+<div class="footer-items__start">
+<div class="footer-item">
+<p class="copyright">© 版权所有 2024，PyTorch。<br>
+</p>
+</div>
+<div class="footer-item">
+<p class="sphinx-version">
+    生成工具： <a href="https://www.sphinx-doc.org/">Sphinx</a> 7.2.6.
+    <br>
+</p>
+</div>
+</div>
+<div class="footer-items__end">
+<div class="footer-item">
+<p class="theme-version">
+  构建主题： <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.15.4.
+</p></div>
+</div>
+</div>
+</footer>
+<script type="application/ld+json">
+    {
+       "@context": "https://schema.org",
+       "@type": "Article",
+       "name": "torch.export AOTInductor Tutorial for Python runtime (Beta)",
+       "headline": "torch.export AOTInductor Tutorial for Python runtime (Beta)",
+       "description": "An end-to-end example of how to use AOTInductor for Python runtime.",
+       "url": "/recipes/torch_export_aoti_python.html",
+       "articleBody": "Note Go to the end to download the full example code. torch.export AOTInductor Tutorial for Python runtime (Beta)# Author: Ankith Gunapal, Bin Bao, Angela Yi Warning torch._inductor.aoti_compile_and_package and torch._inductor.aoti_load_package are in Beta status and are subject to backwards compatibility breaking changes. This tutorial provides an example of how to use these APIs for model deployment using Python runtime. It has been shown previously how AOTInductor can be used to do Ahead-of-Time compilation of PyTorch exported models by creating an artifact that can be run in a non-Python environment. In this tutorial, you will learn an end-to-end example of how to use AOTInductor for Python runtime. Contents Prerequisites What you will learn Model Compilation Model Inference in Python When to use AOTInductor with a Python Runtime Conclusion Prerequisites# PyTorch 2.6 or later Basic understanding of torch.export and AOTInductor Complete the AOTInductor: Ahead-Of-Time Compilation for Torch.Export-ed Models tutorial What you will learn# How to use AOTInductor for Python runtime. How to use torch._inductor.aoti_compile_and_package() along with torch.export.export() to generate a compiled artifact How to load and run the artifact in a Python runtime using torch._export.aot_load(). When to you use AOTInductor with a Python runtime Model Compilation# We will use the TorchVision pretrained ResNet18 model as an example. The first step is to export the model to a graph representation using torch.export.export(). To learn more about using this function, you can check out the docs or the tutorial. Once we have exported the PyTorch model and obtained an ExportedProgram, we can apply torch._inductor.aoti_compile_and_package() to AOTInductor to compile the program to a specified device, and save the generated contents into a \u201c.pt2\u201d artifact. Note This API supports the same available options that torch.compile() has, such as mode and max_autotune (for those who want to enable CUDA graphs and leverage Triton based matrix multiplications and convolutions) import os import torch import torch._inductor from torchvision.models import ResNet18_Weights, resnet18 model = resnet18(weights=ResNet18_Weights.DEFAULT) model.eval() with torch.inference_mode(): inductor_configs = {} if torch.cuda.is_available(): device = \"cuda\" inductor_configs[\"max_autotune\"] = True else: device = \"cpu\" model = model.to(device=device) example_inputs = (torch.randn(2, 3, 224, 224, device=device),) exported_program = torch.export.export( model, example_inputs, ) path = torch._inductor.aoti_compile_and_package( exported_program, package_path=os.path.join(os.getcwd(), \"resnet18.pt2\"), inductor_configs=inductor_configs ) Downloading: \"https://download.pytorch.org/models/resnet18-f37072fd.pth\" to /var/lib/ci-user/.cache/torch/hub/checkpoints/resnet18-f37072fd.pth 0%| | 0.00/44.7M [00:00\u003c?, ?B/s] 39%|\u2588\u2588\u2588\u2589 | 17.5M/44.7M [00:00\u003c00:00, 182MB/s] 95%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u258d| 42.2M/44.7M [00:00\u003c00:00, 226MB/s] 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 44.7M/44.7M [00:00\u003c00:00, 221MB/s] W1217 23:10:59.490000 1125825 torch/_inductor/utils.py:2301] Not enough SMs to use max_autotune_gemm mode The result of aoti_compile_and_package() is an artifact \u201cresnet18.pt2\u201d which can be loaded and executed in Python and C++. The artifact itself contains a bunch of AOTInductor generated code, such as a generated C++ runner file, a shared library compiled from the C++ file, and CUDA binary files, aka cubin files, if optimizing for CUDA. Structure-wise, the artifact is a structured .zip file, with the following specification: We can use the following command to inspect the artifact contents: $ unzip -l resnet18.pt2 Archive: resnet18.pt2 Length Date Time Name --------- ---------- ----- ---- 1 01-08-2025 16:40 version 3 01-08-2025 16:40 archive_format 10088 01-08-2025 16:40 data/aotinductor/model/cagzt6akdaczvxwtbvqe34otfe5jlorktbqlojbzqjqvbfsjlge4.cubin 17160 01-08-2025 16:40 data/aotinductor/model/c6oytfjmt5w4c7onvtm6fray7clirxt7q5xjbwx3hdydclmwoujz.cubin 16616 01-08-2025 16:40 data/aotinductor/model/c7ydp7nocyz323hij4tmlf2kcedmwlyg6r57gaqzcsy3huneamu6.cubin 17776 01-08-2025 16:40 data/aotinductor/model/cyqdf46ordevqhiddvpdpp3uzwatfbzdpl3auj2nx23uxvplnne2.cubin 10856 01-08-2025 16:40 data/aotinductor/model/cpzfebfgrusqslui7fxsuoo4tvwulmrxirc5tmrpa4mvrbdno7kn.cubin 14608 01-08-2025 16:40 data/aotinductor/model/c5ukeoz5wmaszd7vczdz2qhtt6n7tdbl3b6wuy4rb2se24fjwfoy.cubin 11376 01-08-2025 16:40 data/aotinductor/model/csu3nstcp56tsjfycygaqsewpu64l5s6zavvz7537cm4s4cv2k3r.cubin 10984 01-08-2025 16:40 data/aotinductor/model/cp76lez4glmgq7gedf2u25zvvv6rksv5lav4q22dibd2zicbgwj3.cubin 14736 01-08-2025 16:40 data/aotinductor/model/c2bb5p6tnwz4elgujqelsrp3unvkgsyiv7xqxmpvuxcm4jfl7pc2.cubin 11376 01-08-2025 16:40 data/aotinductor/model/c6eopmb2b4ngodwsayae4r5q6ni3jlfogfbdk3ypg56tgpzhubfy.cubin 11624 01-08-2025 16:40 data/aotinductor/model/chmwe6lvoekzfowdbiizitm3haiiuad5kdm6sd2m6mv6dkn2zk32.cubin 15632 01-08-2025 16:40 data/aotinductor/model/c3jop5g344hj3ztsu4qm6ibxyaaerlhkzh2e6emak23rxfje6jam.cubin 25472 01-08-2025 16:40 data/aotinductor/model/chaiixybeiuuitm2nmqnxzijzwgnn2n7uuss4qmsupgblfh3h5hk.cubin 139389 01-08-2025 16:40 data/aotinductor/model/cvk6qzuybruhwxtfblzxiov3rlrziv5fkqc4mdhbmantfu3lmd6t.cpp 27 01-08-2025 16:40 data/aotinductor/model/cvk6qzuybruhwxtfblzxiov3rlrziv5fkqc4mdhbmantfu3lmd6t_metadata.json 47195424 01-08-2025 16:40 data/aotinductor/model/cvk6qzuybruhwxtfblzxiov3rlrziv5fkqc4mdhbmantfu3lmd6t.so --------- ------- 47523148 18 files Model Inference in Python# To load and run the artifact in Python, we can use torch._inductor.aoti_load_package(). import os import torch import torch._inductor model_path = os.path.join(os.getcwd(), \"resnet18.pt2\") compiled_model = torch._inductor.aoti_load_package(model_path) example_inputs = (torch.randn(2, 3, 224, 224, device=device),) with torch.inference_mode(): output = compiled_model(example_inputs) When to use AOTInductor with a Python Runtime# There are mainly two reasons why one would use AOTInductor with a Python Runtime: torch._inductor.aoti_compile_and_package generates a singular serialized artifact. This is useful for model versioning for deployments and tracking model performance over time. With torch.compile() being a JIT compiler, there is a warmup cost associated with the first compilation. Your deployment needs to account for the compilation time taken for the first inference. With AOTInductor, the compilation is done ahead of time using torch.export.export and torch._inductor.aoti_compile_and_package. At deployment time, after loading the model, running inference does not have any additional cost. The section below shows the speedup achieved with AOTInductor for first inference We define a utility function timed to measure the time taken for inference import time def timed(fn): # Returns the result of running `fn()` and the time it took for `fn()` to run, # in seconds. We use CUDA events and synchronization for accurate # measurement on CUDA enabled devices. if torch.cuda.is_available(): start = torch.cuda.Event(enable_timing=True) end = torch.cuda.Event(enable_timing=True) start.record() else: start = time.time() result = fn() if torch.cuda.is_available(): end.record() torch.cuda.synchronize() else: end = time.time() # Measure time taken to execute the function in miliseconds if torch.cuda.is_available(): duration = start.elapsed_time(end) else: duration = (end - start) * 1000 return result, duration Lets measure the time for first inference using AOTInductor torch._dynamo.reset() model = torch._inductor.aoti_load_package(model_path) example_inputs = (torch.randn(1, 3, 224, 224, device=device),) with torch.inference_mode(): _, time_taken = timed(lambda: model(example_inputs)) print(f\"Time taken for first inference for AOTInductor is {time_taken:.2f} ms\") Time taken for first inference for AOTInductor is 3.76 ms Lets measure the time for first inference using torch.compile torch._dynamo.reset() model = resnet18(weights=ResNet18_Weights.DEFAULT).to(device) model.eval() model = torch.compile(model) example_inputs = torch.randn(1, 3, 224, 224, device=device) with torch.inference_mode(): _, time_taken = timed(lambda: model(example_inputs)) print(f\"Time taken for first inference for torch.compile is {time_taken:.2f} ms\") /usr/local/lib/python3.12/dist-packages/triton/knobs.py:504: UserWarning: TRITON_DEFAULT_FP_FUSION is unset: defaulting to FP fusion ENABLED for backward compatibility in Triton 3.9. The default will change to DISABLED in Triton 3.10; set TRITON_DEFAULT_FP_FUSION=1 to keep fusion enabled or =0 to adopt the new default early and silence this warning. warn_once(FP_FUSION_DEFAULT_WARNING) Time taken for first inference for torch.compile is 4659.24 ms We see that there is a drastic speedup in first inference time using AOTInductor compared to torch.compile Conclusion# In this recipe, we have learned how to effectively use the AOTInductor for Python runtime by compiling and loading a pretrained ResNet18 model. This process demonstrates the practical application of generating a compiled artifact and running it within a Python environment. We also looked at the advantage of using AOTInductor in model deployments, with regards to speed up in first inference time. Total running time of the script: (0 minutes 29.526 seconds) Download Jupyter notebook: torch_export_aoti_python.ipynb Download Python source code: torch_export_aoti_python.py Download zipped: torch_export_aoti_python.zip",
+       "author": {
+         "@type": "Organization",
+         "name": "PyTorch Contributors",
+         "url": "https://pytorch.org"
+       },
+       "image": "https://pytorch.org/docs/stable/_static/img/pytorch_seo.png",
+       "mainEntityOfPage": {
+         "@type": "WebPage",
+         "@id": "/recipes/torch_export_aoti_python.html"
+       },
+       "datePublished": "2023-01-01T00:00:00Z",
+       "dateModified": "2023-01-01T00:00:00Z"
+     }
+ </script>
+</body></html>

@@ -70,7 +70,7 @@ class _PageParser(HTMLParser):
             self._code_depth -= 1
 
     def handle_data(self, data: str) -> None:
-        if not data.strip():
+        if self.cdata_elem in ('script', 'style') or not data.strip():
             return
         if self._title_depth:
             self.title.append(data)

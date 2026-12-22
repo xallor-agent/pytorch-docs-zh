@@ -7,8 +7,10 @@ import concurrent.futures as cf, requests
 
 ROOT=Path(__file__).parent; SITE=ROOT/'site'
 missing=set()
+# The inline DCGAN animation exceeds libxml2's default text node limit.
+parser=html.HTMLParser(huge_tree=True)
 for p in SITE.rglob('*.html'):
-    try: root=html.fromstring(p.read_bytes())
+    try: root=html.fromstring(p.read_bytes(),parser=parser)
     except Exception: continue
     page='/'+p.relative_to(SITE).as_posix()
     for el in root.xpath('//*[@src or @href]'):

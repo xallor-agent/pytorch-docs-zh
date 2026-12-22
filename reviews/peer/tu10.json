@@ -1,0 +1,92 @@
+{
+  "tutorials/recipes/android_native_app_with_custom_op.html": {
+    "decision": "pass",
+    "comment": "复审确认原生 Android 应用使用 PyTorch 预构建库，PyTorch Mobile 不再受到积极支持，建议查看 ExecuTorch。3 秒跳转时间对应。",
+    "source_sha256": "00d00e6a81f3bcac9560d39c14183a957da6f708c44bfee2f7fe25630e50359c",
+    "target_sha256": "30004677816e433902218caffbb75346f10e8682499b09a78c788ca38d585865"
+  },
+  "tutorials/recipes/distributed_checkpoint_recipe.html": {
+    "decision": "pass",
+    "comment": "复审确认加载时进程总数可以与保存时不同，状态字典由 DCP 就地更新，并依据已有分片信息重新分片。管理各并行策略的 FQN 和默认值、双向转换格式等说明完整。",
+    "source_sha256": "cbd6eefaeeab7b1feac648152ac1453f987b5d6a472a9f12a8e90dd4a753e20e",
+    "target_sha256": "747262555d622c11cb9c3f2130bb8cf332df806c940b02899238dedd6e9eb78c"
+  },
+  "tutorials/recipes/distributed_comm_debug_mode.html": {
+    "decision": "pass",
+    "comment": "四个 noise_level 分别对应模块集合通信计数、排除简单操作的 DTensor 操作与分片、排除简单操作的张量操作、全部操作。MLPModule 第二个线性层发生一次 all_reduce 及上传 JSON 的说明一致。",
+    "source_sha256": "f380fc1b946900f8cc4d3b8ae67042be4b5f708602e422b30b1653648f3c13b8",
+    "target_sha256": "56801d6a403040e63a0e7c3d083456898102fa4919f7975f001693fec4e45044"
+  },
+  "tutorials/recipes/distributed_device_mesh.html": {
+    "decision": "pass",
+    "comment": "准确区分 HSDP 主机内 FSDP 与主机间 DDP，手动分片组和复制组的配置及 init_device_mesh 简化流程完整。切出子网格可复用初始化父网格时的 NCCL 通信器，含义无误。",
+    "source_sha256": "2951133c8b05e1f3d4cb3b3de8f641213d6ff9991b845b8231d7585fa46eab6f",
+    "target_sha256": "6790cef604f1b92b1b59fa7427827d7b1f63cc9b8b98ae77d7acb961cb3cebbe"
+  },
+  "tutorials/recipes/foreach_map.html": {
+    "decision": "pass",
+    "comment": "译文说明 foreach_map 将逐点算子转换为水平融合的 foreach 变体，用独立模型副本比较两种 Adam 实现。原型状态、PyTorch v2.7.0 和 CUDA 计算能力 7.0 的要求均保留。",
+    "source_sha256": "c658d7d16e0b01ea5f741c1ef26fe0b31ff3372ed5dd337ae7eafe399782f8d4",
+    "target_sha256": "3f1eac0f4ce1bc8bde947bd7ea23611577070ac992ad888fccf91ba9503da1ce"
+  },
+  "tutorials/recipes/intel_neural_compressor_for_pytorch.html": {
+    "decision": "pass",
+    "comment": "已核对 Gaudi 2 和 3 支持的 FP8 与仅权重量化、首次加载 auto-gptq 转换并缓存 hpu_model.safetensors，以及 W8A8 静态量化四步顺序。自动调优与基线比较后按退出策略停止的条件准确。",
+    "source_sha256": "e2eca7ce40888a34188ffbf9d28e9576865a6f52cdd93d2861cd669b0c97c8dd",
+    "target_sha256": "d9386609265276e268634607649856996e2bc786fb11dad76a69fc0bcb2fdc61"
+  },
+  "tutorials/recipes/recipes/Captum_Recipe.html": {
+    "decision": "pass",
+    "comment": "复审确认初始化 Attribution 时需将模型作为可调用的 forward_func 传入。视觉和文本等模态均在支持范围内，208 与 283 的猫狗类别对应及三种归因方向均与原文一致。",
+    "source_sha256": "a857b91ab2c59d179424e69c7f2665fb7a436c5adf05aa2f471320f08c4319d9",
+    "target_sha256": "a6dfd4f9d9c33bac4e2c28e6bd9b6c7e9a062eea69a3af0e69fe11f7645a5627"
+  },
+  "tutorials/recipes/recipes/amp_recipe.html": {
+    "decision": "pass",
+    "comment": "复审确认梯度缩放防止小梯度下溢为零，保存和恢复训练结果逐位一致的要求准确。检查梯度前取消缩放和切换 Amp 时如何处理缩放器的条件已核对。原文包在代码内的故障说明保持不变。",
+    "source_sha256": "cb58a9542e7c98712a3ee56a6b87e21e5ac0e2932497a1dbf60fdc867e47c7a0",
+    "target_sha256": "27bcafc63609f158d8b567c96ce8d909f3f5e1057ce1b0e3fc13b46fded90993"
+  },
+  "tutorials/recipes/recipes/benchmark.html": {
+    "decision": "pass",
+    "comment": "复审确认基准测试、随机生成参数等用语准确，timeit 与 benchmark 的总耗时和每次耗时差别、预热及同步 CUDA 的必要性和指令数作为代理指标的限制均保留。",
+    "source_sha256": "508106c569cbc872d1a0ab85c9a26f3d517b04b9d5dd7dec0866f8f20ba6067a",
+    "target_sha256": "bf4cee5befac0c497bbeb4ea75cdc3d8bd0180fe24ba4fb8d8faa38299d3bcd5"
+  },
+  "tutorials/recipes/recipes/defining_a_neural_network.html": {
+    "decision": "pass",
+    "comment": "复审确认卷积为局部邻域内按核加权求和，模型输入为 1 个图像通道，输出对应 10 个数字标签，forward 定义与随机输入测试步骤准确。",
+    "source_sha256": "06ad22ab13df338c5c90909d994d3eae17cac27d086d15dcb62b13f079b0dd1c",
+    "target_sha256": "367e4c69eb4c34f0177f624174d4ca5dc46f85baa75ccd31b3f545df585b84f1"
+  },
+  "tutorials/recipes/recipes/index.html": {
+    "decision": "pass",
+    "comment": "复审确认实用教程索引中的移动端性能优化、形状推理和基准测试已对应目标页主题，保存模型、梯度清零、区域编译等标题的文件名和链接保留。",
+    "source_sha256": "2a4977506327ade5416526fd926b6d092ccb5ac1da573073a028e32495ba3892",
+    "target_sha256": "9232cf5eb19debb461ba7fc18e404842e311649d62f7e222391af691be7d761b"
+  },
+  "tutorials/recipes/recipes/module_load_state_dict_tips.html": {
+    "decision": "pass",
+    "comment": "准确说明 mmap 让操作系统按需装入和卸载物理内存、meta 张量无数据但保留元数据、就地复制到 meta 张量无效。assign=True 时须在加载后初始化优化器的顺序保留。",
+    "source_sha256": "987c08ca993ec0d91526d0de07ac0b9c11fdd6f7919842f9a3ae22dd8de139b8",
+    "target_sha256": "3e8e18fd6d814a2374548a4d18d7ce86c5061cf84818adb9a2303f95188358ee"
+  },
+  "tutorials/recipes/recipes/profiler_recipe.html": {
+    "decision": "pass",
+    "comment": "复审确认自身 CPU 时间不含子算子调用、总 CPU 时间包含，跟踪活动和步骤编号术语已统一。示例先跳过 15 步、预热后记录 3 步，按 repeat=2 在两个周期后停止。",
+    "source_sha256": "b7b99e537bcf20ee040fde0dd1d8416e95bd81178278cdc0ad03d5d437db4283",
+    "target_sha256": "4cd5e873be7a95c3c6d2b8b2a6ac081048e0c44dbdca4d13f91ecde9b5a5ceed"
+  },
+  "tutorials/recipes/recipes/timer_quick_start.html": {
+    "decision": "pass",
+    "comment": "复审确认函数计数二元组及去掉函数名、合并计数的含义准确，墙钟时间术语一致。两处 {128} x {1} 尺寸均原样保留，广播每次增加 580 条指令、每个样本 100 次运行均与原文一致。",
+    "source_sha256": "edd4f1709222f268c72d8158982cc41f8b15d53a71744d8c4412a234cde45afc",
+    "target_sha256": "99001a0acf67f1203d71df1b29c1ce7340ebfe8c1dd444b49990426eb45e526e"
+  },
+  "tutorials/recipes/recipes/tuning_guide.html": {
+    "decision": "pass",
+    "comment": "复审确认检查点重算对象是未保存的层输入，DDP 层顺序标题的锚点在末尾，桶中梯度未全部就绪会减少计算和全归约的重叠。预分配、NUMA 和前 N-1 次 no_sync() 条件准确。",
+    "source_sha256": "9f5fd5f332837ecf86e9485547e178c69389341e622bb58efa03892150d3ac65",
+    "target_sha256": "17a690de87a843d9790b8341b3f304d059adc331346d7356b95928184933022d"
+  }
+}

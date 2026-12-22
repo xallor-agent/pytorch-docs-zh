@@ -5,8 +5,8 @@ from hashlib import sha256
 from pathlib import Path
 import json, re, time, argparse
 from lxml import html
-from urllib.parse import urljoin
-from fetch import pages, read
+from urllib.parse import urljoin, urlsplit
+from fetch import pages, read, tutorial_path
 
 ROOT=Path(__file__).resolve().parent
 REV=ROOT/"reviews"
@@ -19,7 +19,8 @@ def digest(data):
 
 def body(data):
     start=data.index(b'<article')
-    return html.fromstring(data[start:data.index(b'</article>',start)+10].decode("utf8").replace('\r\n','\n'))
+    return html.fromstring(data[start:data.index(b'</article>',start)+10].decode("utf8").replace('\r\n','\n'),
+                           parser=html.HTMLParser(huge_tree=True))
 
 def canonical(node):
     return html.tostring(node,encoding='unicode',with_tail=False)
@@ -33,8 +34,10 @@ def inspect(root, page=''):
         if n.get("id"): ids.append(n.get("id"))
         if n.get("href"):
             href=n.get("href")
-            if page.startswith('tutorials/') or href.startswith('/tutorials/'):
+            if page.startswith('tutorials/') or '/tutorials' in href:
                 href=urljoin('https://docs.pytorch.org/'+page,href)
+                if dest := tutorial_path(href):
+                    href=urlsplit(href)._replace(scheme='https',netloc='docs.pytorch.org',path='/'+dest).geturl()
             if href.startswith('/cdn-cgi/l/email-protection#') and '@' in n.text_content():
                 href='mailto:'+n.text_content().strip()
             if href=='context_method_mixins': href='/library.html#context_method_mixins'
@@ -45,7 +48,10 @@ def inspect(root, page=''):
         if n.tag=="pre":blocks.append(canonical(n))
         if n.tag=="dt" and "sig" in n.classes:sigs.append(canonical(n))
         if n.tag=="math" or "math" in n.classes or 'katex' in n.classes:maths.append(canonical(n))
-        for s in (n.text,n.tail):
+        # Embedded animation data is executable content, not prose or numeric examples.
+        if n.tag in ('script', 'style'):
+            codes.append(digest(canonical(n).encode()))
+        for s in (None if n.tag in ('script','style') else n.text,n.tail):
             if not s or not s.strip():continue
             s=DATE.sub(lambda m:f"{m[3]}-{MONTHS.index(m[1])+1}-{int(m[2])}",s)
             s=CNDATE.sub(lambda m:f"{m[1]}-{int(m[2])}-{int(m[3])}",s)

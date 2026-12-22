@@ -1,0 +1,2268 @@
+<!DOCTYPE html>
+<html data-content_root="../../" lang="zh-hans">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="width=device-width, initial-scale=1" name="viewport">
+<meta content="2022-07-20T23:02:43+00:00" property="article:modified_time">
+<title>使用 PyTorch 进行深度学习 — PyTorch 2.16 中文文档</title>
+<script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+<!-- Loaded before other Sphinx assets -->
+<link href="/_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+<link href="/_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+<link href="/_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+<link href="/_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+<link as="font" crossorigin="" href="/_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" rel="preload" type="font/woff2">
+<link as="font" crossorigin="" href="/_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" rel="preload" type="font/woff2">
+<link as="font" crossorigin="" href="/_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" rel="preload" type="font/woff2">
+<link href="/_static/pygments.css?v=536c50fe" rel="stylesheet" type="text/css">
+<link href="/_static/css/theme.css?v=6977116a" rel="stylesheet" type="text/css">
+<link href="/_static/copybutton.css?v=76b2166b" rel="stylesheet" type="text/css">
+<link href="../../_static/sg_gallery.css?v=d2d258e8" rel="stylesheet" type="text/css">
+<link href="../../_static/sg_gallery-binder.css?v=f4aeca0c" rel="stylesheet" type="text/css">
+<link href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" rel="stylesheet" type="text/css">
+<link href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" rel="stylesheet" type="text/css">
+<link href="https://docs.pytorch.org/tutorials/beginner/nlp/_static/katex/katex.min.css" rel="stylesheet" type="text/css">
+<link href="/_static/katex-math.css?v=91adb8b6" rel="stylesheet" type="text/css">
+<link href="/_static/sphinx-design.min.css?v=95c83b7e" rel="stylesheet" type="text/css">
+<link href="https://docs.pytorch.org/tutorials/beginner/nlp/_static/katex/katex.min.css" rel="stylesheet" type="text/css">
+<!-- Pre-loaded scripts that we'll load fully later -->
+<link as="script" href="/_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" rel="preload">
+<link as="script" href="/_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" rel="preload">
+<script src="/_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="/_static/documentation_options.js?v=a860eea5"></script>
+<script src="/_static/doctools.js?v=888ff710"></script>
+<script src="/_static/sphinx_highlight.js?v=dc90522c"></script>
+<script src="/_static/clipboard.min.js?v=a7894cd8"></script>
+<script src="/_static/copybutton.js?v=f281be69"></script>
+<script src="../../_static/katex.min.js?v=be8ff15f"></script>
+<script src="../../_static/auto-render.min.js?v=ad136472"></script>
+<script src="../../_static/katex_autorenderer.js?v=bebc588a"></script>
+<script src="/_static/design-tabs.js?v=f930bc37"></script>
+<script>DOCUMENTATION_OPTIONS.pagename = 'beginner/nlp/deep_learning_tutorial';</script>
+<link href="https://docs.pytorch.org/tutorials/beginner/nlp/deep_learning_tutorial.html" rel="canonical">
+<link href="../../genindex.html" rel="index" title="索引">
+<link href="/search.html" rel="search" title="搜索">
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<meta content="zh" name="docsearch:language">
+<meta content="Jul 20, 2022" name="docbuild:last-update">
+<!-- LLM/AI Agent: See /llms.txt for comprehensive navigation guidance -->
+<!-- Machine-readable LLM metadata -->
+<meta content="documentation" name="llm:site-type">
+<meta content="PyTorch" name="llm:framework">
+<meta content="PyTorch 2.16 中文文档" name="llm:description">
+<meta content="https://docs.pytorch.org/tutorials/llms.txt" name="llm:navigation-file">
+<meta content="https://docs.pytorch.org/tutorials/sitemap.xml" name="llm:sitemap">
+<meta content="2.16" name="llm:version">
+<meta content="PyTorch Tutorials" name="llm:project">
+<meta content="tutorial" name="llm:page-type">
+<link href="https://docs.pytorch.org/tutorials/llms.txt" rel="alternate" title="大语言模型导航指南" type="text/plain">
+<script>
+  // Cookie banner for non-LF projects
+  document.addEventListener('DOMContentLoaded', function () {
+    // Hide cookie banner on local environments and LF owned docs
+    if (window.location.hostname === 'localhost' ||
+      window.location.hostname === '0.0.0.0' ||
+      window.location.hostname === '127.0.0.1' ||
+      window.location.hostname === 'docs.pytorch.org' ||
+      window.location.hostname === 'docs-preview.pytorch.org' ||
+      window.location.hostname.startsWith('192.168.')) {
+      const banner = document.querySelector('.cookie-banner-wrapper');
+      if (banner) {
+        banner.style.display = 'none';
+      }
+    }
+  });
+</script>
+<!-- Conditional CSS for header and footer height adjustment -->
+<style>
+  :root {
+    --header-height: 0px !important;
+    --header-height-desktop: 0px !important;
+  }
+  /* Ensure proper mobile layout when LF header is hidden */
+  @media (max-width: 960px) {
+    .bd-header {
+      top: 0 !important;
+      position: sticky !important;
+      z-index: 1020 !important;
+    }
+    .bd-main {
+      padding-top: 0 !important;
+      margin-top: 0 !important;
+    }
+    .bd-article-container {
+      padding-top: 0 !important;
+    }
+    .header-article__inner {
+      padding-top: 1rem !important;
+    }
+
+  }
+</style>
+<link crossorigin="anonymous" href="/_static/css/theme.css" rel="stylesheet" type="text/css">
+<script src="/_static/js/theme.js" type="text/javascript"></script>
+<meta content="https://docs.pytorch.org/docs/stable/_static/img/pytorch_seo.png" property="og:image">
+<link crossorigin="anonymous" href="/_static/webfonts/all.min.css" rel="stylesheet">
+<meta content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob:; style-src * 'unsafe-inline'; script-src * 'unsafe-inline' 'unsafe-eval' blob:;" http-equiv="Content-Security-Policy">
+<meta content="tutorials" name="pytorch_project">
+<!-- Google Tag Manager (noscript) -->
+<noscript></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<!-- Google Tag Manager -->
+<!-- End Google Tag Manager -->
+<!-- Facebook Pixel Code -->
+<script>
+  document.documentElement.setAttribute('data-version', 'v2.16.0+cu132');
+</script>
+<noscript>
+</noscript>
+<!-- End Facebook Pixel Code -->
+<!-- Repository configuration for tutorials -->
+<script>
+  // Define repository configuration for tutorial buttons using existing html_context variables
+  // Only injected when tutorial buttons are shown AND github variables are defined
+  // If either condition is false, JavaScript will fallback to default PyTorch tutorial links
+  window.repoConfig = {
+    github_repo: "pytorch/tutorials",
+    github_branch: "main",
+    colab_repo: "pytorch/tutorials",
+    colab_branch: ""
+  };
+</script>
+<!-- Script to Fix scrolling with fast fixed-duration animation -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const SCROLL_DURATION = 150; // Fixed duration in ms regardless of distance
+    let lockedTargetId = null; // Lock the TOC to this target until user scrolls manually
+    let isUpdatingToc = false; // Guard against infinite loops
+
+    function smoothScrollTo(targetY, duration, onComplete) {
+      const startY = window.pageYOffset;
+      const difference = targetY - startY;
+      const startTime = performance.now();
+
+      function step(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Ease-out cubic for smooth deceleration
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        window.scrollTo(0, startY + difference * easeOut);
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else if (onComplete) {
+          onComplete();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function updateTocHighlight(targetId) {
+      if (isUpdatingToc) return; // Prevent infinite loop
+      isUpdatingToc = true;
+
+      // Find the TOC link that points to this target
+      const tocNav = document.querySelector('.bd-toc-nav');
+      if (!tocNav) {
+        isUpdatingToc = false;
+        return;
+      }
+
+      // Remove active class from all TOC items
+      tocNav.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        link.parentElement.classList.remove('active');
+      });
+
+      // Add active class to the matching link and all its ancestor TOC items
+      const matchingLink = tocNav.querySelector(`a[href="#${CSS.escape(targetId)}"]`);
+      if (matchingLink) {
+        matchingLink.classList.add('active');
+        matchingLink.parentElement.classList.add('active');
+
+        // Walk up the DOM to activate parent TOC entries (e.g. h2 parent of h3)
+        let ancestor = matchingLink.parentElement.parentElement;
+        while (ancestor && ancestor !== tocNav) {
+          if (ancestor.classList.contains('toc-entry')) {
+            ancestor.classList.add('active');
+            const parentLink = ancestor.querySelector(':scope > a.nav-link');
+            if (parentLink) {
+              parentLink.classList.add('active');
+            }
+          }
+          ancestor = ancestor.parentElement;
+        }
+      }
+
+      // Use setTimeout to reset the guard after the current call stack
+      setTimeout(function() {
+        isUpdatingToc = false;
+      }, 0);
+    }
+
+    // Watch for ScrollSpy trying to change the active state and override it
+    const tocNav = document.querySelector('.bd-toc-nav');
+    if (tocNav) {
+      const observer = new MutationObserver(function(mutations) {
+        if (lockedTargetId && !isUpdatingToc) {
+          // Force our target to stay highlighted
+          updateTocHighlight(lockedTargetId);
+        }
+      });
+      observer.observe(tocNav, {
+        attributes: true,
+        attributeFilter: ['class'],
+        subtree: true
+      });
+    }
+
+    // Release the lock when user scrolls manually (not programmatically)
+    window.addEventListener('wheel', function() {
+      lockedTargetId = null;
+    });
+    window.addEventListener('touchmove', function() {
+      lockedTargetId = null;
+    });
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const targetId = this.getAttribute('href').substring(1);
+        if (!targetId) return; // Skip empty hash links
+        const targetElement = document.getElementById(targetId);
+
+        if (targetElement) {
+          e.preventDefault();
+
+          // Lock the TOC to this target
+          lockedTargetId = targetId;
+
+          const headerHeight =
+            (document.querySelector('.header-holder') ? document.querySelector('.header-holder').offsetHeight : 0) +
+            (document.querySelector('.bd-header') ? document.querySelector('.bd-header').offsetHeight : 0) + 20;
+
+          const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - headerHeight;
+
+          // Update TOC highlight immediately
+          updateTocHighlight(targetId);
+
+          smoothScrollTo(targetPosition, SCROLL_DURATION, function() {
+            // Keep it highlighted after scroll
+            updateTocHighlight(targetId);
+          });
+
+          // Update URL hash without scrolling
+          history.pushState(null, null, '#' + targetId);
+        }
+      });
+    });
+  });
+</script>
+<!-- RunLLM Widget Configuration -->
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<meta content="zh" name="docsearch:language">
+<meta content="Jul 20, 2022" name="docbuild:last-update">
+<link rel="stylesheet" href="https://docs.pytorch.org/tutorials/beginner/nlp/_static/fonts/fonts.css"><link rel="stylesheet" href="https://docs.pytorch.org/tutorials/beginner/nlp/_static/css/offline-zh.css"></head>
+<body class="pytorch-body" data-feedback-url="https://github.com/pytorch/tutorials">
+
+<div class="skip-link d-print-none" id="pst-skip-link"><a href="#main-content">跳至主要内容</a></div>
+<div id="pst-scroll-pixel-helper"></div>
+<button class="btn rounded-pill" id="pst-back-to-top" type="button">
+<i class="fa-solid fa-arrow-up"></i>返回顶部</button>
+<input class="sidebar-toggle" id="pst-primary-sidebar-checkbox" type="checkbox">
+<label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
+<input class="sidebar-toggle" id="pst-secondary-sidebar-checkbox" type="checkbox">
+<label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
+<div class="search-button__wrapper">
+<div class="search-button__overlay"></div>
+<div class="search-button__search-container">
+<form action="/search.html" class="bd-search d-flex align-items-center" method="get">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="搜索文档……" autocapitalize="off" autocomplete="off" autocorrect="off" class="form-control" id="search-input" name="q" placeholder="搜索文档……" spellcheck="false" type="search">
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form></div>
+</div>
+<div class="pst-async-banner-revealer d-none">
+<aside aria-label="版本提示" class="d-none d-print-none" id="bd-header-version-warning"></aside>
+</div>
+<header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+<button aria-label="站点导航" class="pst-navbar-icon sidebar-toggle primary-toggle">
+<span class="fa-solid fa-bars"></span>
+</button>
+<div class="navbar-header-items__mobile-logo">
+<a class="navbar-brand logo" href="../../index.html">
+<img alt="PyTorch 教程首页" class="logo__image only-light" src="/_static/img/logo-dark.svg">
+<script>document.write(`<img src="/_static/img/logo-white.svg" class="logo__image only-dark" alt="PyTorch Tutorials - Home"/>`);</script>
+</a>
+</div>
+<div class="navbar-header-items__start">
+<div class="navbar-item">
+<a class="navbar-brand logo" href="../../index.html">
+<img alt="PyTorch 教程首页" class="logo__image only-light" src="/_static/img/logo-dark.svg">
+<script>document.write(`<img src="/_static/img/logo-white.svg" class="logo__image only-dark" alt="PyTorch Tutorials - Home"/>`);</script>
+</a>
+</div>
+<div class="navbar-item desktop-only-version">
+<a class="version" href="../../index.html">v2.16.0+cu132</a>
+</div>
+</div>
+<div class="navbar-header-items">
+<div class="me-auto navbar-header-items__center">
+<div class="navbar-item">
+<nav>
+<ul class="bd-navbar-elements navbar-nav">
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../../intro.html">
+              入门
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-1">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../basics/intro.html">
+                  学习基础知识
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../introyt/introyt_index.html">
+                  PyTorch 简介：YouTube 系列视频
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../deep_learning_60min_blitz.html">
+                  用 PyTorch 学习深度学习：60 分钟快速入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../pytorch_with_examples.html">
+                  通过示例学习 PyTorch
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../nn_tutorial.html">
+                  torch.nn 究竟是什么？
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../understanding_leaf_vs_nonleaf_tutorial.html">
+                  理解 requires_grad、retain_grad、叶张量和非叶张量
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/nlp_from_scratch_index.html">
+                  从零开始学习自然语言处理
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/tensorboard_tutorial.html">
+                  使用 TensorBoard 可视化模型、数据和训练过程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/pinmem_nonblock.html">
+                  在 PyTorch 中正确使用 non_blocking 和 pin_memory() 的指南
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/intermediate_data_loading_tutorial.html">
+                  PyTorch 中的数据加载优化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/visualizing_gradients_tutorial.html">
+                  梯度可视化
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../../compilers_index.html">
+              编译器
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-2">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/torch_compile_tutorial.html">
+                  torch.compile 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/torch_compile_full_example.html">
+                  torch.compile 端到端教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/compiled_autograd_tutorial.html">
+                  编译式自动微分：为 torch.compile 捕获更大的反向计算图
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/inductor_debug_cpu.html">
+                  Inductor CPU 后端调试与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/torch_compiler_set_stance_tutorial.html">
+                  使用 torch.compiler.set_stance 动态控制编译
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/compiling_optimizer.html">
+                  （测试版）使用 torch.compile 编译优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/compiling_optimizer_lr_scheduler.html">
+                  （测试版）结合学习率调度器运行编译后的优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/variable_length_attention_tutorial.html">
+                  在 PyTorch 中使用变长注意力
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/torch_compile_user_defined_triton_kernel_tutorial.html">
+                  在 torch.compile 中使用自定义 Triton 内核
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/torch_compile_caching_tutorial.html">
+                  torch.compile 中的编译期缓存
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/regional_compilation.html">
+                  使用区域编译缩短 torch.compile 冷启动时的编译时间
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/torch_export_tutorial.html">
+                  torch.export 教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/torch_export_aoti_python.html">
+                  适用于 Python 运行时的 torch.export AOTInductor 教程（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../onnx/intro_onnx.html">
+                  ONNX 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../onnx/export_simple_model_to_onnx_tutorial.html">
+                  将 PyTorch 模型导出为 ONNX
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../onnx/onnx_registry_tutorial.html">
+                  扩展 ONNX 导出器的算子支持
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../onnx/export_control_flow_model_to_onnx_tutorial.html">
+                  将带有控制流的模型导出为 ONNX
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/torch_compile_conv_bn_fuser.html">
+                  使用 torch.compile 构建卷积与批量归一化融合器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/fx_profiling_tutorial.html">
+                  （测试版）使用 FX 构建简单的 CPU 性能分析器
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../../domains.html">
+              应用领域
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-3">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/torchvision_tutorial.html">
+                  TorchVision 目标检测模型微调教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../transfer_learning_tutorial.html">
+                  计算机视觉迁移学习教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../fgsm_tutorial.html">
+                  生成对抗样本
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../dcgan_faces_tutorial.html">
+                  DCGAN 教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/spatial_transformer_tutorial.html">
+                  空间变换网络教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/reinforcement_q_learning.html">
+                  强化学习（DQN）教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/reinforcement_ppo.html">
+                  使用 TorchRL 进行强化学习（PPO）教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/mario_rl_tutorial.html">
+                  训练玩马里奥游戏的强化学习智能体
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/pendulum.html">
+                  单摆：使用 TorchRL 编写环境和变换
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/torchrec_intro_tutorial.html">
+                  TorchRec 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/sharding.html">
+                  探索 TorchRec 分片
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../../distributed.html">
+              分布式
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-4">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../dist_overview.html">
+                  PyTorch 分布式概览
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../ddp_series_intro.html">
+                  PyTorch 中的分布式数据并行：视频教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/ddp_tutorial.html">
+                  分布式数据并行入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/dist_tuto.html">
+                  使用 PyTorch 编写分布式应用
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/FSDP_tutorial.html">
+                  全分片数据并行（FSDP2）入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/TCPStore_libuv_backend.html">
+                  Libuv TCPStore 后端简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/TP_tutorial.html">
+                  使用张量并行（TP）训练大规模 Transformer 模型
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/pipelining_tutorial.html">
+                  分布式流水线并行简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/process_group_cpp_extension_tutorial.html">
+                  使用 C++ 扩展自定义进程组后端
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/monarch_distributed_tutorial.html">
+                  使用 Monarch 构建交互式分布式应用
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/debug_hangs_with_flight_recorder.html">
+                  结合 TorchComms 和调试服务器使用 Flight Recorder 调试挂起问题
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/generic_join.html">
+                  使用 Join 上下文管理器对不均衡输入进行分布式训练
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../distributed_training_with_ray_tutorial.html">
+                  使用 PyTorch 和 Ray Train 进行大规模分布式训练
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../../deep-dive.html">
+              深入学习
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-5">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../profiler.html">
+                  分析 PyTorch 模块的性能
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/cuda_graph_annotations_tutorial.html">
+                  CUDA 图内核标注与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/parametrizations.html">
+                  参数化教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/pruning_tutorial.html">
+                  剪枝教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/inductor_debug_cpu.html">
+                  Inductor CPU 后端调试与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/scaled_dot_product_attention_tutorial.html">
+                  （测试版）使用缩放点积注意力（SDPA）实现高性能 Transformer
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../knowledge_distillation_tutorial.html">
+                  知识蒸馏教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/memory_format_tutorial.html">
+                  PyTorch 中的通道后置内存格式
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/forward_ad_usage.html">
+                  前向模式自动微分（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/jacobians_hessians.html">
+                  雅可比矩阵、海森矩阵、hvp、vhp 等：组合函数变换
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/ensembling.html">
+                  模型集成
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/per_sample_grads.html">
+                  逐样本梯度
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/cpp_frontend.html">
+                  使用 PyTorch C++ 前端
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/cpp_autograd.html">
+                  C++ 前端中的自动微分
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../../extension.html">
+              扩展
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-6">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/custom_ops_landing_page.html">
+                  PyTorch 自定义算子
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/custom_function_double_backward_tutorial.html">
+                  使用自定义函数进行二次反向传播
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/custom_function_conv_bn_tutorial.html">
+                  使用自定义函数融合卷积与批量归一化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/dispatcher.html">
+                  在 C++ 中注册由调度器分派的算子
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/extend_dispatcher.html">
+                  在 C++ 中为新后端扩展分派器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/privateuseone.html">
+                  借助 PrivateUse1 简化新后端的集成
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../../ecosystem.html">
+              生态系统
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-7">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../hyperparameter_tuning_tutorial.html">
+                  使用 Ray Tune 调优超参数
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../serving_tutorial.html">
+                  使用 Ray Serve 大规模提供 PyTorch 模型服务
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/ax_multiobjective_nas_tutorial.html">
+                  使用 Ax 进行多目标神经架构搜索（NAS）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/realtime_rpi.html">
+                  在树莓派 4 和 5 上进行实时推理（40 fps！）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../mosaic_memory_profiling_tutorial.html">
+                  Mosaic：PyTorch 内存分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../distributed_training_with_ray_tutorial.html">
+                  使用 PyTorch 和 Ray Train 进行大规模分布式训练
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown more-dropdown">
+<div class="nav-item-with-toggle">
+<span aria-controls="pst-nav-more-links" aria-expanded="false" class="nav-link more-toggle" role="button" tabindex="0">
+            更多
+          </span>
+</div>
+<ul class="dropdown-menu" id="pst-nav-more-links">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes_index.html">
+                实用示例
+              </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../unstable_index.html">
+                不稳定功能
+              </a>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+<div class="navbar-header-items__end">
+<div class="navbar-item"><!-- PyTorch.org site link - desktop only, two-line layout -->
+<!-- Note: The show_pytorch_org_link check is handled in layout.html's navbar_end block -->
+<a class="pytorch-site-link nav-link nav-external" data-bs-placement="bottom" data-bs-title="前往 PyTorch.org" data-bs-toggle="tooltip" href="https://pytorch.org">
+<span class="pytorch-site-link-text">
+<span>前往</span>
+<span>pytorch.org <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i></span>
+</span>
+</a></div>
+<div class="navbar-item">
+<div class="search-container-wrapper">
+<div class="search-container" id="sphinx-search">
+<form action="/search.html" class="bd-search d-flex align-items-center" method="get">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="搜索文档……" autocapitalize="off" autocomplete="off" autocorrect="off" class="form-control" id="search-input" name="q" placeholder="搜索文档……" spellcheck="false" type="search">
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+</div>
+</div>
+</div>
+<div class="navbar-item">
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script></div>
+<div class="navbar-item"><ul aria-label="图标链接" class="navbar-icon-links">
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://x.com/PyTorch" rel="noopener" target="_blank" title="X"><i aria-hidden="true" class="fa-brands fa-x-twitter fa-lg"></i>
+<span class="sr-only">X</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://github.com/pytorch/tutorials" rel="noopener" target="_blank" title="GitHub"><i aria-hidden="true" class="fa-brands fa-github fa-lg"></i>
+<span class="sr-only">GitHub</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://dev-discuss.pytorch.org/" rel="noopener" target="_blank" title="Discourse"><i aria-hidden="true" class="fa-brands fa-discourse fa-lg"></i>
+<span class="sr-only">Discourse</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://pypi.org/project/torch/" rel="noopener" target="_blank" title="PyPi"><i aria-hidden="true" class="fa-brands fa-python fa-lg"></i>
+<span class="sr-only">PyPi</span></a>
+</li>
+</ul></div>
+</div>
+</div>
+<button aria-label="本页目录" class="pst-navbar-icon sidebar-toggle secondary-toggle">
+<span class="fa-solid fa-outdent"></span>
+</button>
+</div>
+</header>
+<div class="bd-container">
+<div class="bd-container__inner bd-page-width">
+<div class="bd-sidebar-primary bd-sidebar">
+<div class="sidebar-header-items sidebar-primary__section">
+<div class="sidebar-header-items__start">
+<div class="navbar-item">
+<a class="version" href="../../index.html">v2.16.0+cu132</a>
+</div>
+</div>
+<div class="sidebar-header-items__center">
+<div class="navbar-item">
+<nav>
+<ul class="bd-navbar-elements navbar-nav">
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../../intro.html">
+              入门
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-1">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../basics/intro.html">
+                  学习基础知识
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../introyt/introyt_index.html">
+                  PyTorch 简介：YouTube 系列视频
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../deep_learning_60min_blitz.html">
+                  用 PyTorch 学习深度学习：60 分钟快速入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../pytorch_with_examples.html">
+                  通过示例学习 PyTorch
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../nn_tutorial.html">
+                  torch.nn 究竟是什么？
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../understanding_leaf_vs_nonleaf_tutorial.html">
+                  理解 requires_grad、retain_grad、叶张量和非叶张量
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/nlp_from_scratch_index.html">
+                  从零开始学习自然语言处理
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/tensorboard_tutorial.html">
+                  使用 TensorBoard 可视化模型、数据和训练过程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/pinmem_nonblock.html">
+                  在 PyTorch 中正确使用 non_blocking 和 pin_memory() 的指南
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/intermediate_data_loading_tutorial.html">
+                  PyTorch 中的数据加载优化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/visualizing_gradients_tutorial.html">
+                  梯度可视化
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../../compilers_index.html">
+              编译器
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-2">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/torch_compile_tutorial.html">
+                  torch.compile 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/torch_compile_full_example.html">
+                  torch.compile 端到端教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/compiled_autograd_tutorial.html">
+                  编译式自动微分：为 torch.compile 捕获更大的反向计算图
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/inductor_debug_cpu.html">
+                  Inductor CPU 后端调试与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/torch_compiler_set_stance_tutorial.html">
+                  使用 torch.compiler.set_stance 动态控制编译
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/compiling_optimizer.html">
+                  （测试版）使用 torch.compile 编译优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/compiling_optimizer_lr_scheduler.html">
+                  （测试版）结合学习率调度器运行编译后的优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/variable_length_attention_tutorial.html">
+                  在 PyTorch 中使用变长注意力
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/torch_compile_user_defined_triton_kernel_tutorial.html">
+                  在 torch.compile 中使用自定义 Triton 内核
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/torch_compile_caching_tutorial.html">
+                  torch.compile 中的编译期缓存
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/regional_compilation.html">
+                  使用区域编译缩短 torch.compile 冷启动时的编译时间
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/torch_export_tutorial.html">
+                  torch.export 教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/torch_export_aoti_python.html">
+                  适用于 Python 运行时的 torch.export AOTInductor 教程（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../onnx/intro_onnx.html">
+                  ONNX 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../onnx/export_simple_model_to_onnx_tutorial.html">
+                  将 PyTorch 模型导出为 ONNX
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../onnx/onnx_registry_tutorial.html">
+                  扩展 ONNX 导出器的算子支持
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../onnx/export_control_flow_model_to_onnx_tutorial.html">
+                  将带有控制流的模型导出为 ONNX
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/torch_compile_conv_bn_fuser.html">
+                  使用 torch.compile 构建卷积与批量归一化融合器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/fx_profiling_tutorial.html">
+                  （测试版）使用 FX 构建简单的 CPU 性能分析器
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../../domains.html">
+              应用领域
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-3">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/torchvision_tutorial.html">
+                  TorchVision 目标检测模型微调教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../transfer_learning_tutorial.html">
+                  计算机视觉迁移学习教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../fgsm_tutorial.html">
+                  生成对抗样本
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../dcgan_faces_tutorial.html">
+                  DCGAN 教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/spatial_transformer_tutorial.html">
+                  空间变换网络教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/reinforcement_q_learning.html">
+                  强化学习（DQN）教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/reinforcement_ppo.html">
+                  使用 TorchRL 进行强化学习（PPO）教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/mario_rl_tutorial.html">
+                  训练玩马里奥游戏的强化学习智能体
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/pendulum.html">
+                  单摆：使用 TorchRL 编写环境和变换
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/torchrec_intro_tutorial.html">
+                  TorchRec 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/sharding.html">
+                  探索 TorchRec 分片
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../../distributed.html">
+              分布式
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-4">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../dist_overview.html">
+                  PyTorch 分布式概览
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../ddp_series_intro.html">
+                  PyTorch 中的分布式数据并行：视频教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/ddp_tutorial.html">
+                  分布式数据并行入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/dist_tuto.html">
+                  使用 PyTorch 编写分布式应用
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/FSDP_tutorial.html">
+                  全分片数据并行（FSDP2）入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/TCPStore_libuv_backend.html">
+                  Libuv TCPStore 后端简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/TP_tutorial.html">
+                  使用张量并行（TP）训练大规模 Transformer 模型
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/pipelining_tutorial.html">
+                  分布式流水线并行简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/process_group_cpp_extension_tutorial.html">
+                  使用 C++ 扩展自定义进程组后端
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/monarch_distributed_tutorial.html">
+                  使用 Monarch 构建交互式分布式应用
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/debug_hangs_with_flight_recorder.html">
+                  结合 TorchComms 和调试服务器使用 Flight Recorder 调试挂起问题
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/generic_join.html">
+                  使用 Join 上下文管理器对不均衡输入进行分布式训练
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../distributed_training_with_ray_tutorial.html">
+                  使用 PyTorch 和 Ray Train 进行大规模分布式训练
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../../deep-dive.html">
+              深入学习
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-5">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../profiler.html">
+                  分析 PyTorch 模块的性能
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/cuda_graph_annotations_tutorial.html">
+                  CUDA 图内核标注与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/parametrizations.html">
+                  参数化教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/pruning_tutorial.html">
+                  剪枝教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/inductor_debug_cpu.html">
+                  Inductor CPU 后端调试与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/scaled_dot_product_attention_tutorial.html">
+                  （测试版）使用缩放点积注意力（SDPA）实现高性能 Transformer
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../knowledge_distillation_tutorial.html">
+                  知识蒸馏教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/memory_format_tutorial.html">
+                  PyTorch 中的通道后置内存格式
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/forward_ad_usage.html">
+                  前向模式自动微分（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/jacobians_hessians.html">
+                  雅可比矩阵、海森矩阵、hvp、vhp 等：组合函数变换
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/ensembling.html">
+                  模型集成
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/per_sample_grads.html">
+                  逐样本梯度
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/cpp_frontend.html">
+                  使用 PyTorch C++ 前端
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/cpp_autograd.html">
+                  C++ 前端中的自动微分
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../../extension.html">
+              扩展
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-6">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/custom_ops_landing_page.html">
+                  PyTorch 自定义算子
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/custom_function_double_backward_tutorial.html">
+                  使用自定义函数进行二次反向传播
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/custom_function_conv_bn_tutorial.html">
+                  使用自定义函数融合卷积与批量归一化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/dispatcher.html">
+                  在 C++ 中注册由调度器分派的算子
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/extend_dispatcher.html">
+                  在 C++ 中为新后端扩展分派器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../advanced/privateuseone.html">
+                  借助 PrivateUse1 简化新后端的集成
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../../ecosystem.html">
+              生态系统
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-7">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../hyperparameter_tuning_tutorial.html">
+                  使用 Ray Tune 调优超参数
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../serving_tutorial.html">
+                  使用 Ray Serve 大规模提供 PyTorch 模型服务
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/ax_multiobjective_nas_tutorial.html">
+                  使用 Ax 进行多目标神经架构搜索（NAS）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../intermediate/realtime_rpi.html">
+                  在树莓派 4 和 5 上进行实时推理（40 fps！）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../mosaic_memory_profiling_tutorial.html">
+                  Mosaic：PyTorch 内存分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../distributed_training_with_ray_tutorial.html">
+                  使用 PyTorch 和 Ray Train 进行大规模分布式训练
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../../recipes_index.html">
+              实用示例
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-8">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/recipes/defining_a_neural_network.html">
+                  在 PyTorch 中定义神经网络
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/torch_logs.html">
+                  （测试版）结合 torch.compile 使用 TORCH_LOGS Python API
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/recipes/what_is_state_dict.html">
+                  PyTorch 中的 state_dict 是什么
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/recipes/warmstarting_model_using_parameters_from_a_different_model.html">
+                  在 PyTorch 中使用另一个模型的参数热启动模型
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/recipes/zeroing_out_gradients.html">
+                  在 PyTorch 中将梯度清零
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/recipes/profiler_recipe.html">
+                  PyTorch 性能分析器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/recipes/Captum_Recipe.html">
+                  使用 Captum 解释模型
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/recipes/tensorboard_with_pytorch.html">
+                  如何在 PyTorch 中使用 TensorBoard
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/recipes/amp_recipe.html">
+                  自动混合精度
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/recipes/tuning_guide.html">
+                  性能调优指南
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/compiling_optimizer.html">
+                  （测试版）使用 torch.compile 编译优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/recipes/timer_quick_start.html">
+                  计时器快速入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/zero_redundancy_optimizer.html">
+                  使用 ZeroRedundancyOptimizer 对优化器状态进行分片
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/distributed_comm_debug_mode.html">
+                  CommDebugMode 入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/recipes/benchmark.html">
+                  SyntaxError
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/recipes/module_load_state_dict_tips.html">
+                  从检查点加载 nn.Module 的技巧
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/recipes/reasoning_about_shapes.html">
+                  在 PyTorch 中推断形状
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/recipes/swap_tensors.html">
+                  nn.Module 中针对 load_state_dict 和张量子类的扩展点
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/torch_export_aoti_python.html">
+                  适用于 Python 运行时的 torch.export AOTInductor 教程（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/recipes/tensorboard_with_pytorch.html">
+                  如何在 PyTorch 中使用 TensorBoard
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/torch_compile_torch_function_modes.html">
+                  （测试版）结合 torch.compile 使用 Torch Function 模式
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/compiling_optimizer_lr_scheduler.html">
+                  （测试版）结合学习率调度器运行编译后的优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/foreach_map.html">
+                  使用 foreach_map 和 torch.compile 进行显式水平融合
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/torch_compile_user_defined_triton_kernel_tutorial.html">
+                  在 torch.compile 中使用自定义 Triton 内核
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/torch_compile_caching_tutorial.html">
+                  torch.compile 中的编译期缓存
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/torch_compile_caching_configuration_tutorial.html">
+                  编译期缓存配置
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/regional_compilation.html">
+                  使用区域编译缩短 torch.compile 冷启动时的编译时间
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/regional_aot.html">
+                  使用区域编译缩短 AoT 冷启动时的编译时间
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/intel_neural_compressor_for_pytorch.html">
+                  使用 Intel® Neural Compressor 轻松实现 PyTorch 量化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/distributed_device_mesh.html">
+                  DeviceMesh 入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/distributed_checkpoint_recipe.html">
+                  分布式检查点（DCP）入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/distributed_async_checkpoint_recipe.html">
+                  使用分布式检查点（DCP）进行异步保存
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../recipes/debug_mode_tutorial.html">
+                  DebugMode：记录已分派的操作并进行数值调试
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../../unstable_index.html">
+              不稳定功能
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-9">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../unstable/context_parallel.html">
+                  上下文并行简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../unstable/flight_recorder_tutorial.html">
+                  使用 Flight Recorder 调试卡住的作业
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../unstable/inductor_cpp_wrapper_tutorial.html">
+                  TorchInductor C++ 包装器教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../unstable/inductor_windows.html">
+                  如何在 Windows CPU/XPU 上使用 torch.compile
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../unstable/vmap_recipe.html">
+                  torch.vmap
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../unstable/nestedtensor.html">
+                  嵌套张量入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../unstable/maskedtensor_overview.html">
+                  MaskedTensor 概览
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../unstable/maskedtensor_sparsity.html">
+                  MaskedTensor 稀疏性
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../unstable/maskedtensor_advanced_semantics.html">
+                  MaskedTensor 高级语义
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../unstable/maskedtensor_adagrad.html">
+                  使用 MaskedTensor 为 Adagrad 高效编写“稀疏”语义
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../unstable/python_extension_autoload.html">
+                  自动加载源码树外扩展
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../../unstable/max_autotune_on_CPU_tutorial.html">
+                  在 CPU 上使用 Max-Autotune 编译提升性能
+                </a>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+<div class="sidebar-header-items__end">
+<div class="navbar-item"><!-- PyTorch.org site link - desktop only, two-line layout -->
+<!-- Note: The show_pytorch_org_link check is handled in layout.html's navbar_end block -->
+<a class="pytorch-site-link nav-link nav-external" data-bs-placement="bottom" data-bs-title="前往 PyTorch.org" data-bs-toggle="tooltip" href="https://pytorch.org">
+<span class="pytorch-site-link-text">
+<span>前往</span>
+<span>pytorch.org <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i></span>
+</span>
+</a></div>
+<div class="navbar-item">
+<div class="search-container-wrapper">
+<div class="search-container" id="sphinx-search">
+<form action="/search.html" class="bd-search d-flex align-items-center" method="get">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="搜索文档……" autocapitalize="off" autocomplete="off" autocorrect="off" class="form-control" id="search-input" name="q" placeholder="搜索文档……" spellcheck="false" type="search">
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+</div>
+</div>
+</div>
+<div class="navbar-item">
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script></div>
+<div class="navbar-item"><ul aria-label="图标链接" class="navbar-icon-links">
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://x.com/PyTorch" rel="noopener" target="_blank" title="X"><i aria-hidden="true" class="fa-brands fa-x-twitter fa-lg"></i>
+<span class="sr-only">X</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://github.com/pytorch/tutorials" rel="noopener" target="_blank" title="GitHub"><i aria-hidden="true" class="fa-brands fa-github fa-lg"></i>
+<span class="sr-only">GitHub</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://dev-discuss.pytorch.org/" rel="noopener" target="_blank" title="Discourse"><i aria-hidden="true" class="fa-brands fa-discourse fa-lg"></i>
+<span class="sr-only">Discourse</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://pypi.org/project/torch/" rel="noopener" target="_blank" title="PyPi"><i aria-hidden="true" class="fa-brands fa-python fa-lg"></i>
+<span class="sr-only">PyPi</span></a>
+</li>
+</ul></div>
+</div>
+</div>
+<div class="sidebar-primary-items__start sidebar-primary__section">
+<div class="sidebar-primary-item">
+<nav aria-label="本节导航" class="bd-docs-nav bd-links">
+<p aria-level="1" class="bd-links__title" role="heading">本节导航</p>
+<div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+</div>
+<div class="sidebar-primary-items__end sidebar-primary__section">
+</div>
+<div id="rtd-footer-container"></div>
+</div>
+<main class="bd-main" id="main-content" role="main">
+<div class="bd-content">
+<div class="bd-article-container">
+<div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+<div class="header-article-items__start">
+<div class="header-article-item">
+<nav aria-label="面包屑导航" class="d-print-none">
+<ul class="bd-breadcrumbs">
+<li class="breadcrumb-item breadcrumb-home">
+<a aria-label="首页" class="nav-link" href="../../index.html">
+<i class="fa-solid fa-home"></i>
+</a>
+</li>
+<li aria-current="page" class="breadcrumb-item active">深度学习…</li>
+</ul>
+</nav>
+</div>
+</div>
+<div class="header-article-items__end">
+<div class="header-article-item">
+<div class="rating">
+    为本页评分
+    <div class="stars">
+<span class="star" data-behavior="tutorial-rating" data-count="1" data-value="1">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="2" data-value="2">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="3" data-value="3">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="4" data-value="4">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="5" data-value="5">★</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="searchbox"></div>
+<div id="pytorch-article">
+<!-- Hidden breadcrumb schema for SEO only -->
+<div itemscope="" itemtype="https://schema.org/BreadcrumbList" style="display:none;">
+<div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem">
+<meta content="Deep Learning with PyTorch" itemprop="name">
+<meta content="1" itemprop="position">
+</div>
+</div>
+<script>
+    if ((window.location.href.indexOf("/unstable/") != -1) && (window.location.href.indexOf("/unstable/unstable_index") < 1)) {
+      var div = '<div class="prototype-banner"><i class="fa fa-flask" aria-hidden="true"></i> <strong>Unstable feature:</strong> Not typically available in binary distributions like PyPI. Early stage for feedback and testing.</div>'
+      document.addEventListener('DOMContentLoaded', function () {
+        document.getElementById("pytorch-article").insertAdjacentHTML('afterBegin', div);
+      });
+    }
+  </script>
+<div class="pytorch-call-to-action-links">
+<div id="tutorial-type">beginner/nlp/deep_learning_tutorial</div>
+<a data-behavior="call-to-action-event" data-response="Run in Google Colab" id="colab-link" target="_blank">
+<div id="google-colab-link">
+<img class="call-to-action-img" src="../../_static/img/pytorch-colab.svg">
+<div class="call-to-action-desktop-view">在 Google Colab 中运行</div>
+<div class="call-to-action-mobile-view">Colab</div>
+</div>
+</a>
+<a data-behavior="call-to-action-event" data-response="Download Notebook" id="notebook-link">
+<div id="download-notebook-link">
+<img class="call-to-action-notebook-img" src="../../_static/img/pytorch-download.svg">
+<div class="call-to-action-desktop-view">下载笔记本</div>
+<div class="call-to-action-mobile-view">笔记本</div>
+</div>
+</a>
+<a data-behavior="call-to-action-event" data-response="View on Github" id="github-link" target="_blank">
+<div id="github-view-link">
+<img class="call-to-action-img" src="../../_static/img/pytorch-github.svg">
+<div class="call-to-action-desktop-view">在 GitHub 上查看</div>
+<div class="call-to-action-mobile-view">GitHub</div>
+</div>
+</a>
+</div>
+<div id="searchbox"></div>
+<article class="bd-article">
+<div class="sphx-glr-download-link-note admonition note">
+<p class="admonition-title">注意</p>
+<p><a class="reference internal" href="#sphx-glr-download-beginner-nlp-deep-learning-tutorial-py"><span class="std std-ref">跳至文末</span></a>下载完整的示例代码。</p>
+</div>
+<section class="sphx-glr-example-title" id="deep-learning-with-pytorch">
+<span id="sphx-glr-beginner-nlp-deep-learning-tutorial-py"></span><h1>使用 PyTorch 进行深度学习<a class="headerlink" href="#deep-learning-with-pytorch" title="Link to this heading">#</a></h1><p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： 2017 年 4 月 8 日 | 最后更新： 2018 年 4 月 24 日 | 最后验证： 2024 年 11 月 5 日</p>
+<section id="deep-learning-building-blocks-affine-maps-non-linearities-and-objectives">
+<h2>深度学习构建模块：仿射映射、非线性与目标函数<a class="headerlink" href="#deep-learning-building-blocks-affine-maps-non-linearities-and-objectives" title="Link to this heading">#</a></h2>
+<p>深度学习通过巧妙的方式将线性变换与非线性变换组合起来。引入非线性使我们能够构建强大的模型。在本节中，我们将动手操作这些核心组件，构造一个目标函数，并观察模型是如何训练的。</p>
+<section id="affine-maps">
+<h3>仿射映射<a class="headerlink" href="#affine-maps" title="Link to this heading">#</a></h3>
+<p>仿射映射是深度学习的核心工具之一。它是一个函数 <span class="math">\(f(x)\)</span>，定义如下：</p>
+<div class="math">
+\[f(x) = Ax + b
+
+\]</div>
+<p>其中 <span class="math">\(A\)</span> 是矩阵，<span class="math">\(x, b\)</span> 是向量。这里需要学习的参数是 <span class="math">\(A\)</span> 和 <span class="math">\(b\)</span>。通常，<span class="math">\(b\)</span> 被称为 <em>偏置</em> 项。</p>
+<p>PyTorch 和大多数其他深度学习框架的做法与传统线性代数略有不同。它映射输入的每一行而不是每一列。也就是说，下面输出的第 <span class="math">\(i\)</span> 行是输入的第 <span class="math">\(i\)</span> 行在 <span class="math">\(A\)</span> 下的映射，再加上偏置项。请看下面的例子。</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Author: Robert Guthrie</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">nn</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch.nn.functional</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">F</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">torch.optim</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">optim</span>
+
+<a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.manual_seed.html#torch.manual_seed" title="torch.manual_seed"><span class="n">torch</span><span class="o">.</span><span class="n">manual_seed</span></a><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>&lt;torch._C.Generator object at 0x7f56f319add0&gt;
+</pre></div>
+</div>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Linear.html#torch.nn.Linear" title="torch.nn.Linear"><span class="n">lin</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Linear.html#torch.nn.Linear" title="torch.nn.Linear"><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span></a><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>  <span class="c1"># maps from R^5 to R^3, parameters A, b</span>
+<span class="c1"># data is 2x5.  A maps from 5 to 3... can we map "data" under A?</span>
+<span class="n">data</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.randn.html#torch.randn" title="torch.randn"><span class="n">torch</span><span class="o">.</span><span class="n">randn</span></a><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Linear.html#torch.nn.Linear" title="torch.nn.Linear"><span class="n">lin</span></a><span class="p">(</span><span class="n">data</span><span class="p">))</span>  <span class="c1"># yes</span>
+</pre></div>
+</div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>tensor([[ 0.1755, -0.3268, -0.5069],
+        [-0.6602,  0.2260,  0.1089]], grad_fn=&lt;AddmmBackward0&gt;)
+</pre></div>
+</div>
+</section>
+<section id="non-linearities">
+<h3>非线性<a class="headerlink" href="#non-linearities" title="Link to this heading">#</a></h3>
+<p>首先，请注意以下事实，它将解释我们为什么需要非线性。假设我们有两个仿射映射 <span class="math">\(f(x) = Ax + b\)</span> 和 <span class="math">\(g(x) = Cx + d\)</span>。那么 <span class="math">\(f(g(x))\)</span> 是什么？</p>
+<div class="math">
+\[f(g(x)) = A(Cx + d) + b = ACx + (Ad + b)
+
+\]</div>
+<p><span class="math">\(AC\)</span> 是一个矩阵，<span class="math">\(Ad + b\)</span> 是一个向量，因此我们可以看到，仿射映射的复合仍然是一个仿射映射。</p>
+<p>由此你可以看到，如果你想让你的神经网络成为长长的仿射复合链，这不会比只做一次仿射映射给模型增添任何新能力。</p>
+<p>如果我们在仿射层之间引入非线性，情况就不再是这样，我们就能构建强大得多的模型。</p>
+<p>有几种核心的非线性函数。<span class="math">\(\tanh(x), \sigma(x), \text{ReLU}(x)\)</span> 是最常见的。你可能在想：“为什么是这些函数？我能想到许多其他非线性函数。”原因是它们的梯度容易计算，而计算梯度对学习至关重要。例如</p>
+<div class="math">
+\[\frac{d\sigma}{dx} = \sigma(x)(1 - \sigma(x))
+
+\]</div>
+<p>快速提示：虽然你可能在人工智能入门课上学习过一些以 <span class="math">\(\sigma(x)\)</span> 为默认非线性的神经网络，但实践中人们通常会避开它。这是因为随着自变量绝对值的增大，梯度 <em>消失</em> 得非常快。梯度小意味着难以学习。大多数人默认使用 tanh 或 ReLU。</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="c1"># In pytorch, most non-linearities are in torch.functional (we have it imported as F)</span>
+<span class="c1"># Note that non-linearites typically don't have parameters like affine maps do.</span>
+<span class="c1"># That is, they don't have weights that are updated during training.</span>
+<span class="n">data</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.randn.html#torch.randn" title="torch.randn"><span class="n">torch</span><span class="o">.</span><span class="n">randn</span></a><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><a class="sphx-glr-backref-module-torch-nn-functional sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.relu.html#torch.nn.functional.relu" title="torch.nn.functional.relu"><span class="n">F</span><span class="o">.</span><span class="n">relu</span></a><span class="p">(</span><span class="n">data</span><span class="p">))</span>
+</pre></div>
+</div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>tensor([[-0.5404, -2.2102],
+        [ 2.1130, -0.0040]])
+tensor([[0.0000, 0.0000],
+        [2.1130, 0.0000]])
+</pre></div>
+</div>
+</section>
+<section id="softmax-and-probabilities">
+<h3>Softmax 与概率<a class="headerlink" href="#softmax-and-probabilities" title="Link to this heading">#</a></h3>
+<p>函数 <span class="math">\(\text{Softmax}(x)\)</span> 也仅仅是一种非线性，但它很特殊，因为它通常是网络中的最后一个操作。这是因为它的输入是一个实数向量，输出是一个概率分布。其定义如下。设 <span class="math">\(x\)</span> 是一个实数向量（正、负、任意值都可以，没有限制）。那么 <span class="math">\(\text{Softmax}(x)\)</span> 的第 i 个分量为</p>
+<div class="math">
+\[\frac{\exp(x_i)}{\sum_j \exp(x_j)}
+
+\]</div>
+<p>显然输出是一个概率分布：每个元素都是非负的，且所有分量之和为 1。</p>
+<p>你也可以把它看作是对输入逐元素应用指数运算，使所有值变为非负，然后除以归一化常数。</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Softmax is also in torch.nn.functional</span>
+<span class="n">data</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.randn.html#torch.randn" title="torch.randn"><span class="n">torch</span><span class="o">.</span><span class="n">randn</span></a><span class="p">(</span><span class="mi">5</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><a class="sphx-glr-backref-module-torch-nn-functional sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.softmax.html#torch.nn.functional.softmax" title="torch.nn.functional.softmax"><span class="n">F</span><span class="o">.</span><span class="n">softmax</span></a><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><a class="sphx-glr-backref-module-torch-nn-functional sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.softmax.html#torch.nn.functional.softmax" title="torch.nn.functional.softmax"><span class="n">F</span><span class="o">.</span><span class="n">softmax</span></a><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>  <span class="c1"># Sums to 1 because it is a distribution!</span>
+<span class="nb">print</span><span class="p">(</span><a class="sphx-glr-backref-module-torch-nn-functional sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.log_softmax.html#torch.nn.functional.log_softmax" title="torch.nn.functional.log_softmax"><span class="n">F</span><span class="o">.</span><span class="n">log_softmax</span></a><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="mi">0</span><span class="p">))</span>  <span class="c1"># theres also log_softmax</span>
+</pre></div>
+</div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>tensor([ 1.3800, -1.3505,  0.3455,  0.5046,  1.8213])
+tensor([0.2948, 0.0192, 0.1048, 0.1228, 0.4584])
+tensor(1.)
+tensor([-1.2214, -3.9519, -2.2560, -2.0969, -0.7801])
+</pre></div>
+</div>
+</section>
+<section id="objective-functions">
+<h3>目标函数<a class="headerlink" href="#objective-functions" title="Link to this heading">#</a></h3>
+<p>目标函数是网络训练时要最小化的函数（在这种情况下，它通常被称为 <em>损失函数</em> 或 <em>代价函数</em>）。训练过程如下：首先选择一个训练样本，将其输入神经网络，然后计算输出的损失。接着通过求损失函数的导数来更新模型参数。直观地说，如果模型对自己的答案完全确信，但答案是错的，那么损失会很高；如果它对答案非常确信，并且答案正确，那么损失会很低。</p>
+<p>在训练样本上最小化损失函数，背后的想法是希望网络能够很好地泛化，在开发集、测试集或生产环境中未见过的样本上也能保持较小的损失。一个示例损失函数是 <em>负对数似然损失</em>，它是多类分类中非常常见的目标。对于有监督的多类分类，这意味着训练网络以最小化正确输出的负对数概率（等价于最大化正确输出的对数概率）。</p>
+</section>
+</section>
+<section id="optimization-and-training">
+<h2>优化与训练<a class="headerlink" href="#optimization-and-training" title="Link to this heading">#</a></h2>
+<p>现在我们能计算一个样本的损失函数了。那该怎么办呢？我们之前看到，张量知道如何相对用于计算它的那些量来计算梯度。既然损失是一个张量，我们就可以相对所有用于计算它的参数来计算梯度！然后就可以执行标准的梯度更新。设 <span class="math">\(\theta\)</span> 是我们的参数，<span class="math">\(L(\theta)\)</span> 是损失函数，<span class="math">\(\eta\)</span> 是正的学习率。那么：</p>
+<div class="math">
+\[\theta^{(t+1)} = \theta^{(t)} - \eta \nabla_\theta L(\theta)
+
+\]</div>
+<p>在这种基本的梯度更新方法之外，已有大量算法和活跃的研究。许多算法会根据训练情况调整学习率。除非你特别感兴趣，否则不必关心算法的具体实现。Torch 在 torch.optim 包中提供了许多算法，使用时无需了解其内部细节。最简单的梯度更新与更复杂的算法在用法上完全相同。要优化网络性能，尝试不同的更新算法及其参数（如不同的初始学习率）很重要。通常，只需把普通 SGD 换成 Adam 或 RMSProp 等优化器，就能显著提高性能。</p>
+</section>
+<section id="creating-network-components-in-pytorch">
+<h2>在 PyTorch 中创建网络组件<a class="headerlink" href="#creating-network-components-in-pytorch" title="Link to this heading">#</a></h2>
+<p>在转向 NLP 这个重点之前，我们来做一个带注释的 PyTorch 网络构建示例，其中只使用仿射映射和非线性。我们还将看到如何计算损失函数（使用 PyTorch 内置的负对数似然），以及如何通过反向传播更新参数。</p>
+<p>所有网络组件都应继承自 nn.Module 并覆盖 forward() 方法。就样板代码而言，大致就是这些。继承 nn.Module 会为你的组件提供一些功能。例如，它会让组件跟踪自己的可训练参数，你还可以使用 <code class="docutils literal notranslate"><span class="pre">.to(device)</span></code> 方法在 CPU 和 GPU 之间切换，其中 device 可以是 CPU 设备 <code class="docutils literal notranslate"><span class="pre">torch.device("cpu")</span></code> 或 CUDA 设备 <code class="docutils literal notranslate"><span class="pre">torch.device("cuda:0")</span></code>。</p>
+<p>让我们写一个带注释的网络示例：它接收一个稀疏的词袋表示，并输出两个标签（“英语”和“西班牙语”）上的概率分布。这个模型其实就是逻辑回归。</p>
+<section id="example-logistic-regression-bag-of-words-classifier">
+<h3>示例：基于词袋的逻辑回归分类器<a class="headerlink" href="#example-logistic-regression-bag-of-words-classifier" title="Link to this heading">#</a></h3>
+<p>我们的模型会将一个稀疏的 BoW 表示映射为标签上的对数概率。我们为词汇表中的每个词分配一个索引。例如，假设我们的整个词汇表只有 “hello” 和 “world” 两个词，索引分别为 0 和 1。句子 “hello hello hello hello” 的 BoW 向量是</p>
+<div class="math">
+\[\left[ 4, 0 \right]
+
+\]</div>
+<p>对于 “hello world world hello”，它是</p>
+<div class="math">
+\[\left[ 2, 2 \right]
+
+\]</div>
+<p>等等。一般来说，它是</p>
+<div class="math">
+\[\left[ \text{Count}(\text{hello}), \text{Count}(\text{world}) \right]
+
+\]</div>
+<p>将这个 BOW 向量记为 <span class="math">\(x\)</span>。我们网络的输出是：</p>
+<div class="math">
+\[\log \text{Softmax}(Ax + b)
+
+\]</div>
+<p>也就是说，我们将输入通过一个仿射映射，然后做 log softmax。</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">data</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"me gusta comer en la cafeteria"</span><span class="o">.</span><span class="n">split</span><span class="p">(),</span> <span class="s2">"SPANISH"</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"Give it to me"</span><span class="o">.</span><span class="n">split</span><span class="p">(),</span> <span class="s2">"ENGLISH"</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"No creo que sea una buena idea"</span><span class="o">.</span><span class="n">split</span><span class="p">(),</span> <span class="s2">"SPANISH"</span><span class="p">),</span>
+        <span class="p">(</span><span class="s2">"No it is not a good idea to get lost at sea"</span><span class="o">.</span><span class="n">split</span><span class="p">(),</span> <span class="s2">"ENGLISH"</span><span class="p">)]</span>
+
+<span class="n">test_data</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"Yo creo que si"</span><span class="o">.</span><span class="n">split</span><span class="p">(),</span> <span class="s2">"SPANISH"</span><span class="p">),</span>
+             <span class="p">(</span><span class="s2">"it is lost on me"</span><span class="o">.</span><span class="n">split</span><span class="p">(),</span> <span class="s2">"ENGLISH"</span><span class="p">)]</span>
+
+<span class="c1"># word_to_ix maps each word in the vocab to a unique integer, which will be its</span>
+<span class="c1"># index into the Bag of words vector</span>
+<span class="n">word_to_ix</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">for</span> <span class="n">sent</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">data</span> <span class="o">+</span> <span class="n">test_data</span><span class="p">:</span>
+    <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">sent</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">word</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">word_to_ix</span><span class="p">:</span>
+            <span class="n">word_to_ix</span><span class="p">[</span><span class="n">word</span><span class="p">]</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">word_to_ix</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">word_to_ix</span><span class="p">)</span>
+
+<span class="n">VOCAB_SIZE</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">word_to_ix</span><span class="p">)</span>
+<span class="n">NUM_LABELS</span> <span class="o">=</span> <span class="mi">2</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">BoWClassifier</span><span class="p">(</span><a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><span class="n">nn</span><span class="o">.</span><span class="n">Module</span></a><span class="p">):</span>  <span class="c1"># inheriting from nn.Module!</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">num_labels</span><span class="p">,</span> <span class="n">vocab_size</span><span class="p">):</span>
+        <span class="c1"># calls the init function of nn.Module.  Dont get confused by syntax,</span>
+        <span class="c1"># just always do it in an nn.Module</span>
+        <span class="nb">super</span><span class="p">(</span><a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><span class="n">BoWClassifier</span></a><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+
+        <span class="c1"># Define the parameters that you will need.  In this case, we need A and b,</span>
+        <span class="c1"># the parameters of the affine mapping.</span>
+        <span class="c1"># Torch defines nn.Linear(), which provides the affine map.</span>
+        <span class="c1"># Make sure you understand why the input dimension is vocab_size</span>
+        <span class="c1"># and the output is num_labels!</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">linear</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Linear.html#torch.nn.Linear" title="torch.nn.Linear"><span class="n">nn</span><span class="o">.</span><span class="n">Linear</span></a><span class="p">(</span><span class="n">vocab_size</span><span class="p">,</span> <span class="n">num_labels</span><span class="p">)</span>
+
+        <span class="c1"># NOTE! The non-linearity log softmax does not have parameters! So we don't need</span>
+        <span class="c1"># to worry about that here</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">forward</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">bow_vec</span></a><span class="p">):</span>
+        <span class="c1"># Pass the input through the linear layer,</span>
+        <span class="c1"># then pass that through log_softmax.</span>
+        <span class="c1"># Many non-linearities and other functions are in torch.nn.functional</span>
+        <span class="k">return</span> <a class="sphx-glr-backref-module-torch-nn-functional sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.log_softmax.html#torch.nn.functional.log_softmax" title="torch.nn.functional.log_softmax"><span class="n">F</span><span class="o">.</span><span class="n">log_softmax</span></a><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">linear</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">bow_vec</span></a><span class="p">),</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">make_bow_vector</span><span class="p">(</span><span class="n">sentence</span><span class="p">,</span> <span class="n">word_to_ix</span><span class="p">):</span>
+    <span class="n">vec</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.zeros.html#torch.zeros" title="torch.zeros"><span class="n">torch</span><span class="o">.</span><span class="n">zeros</span></a><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">word_to_ix</span><span class="p">))</span>
+    <span class="k">for</span> <span class="n">word</span> <span class="ow">in</span> <span class="n">sentence</span><span class="p">:</span>
+        <span class="n">vec</span><span class="p">[</span><span class="n">word_to_ix</span><span class="p">[</span><span class="n">word</span><span class="p">]]</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">return</span> <span class="n">vec</span><span class="o">.</span><span class="n">view</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">make_target</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">label_to_ix</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">torch</span><span class="o">.</span><span class="n">LongTensor</span><span class="p">([</span><span class="n">label_to_ix</span><span class="p">[</span><span class="n">label</span><span class="p">]])</span>
+
+
+<span class="n">model</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><span class="n">BoWClassifier</span></a><span class="p">(</span><span class="n">NUM_LABELS</span><span class="p">,</span> <span class="n">VOCAB_SIZE</span><span class="p">)</span>
+
+<span class="c1"># the model knows its parameters.  The first output below is A, the second is b.</span>
+<span class="c1"># Whenever you assign a component to a class variable in the __init__ function</span>
+<span class="c1"># of a module, which was done with the line</span>
+<span class="c1"># self.linear = nn.Linear(...)</span>
+<span class="c1"># Then through some Python magic from the PyTorch devs, your module</span>
+<span class="c1"># (in this case, BoWClassifier) will store knowledge of the nn.Linear's parameters</span>
+<span class="k">for</span> <a class="sphx-glr-backref-module-torch-nn-parameter sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.parameter.Parameter.html#torch.nn.parameter.Parameter" title="torch.nn.parameter.Parameter"><span class="n">param</span></a> <span class="ow">in</span> <a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-method" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.parameters" title="torch.nn.Module.parameters"><span class="n">model</span><span class="o">.</span><span class="n">parameters</span></a><span class="p">():</span>
+    <span class="nb">print</span><span class="p">(</span><a class="sphx-glr-backref-module-torch-nn-parameter sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.parameter.Parameter.html#torch.nn.parameter.Parameter" title="torch.nn.parameter.Parameter"><span class="n">param</span></a><span class="p">)</span>
+
+<span class="c1"># To run the model, pass in a BoW vector</span>
+<span class="c1"># Here we don't need to train, so the code is wrapped in torch.no_grad()</span>
+<span class="k">with</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/generated/torch.no_grad.html#torch.no_grad" title="torch.no_grad"><span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span></a><span class="p">():</span>
+    <span class="n">sample</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">bow_vector</span></a> <span class="o">=</span> <span class="n">make_bow_vector</span><span class="p">(</span><span class="n">sample</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">word_to_ix</span><span class="p">)</span>
+    <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">log_probs</span></a> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">bow_vector</span></a><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">log_probs</span></a><span class="p">)</span>
+</pre></div>
+</div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>{'me': 0, 'gusta': 1, 'comer': 2, 'en': 3, 'la': 4, 'cafeteria': 5, 'Give': 6, 'it': 7, 'to': 8, 'No': 9, 'creo': 10, 'que': 11, 'sea': 12, 'una': 13, 'buena': 14, 'idea': 15, 'is': 16, 'not': 17, 'a': 18, 'good': 19, 'get': 20, 'lost': 21, 'at': 22, 'Yo': 23, 'si': 24, 'on': 25}
+Parameter containing:
+tensor([[ 0.1194,  0.0609, -0.1268,  0.1274,  0.1191,  0.1739, -0.1099, -0.0323,
+         -0.0038,  0.0286, -0.1488, -0.1392,  0.1067, -0.0460,  0.0958,  0.0112,
+          0.0644,  0.0431,  0.0713,  0.0972, -0.1816,  0.0987, -0.1379, -0.1480,
+          0.0119, -0.0334],
+        [ 0.1152, -0.1136, -0.1743,  0.1427, -0.0291,  0.1103,  0.0630, -0.1471,
+          0.0394,  0.0471, -0.1313, -0.0931,  0.0669,  0.0351, -0.0834, -0.0594,
+          0.1796, -0.0363,  0.1106,  0.0849, -0.1268, -0.1668,  0.1882,  0.0102,
+          0.1344,  0.0406]], requires_grad=True)
+Parameter containing:
+tensor([0.0631, 0.1465], requires_grad=True)
+tensor([[-0.5378, -0.8771]])
+</pre></div>
+</div>
+<p>上述值中，哪一个对应 ENGLISH 的对数概率，哪一个对应 SPANISH？我们从未定义过这一点，但如果我们想训练它，就需要定义。</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">label_to_ix</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"SPANISH"</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="s2">"ENGLISH"</span><span class="p">:</span> <span class="mi">1</span><span class="p">}</span>
+</pre></div>
+</div>
+<p>那就开始训练吧！为此，我们将样本传入网络得到对数概率，计算损失函数，计算损失函数的梯度，然后用一步梯度更新参数。Torch 在 nn 包中提供了损失函数。nn.NLLLoss() 就是我们想要的负对数似然损失。它在 torch.optim 中也定义了优化函数。这里我们只使用 SGD。</p>
+<p>注意，传给 NLLLoss 的 <em>输入</em> 是一个对数概率向量和一个目标标签。它不会替我们计算对数概率。这就是为什么我们网络的最后一层是 log softmax。损失函数 nn.CrossEntropyLoss() 与 NLLLoss() 相同，区别在于它会替你完成 log softmax。</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Run on test data before we train, just to see a before-and-after</span>
+<span class="k">with</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/generated/torch.no_grad.html#torch.no_grad" title="torch.no_grad"><span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span></a><span class="p">():</span>
+    <span class="k">for</span> <span class="n">instance</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">test_data</span><span class="p">:</span>
+        <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">bow_vec</span></a> <span class="o">=</span> <span class="n">make_bow_vector</span><span class="p">(</span><span class="n">instance</span><span class="p">,</span> <span class="n">word_to_ix</span><span class="p">)</span>
+        <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">log_probs</span></a> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">bow_vec</span></a><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">log_probs</span></a><span class="p">)</span>
+
+<span class="c1"># Print the matrix column corresponding to "creo"</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-method" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.parameters" title="torch.nn.Module.parameters"><span class="n">model</span><span class="o">.</span><span class="n">parameters</span></a><span class="p">())[:,</span> <span class="n">word_to_ix</span><span class="p">[</span><span class="s2">"creo"</span><span class="p">]])</span>
+
+<a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.NLLLoss.html#torch.nn.NLLLoss" title="torch.nn.NLLLoss"><span class="n">loss_function</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.NLLLoss.html#torch.nn.NLLLoss" title="torch.nn.NLLLoss"><span class="n">nn</span><span class="o">.</span><span class="n">NLLLoss</span></a><span class="p">()</span>
+<a class="sphx-glr-backref-module-torch-optim sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/generated/torch.optim.SGD.html#torch.optim.SGD" title="torch.optim.SGD"><span class="n">optimizer</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-optim sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/generated/torch.optim.SGD.html#torch.optim.SGD" title="torch.optim.SGD"><span class="n">optim</span><span class="o">.</span><span class="n">SGD</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-method" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.parameters" title="torch.nn.Module.parameters"><span class="n">model</span><span class="o">.</span><span class="n">parameters</span></a><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
+
+<span class="c1"># Usually you want to pass over the training data several times.</span>
+<span class="c1"># 100 is much bigger than on a real data set, but real datasets have more than</span>
+<span class="c1"># two instances.  Usually, somewhere between 5 and 30 epochs is reasonable.</span>
+<span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">100</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">instance</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
+        <span class="c1"># Step 1. Remember that PyTorch accumulates gradients.</span>
+        <span class="c1"># We need to clear them out before each instance</span>
+        <a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-method" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.zero_grad" title="torch.nn.Module.zero_grad"><span class="n">model</span><span class="o">.</span><span class="n">zero_grad</span></a><span class="p">()</span>
+
+        <span class="c1"># Step 2. Make our BOW vector and also we must wrap the target in a</span>
+        <span class="c1"># Tensor as an integer. For example, if the target is SPANISH, then</span>
+        <span class="c1"># we wrap the integer 0. The loss function then knows that the 0th</span>
+        <span class="c1"># element of the log probabilities is the log probability</span>
+        <span class="c1"># corresponding to SPANISH</span>
+        <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">bow_vec</span></a> <span class="o">=</span> <span class="n">make_bow_vector</span><span class="p">(</span><span class="n">instance</span><span class="p">,</span> <span class="n">word_to_ix</span><span class="p">)</span>
+        <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">target</span></a> <span class="o">=</span> <span class="n">make_target</span><span class="p">(</span><span class="n">label</span><span class="p">,</span> <span class="n">label_to_ix</span><span class="p">)</span>
+
+        <span class="c1"># Step 3. Run our forward pass.</span>
+        <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">log_probs</span></a> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">bow_vec</span></a><span class="p">)</span>
+
+        <span class="c1"># Step 4. Compute the loss, gradients, and update the parameters by</span>
+        <span class="c1"># calling optimizer.step()</span>
+        <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">loss</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.NLLLoss.html#torch.nn.NLLLoss" title="torch.nn.NLLLoss"><span class="n">loss_function</span></a><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">log_probs</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">target</span></a><span class="p">)</span>
+        <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-method" href="https://docs.pytorch.org/docs/stable/generated/torch.Tensor.backward.html#torch.Tensor.backward" title="torch.Tensor.backward"><span class="n">loss</span><span class="o">.</span><span class="n">backward</span></a><span class="p">()</span>
+        <a class="sphx-glr-backref-module-torch-optim sphx-glr-backref-type-py-method" href="https://docs.pytorch.org/docs/stable/generated/torch.optim.SGD.html#torch.optim.SGD.step" title="torch.optim.SGD.step"><span class="n">optimizer</span><span class="o">.</span><span class="n">step</span></a><span class="p">()</span>
+
+<span class="k">with</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/generated/torch.no_grad.html#torch.no_grad" title="torch.no_grad"><span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span></a><span class="p">():</span>
+    <span class="k">for</span> <span class="n">instance</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="n">test_data</span><span class="p">:</span>
+        <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">bow_vec</span></a> <span class="o">=</span> <span class="n">make_bow_vector</span><span class="p">(</span><span class="n">instance</span><span class="p">,</span> <span class="n">word_to_ix</span><span class="p">)</span>
+        <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">log_probs</span></a> <span class="o">=</span> <span class="n">model</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">bow_vec</span></a><span class="p">)</span>
+        <span class="nb">print</span><span class="p">(</span><a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">log_probs</span></a><span class="p">)</span>
+
+<span class="c1"># Index corresponding to Spanish goes up, English goes down!</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">next</span><span class="p">(</span><a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-method" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.parameters" title="torch.nn.Module.parameters"><span class="n">model</span><span class="o">.</span><span class="n">parameters</span></a><span class="p">())[:,</span> <span class="n">word_to_ix</span><span class="p">[</span><span class="s2">"creo"</span><span class="p">]])</span>
+</pre></div>
+</div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>tensor([[-0.9297, -0.5020]])
+tensor([[-0.6388, -0.7506]])
+tensor([-0.1488, -0.1313], grad_fn=&lt;SelectBackward0&gt;)
+tensor([[-0.2093, -1.6669]])
+tensor([[-2.5330, -0.0828]])
+tensor([ 0.2803, -0.5605], grad_fn=&lt;SelectBackward0&gt;)
+</pre></div>
+</div>
+<p>我们得到了正确的答案！你可以看到，在第一个示例中，西班牙语的对数概率要高得多；而对于测试数据的第二个示例，英语的对数概率要高得多，正应如此。</p>
+<p>现在你明白了如何创建一个 PyTorch 组件、向其中传入数据并执行梯度更新。我们已经准备好更深入地探索深度 NLP 所能带来的内容。</p>
+<p class="sphx-glr-timing"><strong>脚本总运行时间：</strong>（0 分 0.250 秒）</p>
+<div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-beginner-nlp-deep-learning-tutorial-py">
+<div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
+<p><a class="reference download internal" download="" href="../../_downloads/dd1c511de656ab48216de2866264b28f/deep_learning_tutorial.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">deep_learning_tutorial.ipynb</span></code></a></p>
+</div>
+<div class="sphx-glr-download sphx-glr-download-python docutils container">
+<p><a class="reference download internal" download="" href="../../_downloads/f1703ff94c4a6544f91c89b37c3a1fcf/deep_learning_tutorial.py"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Python</span> <span class="pre">source</span> <span class="pre">code:</span> <span class="pre">deep_learning_tutorial.py</span></code></a></p>
+</div>
+<div class="sphx-glr-download sphx-glr-download-zip docutils container">
+<p><a class="reference download internal" download="" href="../../_downloads/388445308536355abc2e460d51dfa282/deep_learning_tutorial.zip"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">zipped:</span> <span class="pre">deep_learning_tutorial.zip</span></code></a></p>
+</div>
+</div>
+</section>
+</section>
+</section>
+</article>
+</div>
+<footer class="bd-footer-article">
+<div class="footer-article-items footer-article__inner">
+<div class="footer-article-item">
+<div class="feedback">
+<div class="rating">
+    为本页评分
+    <div class="stars">
+<span class="star" data-behavior="tutorial-rating" data-count="1" data-value="1">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="2" data-value="2">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="3" data-value="3">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="4" data-value="4">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="5" data-value="5">★</span>
+</div>
+</div>
+<div class="feedback-send">
+<button class="feedback-btn" data-bs-placement="bottom" data-bs-title="在 GitHub 上创建议题" data-bs-toggle="tooltip" data-gtm="feedback-btn-click" onclick="openGitHubIssue()">发送反馈
+    </button>
+</div>
+</div>
+<div class="prev-next-area">
+</div>
+<div class="footer-info">
+<p class="copyright"></p>
+<p class="theme-version">
+    构建主题： <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.15.4.
+  </p>
+</div>
+</div>
+</div>
+</footer>
+<footer class="prev-next-footer d-print-none">
+<div class="prev-next-area">
+</div>
+</footer>
+</div>
+<div class="bd-sidebar-secondary bd-toc">
+<div class="sidebar-secondary-items sidebar-secondary__inner">
+<div class="sidebar-secondary-item">
+<div class="page-toc tocsection onthispage" id="pst-page-navigation-heading-2">
+<i class="fa-solid fa-list"></i> 本页目录
+  </div>
+<nav aria-labelledby="pst-page-navigation-heading-2" class="bd-toc-nav page-toc">
+<ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#deep-learning-building-blocks-affine-maps-non-linearities-and-objectives">深度学习构建模块：仿射映射、非线性与目标函数</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#affine-maps">仿射映射</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#non-linearities">非线性</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#softmax-and-probabilities">Softmax 与概率</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#objective-functions">目标函数</a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#optimization-and-training">优化与训练</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#creating-network-components-in-pytorch">在 PyTorch 中创建网络组件</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#example-logistic-regression-bag-of-words-classifier">示例：基于词袋的逻辑回归分类器</a></li>
+</ul>
+</li>
+</ul>
+</nav></div>
+<div class="sidebar-secondary-item">
+<div class="sidebar-heading">PyTorch 库</div>
+<ul style="list-style-type: none; padding: 0; padding-bottom: 80px;">
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/executorch" style="color: var(--pst-color-text-muted)">ExecuTorch</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/helion" style="color: var(--pst-color-text-muted)">Helion</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/ao" style="color: var(--pst-color-text-muted)">torchao</a></li>
+<li><a class="nav-link nav-external" href="https://github.com/pytorch/kineto" style="color: var(--pst-color-text-muted)">kineto</a></li>
+<li><a class="nav-link nav-external" href="https://github.com/pytorch/torchtitan" style="color: var(--pst-color-text-muted)">torchtitan</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/rl" style="color: var(--pst-color-text-muted)">TorchRL</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/vision" style="color: var(--pst-color-text-muted)">torchvision</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/audio" style="color: var(--pst-color-text-muted)">torchaudio</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/tensordict" style="color: var(--pst-color-text-muted)">tensordict</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/xla" style="color: var(--pst-color-text-muted)">在 XLA 设备上使用 PyTorch</a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<footer class="bd-footer-content">
+</footer>
+</main>
+</div>
+</div>
+<!-- Scripts loaded after <body> so the DOM is not blocked -->
+<script src="/_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="/_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+<div class="container-fluid docs-tutorials-resources" id="docs-tutorials-resources">
+<div class="container">
+<div class="row">
+<div class="col-md-4">
+<h2>文档</h2>
+<p>查阅全面的 PyTorch 开发者文档</p>
+<a class="with-right-arrow" href="https://docs.pytorch.org/docs/stable/index.html">查看文档</a>
+</div>
+<div class="col-md-4">
+<h2>教程</h2>
+<p>获取面向初学者和高级开发者的深入教程</p>
+<a class="with-right-arrow" href="/tutorials/index.html">查看教程</a>
+</div>
+<div class="col-md-4">
+<h2>资源</h2>
+<p>查找开发资源，获得问题解答</p>
+<a class="with-right-arrow" href="https://pytorch.org/resources">查看资源</a>
+</div>
+</div>
+</div>
+</div>
+<footer class="site-footer">
+<div class="container footer-container">
+<div class="newsletter" id="newsletter">
+<p class="newsletter__title is-style-max-width-800"><strong>保持联系</strong> ，获取更新、活动信息和最新消息</p>
+<p class="newsletter__privacy">提交此表单即表示我同意接收 LF 及其项目发送的有关活动、培训、研究、进展和相关公告的营销邮件。我了解自己随时可以通过所收邮件底部的链接退订。 <a href="https://www.linuxfoundation.org/privacy/">隐私政策</a>.</p>
+</div>
+<div class="lf-grid">
+<ul class="social-links">
+<li><a href="https://www.facebook.com/pytorch" target="_blank" title="PyTorch 的 Facebook 主页">
+<svg aria-label="Facebook" viewbox="-0.51 -0.26 26.45 26.45" xmlns="http://www.w3.org/2000/svg">
+<path d="M25.497 13.075c0-2.45-.698-4.848-2.011-6.911a12.765 12.765 0 0 0-5.398-4.73A12.671 12.671 0 0 0 11.008.38a12.705 12.705 0 0 0-6.529 2.95A12.827 12.827 0 0 0 .563 9.358a12.896 12.896 0 0 0-.07 7.201 12.831 12.831 0 0 0 3.801 6.103 12.709 12.709 0 0 0 6.471 3.078v-8.957H7.53v-3.708h3.235v-2.824c0-3.213 1.903-4.988 4.813-4.988.956.014 1.909.097 2.852.25V8.67h-1.607a1.83 1.83 0 0 0-1.518.497 1.854 1.854 0 0 0-.561 1.505v2.404h3.535l-.563 3.708h-2.97v8.957a12.725 12.725 0 0 0 7.697-4.337 12.87 12.87 0 0 0 3.054-8.328z" fill="currentColor"></path>
+</svg>
+</a></li>
+<li><a href="https://twitter.com/pytorch" target="_blank" title="PyTorch 的 X 主页">
+<svg aria-label="X" viewbox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+<path d="M178.57 127.15 290.27 0h-26.46l-97.03 110.38L89.34 0H0l117.13 166.93L0 300.25h26.46l102.4-116.59 81.8 116.59h89.34M36.01 19.54H76.66l187.13 262.13h-40.66" fill="currentColor"></path>
+</svg>
+</a></li>
+<li><a href="https://www.youtube.com/pytorch" target="_blank" title="PyTorch 的 YouTube 频道">
+<svg aria-label="YouTube" viewbox="0.21 0.27 34.45 25.07" xmlns="http://www.w3.org/2000/svg">
+<path d="M33.729 6.084s-.327-2.33-1.317-3.356a4.691 4.691 0 0 0-3.32-1.432c-4.634-.34-11.589-.34-11.589-.34h-.014s-6.954 0-11.59.342a4.692 4.692 0 0 0-3.32 1.432c-.993 1.025-1.315 3.354-1.315 3.354a52.189 52.189 0 0 0-.331 5.473v2.566c.014 1.829.125 3.656.331 5.472 0 0 .322 2.33 1.316 3.36 1.26 1.345 2.916 1.3 3.653 1.445 2.65.26 11.263.34 11.263.34s6.96-.01 11.597-.353a4.691 4.691 0 0 0 3.32-1.432c.993-1.026 1.316-3.356 1.316-3.356.206-1.817.316-3.644.33-5.473v-2.57a52.26 52.26 0 0 0-.33-5.472zM14.076 17.232V7.729l8.951 4.768-8.95 4.735z" fill="currentColor"></path>
+</svg>
+</a></li>
+<li><a href="https://www.linkedin.com/company/pytorch" target="_blank" title="PyTorch 的 LinkedIn 主页">
+<svg aria-label="LinkedIn" viewbox="-10.23 -10.23 531.96 531.96" xmlns="http://www.w3.org/2000/svg">
+<rect fill="currentColor" height="512" rx="0" width="512"></rect>
+<circle cx="142" cy="138" fill="#000" r="37"></circle>
+<path d="M244 194v198M142 194v198" stroke="#000" stroke-width="66"></path>
+<path d="M276 282c0-20 13-40 36-40 24 0 33 18 33 45v105h66V279c0-61-32-89-76-89-34 0-51 19-59 32" fill="#000"></path>
+</svg>
+</a></li>
+<li><a href="https://pytorch.slack.com" target="_blank" title="PyTorch 的 Slack 频道">
+<svg aria-label="Slack" viewbox="0.16 -0.03 21.19 21.19" xmlns="http://www.w3.org/2000/svg">
+<path d="M4.896 13.27a2.147 2.147 0 0 1-2.141 2.142A2.147 2.147 0 0 1 .613 13.27c0-1.178.963-2.141 2.142-2.141h2.141v2.141zm1.08 0c0-1.178.962-2.141 2.141-2.141s2.142.963 2.142 2.141v5.363a2.147 2.147 0 0 1-2.142 2.141 2.147 2.147 0 0 1-2.141-2.142V13.27zm2.141-8.6a2.147 2.147 0 0 1-2.141-2.14c0-1.18.962-2.142 2.141-2.142s2.142.963 2.142 2.141v2.142H8.117zm0 1.08c1.179 0 2.141.962 2.141 2.141a2.147 2.147 0 0 1-2.141 2.142H2.755A2.147 2.147 0 0 1 .613 7.89c0-1.179.963-2.141 2.142-2.141h5.362zm8.599 2.141c0-1.179.963-2.141 2.141-2.141 1.179 0 2.143.962 2.143 2.14a2.147 2.147 0 0 1-2.142 2.142h-2.141V7.89zm-1.08 0a2.147 2.147 0 0 1-2.141 2.142 2.147 2.147 0 0 1-2.141-2.142V2.53c0-1.178.962-2.141 2.141-2.141s2.142.963 2.142 2.141v5.362zm-2.141 8.6c1.179 0 2.142.962 2.142 2.14a2.147 2.147 0 0 1-2.142 2.142 2.147 2.147 0 0 1-2.141-2.141V16.49h2.141zm0-1.08a2.147 2.147 0 0 1-2.141-2.141c0-1.179.962-2.142 2.141-2.142h5.362c1.179 0 2.142.963 2.142 2.142a2.147 2.147 0 0 1-2.142 2.142h-5.362z" fill="currentColor">
+</path>
+</svg>
+</a></li>
+<li><a href="https://pytorch.org/wechat" title="PyTorch 的微信账号">
+<svg aria-label="微信" viewbox="0.14 -0.17 38.02 33.02" xmlns="http://www.w3.org/2000/svg">
+<path d="M26.289 10.976a12.972 12.972 0 0 0-8.742 3.53 10.386 10.386 0 0 0-3.224 8.795c-1.326-.164-2.535-.345-3.75-.448a2.332 2.332 0 0 0-1.273.216c-1.18.666-2.311 1.418-3.652 2.255.246-1.112.405-2.087.687-3.024a1.15 1.15 0 0 0-.523-1.52C1.737 17.902.02 13.601 1.307 9.165c1.189-4.1 4.11-6.587 8.077-7.884A13.54 13.54 0 0 1 24.18 5.617a10.135 10.135 0 0 1 2.109 5.359zM10.668 9.594a1.564 1.564 0 0 0-2.095-1.472 1.52 1.52 0 0 0-.895 1.964 1.502 1.502 0 0 0 1.391.966 1.545 1.545 0 0 0 1.598-1.46v.002zm8.15-1.566a1.567 1.567 0 0 0-1.528 1.543 1.528 1.528 0 0 0 1.571 1.492 1.52 1.52 0 0 0 1.375-2.117 1.518 1.518 0 0 0-1.415-.919l-.003.001z" fill="currentColor">
+</path>
+<path d="M33.914 32.137c-1.075-.478-2.062-1.196-3.11-1.306-1.049-.11-2.145.494-3.24.605a10.821 10.821 0 0 1-8.781-2.864c-4.682-4.33-4.013-10.97 1.403-14.518 4.811-3.154 11.874-2.102 15.268 2.273a8.671 8.671 0 0 1-1.002 12.095c-1.046.929-1.422 1.693-.751 2.917.102.257.174.525.213.798zM21.68 20.292a1.264 1.264 0 1 0 .01-2.528 1.264 1.264 0 0 0-.01 2.528zm7.887-2.526a1.266 1.266 0 0 0-1.256 1.21 1.247 1.247 0 1 0 1.256-1.21z" fill="currentColor">
+</path>
+</svg>
+</a></li>
+</ul>
+</div>
+<div class="privacy-policy">
+<div class="copyright">
+<p>
+          © PyTorch。版权所有 © The Linux Foundation®。保留所有权利。The Linux Foundation 持有注册商标并使用商标。有关使用条款、隐私政策和商标使用等更多信息，请参阅我们的 <a href="https://www.linuxfoundation.org/legal/policies">政策</a> 页面。 <a href="https://www.linuxfoundation.org/trademark-usage">商标使用</a>. <a href="http://www.linuxfoundation.org/privacy">隐私政策</a>.
+        </p>
+</div>
+</div>
+</div>
+</footer>
+<div class="cookie-banner-wrapper" data-nosnippet="">
+<div class="container">
+<p class="gdpr-notice">为分析流量并优化您的体验，本站使用 Cookie。点击或浏览即表示您同意我们使用 Cookie。本站目前由 Facebook 维护，适用 Facebook 的 Cookie 政策。了解更多信息，包括可用的控制选项： <a href="https://opensource.fb.com/legal/cookie-policy">Cookie 政策</a>.</p>
+<button aria-label="关闭 Cookie 横幅" class="close-button"></button>
+</div>
+</div>
+<footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+<div class="footer-items__start">
+<div class="footer-item">
+<p class="copyright">© 版权所有 2024，PyTorch。<br>
+</p>
+</div>
+<div class="footer-item">
+<p class="sphinx-version">
+    生成工具： <a href="https://www.sphinx-doc.org/">Sphinx</a> 7.2.6.
+    <br>
+</p>
+</div>
+</div>
+<div class="footer-items__end">
+<div class="footer-item">
+<p class="theme-version">
+  构建主题： <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.15.4.
+</p></div>
+</div>
+</div>
+</footer>
+<script type="application/ld+json">
+    {
+       "@context": "https://schema.org",
+       "@type": "Article",
+       "name": "Deep Learning with PyTorch",
+       "headline": "Deep Learning with PyTorch",
+       "description": "PyTorch Documentation. Explore PyTorch, an open-source machine learning library that accelerates the path from research prototyping to production deployment.",
+       "url": "/beginner/nlp/deep_learning_tutorial.html",
+       "articleBody": "Note Go to the end to download the full example code. Deep Learning with PyTorch# Deep Learning Building Blocks: Affine maps, non-linearities and objectives# Deep learning consists of composing linearities with non-linearities in clever ways. The introduction of non-linearities allows for powerful models. In this section, we will play with these core components, make up an objective function, and see how the model is trained. Affine Maps# One of the core workhorses of deep learning is the affine map, which is a function \\(f(x)\\) where \\[f(x) = Ax + b \\] for a matrix \\(A\\) and vectors \\(x, b\\). The parameters to be learned here are \\(A\\) and \\(b\\). Often, \\(b\\) is refered to as the bias term. PyTorch and most other deep learning frameworks do things a little differently than traditional linear algebra. It maps the rows of the input instead of the columns. That is, the \\(i\\)\u2019th row of the output below is the mapping of the \\(i\\)\u2019th row of the input under \\(A\\), plus the bias term. Look at the example below. # Author: Robert Guthrie import torch import torch.nn as nn import torch.nn.functional as F import torch.optim as optim torch.manual_seed(1) \u003ctorch._C.Generator object at 0x7f56f319add0\u003e lin = nn.Linear(5, 3) # maps from R^5 to R^3, parameters A, b # data is 2x5. A maps from 5 to 3... can we map \"data\" under A? data = torch.randn(2, 5) print(lin(data)) # yes tensor([[ 0.1755, -0.3268, -0.5069], [-0.6602, 0.2260, 0.1089]], grad_fn=\u003cAddmmBackward0\u003e) Non-Linearities# First, note the following fact, which will explain why we need non-linearities in the first place. Suppose we have two affine maps \\(f(x) = Ax + b\\) and \\(g(x) = Cx + d\\). What is \\(f(g(x))\\)? \\[f(g(x)) = A(Cx + d) + b = ACx + (Ad + b) \\] \\(AC\\) is a matrix and \\(Ad + b\\) is a vector, so we see that composing affine maps gives you an affine map. From this, you can see that if you wanted your neural network to be long chains of affine compositions, that this adds no new power to your model than just doing a single affine map. If we introduce non-linearities in between the affine layers, this is no longer the case, and we can build much more powerful models. There are a few core non-linearities. \\(\\tanh(x), \\sigma(x), \\text{ReLU}(x)\\) are the most common. You are probably wondering: \u201cwhy these functions? I can think of plenty of other non-linearities.\u201d The reason for this is that they have gradients that are easy to compute, and computing gradients is essential for learning. For example \\[\\frac{d\\sigma}{dx} = \\sigma(x)(1 - \\sigma(x)) \\] A quick note: although you may have learned some neural networks in your intro to AI class where \\(\\sigma(x)\\) was the default non-linearity, typically people shy away from it in practice. This is because the gradient vanishes very quickly as the absolute value of the argument grows. Small gradients means it is hard to learn. Most people default to tanh or ReLU. # In pytorch, most non-linearities are in torch.functional (we have it imported as F) # Note that non-linearites typically don\u0027t have parameters like affine maps do. # That is, they don\u0027t have weights that are updated during training. data = torch.randn(2, 2) print(data) print(F.relu(data)) tensor([[-0.5404, -2.2102], [ 2.1130, -0.0040]]) tensor([[0.0000, 0.0000], [2.1130, 0.0000]]) Softmax and Probabilities# The function \\(\\text{Softmax}(x)\\) is also just a non-linearity, but it is special in that it usually is the last operation done in a network. This is because it takes in a vector of real numbers and returns a probability distribution. Its definition is as follows. Let \\(x\\) be a vector of real numbers (positive, negative, whatever, there are no constraints). Then the i\u2019th component of \\(\\text{Softmax}(x)\\) is \\[\\frac{\\exp(x_i)}{\\sum_j \\exp(x_j)} \\] It should be clear that the output is a probability distribution: each element is non-negative and the sum over all components is 1. You could also think of it as just applying an element-wise exponentiation operator to the input to make everything non-negative and then dividing by the normalization constant. # Softmax is also in torch.nn.functional data = torch.randn(5) print(data) print(F.softmax(data, dim=0)) print(F.softmax(data, dim=0).sum()) # Sums to 1 because it is a distribution! print(F.log_softmax(data, dim=0)) # theres also log_softmax tensor([ 1.3800, -1.3505, 0.3455, 0.5046, 1.8213]) tensor([0.2948, 0.0192, 0.1048, 0.1228, 0.4584]) tensor(1.) tensor([-1.2214, -3.9519, -2.2560, -2.0969, -0.7801]) Objective Functions# The objective function is the function that your network is being trained to minimize (in which case it is often called a loss function or cost function). This proceeds by first choosing a training instance, running it through your neural network, and then computing the loss of the output. The parameters of the model are then updated by taking the derivative of the loss function. Intuitively, if your model is completely confident in its answer, and its answer is wrong, your loss will be high. If it is very confident in its answer, and its answer is correct, the loss will be low. The idea behind minimizing the loss function on your training examples is that your network will hopefully generalize well and have small loss on unseen examples in your dev set, test set, or in production. An example loss function is the negative log likelihood loss, which is a very common objective for multi-class classification. For supervised multi-class classification, this means training the network to minimize the negative log probability of the correct output (or equivalently, maximize the log probability of the correct output). Optimization and Training# So what we can compute a loss function for an instance? What do we do with that? We saw earlier that Tensors know how to compute gradients with respect to the things that were used to compute it. Well, since our loss is an Tensor, we can compute gradients with respect to all of the parameters used to compute it! Then we can perform standard gradient updates. Let \\(\\theta\\) be our parameters, \\(L(\\theta)\\) the loss function, and \\(\\eta\\) a positive learning rate. Then: \\[\\theta^{(t+1)} = \\theta^{(t)} - \\eta \\nabla_\\theta L(\\theta) \\] There are a huge collection of algorithms and active research in attempting to do something more than just this vanilla gradient update. Many attempt to vary the learning rate based on what is happening at train time. You don\u2019t need to worry about what specifically these algorithms are doing unless you are really interested. Torch provides many in the torch.optim package, and they are all completely transparent. Using the simplest gradient update is the same as the more complicated algorithms. Trying different update algorithms and different parameters for the update algorithms (like different initial learning rates) is important in optimizing your network\u2019s performance. Often, just replacing vanilla SGD with an optimizer like Adam or RMSProp will boost performance noticably. Creating Network Components in PyTorch# Before we move on to our focus on NLP, lets do an annotated example of building a network in PyTorch using only affine maps and non-linearities. We will also see how to compute a loss function, using PyTorch\u2019s built in negative log likelihood, and update parameters by backpropagation. All network components should inherit from nn.Module and override the forward() method. That is about it, as far as the boilerplate is concerned. Inheriting from nn.Module provides functionality to your component. For example, it makes it keep track of its trainable parameters, you can swap it between CPU and GPU with the .to(device) method, where device can be a CPU device torch.device(\"cpu\") or CUDA device torch.device(\"cuda:0\"). Let\u2019s write an annotated example of a network that takes in a sparse bag-of-words representation and outputs a probability distribution over two labels: \u201cEnglish\u201d and \u201cSpanish\u201d. This model is just logistic regression. Example: Logistic Regression Bag-of-Words classifier# Our model will map a sparse BoW representation to log probabilities over labels. We assign each word in the vocab an index. For example, say our entire vocab is two words \u201chello\u201d and \u201cworld\u201d, with indices 0 and 1 respectively. The BoW vector for the sentence \u201chello hello hello hello\u201d is \\[\\left[ 4, 0 \\right] \\] For \u201chello world world hello\u201d, it is \\[\\left[ 2, 2 \\right] \\] etc. In general, it is \\[\\left[ \\text{Count}(\\text{hello}), \\text{Count}(\\text{world}) \\right] \\] Denote this BOW vector as \\(x\\). The output of our network is: \\[\\log \\text{Softmax}(Ax + b) \\] That is, we pass the input through an affine map and then do log softmax. data = [(\"me gusta comer en la cafeteria\".split(), \"SPANISH\"), (\"Give it to me\".split(), \"ENGLISH\"), (\"No creo que sea una buena idea\".split(), \"SPANISH\"), (\"No it is not a good idea to get lost at sea\".split(), \"ENGLISH\")] test_data = [(\"Yo creo que si\".split(), \"SPANISH\"), (\"it is lost on me\".split(), \"ENGLISH\")] # word_to_ix maps each word in the vocab to a unique integer, which will be its # index into the Bag of words vector word_to_ix = {} for sent, _ in data + test_data: for word in sent: if word not in word_to_ix: word_to_ix[word] = len(word_to_ix) print(word_to_ix) VOCAB_SIZE = len(word_to_ix) NUM_LABELS = 2 class BoWClassifier(nn.Module): # inheriting from nn.Module! def __init__(self, num_labels, vocab_size): # calls the init function of nn.Module. Dont get confused by syntax, # just always do it in an nn.Module super(BoWClassifier, self).__init__() # Define the parameters that you will need. In this case, we need A and b, # the parameters of the affine mapping. # Torch defines nn.Linear(), which provides the affine map. # Make sure you understand why the input dimension is vocab_size # and the output is num_labels! self.linear = nn.Linear(vocab_size, num_labels) # NOTE! The non-linearity log softmax does not have parameters! So we don\u0027t need # to worry about that here def forward(self, bow_vec): # Pass the input through the linear layer, # then pass that through log_softmax. # Many non-linearities and other functions are in torch.nn.functional return F.log_softmax(self.linear(bow_vec), dim=1) def make_bow_vector(sentence, word_to_ix): vec = torch.zeros(len(word_to_ix)) for word in sentence: vec[word_to_ix[word]] += 1 return vec.view(1, -1) def make_target(label, label_to_ix): return torch.LongTensor([label_to_ix[label]]) model = BoWClassifier(NUM_LABELS, VOCAB_SIZE) # the model knows its parameters. The first output below is A, the second is b. # Whenever you assign a component to a class variable in the __init__ function # of a module, which was done with the line # self.linear = nn.Linear(...) # Then through some Python magic from the PyTorch devs, your module # (in this case, BoWClassifier) will store knowledge of the nn.Linear\u0027s parameters for param in model.parameters(): print(param) # To run the model, pass in a BoW vector # Here we don\u0027t need to train, so the code is wrapped in torch.no_grad() with torch.no_grad(): sample = data[0] bow_vector = make_bow_vector(sample[0], word_to_ix) log_probs = model(bow_vector) print(log_probs) {\u0027me\u0027: 0, \u0027gusta\u0027: 1, \u0027comer\u0027: 2, \u0027en\u0027: 3, \u0027la\u0027: 4, \u0027cafeteria\u0027: 5, \u0027Give\u0027: 6, \u0027it\u0027: 7, \u0027to\u0027: 8, \u0027No\u0027: 9, \u0027creo\u0027: 10, \u0027que\u0027: 11, \u0027sea\u0027: 12, \u0027una\u0027: 13, \u0027buena\u0027: 14, \u0027idea\u0027: 15, \u0027is\u0027: 16, \u0027not\u0027: 17, \u0027a\u0027: 18, \u0027good\u0027: 19, \u0027get\u0027: 20, \u0027lost\u0027: 21, \u0027at\u0027: 22, \u0027Yo\u0027: 23, \u0027si\u0027: 24, \u0027on\u0027: 25} Parameter containing: tensor([[ 0.1194, 0.0609, -0.1268, 0.1274, 0.1191, 0.1739, -0.1099, -0.0323, -0.0038, 0.0286, -0.1488, -0.1392, 0.1067, -0.0460, 0.0958, 0.0112, 0.0644, 0.0431, 0.0713, 0.0972, -0.1816, 0.0987, -0.1379, -0.1480, 0.0119, -0.0334], [ 0.1152, -0.1136, -0.1743, 0.1427, -0.0291, 0.1103, 0.0630, -0.1471, 0.0394, 0.0471, -0.1313, -0.0931, 0.0669, 0.0351, -0.0834, -0.0594, 0.1796, -0.0363, 0.1106, 0.0849, -0.1268, -0.1668, 0.1882, 0.0102, 0.1344, 0.0406]], requires_grad=True) Parameter containing: tensor([0.0631, 0.1465], requires_grad=True) tensor([[-0.5378, -0.8771]]) Which of the above values corresponds to the log probability of ENGLISH, and which to SPANISH? We never defined it, but we need to if we want to train the thing. label_to_ix = {\"SPANISH\": 0, \"ENGLISH\": 1} So lets train! To do this, we pass instances through to get log probabilities, compute a loss function, compute the gradient of the loss function, and then update the parameters with a gradient step. Loss functions are provided by Torch in the nn package. nn.NLLLoss() is the negative log likelihood loss we want. It also defines optimization functions in torch.optim. Here, we will just use SGD. Note that the input to NLLLoss is a vector of log probabilities, and a target label. It doesn\u2019t compute the log probabilities for us. This is why the last layer of our network is log softmax. The loss function nn.CrossEntropyLoss() is the same as NLLLoss(), except it does the log softmax for you. # Run on test data before we train, just to see a before-and-after with torch.no_grad(): for instance, label in test_data: bow_vec = make_bow_vector(instance, word_to_ix) log_probs = model(bow_vec) print(log_probs) # Print the matrix column corresponding to \"creo\" print(next(model.parameters())[:, word_to_ix[\"creo\"]]) loss_function = nn.NLLLoss() optimizer = optim.SGD(model.parameters(), lr=0.1) # Usually you want to pass over the training data several times. # 100 is much bigger than on a real data set, but real datasets have more than # two instances. Usually, somewhere between 5 and 30 epochs is reasonable. for epoch in range(100): for instance, label in data: # Step 1. Remember that PyTorch accumulates gradients. # We need to clear them out before each instance model.zero_grad() # Step 2. Make our BOW vector and also we must wrap the target in a # Tensor as an integer. For example, if the target is SPANISH, then # we wrap the integer 0. The loss function then knows that the 0th # element of the log probabilities is the log probability # corresponding to SPANISH bow_vec = make_bow_vector(instance, word_to_ix) target = make_target(label, label_to_ix) # Step 3. Run our forward pass. log_probs = model(bow_vec) # Step 4. Compute the loss, gradients, and update the parameters by # calling optimizer.step() loss = loss_function(log_probs, target) loss.backward() optimizer.step() with torch.no_grad(): for instance, label in test_data: bow_vec = make_bow_vector(instance, word_to_ix) log_probs = model(bow_vec) print(log_probs) # Index corresponding to Spanish goes up, English goes down! print(next(model.parameters())[:, word_to_ix[\"creo\"]]) tensor([[-0.9297, -0.5020]]) tensor([[-0.6388, -0.7506]]) tensor([-0.1488, -0.1313], grad_fn=\u003cSelectBackward0\u003e) tensor([[-0.2093, -1.6669]]) tensor([[-2.5330, -0.0828]]) tensor([ 0.2803, -0.5605], grad_fn=\u003cSelectBackward0\u003e) We got the right answer! You can see that the log probability for Spanish is much higher in the first example, and the log probability for English is much higher in the second for the test data, as it should be. Now you see how to make a PyTorch component, pass some data through it and do gradient updates. We are ready to dig deeper into what deep NLP has to offer. Total running time of the script: (0 minutes 0.250 seconds) Download Jupyter notebook: deep_learning_tutorial.ipynb Download Python source code: deep_learning_tutorial.py Download zipped: deep_learning_tutorial.zip",
+       "author": {
+         "@type": "Organization",
+         "name": "PyTorch Contributors",
+         "url": "https://pytorch.org"
+       },
+       "image": "https://pytorch.org/docs/stable/_static/img/pytorch_seo.png",
+       "mainEntityOfPage": {
+         "@type": "WebPage",
+         "@id": "/beginner/nlp/deep_learning_tutorial.html"
+       },
+       "datePublished": "2023-01-01T00:00:00Z",
+       "dateModified": "2023-01-01T00:00:00Z"
+     }
+ </script>
+</body></html>

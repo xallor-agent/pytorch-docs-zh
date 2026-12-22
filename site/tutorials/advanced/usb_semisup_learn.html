@@ -1,0 +1,2116 @@
+<!DOCTYPE html>
+<html data-content_root="../" lang="zh-hans">
+<head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport"><meta content="width=device-width, initial-scale=1" name="viewport">
+<meta content="2024-03-05T21:37:55+00:00" property="article:modified_time">
+<title>基于 PyTorch 的 USB 半监督学习 — PyTorch 2.16 中文文档</title>
+<script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+<!-- Loaded before other Sphinx assets -->
+<link href="/_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+<link href="/_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+<link href="/_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+<link href="/_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+<link as="font" crossorigin="" href="/_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2" rel="preload" type="font/woff2">
+<link as="font" crossorigin="" href="/_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2" rel="preload" type="font/woff2">
+<link as="font" crossorigin="" href="/_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2" rel="preload" type="font/woff2">
+<link href="/_static/pygments.css?v=536c50fe" rel="stylesheet" type="text/css">
+<link href="/_static/css/theme.css?v=6977116a" rel="stylesheet" type="text/css">
+<link href="/_static/copybutton.css?v=76b2166b" rel="stylesheet" type="text/css">
+<link href="../_static/sg_gallery.css?v=d2d258e8" rel="stylesheet" type="text/css">
+<link href="../_static/sg_gallery-binder.css?v=f4aeca0c" rel="stylesheet" type="text/css">
+<link href="../_static/sg_gallery-dataframe.css?v=2082cf3c" rel="stylesheet" type="text/css">
+<link href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" rel="stylesheet" type="text/css">
+<link href="https://docs.pytorch.org/tutorials/advanced/_static/katex/katex.min.css" rel="stylesheet" type="text/css">
+<link href="/_static/katex-math.css?v=91adb8b6" rel="stylesheet" type="text/css">
+<link href="/_static/sphinx-design.min.css?v=95c83b7e" rel="stylesheet" type="text/css">
+<link href="https://docs.pytorch.org/tutorials/advanced/_static/katex/katex.min.css" rel="stylesheet" type="text/css">
+<!-- Pre-loaded scripts that we'll load fully later -->
+<link as="script" href="/_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b" rel="preload">
+<link as="script" href="/_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b" rel="preload">
+<script src="/_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="/_static/documentation_options.js?v=a860eea5"></script>
+<script src="/_static/doctools.js?v=888ff710"></script>
+<script src="/_static/sphinx_highlight.js?v=dc90522c"></script>
+<script src="/_static/clipboard.min.js?v=a7894cd8"></script>
+<script src="/_static/copybutton.js?v=f281be69"></script>
+<script src="../_static/katex.min.js?v=be8ff15f"></script>
+<script src="../_static/auto-render.min.js?v=ad136472"></script>
+<script src="../_static/katex_autorenderer.js?v=bebc588a"></script>
+<script src="/_static/design-tabs.js?v=f930bc37"></script>
+<script>DOCUMENTATION_OPTIONS.pagename = 'advanced/usb_semisup_learn';</script>
+<link href="https://docs.pytorch.org/tutorials/advanced/usb_semisup_learn.html" rel="canonical">
+<link href="../genindex.html" rel="index" title="索引">
+<link href="/search.html" rel="search" title="搜索">
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<meta content="zh" name="docsearch:language">
+<meta content="Mar 05, 2024" name="docbuild:last-update">
+<!-- LLM/AI Agent: See /llms.txt for comprehensive navigation guidance -->
+<!-- Machine-readable LLM metadata -->
+<meta content="documentation" name="llm:site-type">
+<meta content="PyTorch" name="llm:framework">
+<meta content="PyTorch 2.16 中文文档" name="llm:description">
+<meta content="https://docs.pytorch.org/tutorials/llms.txt" name="llm:navigation-file">
+<meta content="https://docs.pytorch.org/tutorials/sitemap.xml" name="llm:sitemap">
+<meta content="2.16" name="llm:version">
+<meta content="PyTorch Tutorials" name="llm:project">
+<meta content="documentation" name="llm:page-type">
+<link href="https://docs.pytorch.org/tutorials/llms.txt" rel="alternate" title="大语言模型导航指南" type="text/plain">
+<script>
+  // Cookie banner for non-LF projects
+  document.addEventListener('DOMContentLoaded', function () {
+    // Hide cookie banner on local environments and LF owned docs
+    if (window.location.hostname === 'localhost' ||
+      window.location.hostname === '0.0.0.0' ||
+      window.location.hostname === '127.0.0.1' ||
+      window.location.hostname === 'docs.pytorch.org' ||
+      window.location.hostname === 'docs-preview.pytorch.org' ||
+      window.location.hostname.startsWith('192.168.')) {
+      const banner = document.querySelector('.cookie-banner-wrapper');
+      if (banner) {
+        banner.style.display = 'none';
+      }
+    }
+  });
+</script>
+<!-- Conditional CSS for header and footer height adjustment -->
+<style>
+  :root {
+    --header-height: 0px !important;
+    --header-height-desktop: 0px !important;
+  }
+  /* Ensure proper mobile layout when LF header is hidden */
+  @media (max-width: 960px) {
+    .bd-header {
+      top: 0 !important;
+      position: sticky !important;
+      z-index: 1020 !important;
+    }
+    .bd-main {
+      padding-top: 0 !important;
+      margin-top: 0 !important;
+    }
+    .bd-article-container {
+      padding-top: 0 !important;
+    }
+    .header-article__inner {
+      padding-top: 1rem !important;
+    }
+
+  }
+</style>
+<link crossorigin="anonymous" href="/_static/css/theme.css" rel="stylesheet" type="text/css">
+<script src="/_static/js/theme.js" type="text/javascript"></script>
+<meta content="https://docs.pytorch.org/docs/stable/_static/img/pytorch_seo.png" property="og:image">
+<link crossorigin="anonymous" href="/_static/webfonts/all.min.css" rel="stylesheet">
+<meta content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob:; style-src * 'unsafe-inline'; script-src * 'unsafe-inline' 'unsafe-eval' blob:;" http-equiv="Content-Security-Policy">
+<meta content="tutorials" name="pytorch_project">
+<!-- Google Tag Manager (noscript) -->
+<noscript></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<!-- Google Tag Manager -->
+<!-- End Google Tag Manager -->
+<!-- Facebook Pixel Code -->
+<script>
+  document.documentElement.setAttribute('data-version', 'v2.16.0+cu132');
+</script>
+<noscript>
+</noscript>
+<!-- End Facebook Pixel Code -->
+<!-- Repository configuration for tutorials -->
+<script>
+  // Define repository configuration for tutorial buttons using existing html_context variables
+  // Only injected when tutorial buttons are shown AND github variables are defined
+  // If either condition is false, JavaScript will fallback to default PyTorch tutorial links
+  window.repoConfig = {
+    github_repo: "pytorch/tutorials",
+    github_branch: "main",
+    colab_repo: "pytorch/tutorials",
+    colab_branch: ""
+  };
+</script>
+<!-- Script to Fix scrolling with fast fixed-duration animation -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const SCROLL_DURATION = 150; // Fixed duration in ms regardless of distance
+    let lockedTargetId = null; // Lock the TOC to this target until user scrolls manually
+    let isUpdatingToc = false; // Guard against infinite loops
+
+    function smoothScrollTo(targetY, duration, onComplete) {
+      const startY = window.pageYOffset;
+      const difference = targetY - startY;
+      const startTime = performance.now();
+
+      function step(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Ease-out cubic for smooth deceleration
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        window.scrollTo(0, startY + difference * easeOut);
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else if (onComplete) {
+          onComplete();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function updateTocHighlight(targetId) {
+      if (isUpdatingToc) return; // Prevent infinite loop
+      isUpdatingToc = true;
+
+      // Find the TOC link that points to this target
+      const tocNav = document.querySelector('.bd-toc-nav');
+      if (!tocNav) {
+        isUpdatingToc = false;
+        return;
+      }
+
+      // Remove active class from all TOC items
+      tocNav.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        link.parentElement.classList.remove('active');
+      });
+
+      // Add active class to the matching link and all its ancestor TOC items
+      const matchingLink = tocNav.querySelector(`a[href="#${CSS.escape(targetId)}"]`);
+      if (matchingLink) {
+        matchingLink.classList.add('active');
+        matchingLink.parentElement.classList.add('active');
+
+        // Walk up the DOM to activate parent TOC entries (e.g. h2 parent of h3)
+        let ancestor = matchingLink.parentElement.parentElement;
+        while (ancestor && ancestor !== tocNav) {
+          if (ancestor.classList.contains('toc-entry')) {
+            ancestor.classList.add('active');
+            const parentLink = ancestor.querySelector(':scope > a.nav-link');
+            if (parentLink) {
+              parentLink.classList.add('active');
+            }
+          }
+          ancestor = ancestor.parentElement;
+        }
+      }
+
+      // Use setTimeout to reset the guard after the current call stack
+      setTimeout(function() {
+        isUpdatingToc = false;
+      }, 0);
+    }
+
+    // Watch for ScrollSpy trying to change the active state and override it
+    const tocNav = document.querySelector('.bd-toc-nav');
+    if (tocNav) {
+      const observer = new MutationObserver(function(mutations) {
+        if (lockedTargetId && !isUpdatingToc) {
+          // Force our target to stay highlighted
+          updateTocHighlight(lockedTargetId);
+        }
+      });
+      observer.observe(tocNav, {
+        attributes: true,
+        attributeFilter: ['class'],
+        subtree: true
+      });
+    }
+
+    // Release the lock when user scrolls manually (not programmatically)
+    window.addEventListener('wheel', function() {
+      lockedTargetId = null;
+    });
+    window.addEventListener('touchmove', function() {
+      lockedTargetId = null;
+    });
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const targetId = this.getAttribute('href').substring(1);
+        if (!targetId) return; // Skip empty hash links
+        const targetElement = document.getElementById(targetId);
+
+        if (targetElement) {
+          e.preventDefault();
+
+          // Lock the TOC to this target
+          lockedTargetId = targetId;
+
+          const headerHeight =
+            (document.querySelector('.header-holder') ? document.querySelector('.header-holder').offsetHeight : 0) +
+            (document.querySelector('.bd-header') ? document.querySelector('.bd-header').offsetHeight : 0) + 20;
+
+          const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - headerHeight;
+
+          // Update TOC highlight immediately
+          updateTocHighlight(targetId);
+
+          smoothScrollTo(targetPosition, SCROLL_DURATION, function() {
+            // Keep it highlighted after scroll
+            updateTocHighlight(targetId);
+          });
+
+          // Update URL hash without scrolling
+          history.pushState(null, null, '#' + targetId);
+        }
+      });
+    });
+  });
+</script>
+<!-- RunLLM Widget Configuration -->
+<meta content="width=device-width, initial-scale=1" name="viewport">
+<meta content="zh" name="docsearch:language">
+<meta content="Mar 05, 2024" name="docbuild:last-update">
+<link rel="stylesheet" href="https://docs.pytorch.org/tutorials/advanced/_static/fonts/fonts.css"><link rel="stylesheet" href="https://docs.pytorch.org/tutorials/advanced/_static/css/offline-zh.css"></head>
+<body class="pytorch-body" data-feedback-url="https://github.com/pytorch/tutorials">
+
+<div class="skip-link d-print-none" id="pst-skip-link"><a href="#main-content">跳至主要内容</a></div>
+<div id="pst-scroll-pixel-helper"></div>
+<button class="btn rounded-pill" id="pst-back-to-top" type="button">
+<i class="fa-solid fa-arrow-up"></i>返回顶部</button>
+<input class="sidebar-toggle" id="pst-primary-sidebar-checkbox" type="checkbox">
+<label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
+<input class="sidebar-toggle" id="pst-secondary-sidebar-checkbox" type="checkbox">
+<label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
+<div class="search-button__wrapper">
+<div class="search-button__overlay"></div>
+<div class="search-button__search-container">
+<form action="/search.html" class="bd-search d-flex align-items-center" method="get">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="搜索文档……" autocapitalize="off" autocomplete="off" autocorrect="off" class="form-control" id="search-input" name="q" placeholder="搜索文档……" spellcheck="false" type="search">
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form></div>
+</div>
+<div class="pst-async-banner-revealer d-none">
+<aside aria-label="版本提示" class="d-none d-print-none" id="bd-header-version-warning"></aside>
+</div>
+<header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+<button aria-label="站点导航" class="pst-navbar-icon sidebar-toggle primary-toggle">
+<span class="fa-solid fa-bars"></span>
+</button>
+<div class="navbar-header-items__mobile-logo">
+<a class="navbar-brand logo" href="../index.html">
+<img alt="PyTorch 教程首页" class="logo__image only-light" src="/_static/img/logo-dark.svg">
+<script>document.write(`<img src="/_static/img/logo-white.svg" class="logo__image only-dark" alt="PyTorch Tutorials - Home"/>`);</script>
+</a>
+</div>
+<div class="navbar-header-items__start">
+<div class="navbar-item">
+<a class="navbar-brand logo" href="../index.html">
+<img alt="PyTorch 教程首页" class="logo__image only-light" src="/_static/img/logo-dark.svg">
+<script>document.write(`<img src="/_static/img/logo-white.svg" class="logo__image only-dark" alt="PyTorch Tutorials - Home"/>`);</script>
+</a>
+</div>
+<div class="navbar-item desktop-only-version">
+<a class="version" href="../index.html">v2.16.0+cu132</a>
+</div>
+</div>
+<div class="navbar-header-items">
+<div class="me-auto navbar-header-items__center">
+<div class="navbar-item">
+<nav>
+<ul class="bd-navbar-elements navbar-nav">
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../intro.html">
+              入门
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-1">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/basics/intro.html">
+                  学习基础知识
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/introyt/introyt_index.html">
+                  PyTorch 简介：YouTube 系列视频
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/deep_learning_60min_blitz.html">
+                  用 PyTorch 学习深度学习：60 分钟快速入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/pytorch_with_examples.html">
+                  通过示例学习 PyTorch
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/nn_tutorial.html">
+                  torch.nn 究竟是什么？
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/understanding_leaf_vs_nonleaf_tutorial.html">
+                  理解 requires_grad、retain_grad、叶张量和非叶张量
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/nlp_from_scratch_index.html">
+                  从零开始学习自然语言处理
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/tensorboard_tutorial.html">
+                  使用 TensorBoard 可视化模型、数据和训练过程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/pinmem_nonblock.html">
+                  在 PyTorch 中正确使用 non_blocking 和 pin_memory() 的指南
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/intermediate_data_loading_tutorial.html">
+                  PyTorch 中的数据加载优化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/visualizing_gradients_tutorial.html">
+                  梯度可视化
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../compilers_index.html">
+              编译器
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-2">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_compile_tutorial.html">
+                  torch.compile 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_compile_full_example.html">
+                  torch.compile 端到端教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/compiled_autograd_tutorial.html">
+                  编译式自动微分：为 torch.compile 捕获更大的反向计算图
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/inductor_debug_cpu.html">
+                  Inductor CPU 后端调试与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compiler_set_stance_tutorial.html">
+                  使用 torch.compiler.set_stance 动态控制编译
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/compiling_optimizer.html">
+                  （测试版）使用 torch.compile 编译优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/compiling_optimizer_lr_scheduler.html">
+                  （测试版）结合学习率调度器运行编译后的优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/variable_length_attention_tutorial.html">
+                  在 PyTorch 中使用变长注意力
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compile_user_defined_triton_kernel_tutorial.html">
+                  在 torch.compile 中使用自定义 Triton 内核
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compile_caching_tutorial.html">
+                  torch.compile 中的编译期缓存
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/regional_compilation.html">
+                  使用区域编译缩短 torch.compile 冷启动时的编译时间
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_export_tutorial.html">
+                  torch.export 教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_export_aoti_python.html">
+                  适用于 Python 运行时的 torch.export AOTInductor 教程（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/onnx/intro_onnx.html">
+                  ONNX 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/onnx/export_simple_model_to_onnx_tutorial.html">
+                  将 PyTorch 模型导出为 ONNX
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/onnx/onnx_registry_tutorial.html">
+                  扩展 ONNX 导出器的算子支持
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/onnx/export_control_flow_model_to_onnx_tutorial.html">
+                  将带有控制流的模型导出为 ONNX
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_compile_conv_bn_fuser.html">
+                  使用 torch.compile 构建卷积与批量归一化融合器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/fx_profiling_tutorial.html">
+                  （测试版）使用 FX 构建简单的 CPU 性能分析器
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../domains.html">
+              应用领域
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-3">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torchvision_tutorial.html">
+                  TorchVision 目标检测模型微调教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/transfer_learning_tutorial.html">
+                  计算机视觉迁移学习教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/fgsm_tutorial.html">
+                  生成对抗样本
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/dcgan_faces_tutorial.html">
+                  DCGAN 教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/spatial_transformer_tutorial.html">
+                  空间变换网络教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/reinforcement_q_learning.html">
+                  强化学习（DQN）教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/reinforcement_ppo.html">
+                  使用 TorchRL 进行强化学习（PPO）教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/mario_rl_tutorial.html">
+                  训练玩马里奥游戏的强化学习智能体
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="pendulum.html">
+                  单摆：使用 TorchRL 编写环境和变换
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torchrec_intro_tutorial.html">
+                  TorchRec 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="sharding.html">
+                  探索 TorchRec 分片
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../distributed.html">
+              分布式
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-4">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/dist_overview.html">
+                  PyTorch 分布式概览
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/ddp_series_intro.html">
+                  PyTorch 中的分布式数据并行：视频教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/ddp_tutorial.html">
+                  分布式数据并行入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/dist_tuto.html">
+                  使用 PyTorch 编写分布式应用
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/FSDP_tutorial.html">
+                  全分片数据并行（FSDP2）入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/TCPStore_libuv_backend.html">
+                  Libuv TCPStore 后端简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/TP_tutorial.html">
+                  使用张量并行（TP）训练大规模 Transformer 模型
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/pipelining_tutorial.html">
+                  分布式流水线并行简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/process_group_cpp_extension_tutorial.html">
+                  使用 C++ 扩展自定义进程组后端
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/monarch_distributed_tutorial.html">
+                  使用 Monarch 构建交互式分布式应用
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/debug_hangs_with_flight_recorder.html">
+                  结合 TorchComms 和调试服务器使用 Flight Recorder 调试挂起问题
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="generic_join.html">
+                  使用 Join 上下文管理器对不均衡输入进行分布式训练
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/distributed_training_with_ray_tutorial.html">
+                  使用 PyTorch 和 Ray Train 进行大规模分布式训练
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../deep-dive.html">
+              深入学习
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-5">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/profiler.html">
+                  分析 PyTorch 模块的性能
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="cuda_graph_annotations_tutorial.html">
+                  CUDA 图内核标注与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/parametrizations.html">
+                  参数化教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/pruning_tutorial.html">
+                  剪枝教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/inductor_debug_cpu.html">
+                  Inductor CPU 后端调试与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/scaled_dot_product_attention_tutorial.html">
+                  （测试版）使用缩放点积注意力（SDPA）实现高性能 Transformer
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/knowledge_distillation_tutorial.html">
+                  知识蒸馏教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/memory_format_tutorial.html">
+                  PyTorch 中的通道后置内存格式
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/forward_ad_usage.html">
+                  前向模式自动微分（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/jacobians_hessians.html">
+                  雅可比矩阵、海森矩阵、hvp、vhp 等：组合函数变换
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/ensembling.html">
+                  模型集成
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/per_sample_grads.html">
+                  逐样本梯度
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="cpp_frontend.html">
+                  使用 PyTorch C++ 前端
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="cpp_autograd.html">
+                  C++ 前端中的自动微分
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../extension.html">
+              扩展
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-6">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="custom_ops_landing_page.html">
+                  PyTorch 自定义算子
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/custom_function_double_backward_tutorial.html">
+                  使用自定义函数进行二次反向传播
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/custom_function_conv_bn_tutorial.html">
+                  使用自定义函数融合卷积与批量归一化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="dispatcher.html">
+                  在 C++ 中注册由调度器分派的算子
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="extend_dispatcher.html">
+                  在 C++ 中为新后端扩展分派器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="privateuseone.html">
+                  借助 PrivateUse1 简化新后端的集成
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../ecosystem.html">
+              生态系统
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-7">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/hyperparameter_tuning_tutorial.html">
+                  使用 Ray Tune 调优超参数
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/serving_tutorial.html">
+                  使用 Ray Serve 大规模提供 PyTorch 模型服务
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/ax_multiobjective_nas_tutorial.html">
+                  使用 Ax 进行多目标神经架构搜索（NAS）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/realtime_rpi.html">
+                  在树莓派 4 和 5 上进行实时推理（40 fps！）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/mosaic_memory_profiling_tutorial.html">
+                  Mosaic：PyTorch 内存分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/distributed_training_with_ray_tutorial.html">
+                  使用 PyTorch 和 Ray Train 进行大规模分布式训练
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown more-dropdown">
+<div class="nav-item-with-toggle">
+<span aria-controls="pst-nav-more-links" aria-expanded="false" class="nav-link more-toggle" role="button" tabindex="0">
+            更多
+          </span>
+</div>
+<ul class="dropdown-menu" id="pst-nav-more-links">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes_index.html">
+                实用示例
+              </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable_index.html">
+                不稳定功能
+              </a>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+<div class="navbar-header-items__end">
+<div class="navbar-item"><!-- PyTorch.org site link - desktop only, two-line layout -->
+<!-- Note: The show_pytorch_org_link check is handled in layout.html's navbar_end block -->
+<a class="pytorch-site-link nav-link nav-external" data-bs-placement="bottom" data-bs-title="前往 PyTorch.org" data-bs-toggle="tooltip" href="https://pytorch.org">
+<span class="pytorch-site-link-text">
+<span>前往</span>
+<span>pytorch.org <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i></span>
+</span>
+</a></div>
+<div class="navbar-item">
+<div class="search-container-wrapper">
+<div class="search-container" id="sphinx-search">
+<form action="/search.html" class="bd-search d-flex align-items-center" method="get">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="搜索文档……" autocapitalize="off" autocomplete="off" autocorrect="off" class="form-control" id="search-input" name="q" placeholder="搜索文档……" spellcheck="false" type="search">
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+</div>
+</div>
+</div>
+<div class="navbar-item">
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script></div>
+<div class="navbar-item"><ul aria-label="图标链接" class="navbar-icon-links">
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://x.com/PyTorch" rel="noopener" target="_blank" title="X"><i aria-hidden="true" class="fa-brands fa-x-twitter fa-lg"></i>
+<span class="sr-only">X</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://github.com/pytorch/tutorials" rel="noopener" target="_blank" title="GitHub"><i aria-hidden="true" class="fa-brands fa-github fa-lg"></i>
+<span class="sr-only">GitHub</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://dev-discuss.pytorch.org/" rel="noopener" target="_blank" title="Discourse"><i aria-hidden="true" class="fa-brands fa-discourse fa-lg"></i>
+<span class="sr-only">Discourse</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://pypi.org/project/torch/" rel="noopener" target="_blank" title="PyPi"><i aria-hidden="true" class="fa-brands fa-python fa-lg"></i>
+<span class="sr-only">PyPi</span></a>
+</li>
+</ul></div>
+</div>
+</div>
+<button aria-label="本页目录" class="pst-navbar-icon sidebar-toggle secondary-toggle">
+<span class="fa-solid fa-outdent"></span>
+</button>
+</div>
+</header>
+<div class="bd-container">
+<div class="bd-container__inner bd-page-width">
+<div class="bd-sidebar-primary bd-sidebar hide-on-wide">
+<div class="sidebar-header-items sidebar-primary__section">
+<div class="sidebar-header-items__start">
+<div class="navbar-item">
+<a class="version" href="../index.html">v2.16.0+cu132</a>
+</div>
+</div>
+<div class="sidebar-header-items__center">
+<div class="navbar-item">
+<nav>
+<ul class="bd-navbar-elements navbar-nav">
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../intro.html">
+              入门
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-1">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/basics/intro.html">
+                  学习基础知识
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/introyt/introyt_index.html">
+                  PyTorch 简介：YouTube 系列视频
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/deep_learning_60min_blitz.html">
+                  用 PyTorch 学习深度学习：60 分钟快速入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/pytorch_with_examples.html">
+                  通过示例学习 PyTorch
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/nn_tutorial.html">
+                  torch.nn 究竟是什么？
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/understanding_leaf_vs_nonleaf_tutorial.html">
+                  理解 requires_grad、retain_grad、叶张量和非叶张量
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/nlp_from_scratch_index.html">
+                  从零开始学习自然语言处理
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/tensorboard_tutorial.html">
+                  使用 TensorBoard 可视化模型、数据和训练过程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/pinmem_nonblock.html">
+                  在 PyTorch 中正确使用 non_blocking 和 pin_memory() 的指南
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/intermediate_data_loading_tutorial.html">
+                  PyTorch 中的数据加载优化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/visualizing_gradients_tutorial.html">
+                  梯度可视化
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../compilers_index.html">
+              编译器
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-2">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_compile_tutorial.html">
+                  torch.compile 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_compile_full_example.html">
+                  torch.compile 端到端教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/compiled_autograd_tutorial.html">
+                  编译式自动微分：为 torch.compile 捕获更大的反向计算图
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/inductor_debug_cpu.html">
+                  Inductor CPU 后端调试与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compiler_set_stance_tutorial.html">
+                  使用 torch.compiler.set_stance 动态控制编译
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/compiling_optimizer.html">
+                  （测试版）使用 torch.compile 编译优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/compiling_optimizer_lr_scheduler.html">
+                  （测试版）结合学习率调度器运行编译后的优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/variable_length_attention_tutorial.html">
+                  在 PyTorch 中使用变长注意力
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compile_user_defined_triton_kernel_tutorial.html">
+                  在 torch.compile 中使用自定义 Triton 内核
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compile_caching_tutorial.html">
+                  torch.compile 中的编译期缓存
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/regional_compilation.html">
+                  使用区域编译缩短 torch.compile 冷启动时的编译时间
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_export_tutorial.html">
+                  torch.export 教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_export_aoti_python.html">
+                  适用于 Python 运行时的 torch.export AOTInductor 教程（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/onnx/intro_onnx.html">
+                  ONNX 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/onnx/export_simple_model_to_onnx_tutorial.html">
+                  将 PyTorch 模型导出为 ONNX
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/onnx/onnx_registry_tutorial.html">
+                  扩展 ONNX 导出器的算子支持
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/onnx/export_control_flow_model_to_onnx_tutorial.html">
+                  将带有控制流的模型导出为 ONNX
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torch_compile_conv_bn_fuser.html">
+                  使用 torch.compile 构建卷积与批量归一化融合器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/fx_profiling_tutorial.html">
+                  （测试版）使用 FX 构建简单的 CPU 性能分析器
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../domains.html">
+              应用领域
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-3">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torchvision_tutorial.html">
+                  TorchVision 目标检测模型微调教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/transfer_learning_tutorial.html">
+                  计算机视觉迁移学习教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/fgsm_tutorial.html">
+                  生成对抗样本
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/dcgan_faces_tutorial.html">
+                  DCGAN 教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/spatial_transformer_tutorial.html">
+                  空间变换网络教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/reinforcement_q_learning.html">
+                  强化学习（DQN）教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/reinforcement_ppo.html">
+                  使用 TorchRL 进行强化学习（PPO）教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/mario_rl_tutorial.html">
+                  训练玩马里奥游戏的强化学习智能体
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="pendulum.html">
+                  单摆：使用 TorchRL 编写环境和变换
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/torchrec_intro_tutorial.html">
+                  TorchRec 简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="sharding.html">
+                  探索 TorchRec 分片
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../distributed.html">
+              分布式
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-4">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/dist_overview.html">
+                  PyTorch 分布式概览
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/ddp_series_intro.html">
+                  PyTorch 中的分布式数据并行：视频教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/ddp_tutorial.html">
+                  分布式数据并行入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/dist_tuto.html">
+                  使用 PyTorch 编写分布式应用
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/FSDP_tutorial.html">
+                  全分片数据并行（FSDP2）入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/TCPStore_libuv_backend.html">
+                  Libuv TCPStore 后端简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/TP_tutorial.html">
+                  使用张量并行（TP）训练大规模 Transformer 模型
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/pipelining_tutorial.html">
+                  分布式流水线并行简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/process_group_cpp_extension_tutorial.html">
+                  使用 C++ 扩展自定义进程组后端
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/monarch_distributed_tutorial.html">
+                  使用 Monarch 构建交互式分布式应用
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/debug_hangs_with_flight_recorder.html">
+                  结合 TorchComms 和调试服务器使用 Flight Recorder 调试挂起问题
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="generic_join.html">
+                  使用 Join 上下文管理器对不均衡输入进行分布式训练
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/distributed_training_with_ray_tutorial.html">
+                  使用 PyTorch 和 Ray Train 进行大规模分布式训练
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../deep-dive.html">
+              深入学习
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-5">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/profiler.html">
+                  分析 PyTorch 模块的性能
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="cuda_graph_annotations_tutorial.html">
+                  CUDA 图内核标注与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/parametrizations.html">
+                  参数化教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/pruning_tutorial.html">
+                  剪枝教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/inductor_debug_cpu.html">
+                  Inductor CPU 后端调试与性能分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/scaled_dot_product_attention_tutorial.html">
+                  （测试版）使用缩放点积注意力（SDPA）实现高性能 Transformer
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/knowledge_distillation_tutorial.html">
+                  知识蒸馏教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/memory_format_tutorial.html">
+                  PyTorch 中的通道后置内存格式
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/forward_ad_usage.html">
+                  前向模式自动微分（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/jacobians_hessians.html">
+                  雅可比矩阵、海森矩阵、hvp、vhp 等：组合函数变换
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/ensembling.html">
+                  模型集成
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/per_sample_grads.html">
+                  逐样本梯度
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="cpp_frontend.html">
+                  使用 PyTorch C++ 前端
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="cpp_autograd.html">
+                  C++ 前端中的自动微分
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../extension.html">
+              扩展
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-6">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="custom_ops_landing_page.html">
+                  PyTorch 自定义算子
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/custom_function_double_backward_tutorial.html">
+                  使用自定义函数进行二次反向传播
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/custom_function_conv_bn_tutorial.html">
+                  使用自定义函数融合卷积与批量归一化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="dispatcher.html">
+                  在 C++ 中注册由调度器分派的算子
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="extend_dispatcher.html">
+                  在 C++ 中为新后端扩展分派器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="privateuseone.html">
+                  借助 PrivateUse1 简化新后端的集成
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../ecosystem.html">
+              生态系统
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-7">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/hyperparameter_tuning_tutorial.html">
+                  使用 Ray Tune 调优超参数
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/serving_tutorial.html">
+                  使用 Ray Serve 大规模提供 PyTorch 模型服务
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/ax_multiobjective_nas_tutorial.html">
+                  使用 Ax 进行多目标神经架构搜索（NAS）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../intermediate/realtime_rpi.html">
+                  在树莓派 4 和 5 上进行实时推理（40 fps！）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/mosaic_memory_profiling_tutorial.html">
+                  Mosaic：PyTorch 内存分析
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../beginner/distributed_training_with_ray_tutorial.html">
+                  使用 PyTorch 和 Ray Train 进行大规模分布式训练
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../recipes_index.html">
+              实用示例
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-8">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/defining_a_neural_network.html">
+                  在 PyTorch 中定义神经网络
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_logs.html">
+                  （测试版）结合 torch.compile 使用 TORCH_LOGS Python API
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/what_is_state_dict.html">
+                  PyTorch 中的 state_dict 是什么
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/warmstarting_model_using_parameters_from_a_different_model.html">
+                  在 PyTorch 中使用另一个模型的参数热启动模型
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/zeroing_out_gradients.html">
+                  在 PyTorch 中将梯度清零
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/profiler_recipe.html">
+                  PyTorch 性能分析器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/Captum_Recipe.html">
+                  使用 Captum 解释模型
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/tensorboard_with_pytorch.html">
+                  如何在 PyTorch 中使用 TensorBoard
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/amp_recipe.html">
+                  自动混合精度
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/tuning_guide.html">
+                  性能调优指南
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/compiling_optimizer.html">
+                  （测试版）使用 torch.compile 编译优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/timer_quick_start.html">
+                  计时器快速入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/zero_redundancy_optimizer.html">
+                  使用 ZeroRedundancyOptimizer 对优化器状态进行分片
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/distributed_comm_debug_mode.html">
+                  CommDebugMode 入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_export_challenges_solutions.html">
+                  torch.export 流程演示、常见难题及解决方案
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/benchmark.html">
+                  SyntaxError
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/module_load_state_dict_tips.html">
+                  从检查点加载 nn.Module 的技巧
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/reasoning_about_shapes.html">
+                  在 PyTorch 中推断形状
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/swap_tensors.html">
+                  nn.Module 中针对 load_state_dict 和张量子类的扩展点
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_export_aoti_python.html">
+                  适用于 Python 运行时的 torch.export AOTInductor 教程（测试版）
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/recipes/tensorboard_with_pytorch.html">
+                  如何在 PyTorch 中使用 TensorBoard
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compile_torch_function_modes.html">
+                  （测试版）结合 torch.compile 使用 Torch Function 模式
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/compiling_optimizer_lr_scheduler.html">
+                  （测试版）结合学习率调度器运行编译后的优化器
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/foreach_map.html">
+                  使用 foreach_map 和 torch.compile 进行显式水平融合
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compile_user_defined_triton_kernel_tutorial.html">
+                  在 torch.compile 中使用自定义 Triton 内核
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compile_caching_tutorial.html">
+                  torch.compile 中的编译期缓存
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/torch_compile_caching_configuration_tutorial.html">
+                  编译期缓存配置
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/regional_compilation.html">
+                  使用区域编译缩短 torch.compile 冷启动时的编译时间
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/regional_aot.html">
+                  使用区域编译缩短 AoT 冷启动时的编译时间
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/intel_neural_compressor_for_pytorch.html">
+                  使用 Intel® Neural Compressor 轻松实现 PyTorch 量化
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/distributed_device_mesh.html">
+                  DeviceMesh 入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/distributed_checkpoint_recipe.html">
+                  分布式检查点（DCP）入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/distributed_async_checkpoint_recipe.html">
+                  使用分布式检查点（DCP）进行异步保存
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../recipes/debug_mode_tutorial.html">
+                  DebugMode：记录已分派的操作并进行数值调试
+                </a>
+</li>
+</ul>
+</li>
+<li class="nav-item dropdown">
+<div class="nav-item-with-toggle">
+<a class="nav-link nav-internal" href="../unstable_index.html">
+              不稳定功能
+            </a>
+</div>
+<ul class="dropdown-menu" id="dropdown-9">
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/context_parallel.html">
+                  上下文并行简介
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/flight_recorder_tutorial.html">
+                  使用 Flight Recorder 调试卡住的作业
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/inductor_cpp_wrapper_tutorial.html">
+                  TorchInductor C++ 包装器教程
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/inductor_windows.html">
+                  如何在 Windows CPU/XPU 上使用 torch.compile
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/vmap_recipe.html">
+                  torch.vmap
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/nestedtensor.html">
+                  嵌套张量入门
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/maskedtensor_overview.html">
+                  MaskedTensor 概览
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/maskedtensor_sparsity.html">
+                  MaskedTensor 稀疏性
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/maskedtensor_advanced_semantics.html">
+                  MaskedTensor 高级语义
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/maskedtensor_adagrad.html">
+                  使用 MaskedTensor 为 Adagrad 高效编写“稀疏”语义
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/python_extension_autoload.html">
+                  自动加载源码树外扩展
+                </a>
+</li>
+<li class="">
+<a class="nav-link dropdown-item nav-internal" href="../unstable/max_autotune_on_CPU_tutorial.html">
+                  在 CPU 上使用 Max-Autotune 编译提升性能
+                </a>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</div>
+</div>
+<div class="sidebar-header-items__end">
+<div class="navbar-item"><!-- PyTorch.org site link - desktop only, two-line layout -->
+<!-- Note: The show_pytorch_org_link check is handled in layout.html's navbar_end block -->
+<a class="pytorch-site-link nav-link nav-external" data-bs-placement="bottom" data-bs-title="前往 PyTorch.org" data-bs-toggle="tooltip" href="https://pytorch.org">
+<span class="pytorch-site-link-text">
+<span>前往</span>
+<span>pytorch.org <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i></span>
+</span>
+</a></div>
+<div class="navbar-item">
+<div class="search-container-wrapper">
+<div class="search-container" id="sphinx-search">
+<form action="/search.html" class="bd-search d-flex align-items-center" method="get">
+<i class="fa-solid fa-magnifying-glass"></i>
+<input aria-label="搜索文档……" autocapitalize="off" autocomplete="off" autocorrect="off" class="form-control" id="search-input" name="q" placeholder="搜索文档……" spellcheck="false" type="search">
+<span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+</div>
+</div>
+</div>
+<div class="navbar-item">
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script></div>
+<div class="navbar-item"><ul aria-label="图标链接" class="navbar-icon-links">
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://x.com/PyTorch" rel="noopener" target="_blank" title="X"><i aria-hidden="true" class="fa-brands fa-x-twitter fa-lg"></i>
+<span class="sr-only">X</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://github.com/pytorch/tutorials" rel="noopener" target="_blank" title="GitHub"><i aria-hidden="true" class="fa-brands fa-github fa-lg"></i>
+<span class="sr-only">GitHub</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://dev-discuss.pytorch.org/" rel="noopener" target="_blank" title="Discourse"><i aria-hidden="true" class="fa-brands fa-discourse fa-lg"></i>
+<span class="sr-only">Discourse</span></a>
+</li>
+<li class="nav-item">
+<a class="nav-link pst-navbar-icon" data-bs-placement="bottom" data-bs-toggle="tooltip" href="https://pypi.org/project/torch/" rel="noopener" target="_blank" title="PyPi"><i aria-hidden="true" class="fa-brands fa-python fa-lg"></i>
+<span class="sr-only">PyPi</span></a>
+</li>
+</ul></div>
+</div>
+</div>
+<div class="sidebar-primary-items__end sidebar-primary__section">
+</div>
+<div id="rtd-footer-container"></div>
+</div>
+<main class="bd-main" id="main-content" role="main">
+<div class="bd-content">
+<div class="bd-article-container">
+<div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+<div class="header-article-items__start">
+<div class="header-article-item">
+<nav aria-label="面包屑导航" class="d-print-none">
+<ul class="bd-breadcrumbs">
+<li class="breadcrumb-item breadcrumb-home">
+<a aria-label="首页" class="nav-link" href="../index.html">
+<i class="fa-solid fa-home"></i>
+</a>
+</li>
+<li aria-current="page" class="breadcrumb-item active">半监督…</li>
+</ul>
+</nav>
+</div>
+</div>
+<div class="header-article-items__end">
+<div class="header-article-item">
+<div class="rating">
+    为本页评分
+    <div class="stars">
+<span class="star" data-behavior="tutorial-rating" data-count="1" data-value="1">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="2" data-value="2">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="3" data-value="3">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="4" data-value="4">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="5" data-value="5">★</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="searchbox"></div>
+<div id="pytorch-article">
+<!-- Hidden breadcrumb schema for SEO only -->
+<div itemscope="" itemtype="https://schema.org/BreadcrumbList" style="display:none;">
+<div itemprop="itemListElement" itemscope="" itemtype="https://schema.org/ListItem">
+<meta content="Semi-Supervised Learning using USB built upon PyTorch" itemprop="name">
+<meta content="1" itemprop="position">
+</div>
+</div>
+<script>
+    if ((window.location.href.indexOf("/unstable/") != -1) && (window.location.href.indexOf("/unstable/unstable_index") < 1)) {
+      var div = '<div class="prototype-banner"><i class="fa fa-flask" aria-hidden="true"></i> <strong>Unstable feature:</strong> Not typically available in binary distributions like PyPI. Early stage for feedback and testing.</div>'
+      document.addEventListener('DOMContentLoaded', function () {
+        document.getElementById("pytorch-article").insertAdjacentHTML('afterBegin', div);
+      });
+    }
+  </script>
+<div class="pytorch-call-to-action-links">
+<div id="tutorial-type">advanced/usb_semisup_learn</div>
+<a data-behavior="call-to-action-event" data-response="Run in Google Colab" id="colab-link" target="_blank">
+<div id="google-colab-link">
+<img class="call-to-action-img" src="../_static/img/pytorch-colab.svg">
+<div class="call-to-action-desktop-view">在 Google Colab 中运行</div>
+<div class="call-to-action-mobile-view">Colab</div>
+</div>
+</a>
+<a data-behavior="call-to-action-event" data-response="Download Notebook" id="notebook-link">
+<div id="download-notebook-link">
+<img class="call-to-action-notebook-img" src="../_static/img/pytorch-download.svg">
+<div class="call-to-action-desktop-view">下载笔记本</div>
+<div class="call-to-action-mobile-view">笔记本</div>
+</div>
+</a>
+<a data-behavior="call-to-action-event" data-response="View on Github" id="github-link" target="_blank">
+<div id="github-view-link">
+<img class="call-to-action-img" src="../_static/img/pytorch-github.svg">
+<div class="call-to-action-desktop-view">在 GitHub 上查看</div>
+<div class="call-to-action-mobile-view">GitHub</div>
+</div>
+</a>
+</div>
+<div id="searchbox"></div>
+<article class="bd-article">
+<div class="sphx-glr-download-link-note admonition note">
+<p class="admonition-title">注意</p>
+<p><a class="reference internal" href="#sphx-glr-download-advanced-usb-semisup-learn-py"><span class="std std-ref">跳至文末</span></a>下载完整的示例代码。</p>
+</div>
+<section class="sphx-glr-example-title" id="semi-supervised-learning-using-usb-built-upon-pytorch">
+<span id="sphx-glr-advanced-usb-semisup-learn-py"></span><h1>基于 PyTorch 的 USB 半监督学习<a class="headerlink" href="#semi-supervised-learning-using-usb-built-upon-pytorch" title="Link to this heading">#</a></h1><p class="date-info-last-verified" style="color: #6c6c6d; font-size: small;">创建日期： 2023 年 12 月 7 日 | 最后更新： 2024 年 3 月 7 日 | 最后验证： 尚未验证</p>
+<p><strong>作者</strong>: <a class="reference external" href="https://github.com/Hhhhhhao">Hao Chen</a></p>
+<p>Unified Semi-supervised learning Benchmark（USB）是一个基于 PyTorch 构建的半监督学习（SSL）框架。基于 PyTorch 提供的数据集和模块，USB 成为一个灵活、模块化且易于使用的半监督学习框架。它支持多种半监督学习算法，包括 <code class="docutils literal notranslate"><span class="pre">FixMatch</span></code>、<code class="docutils literal notranslate"><span class="pre">FreeMatch</span></code>、<code class="docutils literal notranslate"><span class="pre">DeFixMatch</span></code>、<code class="docutils literal notranslate"><span class="pre">SoftMatch</span></code> 等。它还支持多种不平衡半监督学习算法。USB 中包含了在计算机视觉、自然语言处理和语音处理等多个数据集上的基准测试结果。</p>
+<p>本教程将带你了解 USB lighting 包的基本用法。让我们先训练一个 <code class="docutils literal notranslate"><span class="pre">FreeMatch</span></code>/<code class="docutils literal notranslate"><span class="pre">SoftMatch</span></code> 模型，使用预训练的 Vision Transformers（ViT）在 CIFAR-10 上完成训练！我们还将展示如何轻松切换半监督学习算法并在不平衡数据集上训练。</p>
+<figure class="align-default">
+<img alt="USB framework illustration" src="../_images/code.png">
+</figure>
+<section id="introduction-to-freematch-and-softmatch-in-semi-supervised-learning">
+<h2>半监督学习中的 <code class="docutils literal notranslate"><span class="pre">FreeMatch</span></code> 与 <code class="docutils literal notranslate"><span class="pre">SoftMatch</span></code> 简介<a class="headerlink" href="#introduction-to-freematch-and-softmatch-in-semi-supervised-learning" title="Link to this heading">#</a></h2>
+<p>这里我们对 <code class="docutils literal notranslate"><span class="pre">FreeMatch</span></code> 和 <code class="docutils literal notranslate"><span class="pre">SoftMatch</span></code> 做一个简要介绍。首先，我们介绍一个著名的半监督学习基线方法 <code class="docutils literal notranslate"><span class="pre">FixMatch</span></code>。<code class="docutils literal notranslate"><span class="pre">FixMatch</span></code> 是一个非常简单的半监督学习框架，它利用强增强为未标记数据生成伪标签。它采用置信度阈值策略，用固定的阈值设定滤除低置信度的伪标签。<code class="docutils literal notranslate"><span class="pre">FreeMatch</span></code> 和 <code class="docutils literal notranslate"><span class="pre">SoftMatch</span></code> 是两种改进 <code class="docutils literal notranslate"><span class="pre">FixMatch</span></code> 的算法。<code class="docutils literal notranslate"><span class="pre">FreeMatch</span></code> 提出了自适应阈值策略来替代 <code class="docutils literal notranslate"><span class="pre">FixMatch</span></code> 中的固定阈值策略。自适应阈值会根据模型在各类别上的学习状态逐步提高阈值。<code class="docutils literal notranslate"><span class="pre">SoftMatch</span></code> 将置信度阈值的思想吸收为一种加权机制，并提出了高斯加权机制来克服伪标签中数量与质量的权衡。在本教程中，我们将使用 USB 训练 <code class="docutils literal notranslate"><span class="pre">FreeMatch</span></code> 和 <code class="docutils literal notranslate"><span class="pre">SoftMatch</span></code>。</p>
+</section>
+<section id="use-usb-to-train-freematch-softmatch-on-cifar-10-with-only-40-labels">
+<h2>使用 USB 在仅含 40 个标签的 CIFAR-10 上训练 <code class="docutils literal notranslate"><span class="pre">FreeMatch</span></code>/<code class="docutils literal notranslate"><span class="pre">SoftMatch</span></code><a class="headerlink" href="#use-usb-to-train-freematch-softmatch-on-cifar-10-with-only-40-labels" title="Link to this heading">#</a></h2>
+<p>USB 易于使用和扩展，成本也在小团队可承受的范围内，并且能够全面支持 SSL 算法的开发和评估。USB 提供了基于一致性正则化的 14 种 SSL 算法实现，以及来自 CV、NLP 和音频领域的 15 个评估任务。它采用模块化设计，允许用户通过添加新算法和新任务轻松扩展该包。它还支持 Python API，以便更容易地将不同的 SSL 算法适配到新数据上。</p>
+<p>现在，让我们使用 USB 在 CIFAR-10 上训练 <code class="docutils literal notranslate"><span class="pre">FreeMatch</span></code> 和 <code class="docutils literal notranslate"><span class="pre">SoftMatch</span></code>。首先，我们需要安装 USB 包 <code class="docutils literal notranslate"><span class="pre">semilearn</span></code>，并从 USB 导入必要的 API 函数。如果你在 Google Colab 中运行本教程，请安装 <code class="docutils literal notranslate"><span class="pre">semilearn</span></code>，运行命令：<code class="docutils literal notranslate"><span class="pre">!pip</span> <span class="pre">install</span> <span class="pre">semilearn</span></code>。</p>
+<p>下面是我们将从 <code class="docutils literal notranslate"><span class="pre">semilearn</span></code> 中使用的函数列表：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">get_dataset</span></code> 用于加载数据集，这里我们使用 CIFAR-10</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">get_data_loader</span></code> 用于为训练数据（有标签和无标签）和测试数据创建</p></li>
+</ul>
+<p>数据加载器，其中无标签训练数据的加载器会提供经强增强和弱增强处理的两种无标签数据 - <code class="docutils literal notranslate"><span class="pre">get_net_builder</span></code> 用于创建模型，这里我们使用预训练的 ViT - <code class="docutils literal notranslate"><span class="pre">get_algorithm</span></code> 用于创建半监督学习算法，这里我们使用 <code class="docutils literal notranslate"><span class="pre">FreeMatch</span></code> 和 <code class="docutils literal notranslate"><span class="pre">SoftMatch</span></code> - <code class="docutils literal notranslate"><span class="pre">get_config</span></code>：用于获取算法的默认配置 - <code class="docutils literal notranslate"><span class="pre">Trainer</span></code>：Trainer 类，用于在数据集上训练和评估算法</p>
+<p>请注意，使用 <code class="docutils literal notranslate"><span class="pre">semilearn</span></code> 包进行训练需要支持 CUDA 的后端。关于在 Google Colab 中启用 CUDA 的说明，请参阅 <a class="reference external" href="/tutorials/beginner/colab.html#enabling-cuda">在 Google Colab 中启用 CUDA</a>。</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">semilearn</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">semilearn</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_dataset</span><span class="p">,</span> <span class="n">get_data_loader</span><span class="p">,</span> <span class="n">get_net_builder</span><span class="p">,</span> <span class="n">get_algorithm</span><span class="p">,</span> <span class="n">get_config</span><span class="p">,</span> <span class="n">Trainer</span>
+</pre></div>
+</div>
+<p>导入必要函数后，我们首先设置算法的超参数。</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">config</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s1">'algorithm'</span><span class="p">:</span> <span class="s1">'freematch'</span><span class="p">,</span>
+    <span class="s1">'net'</span><span class="p">:</span> <span class="s1">'vit_tiny_patch2_32'</span><span class="p">,</span>
+    <span class="s1">'use_pretrain'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="s1">'pretrain_path'</span><span class="p">:</span> <span class="s1">'https://github.com/microsoft/Semi-supervised-learning/releases/download/v.0.0.0/vit_tiny_patch2_32_mlp_im_1k_32.pth'</span><span class="p">,</span>
+
+    <span class="c1"># optimization configs</span>
+    <span class="s1">'epoch'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="s1">'num_train_iter'</span><span class="p">:</span> <span class="mi">500</span><span class="p">,</span>
+    <span class="s1">'num_eval_iter'</span><span class="p">:</span> <span class="mi">500</span><span class="p">,</span>
+    <span class="s1">'num_log_iter'</span><span class="p">:</span> <span class="mi">50</span><span class="p">,</span>
+    <span class="s1">'optim'</span><span class="p">:</span> <span class="s1">'AdamW'</span><span class="p">,</span>
+    <span class="s1">'lr'</span><span class="p">:</span> <span class="mf">5e-4</span><span class="p">,</span>
+    <span class="s1">'layer_decay'</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span>
+    <span class="s1">'batch_size'</span><span class="p">:</span> <span class="mi">16</span><span class="p">,</span>
+    <span class="s1">'eval_batch_size'</span><span class="p">:</span> <span class="mi">16</span><span class="p">,</span>
+
+
+    <span class="c1"># dataset configs</span>
+    <span class="s1">'dataset'</span><span class="p">:</span> <span class="s1">'cifar10'</span><span class="p">,</span>
+    <span class="s1">'num_labels'</span><span class="p">:</span> <span class="mi">40</span><span class="p">,</span>
+    <span class="s1">'num_classes'</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span>
+    <span class="s1">'img_size'</span><span class="p">:</span> <span class="mi">32</span><span class="p">,</span>
+    <span class="s1">'crop_ratio'</span><span class="p">:</span> <span class="mf">0.875</span><span class="p">,</span>
+    <span class="s1">'data_dir'</span><span class="p">:</span> <span class="s1">'./data'</span><span class="p">,</span>
+    <span class="s1">'ulb_samples_per_class'</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+
+    <span class="c1"># algorithm specific configs</span>
+    <span class="s1">'hard_label'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="s1">'T'</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span>
+    <span class="s1">'ema_p'</span><span class="p">:</span> <span class="mf">0.999</span><span class="p">,</span>
+    <span class="s1">'ent_loss_ratio'</span><span class="p">:</span> <span class="mf">0.001</span><span class="p">,</span>
+    <span class="s1">'uratio'</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+    <span class="s1">'ulb_loss_ratio'</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
+
+    <span class="c1"># device configs</span>
+    <span class="s1">'gpu'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="s1">'world_size'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="s1">'distributed'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="s2">"num_workers"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="n">config</span> <span class="o">=</span> <span class="n">get_config</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>然后，我们加载数据集，创建用于训练和测试的数据加载器，并指定要使用的模型和算法。</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">dataset_dict</span> <span class="o">=</span> <span class="n">get_dataset</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">algorithm</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">dataset</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">num_labels</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">num_classes</span><span class="p">,</span> <span class="n">data_dir</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">data_dir</span><span class="p">,</span> <span class="n">include_lb_to_ulb</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">include_lb_to_ulb</span><span class="p">)</span>
+<span class="n">train_lb_loader</span> <span class="o">=</span> <span class="n">get_data_loader</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">dataset_dict</span><span class="p">[</span><span class="s1">'train_lb'</span><span class="p">],</span> <span class="n">config</span><span class="o">.</span><span class="n">batch_size</span><span class="p">)</span>
+<span class="n">train_ulb_loader</span> <span class="o">=</span> <span class="n">get_data_loader</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">dataset_dict</span><span class="p">[</span><span class="s1">'train_ulb'</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">batch_size</span> <span class="o">*</span> <span class="n">config</span><span class="o">.</span><span class="n">uratio</span><span class="p">))</span>
+<span class="n">eval_loader</span> <span class="o">=</span> <span class="n">get_data_loader</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">dataset_dict</span><span class="p">[</span><span class="s1">'eval'</span><span class="p">],</span> <span class="n">config</span><span class="o">.</span><span class="n">eval_batch_size</span><span class="p">)</span>
+<span class="n">algorithm</span> <span class="o">=</span> <span class="n">get_algorithm</span><span class="p">(</span><span class="n">config</span><span class="p">,</span>  <span class="n">get_net_builder</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">net</span><span class="p">,</span> <span class="n">from_name</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="n">tb_log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">logger</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>现在，我们可以开始在仅含 40 个标签的 CIFAR-10 上训练这些算法。我们训练 500 次迭代，并每 500 次迭代评估一次。</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">trainer</span> <span class="o">=</span> <span class="n">Trainer</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">algorithm</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_lb_loader</span><span class="p">,</span> <span class="n">train_ulb_loader</span><span class="p">,</span> <span class="n">eval_loader</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>最后，让我们在验证集上评估训练好的模型。使用 <code class="docutils literal notranslate"><span class="pre">FreeMatch</span></code> 在仅含 40 个标签的 CIFAR-10 上训练 500 次迭代后，我们得到一个在验证集上达到约 87% 准确率的分类器。</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">trainer</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">eval_loader</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="use-usb-to-train-softmatch-with-specific-imbalanced-algorithm-on-imbalanced-cifar-10">
+<h2>使用 USB 在不平衡 CIFAR-10 上以特定不平衡算法训练 <code class="docutils literal notranslate"><span class="pre">SoftMatch</span></code><a class="headerlink" href="#use-usb-to-train-softmatch-with-specific-imbalanced-algorithm-on-imbalanced-cifar-10" title="Link to this heading">#</a></h2>
+<p>现在，假设我们拥有 CIFAR-10 的不平衡有标签集和不平衡无标签集，并且想在其上训练一个 <code class="docutils literal notranslate"><span class="pre">SoftMatch</span></code> 模型。我们通过将 <code class="docutils literal notranslate"><span class="pre">lb_imb_ratio</span></code> 和 <code class="docutils literal notranslate"><span class="pre">ulb_imb_ratio</span></code> 设置为 10 来创建 CIFAR-10 的不平衡有标签集和不平衡无标签集。此外，我们将 <code class="docutils literal notranslate"><span class="pre">algorithm</span></code> 替换为 <code class="docutils literal notranslate"><span class="pre">softmatch</span></code>，并将 <code class="docutils literal notranslate"><span class="pre">imbalanced</span></code> 设置为 <code class="docutils literal notranslate"><span class="pre">True</span></code>。</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">config</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s1">'algorithm'</span><span class="p">:</span> <span class="s1">'softmatch'</span><span class="p">,</span>
+    <span class="s1">'net'</span><span class="p">:</span> <span class="s1">'vit_tiny_patch2_32'</span><span class="p">,</span>
+    <span class="s1">'use_pretrain'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="s1">'pretrain_path'</span><span class="p">:</span> <span class="s1">'https://github.com/microsoft/Semi-supervised-learning/releases/download/v.0.0.0/vit_tiny_patch2_32_mlp_im_1k_32.pth'</span><span class="p">,</span>
+
+    <span class="c1"># optimization configs</span>
+    <span class="s1">'epoch'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="s1">'num_train_iter'</span><span class="p">:</span> <span class="mi">500</span><span class="p">,</span>
+    <span class="s1">'num_eval_iter'</span><span class="p">:</span> <span class="mi">500</span><span class="p">,</span>
+    <span class="s1">'num_log_iter'</span><span class="p">:</span> <span class="mi">50</span><span class="p">,</span>
+    <span class="s1">'optim'</span><span class="p">:</span> <span class="s1">'AdamW'</span><span class="p">,</span>
+    <span class="s1">'lr'</span><span class="p">:</span> <span class="mf">5e-4</span><span class="p">,</span>
+    <span class="s1">'layer_decay'</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span>
+    <span class="s1">'batch_size'</span><span class="p">:</span> <span class="mi">16</span><span class="p">,</span>
+    <span class="s1">'eval_batch_size'</span><span class="p">:</span> <span class="mi">16</span><span class="p">,</span>
+
+
+    <span class="c1"># dataset configs</span>
+    <span class="s1">'dataset'</span><span class="p">:</span> <span class="s1">'cifar10'</span><span class="p">,</span>
+    <span class="s1">'num_labels'</span><span class="p">:</span> <span class="mi">1500</span><span class="p">,</span>
+    <span class="s1">'num_classes'</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span>
+    <span class="s1">'img_size'</span><span class="p">:</span> <span class="mi">32</span><span class="p">,</span>
+    <span class="s1">'crop_ratio'</span><span class="p">:</span> <span class="mf">0.875</span><span class="p">,</span>
+    <span class="s1">'data_dir'</span><span class="p">:</span> <span class="s1">'./data'</span><span class="p">,</span>
+    <span class="s1">'ulb_samples_per_class'</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="s1">'lb_imb_ratio'</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span>
+    <span class="s1">'ulb_imb_ratio'</span><span class="p">:</span> <span class="mi">10</span><span class="p">,</span>
+    <span class="s1">'ulb_num_labels'</span><span class="p">:</span> <span class="mi">3000</span><span class="p">,</span>
+
+    <span class="c1"># algorithm specific configs</span>
+    <span class="s1">'hard_label'</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="s1">'T'</span><span class="p">:</span> <span class="mf">0.5</span><span class="p">,</span>
+    <span class="s1">'ema_p'</span><span class="p">:</span> <span class="mf">0.999</span><span class="p">,</span>
+    <span class="s1">'ent_loss_ratio'</span><span class="p">:</span> <span class="mf">0.001</span><span class="p">,</span>
+    <span class="s1">'uratio'</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span>
+    <span class="s1">'ulb_loss_ratio'</span><span class="p">:</span> <span class="mf">1.0</span><span class="p">,</span>
+
+    <span class="c1"># device configs</span>
+    <span class="s1">'gpu'</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="s1">'world_size'</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span>
+    <span class="s1">'distributed'</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="s2">"num_workers"</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span>
+<span class="p">}</span>
+<span class="n">config</span> <span class="o">=</span> <span class="n">get_config</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>然后，我们重新加载数据集，创建用于训练和测试的数据加载器，并指定要使用的模型和算法。</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">dataset_dict</span> <span class="o">=</span> <span class="n">get_dataset</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">algorithm</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">dataset</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">num_labels</span><span class="p">,</span> <span class="n">config</span><span class="o">.</span><span class="n">num_classes</span><span class="p">,</span> <span class="n">data_dir</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">data_dir</span><span class="p">,</span> <span class="n">include_lb_to_ulb</span><span class="o">=</span><span class="n">config</span><span class="o">.</span><span class="n">include_lb_to_ulb</span><span class="p">)</span>
+<span class="n">train_lb_loader</span> <span class="o">=</span> <span class="n">get_data_loader</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">dataset_dict</span><span class="p">[</span><span class="s1">'train_lb'</span><span class="p">],</span> <span class="n">config</span><span class="o">.</span><span class="n">batch_size</span><span class="p">)</span>
+<span class="n">train_ulb_loader</span> <span class="o">=</span> <span class="n">get_data_loader</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">dataset_dict</span><span class="p">[</span><span class="s1">'train_ulb'</span><span class="p">],</span> <span class="nb">int</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">batch_size</span> <span class="o">*</span> <span class="n">config</span><span class="o">.</span><span class="n">uratio</span><span class="p">))</span>
+<span class="n">eval_loader</span> <span class="o">=</span> <span class="n">get_data_loader</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">dataset_dict</span><span class="p">[</span><span class="s1">'eval'</span><span class="p">],</span> <span class="n">config</span><span class="o">.</span><span class="n">eval_batch_size</span><span class="p">)</span>
+<span class="n">algorithm</span> <span class="o">=</span> <span class="n">get_algorithm</span><span class="p">(</span><span class="n">config</span><span class="p">,</span>  <span class="n">get_net_builder</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">net</span><span class="p">,</span> <span class="n">from_name</span><span class="o">=</span><span class="kc">False</span><span class="p">),</span> <span class="n">tb_log</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">logger</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>现在，我们可以开始在仅含 40 个标签的 CIFAR-10 上训练这些算法。我们训练 500 次迭代，并每 500 次迭代评估一次。</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">trainer</span> <span class="o">=</span> <span class="n">Trainer</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="n">algorithm</span><span class="p">)</span>
+<span class="n">trainer</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">train_lb_loader</span><span class="p">,</span> <span class="n">train_ulb_loader</span><span class="p">,</span> <span class="n">eval_loader</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>最后，让我们在验证集上评估训练好的模型。</p>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">trainer</span><span class="o">.</span><span class="n">evaluate</span><span class="p">(</span><span class="n">eval_loader</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>参考文献：- [1] USB: <a class="github reference external" href="https://github.com/microsoft/Semi-supervised-learning">microsoft/Semi-supervised-learning</a> - [2] Kihyuk Sohn 等人，FixMatch: Simplifying Semi-Supervised Learning with Consistency and Confidence - [3] Yidong Wang 等人，FreeMatch: Self-adaptive Thresholding for Semi-supervised Learning - [4] Hao Chen 等人，SoftMatch: Addressing the Quantity-Quality Trade-off in Semi-supervised Learning</p>
+<div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-advanced-usb-semisup-learn-py">
+<div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
+<p><a class="reference download internal" download="" href="../_downloads/1fe2913c46f55656d34ab03760cafcdc/usb_semisup_learn.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">usb_semisup_learn.ipynb</span></code></a></p>
+</div>
+<div class="sphx-glr-download sphx-glr-download-python docutils container">
+<p><a class="reference download internal" download="" href="../_downloads/f9131668f10ce00fb20564fb14f4b2fc/usb_semisup_learn.py"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Python</span> <span class="pre">source</span> <span class="pre">code:</span> <span class="pre">usb_semisup_learn.py</span></code></a></p>
+</div>
+<div class="sphx-glr-download sphx-glr-download-zip docutils container">
+<p><a class="reference download internal" download="" href="../_downloads/95daea500c35cc7f98d7d462f31ea4ef/usb_semisup_learn.zip"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">zipped:</span> <span class="pre">usb_semisup_learn.zip</span></code></a></p>
+</div>
+</div>
+</section>
+</section>
+</article>
+</div>
+<footer class="bd-footer-article">
+<div class="footer-article-items footer-article__inner">
+<div class="footer-article-item">
+<div class="feedback">
+<div class="rating">
+    为本页评分
+    <div class="stars">
+<span class="star" data-behavior="tutorial-rating" data-count="1" data-value="1">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="2" data-value="2">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="3" data-value="3">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="4" data-value="4">★</span>
+<span class="star" data-behavior="tutorial-rating" data-count="5" data-value="5">★</span>
+</div>
+</div>
+<div class="feedback-send">
+<button class="feedback-btn" data-bs-placement="bottom" data-bs-title="在 GitHub 上创建议题" data-bs-toggle="tooltip" data-gtm="feedback-btn-click" onclick="openGitHubIssue()">发送反馈
+    </button>
+</div>
+</div>
+<div class="prev-next-area">
+</div>
+<div class="footer-info">
+<p class="copyright"></p>
+<p class="theme-version">
+    构建主题： <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.15.4.
+  </p>
+</div>
+</div>
+</div>
+</footer>
+<footer class="prev-next-footer d-print-none">
+<div class="prev-next-area">
+</div>
+</footer>
+</div>
+<div class="bd-sidebar-secondary bd-toc">
+<div class="sidebar-secondary-items sidebar-secondary__inner">
+<div class="sidebar-secondary-item">
+<div class="page-toc tocsection onthispage" id="pst-page-navigation-heading-2">
+<i class="fa-solid fa-list"></i> 本页目录
+  </div>
+<nav aria-labelledby="pst-page-navigation-heading-2" class="bd-toc-nav page-toc">
+<ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#introduction-to-freematch-and-softmatch-in-semi-supervised-learning">半监督学习中的 <code class="docutils literal notranslate"><span class="pre">FreeMatch</span></code> 与 <code class="docutils literal notranslate"><span class="pre">SoftMatch</span></code> 简介</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#use-usb-to-train-freematch-softmatch-on-cifar-10-with-only-40-labels">使用 USB 在仅含 40 个标签的 CIFAR-10 上训练 <code class="docutils literal notranslate"><span class="pre">FreeMatch</span></code>/<code class="docutils literal notranslate"><span class="pre">SoftMatch</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#use-usb-to-train-softmatch-with-specific-imbalanced-algorithm-on-imbalanced-cifar-10">使用 USB 在不平衡 CIFAR-10 上以特定不平衡算法训练 <code class="docutils literal notranslate"><span class="pre">SoftMatch</span></code></a></li>
+</ul>
+</nav></div>
+<div class="sidebar-secondary-item">
+<div class="sidebar-heading">PyTorch 库</div>
+<ul style="list-style-type: none; padding: 0; padding-bottom: 80px;">
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/executorch" style="color: var(--pst-color-text-muted)">ExecuTorch</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/helion" style="color: var(--pst-color-text-muted)">Helion</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/ao" style="color: var(--pst-color-text-muted)">torchao</a></li>
+<li><a class="nav-link nav-external" href="https://github.com/pytorch/kineto" style="color: var(--pst-color-text-muted)">kineto</a></li>
+<li><a class="nav-link nav-external" href="https://github.com/pytorch/torchtitan" style="color: var(--pst-color-text-muted)">torchtitan</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/rl" style="color: var(--pst-color-text-muted)">TorchRL</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/vision" style="color: var(--pst-color-text-muted)">torchvision</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/audio" style="color: var(--pst-color-text-muted)">torchaudio</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/tensordict" style="color: var(--pst-color-text-muted)">tensordict</a></li>
+<li><a class="nav-link nav-external" href="https://docs.pytorch.org/xla" style="color: var(--pst-color-text-muted)">在 XLA 设备上使用 PyTorch</a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<footer class="bd-footer-content">
+</footer>
+</main>
+</div>
+</div>
+<!-- Scripts loaded after <body> so the DOM is not blocked -->
+<script src="/_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="/_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+<div class="container-fluid docs-tutorials-resources" id="docs-tutorials-resources">
+<div class="container">
+<div class="row">
+<div class="col-md-4">
+<h2>文档</h2>
+<p>查阅全面的 PyTorch 开发者文档</p>
+<a class="with-right-arrow" href="https://docs.pytorch.org/docs/stable/index.html">查看文档</a>
+</div>
+<div class="col-md-4">
+<h2>教程</h2>
+<p>获取面向初学者和高级开发者的深入教程</p>
+<a class="with-right-arrow" href="/tutorials/index.html">查看教程</a>
+</div>
+<div class="col-md-4">
+<h2>资源</h2>
+<p>查找开发资源，获得问题解答</p>
+<a class="with-right-arrow" href="https://pytorch.org/resources">查看资源</a>
+</div>
+</div>
+</div>
+</div>
+<footer class="site-footer">
+<div class="container footer-container">
+<div class="newsletter" id="newsletter">
+<p class="newsletter__title is-style-max-width-800"><strong>保持联系</strong> ，获取更新、活动信息和最新消息</p>
+<p class="newsletter__privacy">提交此表单即表示我同意接收 LF 及其项目发送的有关活动、培训、研究、进展和相关公告的营销邮件。我了解自己随时可以通过所收邮件底部的链接退订。 <a href="https://www.linuxfoundation.org/privacy/">隐私政策</a>.</p>
+</div>
+<div class="lf-grid">
+<ul class="social-links">
+<li><a href="https://www.facebook.com/pytorch" target="_blank" title="PyTorch 的 Facebook 主页">
+<svg aria-label="Facebook" viewbox="-0.51 -0.26 26.45 26.45" xmlns="http://www.w3.org/2000/svg">
+<path d="M25.497 13.075c0-2.45-.698-4.848-2.011-6.911a12.765 12.765 0 0 0-5.398-4.73A12.671 12.671 0 0 0 11.008.38a12.705 12.705 0 0 0-6.529 2.95A12.827 12.827 0 0 0 .563 9.358a12.896 12.896 0 0 0-.07 7.201 12.831 12.831 0 0 0 3.801 6.103 12.709 12.709 0 0 0 6.471 3.078v-8.957H7.53v-3.708h3.235v-2.824c0-3.213 1.903-4.988 4.813-4.988.956.014 1.909.097 2.852.25V8.67h-1.607a1.83 1.83 0 0 0-1.518.497 1.854 1.854 0 0 0-.561 1.505v2.404h3.535l-.563 3.708h-2.97v8.957a12.725 12.725 0 0 0 7.697-4.337 12.87 12.87 0 0 0 3.054-8.328z" fill="currentColor"></path>
+</svg>
+</a></li>
+<li><a href="https://twitter.com/pytorch" target="_blank" title="PyTorch 的 X 主页">
+<svg aria-label="X" viewbox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+<path d="M178.57 127.15 290.27 0h-26.46l-97.03 110.38L89.34 0H0l117.13 166.93L0 300.25h26.46l102.4-116.59 81.8 116.59h89.34M36.01 19.54H76.66l187.13 262.13h-40.66" fill="currentColor"></path>
+</svg>
+</a></li>
+<li><a href="https://www.youtube.com/pytorch" target="_blank" title="PyTorch 的 YouTube 频道">
+<svg aria-label="YouTube" viewbox="0.21 0.27 34.45 25.07" xmlns="http://www.w3.org/2000/svg">
+<path d="M33.729 6.084s-.327-2.33-1.317-3.356a4.691 4.691 0 0 0-3.32-1.432c-4.634-.34-11.589-.34-11.589-.34h-.014s-6.954 0-11.59.342a4.692 4.692 0 0 0-3.32 1.432c-.993 1.025-1.315 3.354-1.315 3.354a52.189 52.189 0 0 0-.331 5.473v2.566c.014 1.829.125 3.656.331 5.472 0 0 .322 2.33 1.316 3.36 1.26 1.345 2.916 1.3 3.653 1.445 2.65.26 11.263.34 11.263.34s6.96-.01 11.597-.353a4.691 4.691 0 0 0 3.32-1.432c.993-1.026 1.316-3.356 1.316-3.356.206-1.817.316-3.644.33-5.473v-2.57a52.26 52.26 0 0 0-.33-5.472zM14.076 17.232V7.729l8.951 4.768-8.95 4.735z" fill="currentColor"></path>
+</svg>
+</a></li>
+<li><a href="https://www.linkedin.com/company/pytorch" target="_blank" title="PyTorch 的 LinkedIn 主页">
+<svg aria-label="LinkedIn" viewbox="-10.23 -10.23 531.96 531.96" xmlns="http://www.w3.org/2000/svg">
+<rect fill="currentColor" height="512" rx="0" width="512"></rect>
+<circle cx="142" cy="138" fill="#000" r="37"></circle>
+<path d="M244 194v198M142 194v198" stroke="#000" stroke-width="66"></path>
+<path d="M276 282c0-20 13-40 36-40 24 0 33 18 33 45v105h66V279c0-61-32-89-76-89-34 0-51 19-59 32" fill="#000"></path>
+</svg>
+</a></li>
+<li><a href="https://pytorch.slack.com" target="_blank" title="PyTorch 的 Slack 频道">
+<svg aria-label="Slack" viewbox="0.16 -0.03 21.19 21.19" xmlns="http://www.w3.org/2000/svg">
+<path d="M4.896 13.27a2.147 2.147 0 0 1-2.141 2.142A2.147 2.147 0 0 1 .613 13.27c0-1.178.963-2.141 2.142-2.141h2.141v2.141zm1.08 0c0-1.178.962-2.141 2.141-2.141s2.142.963 2.142 2.141v5.363a2.147 2.147 0 0 1-2.142 2.141 2.147 2.147 0 0 1-2.141-2.142V13.27zm2.141-8.6a2.147 2.147 0 0 1-2.141-2.14c0-1.18.962-2.142 2.141-2.142s2.142.963 2.142 2.141v2.142H8.117zm0 1.08c1.179 0 2.141.962 2.141 2.141a2.147 2.147 0 0 1-2.141 2.142H2.755A2.147 2.147 0 0 1 .613 7.89c0-1.179.963-2.141 2.142-2.141h5.362zm8.599 2.141c0-1.179.963-2.141 2.141-2.141 1.179 0 2.143.962 2.143 2.14a2.147 2.147 0 0 1-2.142 2.142h-2.141V7.89zm-1.08 0a2.147 2.147 0 0 1-2.141 2.142 2.147 2.147 0 0 1-2.141-2.142V2.53c0-1.178.962-2.141 2.141-2.141s2.142.963 2.142 2.141v5.362zm-2.141 8.6c1.179 0 2.142.962 2.142 2.14a2.147 2.147 0 0 1-2.142 2.142 2.147 2.147 0 0 1-2.141-2.141V16.49h2.141zm0-1.08a2.147 2.147 0 0 1-2.141-2.141c0-1.179.962-2.142 2.141-2.142h5.362c1.179 0 2.142.963 2.142 2.142a2.147 2.147 0 0 1-2.142 2.142h-5.362z" fill="currentColor">
+</path>
+</svg>
+</a></li>
+<li><a href="https://pytorch.org/wechat" title="PyTorch 的微信账号">
+<svg aria-label="微信" viewbox="0.14 -0.17 38.02 33.02" xmlns="http://www.w3.org/2000/svg">
+<path d="M26.289 10.976a12.972 12.972 0 0 0-8.742 3.53 10.386 10.386 0 0 0-3.224 8.795c-1.326-.164-2.535-.345-3.75-.448a2.332 2.332 0 0 0-1.273.216c-1.18.666-2.311 1.418-3.652 2.255.246-1.112.405-2.087.687-3.024a1.15 1.15 0 0 0-.523-1.52C1.737 17.902.02 13.601 1.307 9.165c1.189-4.1 4.11-6.587 8.077-7.884A13.54 13.54 0 0 1 24.18 5.617a10.135 10.135 0 0 1 2.109 5.359zM10.668 9.594a1.564 1.564 0 0 0-2.095-1.472 1.52 1.52 0 0 0-.895 1.964 1.502 1.502 0 0 0 1.391.966 1.545 1.545 0 0 0 1.598-1.46v.002zm8.15-1.566a1.567 1.567 0 0 0-1.528 1.543 1.528 1.528 0 0 0 1.571 1.492 1.52 1.52 0 0 0 1.375-2.117 1.518 1.518 0 0 0-1.415-.919l-.003.001z" fill="currentColor">
+</path>
+<path d="M33.914 32.137c-1.075-.478-2.062-1.196-3.11-1.306-1.049-.11-2.145.494-3.24.605a10.821 10.821 0 0 1-8.781-2.864c-4.682-4.33-4.013-10.97 1.403-14.518 4.811-3.154 11.874-2.102 15.268 2.273a8.671 8.671 0 0 1-1.002 12.095c-1.046.929-1.422 1.693-.751 2.917.102.257.174.525.213.798zM21.68 20.292a1.264 1.264 0 1 0 .01-2.528 1.264 1.264 0 0 0-.01 2.528zm7.887-2.526a1.266 1.266 0 0 0-1.256 1.21 1.247 1.247 0 1 0 1.256-1.21z" fill="currentColor">
+</path>
+</svg>
+</a></li>
+</ul>
+</div>
+<div class="privacy-policy">
+<div class="copyright">
+<p>
+          © PyTorch。版权所有 © The Linux Foundation®。保留所有权利。The Linux Foundation 持有注册商标并使用商标。有关使用条款、隐私政策和商标使用等更多信息，请参阅我们的 <a href="https://www.linuxfoundation.org/legal/policies">政策</a> 页面。 <a href="https://www.linuxfoundation.org/trademark-usage">商标使用</a>. <a href="http://www.linuxfoundation.org/privacy">隐私政策</a>.
+        </p>
+</div>
+</div>
+</div>
+</footer>
+<div class="cookie-banner-wrapper" data-nosnippet="">
+<div class="container">
+<p class="gdpr-notice">为分析流量并优化您的体验，本站使用 Cookie。点击或浏览即表示您同意我们使用 Cookie。本站目前由 Facebook 维护，适用 Facebook 的 Cookie 政策。了解更多信息，包括可用的控制选项： <a href="https://opensource.fb.com/legal/cookie-policy">Cookie 政策</a>.</p>
+<button aria-label="关闭 Cookie 横幅" class="close-button"></button>
+</div>
+</div>
+<footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+<div class="footer-items__start">
+<div class="footer-item">
+<p class="copyright">© 版权所有 2024，PyTorch。<br>
+</p>
+</div>
+<div class="footer-item">
+<p class="sphinx-version">
+    生成工具： <a href="https://www.sphinx-doc.org/">Sphinx</a> 7.2.6.
+    <br>
+</p>
+</div>
+</div>
+<div class="footer-items__end">
+<div class="footer-item">
+<p class="theme-version">
+  构建主题： <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.15.4.
+</p></div>
+</div>
+</div>
+</footer>
+<script type="application/ld+json">
+    {
+       "@context": "https://schema.org",
+       "@type": "Article",
+       "name": "Semi-Supervised Learning using USB built upon PyTorch",
+       "headline": "Semi-Supervised Learning using USB built upon PyTorch",
+       "description": "PyTorch Documentation. Explore PyTorch, an open-source machine learning library that accelerates the path from research prototyping to production deployment.",
+       "url": "/advanced/usb_semisup_learn.html",
+       "articleBody": "Note Go to the end to download the full example code. Semi-Supervised Learning using USB built upon PyTorch# Author: Hao Chen Unified Semi-supervised learning Benchmark (USB) is a semi-supervised learning (SSL) framework built upon PyTorch. Based on Datasets and Modules provided by PyTorch, USB becomes a flexible, modular, and easy-to-use framework for semi-supervised learning. It supports a variety of semi-supervised learning algorithms, including FixMatch, FreeMatch, DeFixMatch, SoftMatch, and so on. It also supports a variety of imbalanced semi-supervised learning algorithms. The benchmark results across different datasets of computer vision, natural language processing, and speech processing are included in USB. This tutorial will walk you through the basics of using the USB lighting package. Let\u2019s get started by training a FreeMatch/SoftMatch model on CIFAR-10 using pretrained Vision Transformers (ViT)! And we will show it is easy to change the semi-supervised algorithm and train on imbalanced datasets. Introduction to FreeMatch and SoftMatch in Semi-Supervised Learning# Here we provide a brief introduction to FreeMatch and SoftMatch. First, we introduce a famous baseline for semi-supervised learning called FixMatch. FixMatch is a very simple framework for semi-supervised learning, where it utilizes a strong augmentation to generate pseudo labels for unlabeled data. It adopts a confidence thresholding strategy to filter out the low-confidence pseudo labels with a fixed threshold set. FreeMatch and SoftMatch are two algorithms that improve upon FixMatch. FreeMatch proposes adaptive thresholding strategy to replace the fixed thresholding strategy in FixMatch. The adaptive thresholding progressively increases the threshold according to the learning status of the model on each class. SoftMatch absorbs the idea of confidence thresholding as an weighting mechanism. It proposes a Gaussian weighting mechanism to overcome the quantity-quality trade-off in pseudo-labels. In this tutorial, we will use USB to train FreeMatch and SoftMatch. Use USB to Train FreeMatch/SoftMatch on CIFAR-10 with only 40 labels# USB is easy to use and extend, affordable to small groups, and comprehensive for developing and evaluating SSL algorithms. USB provides the implementation of 14 SSL algorithms based on Consistency Regularization, and 15 tasks for evaluation from CV, NLP, and Audio domain. It has a modular design that allows users to easily extend the package by adding new algorithms and tasks. It also supports a Python API for easier adaptation to different SSL algorithms on new data. Now, let\u2019s use USB to train FreeMatch and SoftMatch on CIFAR-10. First, we need to install USB package semilearn and import necessary API functions from USB. If you are running this in Google Colab, install semilearn by running: !pip install semilearn. Below is a list of functions we will use from semilearn: get_dataset to load dataset, here we use CIFAR-10 get_data_loader to create train (labeled and unlabeled) and test data loaders, the train unlabeled loaders will provide both strong and weak augmentation of unlabeled data - get_net_builder to create a model, here we use pretrained ViT - get_algorithm to create the semi-supervised learning algorithm, here we use FreeMatch and SoftMatch - get_config: to get default configuration of the algorithm - Trainer: a Trainer class for training and evaluating the algorithm on dataset Note that a CUDA-enabled backend is required for training with the semilearn package. See Enabling CUDA in Google Colab for instructions on enabling CUDA in Google Colab. import semilearn from semilearn import get_dataset, get_data_loader, get_net_builder, get_algorithm, get_config, Trainer After importing necessary functions, we first set the hyper-parameters of the algorithm. config = { \u0027algorithm\u0027: \u0027freematch\u0027, \u0027net\u0027: \u0027vit_tiny_patch2_32\u0027, \u0027use_pretrain\u0027: True, \u0027pretrain_path\u0027: \u0027https://github.com/microsoft/Semi-supervised-learning/releases/download/v.0.0.0/vit_tiny_patch2_32_mlp_im_1k_32.pth\u0027, # optimization configs \u0027epoch\u0027: 1, \u0027num_train_iter\u0027: 500, \u0027num_eval_iter\u0027: 500, \u0027num_log_iter\u0027: 50, \u0027optim\u0027: \u0027AdamW\u0027, \u0027lr\u0027: 5e-4, \u0027layer_decay\u0027: 0.5, \u0027batch_size\u0027: 16, \u0027eval_batch_size\u0027: 16, # dataset configs \u0027dataset\u0027: \u0027cifar10\u0027, \u0027num_labels\u0027: 40, \u0027num_classes\u0027: 10, \u0027img_size\u0027: 32, \u0027crop_ratio\u0027: 0.875, \u0027data_dir\u0027: \u0027./data\u0027, \u0027ulb_samples_per_class\u0027: None, # algorithm specific configs \u0027hard_label\u0027: True, \u0027T\u0027: 0.5, \u0027ema_p\u0027: 0.999, \u0027ent_loss_ratio\u0027: 0.001, \u0027uratio\u0027: 2, \u0027ulb_loss_ratio\u0027: 1.0, # device configs \u0027gpu\u0027: 0, \u0027world_size\u0027: 1, \u0027distributed\u0027: False, \"num_workers\": 4, } config = get_config(config) Then, we load the dataset and create data loaders for training and testing. And we specify the model and algorithm to use. dataset_dict = get_dataset(config, config.algorithm, config.dataset, config.num_labels, config.num_classes, data_dir=config.data_dir, include_lb_to_ulb=config.include_lb_to_ulb) train_lb_loader = get_data_loader(config, dataset_dict[\u0027train_lb\u0027], config.batch_size) train_ulb_loader = get_data_loader(config, dataset_dict[\u0027train_ulb\u0027], int(config.batch_size * config.uratio)) eval_loader = get_data_loader(config, dataset_dict[\u0027eval\u0027], config.eval_batch_size) algorithm = get_algorithm(config, get_net_builder(config.net, from_name=False), tb_log=None, logger=None) We can start training the algorithms on CIFAR-10 with 40 labels now. We train for 500 iterations and evaluate every 500 iterations. trainer = Trainer(config, algorithm) trainer.fit(train_lb_loader, train_ulb_loader, eval_loader) Finally, let\u2019s evaluate the trained model on the validation set. After training 500 iterations with FreeMatch on only 40 labels of CIFAR-10, we obtain a classifier that achieves around 87% accuracy on the validation set. trainer.evaluate(eval_loader) Use USB to Train SoftMatch with specific imbalanced algorithm on imbalanced CIFAR-10# Now let\u2019s say we have imbalanced labeled set and unlabeled set of CIFAR-10, and we want to train a SoftMatch model on it. We create an imbalanced labeled set and imbalanced unlabeled set of CIFAR-10, by setting the lb_imb_ratio and ulb_imb_ratio to 10. Also, we replace the algorithm with softmatch and set the imbalanced to True. config = { \u0027algorithm\u0027: \u0027softmatch\u0027, \u0027net\u0027: \u0027vit_tiny_patch2_32\u0027, \u0027use_pretrain\u0027: True, \u0027pretrain_path\u0027: \u0027https://github.com/microsoft/Semi-supervised-learning/releases/download/v.0.0.0/vit_tiny_patch2_32_mlp_im_1k_32.pth\u0027, # optimization configs \u0027epoch\u0027: 1, \u0027num_train_iter\u0027: 500, \u0027num_eval_iter\u0027: 500, \u0027num_log_iter\u0027: 50, \u0027optim\u0027: \u0027AdamW\u0027, \u0027lr\u0027: 5e-4, \u0027layer_decay\u0027: 0.5, \u0027batch_size\u0027: 16, \u0027eval_batch_size\u0027: 16, # dataset configs \u0027dataset\u0027: \u0027cifar10\u0027, \u0027num_labels\u0027: 1500, \u0027num_classes\u0027: 10, \u0027img_size\u0027: 32, \u0027crop_ratio\u0027: 0.875, \u0027data_dir\u0027: \u0027./data\u0027, \u0027ulb_samples_per_class\u0027: None, \u0027lb_imb_ratio\u0027: 10, \u0027ulb_imb_ratio\u0027: 10, \u0027ulb_num_labels\u0027: 3000, # algorithm specific configs \u0027hard_label\u0027: True, \u0027T\u0027: 0.5, \u0027ema_p\u0027: 0.999, \u0027ent_loss_ratio\u0027: 0.001, \u0027uratio\u0027: 2, \u0027ulb_loss_ratio\u0027: 1.0, # device configs \u0027gpu\u0027: 0, \u0027world_size\u0027: 1, \u0027distributed\u0027: False, \"num_workers\": 4, } config = get_config(config) Then, we re-load the dataset and create data loaders for training and testing. And we specify the model and algorithm to use. dataset_dict = get_dataset(config, config.algorithm, config.dataset, config.num_labels, config.num_classes, data_dir=config.data_dir, include_lb_to_ulb=config.include_lb_to_ulb) train_lb_loader = get_data_loader(config, dataset_dict[\u0027train_lb\u0027], config.batch_size) train_ulb_loader = get_data_loader(config, dataset_dict[\u0027train_ulb\u0027], int(config.batch_size * config.uratio)) eval_loader = get_data_loader(config, dataset_dict[\u0027eval\u0027], config.eval_batch_size) algorithm = get_algorithm(config, get_net_builder(config.net, from_name=False), tb_log=None, logger=None) We can start Train the algorithms on CIFAR-10 with 40 labels now. We train for 500 iterations and evaluate every 500 iterations. trainer = Trainer(config, algorithm) trainer.fit(train_lb_loader, train_ulb_loader, eval_loader) Finally, let\u2019s evaluate the trained model on the validation set. trainer.evaluate(eval_loader) References: - [1] USB: microsoft/Semi-supervised-learning - [2] Kihyuk Sohn et al. FixMatch: Simplifying Semi-Supervised Learning with Consistency and Confidence - [3] Yidong Wang et al. FreeMatch: Self-adaptive Thresholding for Semi-supervised Learning - [4] Hao Chen et al. SoftMatch: Addressing the Quantity-Quality Trade-off in Semi-supervised Learning Download Jupyter notebook: usb_semisup_learn.ipynb Download Python source code: usb_semisup_learn.py Download zipped: usb_semisup_learn.zip",
+       "author": {
+         "@type": "Organization",
+         "name": "PyTorch Contributors",
+         "url": "https://pytorch.org"
+       },
+       "image": "https://pytorch.org/docs/stable/_static/img/pytorch_seo.png",
+       "mainEntityOfPage": {
+         "@type": "WebPage",
+         "@id": "/advanced/usb_semisup_learn.html"
+       },
+       "datePublished": "2023-01-01T00:00:00Z",
+       "dateModified": "2023-01-01T00:00:00Z"
+     }
+ </script>
+</body></html>

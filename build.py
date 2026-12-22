@@ -7,8 +7,9 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from lxml import html
 from urllib.parse import urljoin, urlsplit
-from fetch import BASE, VERSION, INDEXES, TUTORIALS, pages, read, tutorials
+from fetch import BASE, VERSION, INDEXES, TUTORIALS, pages, read, tutorials, tutorial_path
 from prose import ROOT, translate
+from review import body as article_body
 from theme import localize
 
 SITE = ROOT / 'site'
@@ -16,46 +17,76 @@ SITE = ROOT / 'site'
 def tutorial_links(doc, page):
     for notice in doc.xpath('//footer//p[@class="copyright"]'):
         notice.text = (notice.text or '').strip()
-    sections = {n.getparent().get('id'): n for n in doc.xpath('//article//section/*[self::h2 or self::h3 or self::h4]')}
-    for link in doc.xpath('//nav//a[starts-with(@href,"#")]'):
+    sections = {n.getparent().get('id'): n for n in doc.xpath('//article//section/*[self::h1 or self::h2 or self::h3 or self::h4 or self::h5 or self::h6]')}
+    first = doc.find('.//article//h1')
+    if first is not None:
+        sections[''] = first
+    for link in doc.xpath('//nav[not(ancestor::article)]//a[starts-with(@href,"#") and (@href!="#" or contains(@class,"nav-link"))]'):
         heading = sections.get(link.get('href')[1:])
-        if heading is not None and len(heading) == len(link) + 1:
+        if heading is None:
+            continue
+        if len(heading) and 'toc-backref' in heading[0].classes:
+            heading = heading[0]
+        children = [c for c in heading if 'headerlink' not in c.classes]
+        if len(children) == len(link):
             link.text = heading.text
-            for child, original in zip(link, heading):
+            for child, original in zip(link, children):
                 child.tail = original.tail
     # A tutorial's relative links belong to the tutorials site, not /docs/.
     for node in doc.xpath('//*[@href or @src]'):
         attr = 'href' if node.get('href') else 'src'
         ref = node.get(attr)
-        if not ref or ref.startswith(('#', '/', 'http:', 'https:', 'data:')):
+        if not ref or ref.startswith(('#', '//', 'http:', 'https:', 'data:')):
             continue
         url = urljoin('https://docs.pytorch.org/' + page, ref)
         path = urlsplit(url).path.lstrip('/')
-        if path.startswith('tutorials/_static/') and (ROOT/'assets'/path.removeprefix('tutorials/')).is_file():
+        if path == 'tutorials/_static/img/ray-data.png':
+            node.set(attr, url)  # Missing upstream too; retain the official source.
+        elif path.startswith('tutorials/_static/') and (ROOT/'assets'/path.removeprefix('tutorials/')).is_file():
             node.set(attr, url.replace(TUTORIALS, '/'))
-        elif path.endswith('.html') and path not in tutorials():
+        elif path == 'tutorials/search.html':
+            node.set(attr, '/search.html')
+        elif path.startswith('tutorials/') and not path.startswith(('tutorials/_static/', 'tutorials/_images/', 'tutorials/_downloads/')) and path not in tutorials():
             node.set(attr, url)
     for script in doc.xpath('//script[not(@src)]'):
         if script.text and 'logo-white.svg' in script.text:
-            script.text = re.sub(r'(?:\.\./)+_static/img/logo-white.svg', '/_static/img/logo-white.svg', script.text)
+            script.text = re.sub(r'src="(?:\.\./)*_static/img/logo-white\.svg', 'src="/_static/img/logo-white.svg', script.text)
 
 def build_page(page):
-    doc = html.fromstring(read('en', page).decode('utf8'))
+    raw = read('en', page)
+    source = raw.decode('utf8')
+    # Unclosed cards on the official gallery pages otherwise absorb the sidebar.
+    if page in tutorials():
+        source = source[:source.index('<article')] + '<article>' + source[source.index('</article>'):]
+    doc = html.fromstring(source)
     body, = doc.xpath('//article')
+    if page in tutorials():
+        content = article_body(raw)
+        content.tail = body.tail
+        body.getparent().replace(body, content)
+        body = content
     stats, pending = translate(page, body)
     localize(doc, page)
     if page in tutorials():
         tutorial_links(doc, page)
+    for meta in doc.xpath('//meta[@http-equiv="Refresh"]'):
+        content = meta.get('content', '')
+        prefix, _, ref = content.partition('url=')
+        ref = ref.strip("'")
+        if dest := tutorial_path(ref):
+            meta.set('content', prefix + "url='" + urlsplit(ref)._replace(scheme='',netloc='',path='/'+dest).geturl() + "'")
     for script in doc.xpath('//script[starts-with(@src,"/cdn-cgi/")]'):
         script.drop_tree()
     for node in doc.xpath('//*[@href]'):
         href = node.get('href')
-        if node.tag == 'a' and href.startswith(TUTORIALS) and urlsplit(href).path[1:] in tutorials():
-            node.set('href', href.replace(TUTORIALS, '/tutorials/', 1))
+        if node.tag == 'a' and '/tutorials' in href and (dest := tutorial_path(href)):
+            node.set('href', urlsplit(href)._replace(scheme='', netloc='', path='/'+dest).geturl())
             if node.text in ('PyTorch Overview', 'Learn the Basics'):
                 node.text = 'PyTorch 概览' if node.text == 'PyTorch Overview' else '学习基础知识'
         elif href.startswith('/cdn-cgi/l/email-protection#') and '@' in node.text_content():
             node.set('href','mailto:'+node.text_content().strip())
+        elif href.startswith('/cdn-cgi/l/email-protection#') and page in tutorials():
+            node.set('href', urljoin(TUTORIALS, href))
         elif '_sources/' in href and not href.startswith(('https:', 'http:')):
             node.set('href',BASE+'_sources/'+href.split('_sources/')[-1])
         elif href.endswith('py-modindex.html'):
@@ -65,11 +96,15 @@ def build_page(page):
         elif href.startswith('(https://'):
             node.set('href',href[1:].rstrip(')'))
     for node in doc.xpath('//link[starts-with(@href, "_static/")]'):
-        node.set('href','/'+node.get('href'))
+        href = node.get('href')
+        if page not in tutorials() or (ROOT/'assets'/urlsplit(href).path).is_file():
+            node.set('href','/'+href)
     out = SITE / page
     out.parent.mkdir(exist_ok=True, parents=True)
     data = html.tostring(doc, encoding="utf-8", doctype="<!DOCTYPE html>")
-    if data.count(b'<article')!=1 or len(data)>max(4_000_000,2*len(read('en',page))):
+    if page in tutorials():
+        data = re.sub(rb'(?m)^[ \t]+$', b'', data)
+    if data.count(b'<article')!=1 or len(data)>max(4_000_000,2*len(raw)):
         raise ValueError(page)
     temp = out.with_suffix('.html.tmp')
     temp.write_bytes(data)

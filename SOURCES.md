@@ -1,6 +1,7 @@
 # 来源与许可
 
 - 页面结构、API、示例和公式：PyTorch 2.16 官方文档，<https://docs.pytorch.org/docs/2.16/>。
-- 另含 [PyTorch 概览](https://docs.pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html)（5 页）和 [学习基础知识](https://docs.pytorch.org/tutorials/beginner/basics/intro.html)（9 页）。两组均来自 [pytorch/tutorials](https://github.com/pytorch/tutorials)，发布路径不含版本号。2026-12-22 采集时页面标明 PyTorch Tutorials 2.16.0+cu132，原始英文 HTML 保存在 [sources/2.16/tutorials](sources/2.16/tutorials/)，用于重建与逐页比对。原站下载文件、图片和教程专用资源保存在 site/tutorials/。
+- [PyTorch Tutorials](https://docs.pytorch.org/tutorials/) 来自 [pytorch/tutorials](https://github.com/pytorch/tutorials)，发布路径不含版本号。2026-12-22 采集的 [对象清单](sources/2.16/tutorials/objects.inv) 标明 v2.16.0+cu132，280 个文档条目与官方搜索索引一致。另保留总索引和 404 页。原始英文 HTML 保存在 [sources/2.16/tutorials](sources/2.16/tutorials/)，搜索由本地中文站统一提供。
+- 下载、插图及教程专用资源保存在 site/tutorials/。官方 ecosystem.html 引用的 [ray-data.png](https://docs.pytorch.org/tutorials/_static/img/ray-data.png) 采集时返回 404，保留官方地址。未列入教程清单的旧地址和站外目标不作为本地中文课程；其中 advanced/reinforcement_ppo.html、intermediate/speech_command_classification_with_torchaudio_tutorial.html 和 recipes/foreach_map.py 在原站返回 404。
 - 本地中文正文：本仓库 `translations/` 中的 2.16 译稿。构建只读取这些仓库内译稿，不访问其他版本或外部中文站。
 - 本仓库只包含文档构建脚本、审查记录和生成的静态页面，不包含 PyTorch 源代码。使用或再发布前请遵守 PyTorch 项目的许可和上述文档站点的条款。

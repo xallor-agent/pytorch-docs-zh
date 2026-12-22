@@ -1,0 +1,80 @@
+{
+  "tutorials/intermediate/autograd_saved_tensors_hooks_tutorial.html": {
+    "decision": "pass",
+    "comment": "复审确认在 A100 上运行 ResNet-152 时，显存从 48GB 降至 5GB 而耗时增至原来的 6 倍；钩子术语一致，重复解包、共享存储及清理时机准确。",
+    "source_sha256": "8ec490a55070c578b66ac6829dd9ff823c1df805596901bc0d5efc9ef59492fa",
+    "target_sha256": "5a6b49dbda8b8067c195c425a5524a5397d4a60c114632ca188e4d0830ed4d44"
+  },
+  "tutorials/intermediate/ddp_tutorial.html": {
+    "decision": "pass",
+    "comment": "复审确认包装示例模型的是 DDP，构造时从 rank 0 广播初始状态。反向传播同步梯度、写完再加载、多 GPU 不设 device_ids 与 output_device 等条件完整。",
+    "source_sha256": "ee34e80757675091387fcfa8b3cc739628589f70698c74c4a5a244d1f1747320",
+    "target_sha256": "995da3e63b8d085d8bf88554f27918ec8a63ab145e9ce3a2e54ac9921d3f4723"
+  },
+  "tutorials/intermediate/debug_hangs_with_flight_recorder.html": {
+    "decision": "pass",
+    "comment": "复审确认诊断表比较各 rank 的末条记录，Flight Recorder 名称统一。堆栈显示 rank 1 停在 time.sleep，未发起 collective_seq_id=4，与 5 和 4 条记录的差异一致。",
+    "source_sha256": "07ee8553bc44d4955a6e934008282acfce0e8c5aed739f9ec808cf11fd234adf",
+    "target_sha256": "f908a9fc71c74308a3138b1a3a6da3519ec5ccfe3459cf279f1c79c69e23f8bf"
+  },
+  "tutorials/intermediate/dist_pipeline_parallel_tutorial.html": {
+    "decision": "pass",
+    "comment": "标题准确说明使用 RPC 进行分布式流水线并行，已弃用及将在 3 秒后跳转到较新教程两项提示齐全。",
+    "source_sha256": "c769e621d430ec4d45df9bfd200c545f507fc96c326c71b82433f13b43508fb5",
+    "target_sha256": "848014a38e98c1f5308b24aa8867001cdde05287f40b6b2cd7fe41bea3b66191"
+  },
+  "tutorials/intermediate/dqn_with_rnn_tutorial.html": {
+    "decision": "pass",
+    "comment": "复审确认循环模式处理序列输入，新实例共享权重。TorchRL 要求 batch_first=True，与 PyTorch 默认设置不同；奖励值按比例减小，epsilon 从 0.2 逐步衰减至 0。",
+    "source_sha256": "d6ecd5e1f11e04b4934511ef2c3339d9d0599030b3860bc7d21dd1f8dfc8b060",
+    "target_sha256": "084319ecb750c0a4ed696056da3e8f9c8d0135d4227a079c678c79c1a618dfad"
+  },
+  "tutorials/intermediate/ensembling.html": {
+    "decision": "pass",
+    "comment": "复审确认参数和缓冲区新增大小为 num_models 的首维，minibatches 已有该维度。通过 in_dims 指定 None 可让 10 个模型共享小批量，含义正确。",
+    "source_sha256": "39ec07b75285f65b7a586e42f7918e5602f2bc5cf3978c0106670d5f9d0e1699",
+    "target_sha256": "127545de84184781893d39e9b6cca0b1998f941867c110a19bce8bc8db6acb57"
+  },
+  "tutorials/intermediate/forced_alignment_with_torchaudio_tutorial.html": {
+    "decision": "pass",
+    "comment": "Wav2Vec2 用于强制对齐，迁移到音频文档的 forced_alignment_tutorial.html，3 秒后重定向提示和源页日期对应。",
+    "source_sha256": "3ef0bc424c638ed4f1917af940051cb7f4a050cd8da20becb904feffdf33dfab",
+    "target_sha256": "52b06efd554003d07a286fa9ff8f277915e133ec42a230a0ba9d7b8b82b1a64c"
+  },
+  "tutorials/intermediate/forward_ad_usage.html": {
+    "decision": "pass",
+    "comment": "复审确认方向张量译作切向量，与原始量关联后得到对偶张量。测试版标识、方向导数与雅可比向量积的等价关系以及 jvp() 的作用均与原文一致。",
+    "source_sha256": "9737ff0cc87a78643973aeff5e893bfd9eaf176a637700be01f59450fc2a91ae",
+    "target_sha256": "9c1ebee854d7b0f866cdf7ef5ec95b627679452e5dbeef87e4d106eda7429c44"
+  },
+  "tutorials/intermediate/fx_profiling_tutorial.html": {
+    "decision": "pass",
+    "comment": "复审确认继承 Interpreter 并重写功能以进行逐节点性能分析，FX 仍处于测试阶段，符号追踪、统计整体及各部分耗时和计时近似性说明准确。",
+    "source_sha256": "f3ab3382d7d8082e6e5ca0d1b1a6bfe972d95289c15aeb05ae714e5d88175968",
+    "target_sha256": "00c29a37ce07d15d376b86c300c5e3e7bc58c73463870bb75c0bdba6d794cfc7"
+  },
+  "tutorials/intermediate/inductor_debug_cpu.html": {
+    "decision": "pass",
+    "comment": "复审确认引言已补回默认 Inductor 后端通过图级优化加速执行的说明。代码生成与数据类型变化、Minifier 的差分调试、内存瓶颈及整体加速 2.355 倍均对应。",
+    "source_sha256": "a7ba9befbf8ebbf896feafcaba20b43fa7fec6c08ed7c1d46251a94ed966aed4",
+    "target_sha256": "c6e2557a728184f5a5123c215ff42d0ad48438efc2aad90b2dff932da02d4b72"
+  },
+  "tutorials/intermediate/memory_format_tutorial.html": {
+    "decision": "pass",
+    "comment": "复审确认 N1HW 和 NC11 各自存在内存格式歧义，维度顺序不变、特殊尺寸下 to 与 contiguous 的差异及两种硬件性能区间准确。",
+    "source_sha256": "c3fd175881023f3330f3a90293d7d297389c67ad20291dc38d4a6533a5840bde",
+    "target_sha256": "9c597ccea8a7e989c79eb1f26ebf16d6c219b0dc3290f059bcb4abbab5480e45"
+  },
+  "tutorials/intermediate/mnist_train_nas.html": {
+    "decision": "pass",
+    "comment": "正文准确指明这是 ax_multiobjective_nas_tutorial.py 的示例训练代码。下载完整示例的指引已翻译，脚本文件名保持不变。",
+    "source_sha256": "2216e03aae3b7c936c7802926307aba7ba9d994e5bfefbbe76ba82cc296dd32d",
+    "target_sha256": "771c9620ac639a987a2cd17962846716db06747e3b9647a81b9874e3697413aa"
+  },
+  "tutorials/intermediate/model_parallel_tutorial.html": {
+    "decision": "pass",
+    "comment": "复审确认单机模型并行最佳实践教程已弃用，3 秒后跳转至最新并行 API，目标和倒计时都明确。",
+    "source_sha256": "71793db7b66722c0c9168e8c178b4239b35905f72371faa0acd1917c54910291",
+    "target_sha256": "0759b0e87e0ff6f60cc247335e493605c9d564a1f20e98a825e92b41d5491a66"
+  }
+}

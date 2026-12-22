@@ -22,7 +22,7 @@ def target_for(page,url):
 
 for path in sorted(pages):
     try:
-        root=html.fromstring((SITE/path).read_bytes())
+        root=html.fromstring((SITE/path).read_bytes(),parser=html.HTMLParser(huge_tree=True))
     except Exception as exc:
         broken_by_page[path]=[f'parse:{exc}']; continue
     bad=[]
