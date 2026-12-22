@@ -41,7 +41,7 @@ torch.matmul(input, other, *, out=None) → Tensor
 
 | 交流与学习群 | 微信公众号 |
 | :---: | :---: |
-| <img src="docs/images/wechat-group.jpg" width="132" alt="扫码加入 PyTorch 中文社区交流与学习群"> | <img src="docs/images/wechat.jpg" width="132" alt="扫码关注微信公众号"> |
+| <img src="site/community/wechat-group.jpg" width="132" alt="扫码加入 PyTorch 中文社区交流与学习群"> | <img src="site/community/wechat.jpg" width="132" alt="扫码关注微信公众号"> |
 
 **知乎主页** · [阅读文章 ↗](https://www.zhihu.com/people/qgknbg)
 
