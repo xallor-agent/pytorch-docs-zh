@@ -25,6 +25,7 @@ from theme import page_metadata
 
 
 ASSET_DIR = ROOT / "assets/search"
+UTILITY_PAGES = {"search.html", "community/wechat.html"}
 MAX_PAGE_BYTES = 1 * 1024 * 1024
 
 
@@ -121,7 +122,7 @@ def build_index(site: Path) -> tuple[Path, int]:
     records: list[dict[str, object]] = []
     for path in sorted(site.rglob("*.html")):
         rel = path.relative_to(site).as_posix()
-        if rel == "search.html" or rel.startswith("search_assets/"):
+        if rel in UTILITY_PAGES or rel.startswith("search_assets/"):
             continue
         title, body, headings = _read_page(path)
         if not body and not title:

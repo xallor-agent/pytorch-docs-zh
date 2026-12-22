@@ -5,6 +5,7 @@ from xml.etree import ElementTree as ET
 from fetch import INDEXES, ROOT, VERSION
 from review import REV, digest, read_jsonl
 from review_queue import current, records
+from search import UTILITY_PAGES
 from theme import SITE_URL, indexable_url
 from upgrade import article_hash, baseline
 
@@ -21,10 +22,10 @@ def verify():
     if any(f.is_symlink() for f in files):
         raise ValueError('Unexpected symlink in site')
     actual = {f.relative_to(site).as_posix() for f in files if f.suffix == '.html'}
-    if actual != pages | set(INDEXES) | {'search.html'}:
+    if actual != pages | set(INDEXES) | UTILITY_PAGES:
         raise ValueError('HTML inventory does not match the reviewed site')
     index = json.loads((site / 'search_assets/search-index.json').read_bytes())
-    if {row['p'] for row in index} != actual - {'search.html'}:
+    if {row['p'] for row in index} != actual - UTILITY_PAGES:
         raise ValueError('Search index does not match HTML inventory')
     urls = set()
     for page in sorted(actual):

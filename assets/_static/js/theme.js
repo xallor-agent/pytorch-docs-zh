@@ -476,6 +476,12 @@ function openGitHubIssue() {
     document.querySelectorAll('a.with-right-arrow[href="https://docs.pytorch.org/docs/stable/index.html"]').forEach(function (link) {
       link.href = "/index.html";
     });
+    const wechat = document.querySelector('.site-footer a[href="https://pytorch.org/wechat"]');
+    if (wechat) {
+      wechat.href = "/community/wechat.html";
+      wechat.title = "PyTorch 中文社区微信";
+      wechat.setAttribute("aria-label", wechat.title);
+    }
     document.querySelectorAll(".version-switcher__button").forEach(function (button) {
       button.textContent = "__DOC_VERSION__ 中文";
       button.removeAttribute("data-bs-toggle");
