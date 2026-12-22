@@ -1,6 +1,7 @@
 """Fetch one version of the official English documentation per cache directory."""
 import concurrent.futures as cf
 import gzip
+from functools import lru_cache
 from pathlib import Path
 import re
 import threading
@@ -28,6 +29,15 @@ def base_url(version):
 
 
 BASE = base_url(VERSION)
+TUTORIALS = 'https://docs.pytorch.org/tutorials/'
+
+
+@lru_cache(None)
+def tutorials(version=VERSION):
+    # Tutorials has no versioned URL. Only use the archived official pages for this release.
+    root = ROOT / 'sources' / version
+    return {p.relative_to(root).as_posix()[:-3]: p
+            for p in (root / 'tutorials').rglob('*.html.gz')}
 
 
 def inventory(data, version):
@@ -46,24 +56,32 @@ def inventory(data, version):
 def pages(version=VERSION):
     url = base_url(version)
     path = ROOT / '.cache' / version / 'objects.inv'
-    if path.is_file():
-        return inventory(path.read_bytes(), version)
-    response = requests.get(url + 'objects.inv', timeout=30)
-    response.raise_for_status()
-    names = inventory(response.content, version)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(response.content)
-    return names
+    if not path.is_file():
+        response = requests.get(url + 'objects.inv', timeout=30)
+        response.raise_for_status()
+        inventory(response.content, version)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(response.content)
+    return sorted(inventory(path.read_bytes(), version) + list(tutorials(version)))
 
 
 def cache(lang, p, version=VERSION):
     if lang != 'en':
         raise ValueError('Only official English source is supported')
+    if p.startswith('tutorials/'):
+        return ROOT / 'sources' / version / (p + '.gz')
     return ROOT / '.cache' / version / lang / (p + '.gz')
 
 
+def verify_version(p, version, data):
+    if p.startswith('tutorials/') and f'PyTorch Tutorials {version}.'.encode() not in data.partition(b'</title>')[0]:
+        raise ValueError(f'Wrong tutorial version: {p}')
+
+
 def read(lang, p, version=VERSION):
-    return gzip.decompress(cache(lang, p, version).read_bytes())
+    data = gzip.decompress(cache(lang, p, version).read_bytes())
+    verify_version(p, version, data)
+    return data
 
 
 def fetch(page, version):
@@ -72,7 +90,8 @@ def fetch(page, version):
         return
     if not hasattr(local, 'session'):
         local.session = requests.Session()
-    url = base_url(version) + quote(page)
+    url = (TUTORIALS + quote(page.removeprefix('tutorials/'))
+           if page.startswith('tutorials/') else base_url(version) + quote(page))
     for i in range(3):
         try:
             r = local.session.get(url, timeout=30)
@@ -82,8 +101,9 @@ def fetch(page, version):
             if i == 2:
                 raise
             time.sleep(20 if getattr(exc.response, 'status_code', None) == 429 else 2 + i)
-    if not r.url.startswith(base_url(version)) or b'<article' not in r.content or b'lang="en"' not in r.content[:500]:
+    if r.url != url or b'<article' not in r.content or b'lang="en"' not in r.content[:500]:
         raise ValueError(f'Not a {version} English page: {r.url}')
+    verify_version(page, version, r.content)
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix('.tmp')
     tmp.write_bytes(gzip.compress(r.content, compresslevel=2, mtime=0))
@@ -91,6 +111,11 @@ def fetch(page, version):
 
 
 def download(version):
+    if version != VERSION:
+        # Never mistake the separate Tutorials inventory for deleted pages.
+        for page in tutorials():
+            fetch(page, version)
+        tutorials.cache_clear()
     jobs = pages(version) + INDEXES
     with cf.ThreadPoolExecutor(max_workers=8) as pool:
         for i, _ in enumerate(pool.map(lambda p: fetch(p, version), jobs), 1):

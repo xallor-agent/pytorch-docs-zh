@@ -1,26 +1,28 @@
 """Fetch missing images and downloads only from the official site."""
 from pathlib import Path
-from fetch import BASE
-from urllib.parse import urlsplit
-from posixpath import normpath
+from fetch import BASE, TUTORIALS
+from urllib.parse import urljoin, urlsplit
 from lxml import html
-import concurrent.futures as cf, requests, re
+import concurrent.futures as cf, requests
 
 ROOT=Path(__file__).parent; SITE=ROOT/'site'
 missing=set()
 for p in SITE.rglob('*.html'):
     try: root=html.fromstring(p.read_bytes())
     except Exception: continue
+    page='/'+p.relative_to(SITE).as_posix()
     for el in root.xpath('//*[@src or @href]'):
         src=el.get('src') or el.get('href','')
-        clean=normpath('/'+urlsplit(src).path).lstrip('/')
-        if clean.startswith(('_images/', '_static/img/', '_downloads/')):
-            rel=clean
+        if src.startswith(('#','http:', 'https:', '//','data:')): continue
+        rel=urlsplit(urljoin(page,src)).path.lstrip('/')
+        if rel.startswith(('_images/', '_static/img/', '_downloads/', 'tutorials/_images/',
+                           'tutorials/_downloads/', 'tutorials/_static/')):
             if not (SITE/rel).exists(): missing.add(rel)
 def one(rel):
     out=SITE/rel; out.parent.mkdir(parents=True,exist_ok=True)
     try:
-        r=requests.get(BASE+rel,timeout=20)
+        url=TUTORIALS+rel.removeprefix('tutorials/') if rel.startswith('tutorials/') else BASE+rel
+        r=requests.get(url,timeout=20)
         r.raise_for_status()
         if r.content and 'text/html' not in r.headers.get('Content-Type',''):
             out.write_bytes(r.content); return rel

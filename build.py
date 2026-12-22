@@ -6,22 +6,55 @@ import shutil
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from lxml import html
-from fetch import BASE, VERSION, INDEXES, pages, read
+from urllib.parse import urljoin, urlsplit
+from fetch import BASE, VERSION, INDEXES, TUTORIALS, pages, read, tutorials
 from prose import ROOT, translate
 from theme import localize
 
 SITE = ROOT / 'site'
+
+def tutorial_links(doc, page):
+    for notice in doc.xpath('//footer//p[@class="copyright"]'):
+        notice.text = (notice.text or '').strip()
+    sections = {n.getparent().get('id'): n for n in doc.xpath('//article//section/*[self::h2 or self::h3 or self::h4]')}
+    for link in doc.xpath('//nav//a[starts-with(@href,"#")]'):
+        heading = sections.get(link.get('href')[1:])
+        if heading is not None and len(heading) == len(link) + 1:
+            link.text = heading.text
+            for child, original in zip(link, heading):
+                child.tail = original.tail
+    # A tutorial's relative links belong to the tutorials site, not /docs/.
+    for node in doc.xpath('//*[@href or @src]'):
+        attr = 'href' if node.get('href') else 'src'
+        ref = node.get(attr)
+        if not ref or ref.startswith(('#', '/', 'http:', 'https:', 'data:')):
+            continue
+        url = urljoin('https://docs.pytorch.org/' + page, ref)
+        path = urlsplit(url).path.lstrip('/')
+        if path.startswith('tutorials/_static/') and (ROOT/'assets'/path.removeprefix('tutorials/')).is_file():
+            node.set(attr, url.replace(TUTORIALS, '/'))
+        elif path.endswith('.html') and path not in tutorials():
+            node.set(attr, url)
+    for script in doc.xpath('//script[not(@src)]'):
+        if script.text and 'logo-white.svg' in script.text:
+            script.text = re.sub(r'(?:\.\./)+_static/img/logo-white.svg', '/_static/img/logo-white.svg', script.text)
 
 def build_page(page):
     doc = html.fromstring(read('en', page).decode('utf8'))
     body, = doc.xpath('//article')
     stats, pending = translate(page, body)
     localize(doc, page)
+    if page in tutorials():
+        tutorial_links(doc, page)
     for script in doc.xpath('//script[starts-with(@src,"/cdn-cgi/")]'):
         script.drop_tree()
     for node in doc.xpath('//*[@href]'):
         href = node.get('href')
-        if href.startswith('/cdn-cgi/l/email-protection#') and '@' in node.text_content():
+        if node.tag == 'a' and href.startswith(TUTORIALS) and urlsplit(href).path[1:] in tutorials():
+            node.set('href', href.replace(TUTORIALS, '/tutorials/', 1))
+            if node.text in ('PyTorch Overview', 'Learn the Basics'):
+                node.text = 'PyTorch 概览' if node.text == 'PyTorch Overview' else '学习基础知识'
+        elif href.startswith('/cdn-cgi/l/email-protection#') and '@' in node.text_content():
             node.set('href','mailto:'+node.text_content().strip())
         elif '_sources/' in href and not href.startswith(('https:', 'http:')):
             node.set('href',BASE+'_sources/'+href.split('_sources/')[-1])

@@ -96,21 +96,40 @@ def _outside_article(doc):
             yield node
 
 
-def _replace_text(node):
+_TUTORIAL_TEXT = {
+    **_TEXT, "Section Navigation": "本节导航", "Intro": "入门", "Deep...": "深度学习…",
+    "Compilers": "编译器", "Domains": "应用领域", "Distributed": "分布式",
+    "Deep Dive": "深入学习", "Extension": "扩展", "Ecosystem": "生态系统", "More": "更多",
+    "Getting Started with PyTorch": "PyTorch 入门", "Learning PyTorch": "学习 PyTorch",
+    "Deep Learning with PyTorch: A 60 Minute Blitz": "用 PyTorch 学习深度学习：60 分钟快速入门",
+    "Learn the Basics": "学习基础知识", "Quickstart": "快速入门", "Tensors": "张量",
+    "Datasets & DataLoaders": "数据集与数据加载器", "Transforms": "变换",
+    "Build the Neural Network": "构建神经网络", "Automatic Differentiation with": "自动微分：",
+    "Optimizing Model Parameters": "优化模型参数", "Save and Load the Model": "保存与加载模型",
+    "A Gentle Introduction to": "入门：", "Neural Networks": "神经网络",
+    "Training a Classifier": "训练分类器", "Introduction to PyTorch - YouTube Series": "PyTorch 简介：YouTube 系列视频",
+    "Learning PyTorch with Examples": "通过示例学习 PyTorch", "Rate this Page": "为本页评分",
+    "Run in Google Colab": "在 Google Colab 中运行", "Download Notebook": "下载笔记本",
+    "View on GitHub": "在 GitHub 上查看", "Send Feedback": "发送反馈",
+    "previous": "上一页", "next": "下一页", "On this page": "本页目录",
+}
+
+
+def _replace_text(node, labels):
     # Only short shell labels are translated.  Replacing whole text nodes
     # prevents accidental changes to prose containing one of these phrases.
     for attr in ("title", "aria-label", "placeholder", "data-bs-title", "alt"):
         value = node.get(attr)
-        if value in _TEXT:
-            node.set(attr, _TEXT[value])
-    if node.text and node.text.strip() in _TEXT:
+        if value in labels:
+            node.set(attr, labels[value])
+    if node.text and node.text.strip() in labels:
         lead = node.text[: len(node.text) - len(node.text.lstrip())]
         tail = node.text[len(node.text.rstrip()) :]
-        node.text = lead + _TEXT[node.text.strip()] + tail
-    if node.tail and node.tail.strip() in _TEXT:
+        node.text = lead + labels[node.text.strip()] + tail
+    if node.tail and node.tail.strip() in labels:
         lead = node.tail[: len(node.tail) - len(node.tail.lstrip())]
         tail = node.tail[len(node.tail.rstrip()) :]
-        node.tail = lead + _TEXT[node.tail.strip()] + tail
+        node.tail = lead + labels[node.tail.strip()] + tail
 
 
 def _is_tracking_script(node):
@@ -201,8 +220,9 @@ def localize(doc: html.HtmlElement, p: str | None = None) -> html.HtmlElement:
         for href in ("_static/fonts/fonts.css", "_static/css/offline-zh.css"):
             if not _select(root, f'link[href="{href}"]'):
                 head[0].append(html.Element("link", rel="stylesheet", href=href))
+    labels = _TUTORIAL_TEXT if p and p.startswith("tutorials/") else _TEXT
     for node in _outside_article(root):
-        _replace_text(node)
+        _replace_text(node, labels)
         if node.tag == "form" and ("search" in (node.get("class") or "") or node.get("id") == "google-search-form"):
             node.set("action", "/search.html")
             node.set("method", "get")

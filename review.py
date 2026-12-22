@@ -5,6 +5,7 @@ from hashlib import sha256
 from pathlib import Path
 import json, re, time, argparse
 from lxml import html
+from urllib.parse import urljoin
 from fetch import pages, read
 
 ROOT=Path(__file__).resolve().parent
@@ -23,7 +24,7 @@ def body(data):
 def canonical(node):
     return html.tostring(node,encoding='unicode',with_tail=False)
 
-def inspect(root):
+def inspect(root, page=''):
     outline=[]; ids=[]; links=[]; maths=[]; sigs=[]; codes=[]; blocks=[]; numbers=[]; residual=[]
     for n in root.iter():
         if not isinstance(n.tag,str):
@@ -32,6 +33,8 @@ def inspect(root):
         if n.get("id"): ids.append(n.get("id"))
         if n.get("href"):
             href=n.get("href")
+            if page.startswith('tutorials/') or href.startswith('/tutorials/'):
+                href=urljoin('https://docs.pytorch.org/'+page,href)
             if href.startswith('/cdn-cgi/l/email-protection#') and '@' in n.text_content():
                 href='mailto:'+n.text_content().strip()
             if href=='context_method_mixins': href='/library.html#context_method_mixins'
@@ -56,8 +59,8 @@ def inspect(root):
 def check(page):
     en=read('en',page)
     zh=(ROOT/'site'/page).read_bytes()
-    src,_=inspect(body(en))
-    dst,residual=inspect(body(zh))
+    src,_=inspect(body(en),page)
+    dst,residual=inspect(body(zh),page)
     checks={}
     for k,left in src.items():
         right=dst[k]
