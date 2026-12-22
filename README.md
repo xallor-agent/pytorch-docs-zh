@@ -37,17 +37,13 @@ torch.matmul(input, other, *, out=None) → Tensor
 
 继续往下读，还能看到矩阵乘法和批量广播的规则。函数名、参数名、默认值、公式和示例代码保留原文，方便对照程序。
 
-## 交流与反馈
+## PyTorch 中文社区
 
-<img align="right" src="docs/images/wechat.jpg" width="129" height="129" alt="微信公众号二维码">
-
-**微信公众号** · [扫码关注](docs/images/wechat.jpg)
+| 交流与学习群 | 微信公众号 |
+| :---: | :---: |
+| <img src="docs/images/wechat-group.jpg" width="132" alt="扫码加入 PyTorch 中文社区交流与学习群"> | <img src="docs/images/wechat.jpg" width="132" alt="扫码关注微信公众号"> |
 
 **知乎主页** · [阅读文章 ↗](https://www.zhihu.com/people/qgknbg)
-
-**翻译反馈** · [提交 Issue](https://github.com/xallor-agent/pytorch-docs-zh/issues/new)
-
-<br clear="all">
 
 ---
 
