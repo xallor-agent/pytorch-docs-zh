@@ -1,7 +1,7 @@
 <h1 align="center"><img src="site/favicon.ico" width="32" height="32" alt=""> PyTorch 中文教程与文档</h1>
 
 <p align="center">
-  从训练第一个模型到查阅 API，用中文读教程，用原版代码做实验。
+  原文来自 PyTorch 官方英文教程与文档，中文译本由社区维护。
 </p>
 
 <p align="center">
@@ -37,7 +37,7 @@ torch.matmul(input, other, *, out=None) → Tensor
 
 继续往下读，还能看到矩阵乘法和批量广播的规则。函数名、参数名、默认值、公式和示例代码保留原文，方便对照程序。
 
-这是 [PyTorch Tutorials](https://docs.pytorch.org/tutorials/) 和 [PyTorch 文档](https://docs.pytorch.org/docs/) 的社区中文译本。[当前版本与来源](SOURCES.md)随上游更新。发现错译或漏译时，请在 [Issue](https://github.com/xallor-agent/pytorch-docs-zh/issues/new) 中附上页面路径和相关句子。
+发现错译或漏译时，请在 [Issue](https://github.com/xallor-agent/pytorch-docs-zh/issues/new) 中附上页面路径和相关句子。
 
 ---
 
