@@ -1,9 +1,11 @@
 """Validate the committed offline site without downloading a newer English release."""
 import json
+from xml.etree import ElementTree as ET
 
 from fetch import INDEXES, ROOT, VERSION
 from review import REV, digest, read_jsonl
 from review_queue import current, records
+from theme import SITE_URL, indexable_url
 from upgrade import article_hash, baseline
 
 
@@ -24,15 +26,25 @@ def verify():
     index = json.loads((site / 'search_assets/search-index.json').read_bytes())
     if {row['p'] for row in index} != actual - {'search.html'}:
         raise ValueError('Search index does not match HTML inventory')
-    for page in sorted(pages):
+    urls = set()
+    for page in sorted(actual):
         data = (site / page).read_bytes()
+        if url := indexable_url(page, data):
+            urls.add(url)
+        if page not in pages:
+            continue
         report, review = reports[page], reviews.get(page)
         if (not current(review, report['source']['sha256'], digest(data))
                 or report['target']['sha256'] != review['target_sha256']
                 or review['decision'] != 'pass' or report['program_review']['status'] != 'pass'
                 or accepted['pages'][page]['zh'] != article_hash(data)):
             raise ValueError(f'Not reviewed at this revision: {page}')
-    print(f'PyTorch {VERSION}: {len(pages)} accepted pages, {len(index)} search entries')
+    locations = ET.parse(site / 'sitemap.xml').findall('{*}url/{*}loc')
+    if sorted(loc.text for loc in locations) != sorted(urls):
+        raise ValueError('Sitemap does not match indexable Chinese pages')
+    if f'Sitemap: {SITE_URL}sitemap.xml' not in (site / 'robots.txt').read_text('utf8').splitlines():
+        raise ValueError('Missing sitemap in robots.txt')
+    print(f'PyTorch {VERSION}: {len(pages)} accepted pages, {len(index)} search entries, {len(urls)} sitemap URLs')
 
 
 if __name__ == '__main__':

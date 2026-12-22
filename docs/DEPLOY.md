@@ -6,7 +6,7 @@
 
 上游发布标签和教程提交只触发[增量更新流程](UPGRADE.md)。完成翻译、构建和逐页评审后，将译文、`site/` 和对应的验收记录一起合入 `main`。
 
-1. [发布工作流](../.github/workflows/deploy.yml)核对已验收页面、搜索目录、内部链接和静态资源。通过后才把 `production` 快进到本次提交。只改 README 不会发布。
+1. 面向 `main` 的 PR 只运行[工作流](../.github/workflows/deploy.yml)的只读检查 `verify`，核对已验收页面、搜索目录、规范网址、站点地图和内部链接。站点变更合入 `main` 后再次检查，通过后才由 `publish` 快进 `production`。只改 README 不会发布。
 2. ECS 每 5 分钟查询一次本仓库的 `production` 提交号。仅在版本变化时下载，解出 `site/` 到新目录。服务器不执行提交中的脚本，GitHub 无需保存 ECS 登录凭证。
 3. 发布脚本原子切换 `current`，通过 HTTPS 检查提交号和两个首页。失败时切回旧目录，成功时保留上一版为 `previous`。工作流再从公网核对[线上提交号](https://pytorch.xallor.com/deployed-revision.txt)、两个首页及图标。
 

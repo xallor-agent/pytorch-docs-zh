@@ -6,12 +6,24 @@ import shutil
 from concurrent.futures import ProcessPoolExecutor
 from lxml import html
 from urllib.parse import urljoin, urlsplit
+from xml.etree import ElementTree as ET
 from fetch import ROOT, BASE, VERSION, INDEXES, TUTORIALS, pages, read, tutorials, tutorial_path
 from prose import translate
 from review import body as article_body
-from theme import localize
+from theme import SITE_URL, indexable_url, localize, page_metadata
 
 SITE = ROOT / 'site'
+
+def write_sitemap(inventory):
+    sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    for page in sorted(inventory):
+        if url := indexable_url(page, (SITE / page).read_bytes()):
+            ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = url
+    ET.indent(sitemap)
+    ET.ElementTree(sitemap).write(SITE / "sitemap.xml", encoding="utf-8", xml_declaration=True)
+    (SITE / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8", newline="\n"
+    )
 
 def tutorial_links(doc, page):
     for notice in doc.xpath('//footer//p[@class="copyright"]'):
@@ -98,6 +110,7 @@ def build_page(page):
         href = node.get('href')
         if page not in tutorials() or (ROOT/'assets'/urlsplit(href).path).is_file():
             node.set('href','/'+href)
+    page_metadata(doc.find('head'), page, body)
     out = SITE / page
     out.parent.mkdir(exist_ok=True, parents=True)
     data = html.tostring(doc, encoding="utf-8", doctype="<!DOCTYPE html>")
@@ -135,6 +148,7 @@ def main():
             if i%500==0:
                 print(i,flush=True)
     if set(coverage)==set(inventory):
+        write_sitemap(inventory)
         manifest=f"PyTorch {VERSION} Chinese documentation\n"
         manifest+="".join(f"{p}\tofficial-{VERSION}-{coverage[p]['mode']}\n" for p in inventory)
         (SITE/'BUILD-MANIFEST.txt').write_text(manifest, encoding='utf8',newline='\n')

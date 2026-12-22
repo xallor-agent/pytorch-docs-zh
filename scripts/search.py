@@ -18,7 +18,10 @@ import shutil
 import unicodedata
 from html.parser import HTMLParser
 from pathlib import Path
+
+from lxml import html
 from fetch import ROOT, VERSION
+from theme import page_metadata
 
 
 ASSET_DIR = ROOT / "assets/search"
@@ -184,7 +187,13 @@ def write_page(site: Path) -> Path:
     if not template_path.exists():
         raise FileNotFoundError(f"missing template: {template_path}")
     template = _remove_secondary(template_path.read_text(encoding="utf-8", errors="replace"))
-    template = re.sub(r"<title>.*?</title>", f"<title>搜索 — PyTorch {VERSION} 中文文档</title>", template, count=1)
+    start, end = template.index("<head>"), template.index("</head>") + len("</head>")
+    head = html.document_fromstring(template[start:end]).find("head")
+    head.find("title").text = f"搜索 — PyTorch {VERSION} 中文文档"
+    page_metadata(head, "search.html")
+    for link in head.xpath('link[@rel="search"]'):
+        head.remove(link)
+    template = template[:start] + html.tostring(head, encoding="unicode") + template[end:]
     body = """<main id="main-content" class="bd-main" role="main">
   <div class="bd-content"><div class="bd-article-container">
     <article class="bd-article search-article">
@@ -202,8 +211,6 @@ def write_page(site: Path) -> Path:
   </div></div>
 </main>"""
     page = _replace_main(template, body)
-    # Do not let the original search script intercept our local form.
-    page = re.sub(r"<link\b[^>]*href=[\"'][^\"']*search[^\"']*[\"'][^>]*>", "", page, flags=re.I)
     assets = '<link rel="stylesheet" href="search_assets/search.css"><script defer src="search_assets/search.js"></script>'
     page, replaced = re.subn(r"</body>", assets + "</body>", page, count=1, flags=re.I)
     if not replaced:
