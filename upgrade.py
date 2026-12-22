@@ -1,6 +1,7 @@
 """Compare reviewed documentation with a pinned official release."""
 import argparse
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 import gzip
 import json
 import re
@@ -8,39 +9,91 @@ import subprocess
 
 import requests
 
-from fetch import ROOT, VERSION, base_url, download, inventory, pages, read, version_tuple
+from fetch import (ROOT, VERSION, cache, download, fetch_html,
+                   pages, read, tutorial_pages, tutorials)
 from prose import SLOT, segment_key, template, units
 from review import REV, body, digest
 from review_queue import current, records
 
 BASELINE = REV / 'baseline.json.gz'
 PLAN = ROOT / 'upgrade.json'
+LOCK = ROOT / 'upstream.json'
 
 
-def candidate(releases, versions, installed):
-    stable = set()
-    for release in releases:
-        tag = re.fullmatch(r'v(\d+\.\d+)\.\d+', release['tag_name'])
-        if tag and not release['draft'] and not release['prerelease']:
-            stable.add(tag[1])
-    return max((v['version'] for v in versions
-                if v['version'] in stable and 'unstable' not in v['name'].lower()
-                and version_tuple(v['version']) > version_tuple(installed)
-                and v['url'].rstrip('/') == base_url(v['version']).rstrip('/')),
-               key=version_tuple, default=None)
+def github(path):
+    """Use gh's existing credentials locally and the scoped job token in CI."""
+    return json.loads(subprocess.check_output(['gh', 'api', path], timeout=90))
+
+
+def release(tag):
+    if not re.fullmatch(r'v\d+\.\d+\.\d+', tag):
+        raise ValueError(f'Expected a stable release tag, got {tag!r}')
+    return tuple(map(int, tag[1:].split('.')))
+
+
+def upstream():
+    old = json.loads(LOCK.read_bytes())
+    latest = github('repos/pytorch/pytorch/releases/latest')
+    sha = github('repos/pytorch/tutorials/git/ref/heads/gh-pages')['object']['sha']
+    if not re.fullmatch('[0-9a-f]{40}', sha):
+        raise ValueError('Invalid tutorials commit')
+    tag = old['release']
+    if not latest['draft'] and not latest['prerelease'] and release(latest['tag_name']) > release(tag):
+        tag = latest['tag_name']
+    refs = dict(release=tag, tutorials_commit=sha)
+    return old, refs
+
+
+def update_id(refs):
+    return refs['release'] + '-' + refs['tutorials_commit'][:16]
 
 
 def check():
-    def get(url):
-        response = requests.get(url, timeout=30)
-        response.raise_for_status()
-        return response
+    old, refs = upstream()
+    if refs != old:
+        print(update_id(refs))
 
-    version = candidate(get('https://api.github.com/repos/pytorch/pytorch/releases?per_page=100').json(),
-                        get('https://docs.pytorch.org/docs/pytorch-versions.json').json(), VERSION)
-    if version:
-        inventory(get(base_url(version) + 'objects.inv').content, version)
-        print(version)
+
+def published_tree(commit):
+    result = github(f'repos/pytorch/tutorials/git/trees/{commit}?recursive=1')
+    if result['truncated']:
+        raise ValueError('Incomplete published tree; will not infer deletions')
+    return {item['path']: item['sha'] for item in result['tree'] if item['type'] == 'blob'}
+
+
+def refresh_tutorials(previous, refs, target_version):
+    """Read the official published HTML at one immutable commit, not the moving branch."""
+    sha = refs['tutorials_commit']
+    root = ROOT / 'sources' / target_version / 'tutorials'
+    source = f'https://raw.githubusercontent.com/pytorch/tutorials/{sha}/'
+    manifest = requests.get(source + 'objects.inv', timeout=45)
+    manifest.raise_for_status()
+    target = tutorial_pages(manifest.content, target_version)
+    after = published_tree(sha)
+    before = {}
+    if target_version == VERSION:
+        before = after if sha == previous['tutorials_commit'] else published_tree(previous['tutorials_commit'])
+    prior = tutorials() if target_version == VERSION else set()
+    jobs = []
+    for p in sorted(target):
+        name = p.removeprefix('tutorials/')
+        if name not in after:
+            raise ValueError(f'Missing from published tree: {p}')
+        if p not in prior or before.get(name) != after[name]:
+            jobs.append(p)
+    with ThreadPoolExecutor(6) as pool:
+        blobs = list(pool.map(lambda p: fetch_html(p, target_version, source), jobs))
+    # Validate the complete batch before touching the versioned snapshots.
+    root.mkdir(parents=True, exist_ok=True)
+    (root / 'objects.inv').write_bytes(manifest.content)
+    for p, raw in zip(jobs, blobs):
+        dest = cache('en', p, target_version)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(gzip.compress(raw, compresslevel=2, mtime=0))
+    for p in prior - target:
+        cache('en', p, target_version).unlink(missing_ok=True)
+    tutorials.cache_clear()
+    return target, jobs
 
 
 def article_hash(raw):
@@ -106,20 +159,27 @@ def save_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf8', newline='\n')
 
 
-def prepare(version):
+def prepare(update):
     old = baseline()
-    if old['version'] != VERSION or version_tuple(version) <= version_tuple(VERSION):
-        raise ValueError('Start from a reviewed baseline and select a newer major.minor')
+    previous, refs = upstream()
+    if old['version'] != VERSION or previous == refs or update_id(refs) != update:
+        raise ValueError('Upstream or baseline changed. Run check again.')
     branch = subprocess.check_output(['git', 'branch', '--show-current'], cwd=ROOT, text=True).strip()
-    if branch != 'codex/upgrade-' + version:
-        raise ValueError(f'Use a separate worktree on codex/upgrade-{version}')
+    if branch != 'codex/upgrade-' + update:
+        raise ValueError(f'Use a separate worktree on codex/upgrade-{update}')
     if subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT):
         raise ValueError('Prepare requires a clean worktree')
-    download(version)
-    target = pages(version)
+    version = refs['release'][1:].rsplit('.', 1)[0]
+    target, jobs = refresh_tutorials(previous, refs, version)
+    if refs['release'] != previous['release']:
+        download(version)
+        target = pages(version)
+        jobs = target
+    else:
+        target = target | {p for p in old['pages'] if not p.startswith('tutorials/')}
     removed = sorted(set(old['pages']) - set(target))
     changes = {}
-    for page in target:
+    for page in jobs:
         diff = difference(old['pages'].get(page), read('en', page, version))
         if diff is not None:
             changes[page] = diff
@@ -147,7 +207,8 @@ def prepare(version):
     summary = dict(unchanged=len(target) - len(changes), added=added,
                    changed=len(changes) - added, deleted=len(removed),
                    segments=sum(len(d['translate']) for d in changes.values()))
-    save_json(PLAN, dict(base=VERSION, target=version, summary=summary, deleted=removed, pages=changes))
+    save_json(LOCK, refs)
+    save_json(PLAN, dict(base=VERSION, target=version, upstream=refs, summary=summary, deleted=removed, pages=changes))
     (ROOT / 'VERSION').write_bytes((version + '\n').encode())
     print(json.dumps(summary))
 
@@ -178,14 +239,17 @@ def inherit():
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     commands = ap.add_subparsers(dest='action', required=True)
-    for action in ('snapshot', 'check', 'inherit'):
+    for action in ('snapshot', 'inherit'):
         commands.add_parser(action)
-    commands.add_parser('prepare').add_argument('version')
+    commands.add_parser('check')
+    commands.add_parser('prepare').add_argument('update')
     args = ap.parse_args()
     if args.action == 'prepare':
-        prepare(args.version)
+        prepare(args.update)
+    elif args.action == 'check':
+        check()
     else:
-        {'check': check, 'snapshot': snapshot, 'inherit': inherit}[args.action]()
+        {'snapshot': snapshot, 'inherit': inherit}[args.action]()
 
 
 if __name__ == '__main__':

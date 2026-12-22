@@ -1,22 +1,28 @@
-# 在独立分支增量翻译
+# 跟踪官方发布并增量更新
 
-主分支只放已验收的站点。每个版本使用自己的 `VERSION`（官方文档的主版本和次版本）及 `.cache/<版本>/`。先确认本地 Git 分支、远端和工作区，不要在正在阅读的站点上切换版本。以下命令从仓库根目录执行，Windows 推荐 `python -X utf8`。
+[GitHub Actions](https://github.com/xallor-agent/pytorch-docs-zh/actions/workflows/track.yml) 负责运行，不依赖个人电脑和本机 Codex。主分支保存已验收中文站。只有合并候选后，主分支的 [upstream.json](../upstream.json) 才推进到新基线。
 
-教程来自独立的 Tutorials 站点。准备升级时按该站新版本的 `objects.inv` 发现新增和删除的页面，并核实清单及页面版本。清单、原文和补充的总索引、404 页随候选分支保存在 `sources/<版本>/tutorials/`。若教程尚未同步发布，等待对应版本就绪再准备，不要复用旧版 HTML。提交时包含新快照。
+## 触发和来源
 
-## 发现更新
+- 主库使用 [pytorch/pytorch 的正式 Release](https://github.com/pytorch/pytorch/releases/latest) 的标签，按主、次、补丁版本比较，排除草稿和预发布。主文档使用标签对应的官方固定版本目录，补丁发布也重新比对。官方只有主次版本目录，不能据此还原历史补丁版本的网页。
+- 教程跟踪 [pytorch/tutorials 的 gh-pages 发布分支](https://github.com/pytorch/tutorials/commits/gh-pages/)，不依赖主库发版。即使教程目录不变，也对比两次发布的 Git 文件树，按完整提交号读取该次官方发布的清单和变更 HTML。新增、删除与正文修改分别记录。只有模板变动或代码、公式变化的页面无需重复翻译正文，但技术内容仍须核对。
+- 默认分支每小时第 17 和 47 分钟检查，亦可在 Actions 手动运行。若已有可信的上游事件转发服务，可向此库发送类型为 `pytorch-published` 的 `repository_dispatch`。事件仅唤醒检查；不采用事件载荷指定的版本、提交或命令。未接入转发时以定时检查为准。
+- 无变化时不写仓库。版本尚未对齐、下载不完整或上游在准备期间再次变化时，任务会失败，主分支不受影响，下一次从已验收记录重新检查。
 
-运行 `python upgrade.py check`。仅当 PyTorch GitHub 有正式 release、官方版本列表有对应的固定文档地址、该地址的对象清单版本正确时才输出更高版本号。无更新时成功退出且无输出；请求错误会报错，下次重试。补丁版本共用同一文档目录时不重复发起升级。不会跟随 main、RC 或 nightly。
+## 部署和维护
 
-GitHub Actions 在默认分支每天北京时间 08:17 检查，也可手动触发。它创建或接续唯一的 `codex/upgrade-<版本>` 分支并提交差异，发起草稿 PR。同名 PR 即使已关闭也不会自动重开。仓库须开启 Actions 并允许工作流创建 PR。若 PR 权限不足，已有的准备分支仍可继续使用。
+1. 启用 Actions，允许工作流创建拉取请求。只用 GitHub 自动发放的令牌即可跟踪、生成差异和创建草稿 PR，无需上传个人 GitHub 凭据。
+2. 云端翻译是可选阶段。将具有模型访问权限的密钥存入 Actions Secret `TRANSLATION_API_KEY`，将不同的翻译模型和复核模型名分别填入仓库变量 `TRANSLATION_MODEL`、`REVIEW_MODEL`。默认使用 OpenAI Chat Completions API；若使用兼容服务，在变量 `TRANSLATION_ENDPOINT` 设置完整 HTTPS 地址。服务须支持 JSON 对象响应。只使用经授权的服务，模型调用按所选服务计费。不要将密钥放入仓库、普通变量或 PR。
+3. 未配置模型时，工作流停在可供译者接手的草稿 PR。配置后可在默认分支手动运行，接续当前发布的未合并 PR。定时检查不会重复翻译同一批次。关闭的 PR 不自动重开；需要重试可先手动重开。工作流不自动合并、不发布网站。
+4. 若已有新一轮发布，新的候选基于主分支，覆盖尚未合并的旧差异。只合并与当前主分支和上游状态一致的候选，关闭已被替代的草稿，不按顺序盲目合并多个重叠 PR。
+5. 每次检查的结果见工作流摘要和草稿 PR 的 `upgrade.json`。模型复审意见见 `reviews/peer/cloud.json`。需返修时修订页面译稿、重建并独立复核。不要直接合并仅含差异计划的分支。
 
-本机 Codex 定时任务负责翻译与独立评审，需要本机和 Codex 可用。它可以在无远端时独立执行。GitHub 托管任务只负责发现和准备，不持有模型密钥，不自动合并。
+## 本地复现或人工接管
 
-## 准备候选工作树
+使用 Git、Python 3.12、lxml、requests 和已登录 GitHub CLI。在已验收的主分支运行 `python upgrade.py check`，有更新时输出“正式标签-教程提交前缀”。下文用 UPDATE 表示这串完整输出。
 
-1. 检查 `git worktree list`、本地分支及已配置的远端分支。有已准备的分支时优先接续，不能覆盖用户改动。已关闭的 PR、已验收的版本或已提交且基线版本等于目标的候选不要重复处理。
-2. 若远端已有分支，先 `git fetch origin`，用 `git worktree add --track -b codex/upgrade-X.Y ../pytorch-zh-X.Y origin/codex/upgrade-X.Y` 取回。若完全没有候选，从已验收基线创建：`git worktree add -b codex/upgrade-X.Y ../pytorch-zh-X.Y main`。把 X.Y 换成检测到的版本。所有后续命令在候选工作树运行。
-3. 仅在尚未准备的干净分支运行 `python upgrade.py prepare X.Y`。它下载目标官方英文，按旧基线生成 `upgrade.json`，移除已删除页面和过时译文，切换候选的 VERSION。已准备的分支只需 `python fetch.py` 补齐本机缓存。不要把尚未重建的候选当成成品。
+1. 查看 `git worktree list` 和远端候选。已有草稿时执行 `git fetch origin`，再用 `git worktree add --track -b codex/upgrade-UPDATE ../pytorch-zh-UPDATE origin/codex/upgrade-UPDATE` 接续。没有候选时才用 `git worktree add -b codex/upgrade-UPDATE ../pytorch-zh-UPDATE main` 新建。
+2. 只在未准备的干净候选工作树中运行 `python upgrade.py prepare UPDATE`。该命令重新确认上游标识并写入候选的 `VERSION`、`upstream.json`、官方教程快照和 `upgrade.json`。已准备的分支只需 `python fetch.py` 补齐本机缓存。
 
 ## 翻译与评审
 

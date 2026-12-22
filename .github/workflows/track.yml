@@ -1,7 +1,9 @@
-name: Track stable PyTorch documentation
+name: Track PyTorch releases and tutorial publications
 on:
   schedule:
-    - cron: '17 0 * * *'
+    - cron: '17,47 * * * *'
+  repository_dispatch:
+    types: [pytorch-published]
   workflow_dispatch:
 
 concurrency: pytorch-docs-upgrade
@@ -12,36 +14,104 @@ permissions:
 jobs:
   prepare:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     if: github.ref_name == github.event.repository.default_branch
+    outputs:
+      branch: ${{ steps.prepare.outputs.branch }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          sparse-checkout: .
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - run: python -m pip install lxml requests
-      - name: Prepare one draft per stable documentation version
+      - name: Prepare one draft per published tag and commit
+        id: prepare
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(python upgrade.py check)
-          if [[ -z "$version" ]]; then
-            echo "No new stable documentation." >> "$GITHUB_STEP_SUMMARY"
+          update=$(python upgrade.py check)
+          if [[ -z "$update" ]]; then
+            echo "No new PyTorch release or tutorial publication." >> "$GITHUB_STEP_SUMMARY"
+            cat upstream.json >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          branch="codex/upgrade-$version"
-          count=$(gh pr list --state all --head "$branch" --json number --jq length)
-          if [[ "$count" != 0 ]]; then exit 0; fi
+          branch="codex/upgrade-$update"
+          state=$(gh pr list --state all --head "$branch" --json state --jq '.[0].state // ""')
+          if [[ -n "$state" ]]; then
+            if [[ "$state" == OPEN && "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+              echo "branch=$branch" >> "$GITHUB_OUTPUT"
+            fi
+            exit 0
+          fi
+          git sparse-checkout disable
           existing=$(git ls-remote origin "refs/heads/$branch")
           if [[ -n "$existing" ]]; then
             git fetch origin "$branch"
             git switch -c "$branch" FETCH_HEAD
           else
             git switch -c "$branch"
-            python upgrade.py prepare "$version"
-            git add VERSION upgrade.json translations/pages site sources
-            git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Prepare PyTorch $version documentation delta"
+            python upgrade.py prepare "$update"
+            git add VERSION upstream.json upgrade.json translations/pages site sources
+            git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Prepare PyTorch $update documentation delta"
             git push origin "$branch"
           fi
-          jq -r '"PyTorch " + .base + " → " + .target, "", "待翻译及逐页复核。详见 upgrade.json。", "", (.summary | to_entries[] | "- \(.key): \(.value)")' upgrade.json > "$RUNNER_TEMP/report.md"
+          jq -r '"PyTorch " + .upstream.release, "https://github.com/pytorch/tutorials/commit/" + .upstream.tutorials_commit, "", "待翻译及逐页复核。详见 upgrade.json。", "", (.summary | to_entries[] | "- \(.key): \(.value)")' upgrade.json > "$RUNNER_TEMP/report.md"
           cat "$RUNNER_TEMP/report.md" >> "$GITHUB_STEP_SUMMARY"
-          gh pr create --draft --base "$GITHUB_REF_NAME" --head "$branch" --title "PyTorch $version 中文文档增量更新" --body-file "$RUNNER_TEMP/report.md"
+          gh pr create --draft --base "$GITHUB_REF_NAME" --head "$branch" --title "PyTorch $update 中文文档增量更新" --body-file "$RUNNER_TEMP/report.md"
+          echo "branch=$branch" >> "$GITHUB_OUTPUT"
+
+  translate:
+    needs: prepare
+    if: needs.prepare.outputs.branch && vars.TRANSLATION_MODEL && vars.REVIEW_MODEL
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      BRANCH: ${{ needs.prepare.outputs.branch }}
+      TRANSLATION_MODEL: ${{ vars.TRANSLATION_MODEL }}
+      REVIEW_MODEL: ${{ vars.REVIEW_MODEL }}
+      TRANSLATION_ENDPOINT: ${{ vars.TRANSLATION_ENDPOINT }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.prepare.outputs.branch }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Check trusted tools and load official sources
+        run: |
+          git fetch origin "$GITHUB_SHA"
+          git diff --exit-code "$GITHUB_SHA" HEAD -- '*.py' '.github'
+          python -m pip install lxml requests
+          python fetch.py
+      - name: Translate new segments
+        env:
+          TRANSLATION_API_KEY: ${{ secrets.TRANSLATION_API_KEY }}
+        run: python cloud_translate.py translate
+      - name: Build and validate the candidate site
+        run: |
+          python build.py
+          python fetch_images.py
+          python search.py
+          python review.py
+          python upgrade.py inherit
+          python link_check.py
+          jq -e '.broken_references == 0' reviews/link_check.json
+      - name: Independently review translated pages
+        env:
+          TRANSLATION_API_KEY: ${{ secrets.TRANSLATION_API_KEY }}
+        run: python cloud_translate.py review
+      - name: Save reviewed candidate, never merge
+        run: |
+          python review_queue.py
+          if jq -e 'keys == ["pass"]' reviews/language_summary.json; then
+            python upgrade.py snapshot
+          fi
+          git add translations/pages reviews site
+          git diff --cached --check
+          if ! git diff --cached --quiet; then
+            git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Build and review translated PyTorch changes"
+            git push origin "HEAD:$BRANCH"
+          fi
+          jq -e 'keys == ["pass"]' reviews/language_summary.json

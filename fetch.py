@@ -54,11 +54,16 @@ def tutorials(version=VERSION):
     if not path.exists():
         response = requests.get(TUTORIALS + 'objects.inv', timeout=30)
         response.raise_for_status()
-        names = inventory(response.content, version, tutorial=True)
+        names = tutorial_pages(response.content, version)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(response.content)
     else:
-        names = inventory(path.read_bytes(), version, tutorial=True)
+        names = tutorial_pages(path.read_bytes(), version)
+    return names
+
+
+def tutorial_pages(data, version):
+    names = inventory(data, version, tutorial=True)
     return frozenset('tutorials/' + name for name in names + ['404.html', 'genindex.html'])
 
 
@@ -111,13 +116,10 @@ def read(lang, p, version=VERSION):
     return data
 
 
-def fetch(page, version):
-    dest = cache('en', page, version)
-    if dest.exists():
-        return
+def fetch_html(page, version, tutorial_base=TUTORIALS):
     if not hasattr(local, 'session'):
         local.session = requests.Session()
-    url = (TUTORIALS + quote(page.removeprefix('tutorials/'))
+    url = (tutorial_base + quote(page.removeprefix('tutorials/'))
            if page.startswith('tutorials/') else base_url(version) + quote(page))
     for i in range(3):
         try:
@@ -131,9 +133,17 @@ def fetch(page, version):
     if r.url != url or b'<article' not in r.content or b'lang="en"' not in r.content[:500]:
         raise ValueError(f'Not a {version} English page: {r.url}')
     verify_version(page, version, r.content)
+    return r.content
+
+
+def fetch(page, version):
+    dest = cache('en', page, version)
+    if dest.exists():
+        return
+    data = fetch_html(page, version)
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.with_suffix('.tmp')
-    tmp.write_bytes(gzip.compress(r.content, compresslevel=2, mtime=0))
+    tmp.write_bytes(gzip.compress(data, compresslevel=2, mtime=0))
     tmp.replace(dest)
 
 

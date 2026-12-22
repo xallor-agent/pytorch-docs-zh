@@ -16,9 +16,9 @@ python -m http.server 8216 --bind 127.0.0.1 --directory site
 
 译文保存在 `translations/pages/`，按页面、原文及行内元素匹配。`{0}`、`{1}` 等占位符保留原有行内元素；通用短语在 `translations/phrases/`。构建清单中的 `page` 指页内译文，`source` 指原样保留的内容，例如只包含签名的页面。每页的独立评审见 [reviews/peer/](reviews/peer/)。
 
-## 跟踪新版本
+## 跟踪官方更新
 
-运行 `python upgrade.py check` 查看是否有新稳定文档。版本号在 `VERSION` 中。仓库保存了 [已验收基线](reviews/baseline.json.gz)，无需重新抓取旧版即可生成段落差异。新版本在独立工作树中准备，不影响当前站点。
+[云端工作流](https://github.com/xallor-agent/pytorch-docs-zh/actions/workflows/track.yml) 每 30 分钟比对 [上游基线](upstream.json)：PyTorch 正式发布标签及 Tutorials 的 gh-pages 发布提交。即使主库版本不变，教程更新也会生成增量翻译草稿 PR。可选云端翻译与独立复审由仓库配置启用，合并由维护者决定。
 
 [增量翻译与自动跟踪](docs/UPGRADE.md) · [首次建立基线](docs/TRANSLATION_BOOTSTRAP.md)
 

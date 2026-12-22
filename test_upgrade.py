@@ -7,20 +7,60 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 import zlib
 
-from upgrade import ROOT, article_hash, candidate, difference, segments
+import upgrade
+import cloud_translate
+from upgrade import ROOT, article_hash, difference, segments, update_id, upstream
 
 
 class UpgradeTests(unittest.TestCase):
-    def test_only_published_versioned_docs(self):
-        docs = [dict(name='stable', version='2.17', url='https://docs.pytorch.org/docs/2.17/')]
-        release = dict(tag_name='v2.17.0', draft=False, prerelease=False)
-        self.assertIsNone(candidate([release], [], '2.16'))
-        self.assertIsNone(candidate([dict(release, prerelease=True)], docs, '2.16'))
-        self.assertIsNone(candidate([dict(release, tag_name='v2.17.0-rc1')], docs, '2.16'))
-        self.assertEqual(candidate([release], docs, '2.9'), '2.17')
-        self.assertIsNone(candidate([release], docs, '2.17'))
+    def test_model_output_cannot_remove_inline_api(self):
+        raw = b'<article><p>Use <code>new_api</code> here.</p></article>'
+        delta = dict(en=article_hash(raw), translate=list(segments(raw)))
+        with (patch('cloud_translate.read', return_value=raw),
+              patch('cloud_translate.article', return_value=upgrade.body(raw)),
+              patch('cloud_translate.page_text', return_value={}),
+              patch('cloud_translate.ask', return_value={'text': ['在此使用新函数。']}),
+              patch('cloud_translate.save_json') as save):
+            with self.assertRaisesRegex(ValueError, 'Invalid translation'):
+                cloud_translate.translate('translator', 'index.html', delta)
+            save.assert_not_called()
+
+    @patch('upgrade.github')
+    @patch('upgrade.LOCK')
+    def test_follow_published_refs(self, lock, api):
+        refs = dict(release='v2.16.0', tutorials_commit='a'*40)
+        lock.read_bytes.return_value = json.dumps(refs)
+        def check(tag, sha, prerelease=False):
+            api.side_effect = [dict(tag_name=tag, draft=False, prerelease=prerelease),
+                               {'object': {'sha': sha * 40}}]
+            return upstream()[1]
+        self.assertEqual(check('v2.17.0-rc1', 'a', True), refs)
+        self.assertEqual(check('v2.15.9', 'a'), refs)
+        self.assertEqual(check('v2.16.1', 'a')['release'], 'v2.16.1')
+        self.assertNotEqual(update_id(check('v2.16.0', 'b')), update_id(refs))
+
+    def test_same_version_publication(self):
+        # A paragraph can change while both inventory and release stay identical.
+        names = ['index.html', '404.html', 'genindex.html', 'beginner/example.html']
+        tree = dict.fromkeys(names, 'original')
+        new = {**tree, 'beginner/example.html': 'changed'}
+        listing = b'index std:doc -1 index.html -\nexample std:doc -1 beginner/example.html -\n'
+        manifest = b'# inventory\n# Project: PyTorch Tutorials\n# Version: v2.16.0\n# compressed\n' + zlib.compress(listing)
+        path = 'tutorials/beginner/example.html'
+        changed = b'<article><p>Changed paragraph.</p></article>'
+        with (tempfile.TemporaryDirectory() as tmp, patch('upgrade.ROOT', Path(tmp)),
+              patch('upgrade.VERSION', '2.16'), patch('upgrade.requests.get', return_value=Mock(content=manifest)),
+              patch('upgrade.published_tree', side_effect=[new, tree]),
+              patch('upgrade.tutorials', return_value={'tutorials/' + n for n in names}),
+              patch('upgrade.cache', return_value=Path(tmp) / 'page.gz'),
+              patch('upgrade.fetch_html', return_value=changed) as fetch):
+            _, jobs = upgrade.refresh_tutorials({'tutorials_commit': 'a'*40}, {'tutorials_commit': 'b'*40}, '2.16')
+            self.assertEqual(jobs, [path])
+            fetch.assert_called_once_with(path, '2.16', 'https://raw.githubusercontent.com/pytorch/tutorials/' + 'b'*40 + '/')
+            self.assertEqual(gzip.decompress((Path(tmp) / 'page.gz').read_bytes()), changed)
 
     def test_upgrade(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -76,11 +116,20 @@ class UpgradeTests(unittest.TestCase):
             for name in ('index', '404', 'genindex'):
                 page = raw('<p>New tutorial.</p>', 'PyTorch Tutorials 2.17.0+cu132')
                 (tutorials / (name + '.html.gz')).write_bytes(gzip.compress(page))
-            run('git', 'init', '-q', '-b', 'codex/upgrade-2.17')
+            old_refs = dict(release='v2.16.0', tutorials_commit='a'*40)
+            refs = dict(release='v2.17.0', tutorials_commit='b'*40)
+            (root / 'upstream.json').write_text(json.dumps(old_refs))
+            run('git', 'init', '-q', '-b', 'codex/upgrade-' + update_id(refs))
             run('git', 'config', 'core.autocrlf', 'false')
             run('git', 'add', '.')
             run('git', '-c', 'user.name=test', '-c', 'user.email=test@example.org', 'commit', '-qm', 'fixture')
-            cli('upgrade.py', 'prepare', '2.17')
+            cli('-c', """import upgrade, json, sys
+from unittest.mock import patch
+refs = json.loads(sys.argv[1])
+with (patch('upgrade.upstream',return_value=(json.loads(upgrade.LOCK.read_bytes()),refs)),
+      patch('upgrade.refresh_tutorials',return_value=(upgrade.tutorials('2.17'), []))):
+    upgrade.prepare(upgrade.update_id(refs))
+""", json.dumps(refs))
             plan = json.loads((root / 'upgrade.json').read_bytes())
             self.assertEqual(plan['summary'], dict(added=4, deleted=1, changed=2, unchanged=1, segments=5))
             self.assertIn('tutorials/index.html', plan['pages'])
