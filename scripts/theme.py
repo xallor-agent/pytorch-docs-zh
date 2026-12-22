@@ -11,7 +11,7 @@ import re
 from urllib.parse import quote
 
 from lxml import etree, html
-from fetch import BASE, TUTORIALS, VERSION
+from fetch import VERSION
 
 
 SITE_URL = "https://pytorch.xallor.com/"
@@ -27,6 +27,8 @@ def indexable_url(page, data):
     url = canonical_url(page)
     if head.xpath('link[@rel="canonical"]/@href') != [url]:
         raise ValueError(f"Invalid Chinese canonical: {page}")
+    if head.xpath('link[@hreflang]'):
+        raise ValueError(f"Unexpected hreflang without reciprocal links: {page}")
     if not head.xpath('meta[@name="robots" and contains(@content, "noindex")]'):
         return url
 
@@ -66,11 +68,6 @@ def page_metadata(head, page, article=None):
     tags = []
     if article is None or page.split("/")[-1] == "404.html" or article.xpath('.//meta[@http-equiv="Refresh"]'):
         tags.append(html.Element("meta", name="robots", content="noindex,follow"))
-    else:
-        en = (TUTORIALS + quote(page.removeprefix("tutorials/")) if page.startswith("tutorials/")
-              else BASE + quote(page))
-        tags.extend([html.Element("link", rel="alternate", hreflang="zh-CN", href=url),
-                     html.Element("link", rel="alternate", hreflang="en", href=en)])
     if article is None:
         description = "按中文关键词或 API 名称搜索 PyTorch 中文教程与文档。"
     elif page == "tutorials/index.html":
