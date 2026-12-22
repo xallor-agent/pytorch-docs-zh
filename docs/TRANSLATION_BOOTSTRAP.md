@@ -16,7 +16,7 @@
 
 ## 2. 准备原文和本地预览
 
-确认抓取脚本、来源记录和官方清单声明的版本一致。按[仓库说明](../README.md#重建)准备环境，先运行 `python fetch.py` 获取原文，再运行 `python build.py` 生成本地预览。保留原文缓存，避免把生成的中文页面当作下次翻译的输入。
+确认抓取脚本、来源记录和官方清单声明的版本一致。按[仓库说明](../README.md#重建)准备环境，先运行 `python scripts/fetch.py` 获取原文，再运行 `python scripts/build.py` 生成本地预览。保留原文缓存，避免把生成的中文页面当作下次翻译的输入。
 
 构建结果应包含：
 
@@ -63,12 +63,12 @@
 完成翻译和评审后执行：
 
 ```powershell
-python build.py
-python fetch_images.py
-python search.py
-python review.py
-python review_queue.py
-python link_check.py
+python scripts/build.py
+python scripts/fetch_images.py
+python scripts/search.py
+python scripts/review.py
+python scripts/review_queue.py
+python scripts/link_check.py
 ```
 
 验收要求：

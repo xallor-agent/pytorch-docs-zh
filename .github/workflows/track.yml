@@ -1,7 +1,7 @@
 name: Track PyTorch releases and tutorial publications
 on:
   schedule:
-    - cron: '17,47 * * * *'
+    - cron: '17 0 * * *'
   repository_dispatch:
     types: [pytorch-published]
   workflow_dispatch:
@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          sparse-checkout: .
+          sparse-checkout: scripts
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
@@ -31,7 +31,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          update=$(python upgrade.py check)
+          update=$(python scripts/upgrade.py check)
           if [[ -z "$update" ]]; then
             echo "No new PyTorch release or tutorial publication." >> "$GITHUB_STEP_SUMMARY"
             cat upstream.json >> "$GITHUB_STEP_SUMMARY"
@@ -52,7 +52,7 @@ jobs:
             git switch -c "$branch" FETCH_HEAD
           else
             git switch -c "$branch"
-            python upgrade.py prepare "$update"
+            python scripts/upgrade.py prepare "$update"
             git add VERSION upstream.json upgrade.json translations/pages site sources
             git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Prepare PyTorch $update documentation delta"
             git push origin "$branch"
@@ -82,31 +82,31 @@ jobs:
       - name: Check trusted tools and load official sources
         run: |
           git fetch origin "$GITHUB_SHA"
-          git diff --exit-code "$GITHUB_SHA" HEAD -- '*.py' '.github'
+          git diff --exit-code "$GITHUB_SHA" HEAD -- scripts .github
           python -m pip install lxml requests
-          python fetch.py
+          python scripts/fetch.py
       - name: Translate new segments
         env:
           TRANSLATION_API_KEY: ${{ secrets.TRANSLATION_API_KEY }}
-        run: python cloud_translate.py translate
+        run: python scripts/cloud_translate.py translate
       - name: Build and validate the candidate site
         run: |
-          python build.py
-          python fetch_images.py
-          python search.py
-          python review.py
-          python upgrade.py inherit
-          python link_check.py
+          python scripts/build.py
+          python scripts/fetch_images.py
+          python scripts/search.py
+          python scripts/review.py
+          python scripts/upgrade.py inherit
+          python scripts/link_check.py
           jq -e '.broken_references == 0' reviews/link_check.json
       - name: Independently review translated pages
         env:
           TRANSLATION_API_KEY: ${{ secrets.TRANSLATION_API_KEY }}
-        run: python cloud_translate.py review
+        run: python scripts/cloud_translate.py review
       - name: Save reviewed candidate, never merge
         run: |
-          python review_queue.py
+          python scripts/review_queue.py
           if jq -e 'keys == ["pass"]' reviews/language_summary.json; then
-            python upgrade.py snapshot
+            python scripts/upgrade.py snapshot
           fi
           git add translations/pages reviews site
           git diff --cached --check

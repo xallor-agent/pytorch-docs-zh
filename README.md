@@ -18,9 +18,21 @@ python -m http.server 8216 --bind 127.0.0.1 --directory site
 
 ## 跟踪官方更新
 
-[云端工作流](https://github.com/xallor-agent/pytorch-docs-zh/actions/workflows/track.yml) 每 30 分钟比对 [上游基线](upstream.json)：PyTorch 正式发布标签及 Tutorials 的 gh-pages 发布提交。即使主库版本不变，教程更新也会生成增量翻译草稿 PR。可选云端翻译与独立复审由仓库配置启用，合并由维护者决定。
+[云端工作流](https://github.com/xallor-agent/pytorch-docs-zh/actions/workflows/track.yml) 每天北京时间 08:17 比对 [上游基线](upstream.json)：PyTorch 正式发布标签及 Tutorials 的 gh-pages 发布提交。即使主库版本不变，教程更新也会生成增量翻译草稿 PR。可选云端翻译与独立复审由仓库配置启用，合并由维护者决定。
 
 [增量翻译与自动跟踪](docs/UPGRADE.md) · [首次建立基线](docs/TRANSLATION_BOOTSTRAP.md)
+
+## 维护入口
+
+| 需要做什么 | 从哪里开始 |
+| --- | --- |
+| 阅读、离线部署 | [site/](site/) 是构建结果，可直接使用。修改正文请从译稿入手。 |
+| 修订译文 | [translations/pages/](translations/pages/) 保存逐页译文，[translations/phrases/](translations/phrases/) 保存共用短语。 |
+| 核对英文来源 | [sources/](sources/) 保存按版本归档的教程；主文档原文由脚本下载到本地缓存。 |
+| 核对评审结论 | [reviews/](reviews/README.md) 包含当前逐页评审和检查报告，历史版本可从 Git 查询。 |
+| 维护构建与自动化 | [scripts/](scripts/) 包含构建、搜索、评审和升级工具；[assets/](assets/) 保存主题与搜索资源。 |
+
+版本由 [VERSION](VERSION) 指定，已验收的上游发布记录在 [upstream.json](upstream.json)。工作流与本地工具使用同一套脚本。在仓库根目录运行 `python -m unittest discover -s scripts` 验证升级流程。
 
 ## 重建
 
@@ -28,15 +40,15 @@ python -m http.server 8216 --bind 127.0.0.1 --directory site
 
 ```powershell
 python -m pip install requests lxml
-python fetch.py
-python build.py
-python fetch_images.py
-python search.py
-python review.py
-python review_queue.py
-python link_check.py
+python scripts/fetch.py
+python scripts/build.py
+python scripts/fetch_images.py
+python scripts/search.py
+python scripts/review.py
+python scripts/review_queue.py
+python scripts/link_check.py
 ```
 
-只重新生成一页时可运行 `python build.py generated/torch.matmul.html`，随后运行 `python review.py generated/torch.matmul.html`、`python review_queue.py` 和 `python search.py`。修改通用词条或翻译规则后需要全站重建。
+只重新生成一页时可运行 `python scripts/build.py generated/torch.matmul.html`，随后运行 `python scripts/review.py generated/torch.matmul.html`、`python scripts/review_queue.py` 和 `python scripts/search.py`。修改通用词条或翻译规则后需要全站重建。
 
 [独立评审说明](reviews/README.md) · [语言评审进度](reviews/language_summary.json) · [技术检查](reviews/summary.json) · [资源检查](reviews/link_check.json) · [来源](SOURCES.md)
