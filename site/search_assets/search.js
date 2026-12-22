@@ -75,5 +75,5 @@
       links[selected].focus();
     }
   });
-  fetch("search_assets/search-index.json").then(response => { if (!response.ok) throw new Error("index"); return response.json(); }).then(data => { docs = data; search(params.get("q") || ""); }).catch(() => { status.textContent = "搜索索引未找到，请先运行 python search.py。"; });
+  fetch("search_assets/search-index.json").then(response => { if (!response.ok) throw new Error("index"); return response.json(); }).then(data => { docs = data; search(params.get("q") || ""); }).catch(() => { status.textContent = "搜索暂时不可用。请刷新页面，或通过顶部导航浏览文档。"; });
 })();

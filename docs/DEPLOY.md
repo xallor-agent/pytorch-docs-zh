@@ -1,0 +1,42 @@
+# 网站发布与回滚
+
+[教程首页](https://pytorch.xallor.com/) · [文档首页](https://pytorch.xallor.com/index.html) · [发布记录](https://github.com/xallor-agent/pytorch-docs-zh/actions/workflows/deploy.yml)
+
+## 日常发布
+
+上游发布标签和教程提交只触发[增量更新流程](UPGRADE.md)。完成翻译、构建和逐页评审后，将译文、`site/` 和对应的验收记录一起合入 `main`。
+
+1. [发布工作流](../.github/workflows/deploy.yml)核对已验收页面、搜索目录、内部链接和静态资源。通过后才把 `production` 快进到本次提交。只改 README 不会发布。
+2. ECS 每 5 分钟查询一次本仓库的 `production` 提交号。仅在版本变化时下载，解出 `site/` 到新目录。服务器不执行提交中的脚本，GitHub 无需保存 ECS 登录凭证。
+3. 发布脚本原子切换 `current`，通过 HTTPS 检查提交号和两个首页。失败时切回旧目录，成功时保留上一版为 `previous`。工作流再从公网核对[线上提交号](https://pytorch.xallor.com/deployed-revision.txt)、两个首页及图标。
+
+在 Actions 中手动运行发布工作流时选择 `main`。如果公网检查超时，先对照线上提交号与 `production`，再查 ECS 日志。公网检查失败不会自动撤回已推进的分支。
+
+## ECS 配置
+
+静态站点复用现有 HTTPS 网关。独立的 [Nginx 容器](../deploy/compose.yml)只读挂载发布目录，仅在网关网络监听 8080。更新页面无需重启容器。服务器配置由管理员维护，修改 `deploy/` 后需单独安装并验证。
+
+- `/etc/pytorch-docs/`：来自 [deploy/](../deploy/) 的配置和脚本，归 root 所有。两个脚本需可执行。网关将 `gateway.conf` 和 `tls/` 分别只读挂载到 `/etc/nginx/conf.d/pytorch.conf` 和 `/etc/nginx/pytorch/`。
+- `/srv/pytorch-docs/`：由无登录权限的 `pytorch-docs` 用户管理，含以公开 HTTPS 仓库为 origin 的裸仓库 `repo.git`、`public/releases/` 和切换用的符号链接。首次启动需先准备可访问的站点和证书。
+- `/etc/systemd/system/pytorch-docs.{service,timer}`：安装同名文件，执行 `systemctl daemon-reload` 后用 `systemctl enable --now pytorch-docs.timer` 启用。
+- Certbot 通过网关的 `/var/www/certbot` 完成验证。`certbot.timer` 负责续期，`/etc/letsencrypt/renewal-hooks/deploy/pytorch-docs` 指向 [renew.sh](../deploy/renew.sh)，更新证书并检查、重载网关。
+
+```bash
+docker compose -f /etc/pytorch-docs/compose.yml ps
+systemctl list-timers pytorch-docs.timer certbot.timer
+journalctl -u pytorch-docs.service -n 30 --no-pager
+curl -fsS https://pytorch.xallor.com/deployed-revision.txt
+```
+
+## 临时回滚
+
+先暂停定时器，确认没有正在运行的发布任务且 `previous` 存在。回滚后检查线上提交号和首页。
+
+```bash
+systemctl stop pytorch-docs.timer
+systemctl is-active pytorch-docs.service
+readlink /srv/pytorch-docs/public/previous
+runuser -u pytorch-docs -- /etc/pytorch-docs/publish.sh rollback
+```
+
+在 `main` 修复或撤销有问题的提交。等发布检查通过、`production` 指向修复版后，再执行 `systemctl start pytorch-docs.timer` 和 `systemctl start pytorch-docs.service`。提前恢复会再次发布有问题的版本。

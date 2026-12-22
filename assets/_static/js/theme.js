@@ -463,7 +463,19 @@ function openGitHubIssue() {
 
 // Offline Chinese shell adjustments.
 (function () {
+  // A plain local HTTP server serves index.html at both addresses.
+  if (location.pathname === "/") {
+    location.replace("/tutorials/" + location.search + location.hash);
+    return;
+  }
+  const icon = document.createElement("link");
+  icon.rel = "icon";
+  icon.href = "/favicon.ico?pytorch";
+  document.head.appendChild(icon);
   function boot() {
+    document.querySelectorAll('a.with-right-arrow[href="https://docs.pytorch.org/docs/stable/index.html"]').forEach(function (link) {
+      link.href = "/index.html";
+    });
     document.querySelectorAll(".version-switcher__button").forEach(function (button) {
       button.textContent = "__DOC_VERSION__ 中文";
       button.removeAttribute("data-bs-toggle");

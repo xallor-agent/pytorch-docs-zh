@@ -1,0 +1,16 @@
+[Unit]
+Description=Publish verified PyTorch documentation
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=pytorch-docs
+Group=pytorch-docs
+ExecStart=/etc/pytorch-docs/publish.sh
+TimeoutStartSec=15min
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/pytorch-docs
