@@ -7,8 +7,81 @@ untouched.  It is safe to call this function more than once.
 
 from __future__ import annotations
 
-from lxml import html
-from fetch import VERSION
+import re
+from urllib.parse import quote
+
+from lxml import etree, html
+from fetch import BASE, TUTORIALS, VERSION
+
+
+SITE_URL = "https://pytorch.xallor.com/"
+
+
+def canonical_url(page):
+    # Only the tutorials home has a directory URL. / redirects there, not to index.html.
+    return SITE_URL + ("tutorials/" if page == "tutorials/index.html" else quote(page))
+
+
+def indexable_url(page, data):
+    head = html.document_fromstring(data[:data.index(b"</head>")].decode()).find("head")
+    url = canonical_url(page)
+    if head.xpath('link[@rel="canonical"]/@href') != [url]:
+        raise ValueError(f"Invalid Chinese canonical: {page}")
+    if not head.xpath('meta[@name="robots" and contains(@content, "noindex")]'):
+        return url
+
+
+def _description(article, title):
+    # Prefer the first sentence of Chinese prose, not dates, navigation or formulas.
+    for p in article.iter("p"):
+        if p.xpath(".//math | .//*[contains(@class, 'math')]"):
+            continue
+        text = " ".join(p.text_content().split())
+        if "|" in text or text.startswith(("作者", "创建日期", "跳至文末", "在 GitHub", "functools.partial(")):
+            continue
+        first = re.split(r"(?<=[。！？])", text, maxsplit=1)[0]
+        if len(first) < 8 or first.endswith(("：", ":")):
+            continue
+        label = title.split(" — PyTorch")[0]
+        if label.startswith("torch.") and not first.startswith(label):
+            first = f"{label}：{first}"
+        if re.search("[一-龥]", first[:149]):
+            return first if len(first) <= 150 else first[:149] + "…"
+    return title
+
+
+def page_metadata(head, page, article=None):
+    """Replace upstream discovery tags, leaving non-language alternates intact."""
+    for node in head.xpath('title[position()>1] | link[@hreflang] | meta[@name="description" or @name="robots"]'):
+        head.remove(node)
+    for meta in head.xpath('meta[@name="llm:sitemap"]'):
+        meta.set("content", SITE_URL + "sitemap.xml")
+
+    url = canonical_url(page)
+    links = head.xpath('link[@rel="canonical"]')
+    link = links[0] if links else etree.SubElement(head, "link", rel="canonical")
+    for duplicate in links[1:]:
+        head.remove(duplicate)
+    link.set("href", url)
+    tags = []
+    if article is None or page.split("/")[-1] == "404.html" or article.xpath('.//meta[@http-equiv="Refresh"]'):
+        tags.append(html.Element("meta", name="robots", content="noindex,follow"))
+    else:
+        en = (TUTORIALS + quote(page.removeprefix("tutorials/")) if page.startswith("tutorials/")
+              else BASE + quote(page))
+        tags.extend([html.Element("link", rel="alternate", hreflang="zh-CN", href=url),
+                     html.Element("link", rel="alternate", hreflang="en", href=en)])
+    if article is None:
+        description = "按中文关键词或 API 名称搜索 PyTorch 中文教程与文档。"
+    elif page == "tutorials/index.html":
+        description = "浏览 PyTorch 中文教程，从张量、自动微分和神经网络入门，到模型训练、优化和部署。"
+    else:
+        description = _description(article, head.findtext("title"))
+    tags.append(html.Element("meta", name="description", content=description))
+    for tag in tags:
+        tag.tail, link.tail = link.tail, "\n"
+        link.addnext(tag)
+        link = tag
 
 
 def _select(root, selector):
