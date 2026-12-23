@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: python -m pip install lxml requests
+      - run: python -m pip install -r requirements.txt
       - name: Prepare one draft per published tag and commit
         id: prepare
         env:
@@ -53,7 +53,7 @@ jobs:
           else
             git switch -c "$branch"
             python scripts/upgrade.py prepare "$update"
-            git add VERSION upstream.json upgrade.json translations/pages site sources
+            git add VERSION upstream.json upgrade.json translations/pages sources
             git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Prepare PyTorch $update documentation delta"
             git push origin "$branch"
           fi
@@ -82,9 +82,8 @@ jobs:
       - name: Check trusted tools and load official sources
         run: |
           git fetch origin "$GITHUB_SHA"
-          git diff --exit-code "$GITHUB_SHA" HEAD -- scripts .github
-          python -m pip install lxml requests
-          python scripts/fetch.py
+          git diff --exit-code "$GITHUB_SHA" HEAD -- scripts .github requirements.txt
+          python -m pip install -r requirements.txt
       - name: Translate new segments
         env:
           TRANSLATION_API_KEY: ${{ secrets.TRANSLATION_API_KEY }}
@@ -108,7 +107,7 @@ jobs:
           if jq -e 'keys == ["pass"]' reviews/language_summary.json; then
             python scripts/upgrade.py snapshot
           fi
-          git add translations/pages reviews site
+          git add translations/pages reviews assets
           git diff --cached --check
           if ! git diff --cached --quiet; then
             git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Build and review translated PyTorch changes"

@@ -20,9 +20,15 @@ CNDATE=re.compile(r"(\d{4})\s*年\s*(\d+)\s*月\s*(\d+)\s*日")
 def digest(data):
     return sha256(data.replace(b'\r\n',b'\n')).hexdigest()
 
-def body(data):
+def article_bytes(data):
     start=data.index(b'<article')
-    return html.fromstring(data[start:data.index(b'</article>',start)+10].decode("utf8").replace('\r\n','\n'),
+    return data[start:data.index(b'</article>',start)+len(b'</article>')]
+
+def article_hash(data):
+    return digest(article_bytes(data))
+
+def body(data):
+    return html.fromstring(article_bytes(data).decode("utf8").replace('\r\n','\n'),
                            parser=html.HTMLParser(huge_tree=True))
 
 def canonical(node):
@@ -78,7 +84,7 @@ def check(page):
             v["missing"]=[str(x)[:120] for x in (Counter(left)-Counter(right)).keys()][:5]
             v["extra"]=[str(x)[:120] for x in (Counter(right)-Counter(left)).keys()][:5]
         checks[k]=v
-    return dict(page=page,source=dict(sha256=digest(en)),target=dict(sha256=digest(zh)),
+    return dict(page=page,source=dict(sha256=article_hash(en)),target=dict(sha256=article_hash(zh)),
                 program_review=dict(status="pass" if src==dst else "warn",checks=checks),
                 language_review=dict(status="pending",signals=[dict(kind="english_prose",examples=residual[:4])] if residual else []))
 

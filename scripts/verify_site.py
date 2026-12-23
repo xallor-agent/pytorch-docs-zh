@@ -1,13 +1,13 @@
-"""Validate the committed offline site without downloading a newer English release."""
+"""Validate the generated site against the versioned sources and accepted articles."""
 import json
 from xml.etree import ElementTree as ET
 
-from fetch import INDEXES, ROOT, VERSION
-from review import REV, digest, read_jsonl
+from fetch import INDEXES, ROOT, VERSION, pages as source_pages, read
+from review import REV, article_hash, read_jsonl
 from review_queue import current, records
 from search import UTILITY_PAGES
 from theme import SITE_URL, indexable_url
-from upgrade import article_hash, baseline
+from upgrade import baseline
 
 
 def verify():
@@ -15,8 +15,8 @@ def verify():
     accepted = baseline()
     reports = {r['page']: r for r in read_jsonl(REV / 'pages.jsonl')}
     reviews = records()
-    pages = set(accepted['pages'])
-    if not pages or accepted['version'] != VERSION or set(reports) != pages:
+    pages = set(source_pages())
+    if not pages or accepted['version'] != VERSION or set(reports) != pages or set(accepted['pages']) != pages:
         raise ValueError('Missing or outdated baseline')
     files = list(site.rglob('*'))
     if any(f.is_symlink() for f in files):
@@ -35,10 +35,11 @@ def verify():
         if page not in pages:
             continue
         report, review = reports[page], reviews.get(page)
-        if (not current(review, report['source']['sha256'], digest(data))
-                or report['target']['sha256'] != review['target_sha256']
-                or review['decision'] != 'pass' or report['program_review']['status'] != 'pass'
-                or accepted['pages'][page]['zh'] != article_hash(data)):
+        en, zh = article_hash(read('en', page)), article_hash(data)
+        if (not current(review, en, zh) or review['decision'] != 'pass'
+                or report['source']['sha256'] != en or report['target']['sha256'] != zh
+                or report['program_review']['status'] != 'pass'
+                or accepted['pages'][page]['en'] != en or accepted['pages'][page]['zh'] != zh):
             raise ValueError(f'Not reviewed at this revision: {page}')
     locations = ET.parse(site / 'sitemap.xml').findall('{*}url/{*}loc')
     if sorted(loc.text for loc in locations) != sorted(urls):

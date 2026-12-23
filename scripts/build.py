@@ -133,7 +133,9 @@ def main():
     todo = args.paths or inventory
     if not set(todo)<=set(inventory):
         raise ValueError(f"Not a {VERSION} inventory page")
-    shutil.copytree(ROOT/'assets'/'_static', SITE/'_static', dirs_exist_ok=True)
+    # search.py owns search_assets; all other static inputs mirror their public paths.
+    shutil.copytree(ROOT/'assets', SITE, dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns('search'))
     for name in ('documentation_options.js', 'js/theme.js'):
         asset = SITE / '_static' / name
         asset.write_bytes(asset.read_bytes().replace(b'__DOC_VERSION__', VERSION.encode()))
@@ -154,6 +156,7 @@ def main():
         (SITE/'BUILD-MANIFEST.txt').write_text(manifest, encoding='utf8',newline='\n')
         state.write_text(json.dumps(coverage,ensure_ascii=False,indent=2,sort_keys=True)+'\n',encoding='utf8',newline='\n')
     name = 'partial' if args.paths else 'pending'
+    (ROOT/'.cache').mkdir(exist_ok=True)
     (ROOT/'.cache'/f'{name}.json').write_text(json.dumps(pending,ensure_ascii=False),encoding='utf8')
     print(f"{len(todo)} pages built; {len(pending)} with possible untranslated text")
 

@@ -5,6 +5,7 @@ from lxml import html
 import concurrent.futures as cf, requests
 
 SITE=ROOT/'site'
+ASSETS=ROOT/'assets'
 missing=set()
 # The inline DCGAN animation exceeds libxml2's default text node limit.
 parser=html.HTMLParser(huge_tree=True)
@@ -18,7 +19,7 @@ for p in SITE.rglob('*.html'):
         rel=urlsplit(urljoin(page,src)).path.lstrip('/')
         if rel.startswith(('_images/', '_static/img/', '_downloads/', 'tutorials/_images/',
                            'tutorials/_downloads/', 'tutorials/_static/')):
-            if not (SITE/rel).exists(): missing.add(rel)
+            if not (ASSETS/rel).exists(): missing.add(rel)
 def one(rel):
     out=SITE/rel; out.parent.mkdir(parents=True,exist_ok=True)
     try:
@@ -26,6 +27,9 @@ def one(rel):
         r=requests.get(url,timeout=20)
         r.raise_for_status()
         if r.content and 'text/html' not in r.headers.get('Content-Type',''):
+            asset = ASSETS / rel
+            asset.parent.mkdir(parents=True, exist_ok=True)
+            asset.write_bytes(r.content)
             out.write_bytes(r.content); return rel
     except requests.RequestException as exc:
         print(rel, exc)

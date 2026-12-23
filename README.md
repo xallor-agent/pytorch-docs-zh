@@ -1,4 +1,4 @@
-<h1 align="center"><img src="site/favicon.ico" width="32" height="32" alt=""> PyTorch 中文教程与文档</h1>
+<h1 align="center"><img src="assets/favicon.ico" width="32" height="32" alt=""> PyTorch 中文教程与文档</h1>
 
 <p align="center">
   原文来自 PyTorch 官方英文教程与文档，中文译本由社区维护。
@@ -41,7 +41,7 @@ torch.matmul(input, other, *, out=None) → Tensor
 
 | 交流与学习群 | 微信公众号 |
 | :---: | :---: |
-| <img src="site/community/wechat-group.jpg" width="132" alt="扫码加入 PyTorch 中文社区交流与学习群"> | <img src="site/community/wechat.jpg" width="132" alt="扫码关注微信公众号"> |
+| <img src="assets/community/wechat-group.jpg" width="132" alt="扫码加入 PyTorch 中文社区交流与学习群"> | <img src="assets/community/wechat.jpg" width="132" alt="扫码关注微信公众号"> |
 
 **知乎主页** · [阅读文章 ↗](https://www.zhihu.com/people/qgknbg)
 
