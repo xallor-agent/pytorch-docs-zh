@@ -28,8 +28,12 @@ def article_hash(data):
     return digest(article_bytes(data))
 
 def body(data):
-    return html.fromstring(article_bytes(data).decode("utf8").replace('\r\n','\n'),
-                           parser=html.HTMLParser(huge_tree=True))
+    markup = article_bytes(data).decode("utf8").replace('\r\n','\n')
+    # The upstream unquoted tag list makes "Debugging," an attribute name.
+    # Match libxml2 2.11's recovery on 2.14 without altering the source snapshot.
+    markup = markup.replace('data-tags=Distributed, Debugging, FlightRecorder>',
+                            'data-tags=Distributed, Debugging FlightRecorder>')
+    return html.fromstring(markup, parser=html.HTMLParser(huge_tree=True))
 
 def canonical(node):
     return html.tostring(node,encoding='unicode',with_tail=False)
