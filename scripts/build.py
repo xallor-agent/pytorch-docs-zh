@@ -20,7 +20,7 @@ def write_sitemap(inventory):
         if url := indexable_url(page, (SITE / page).read_bytes()):
             ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = url
     ET.indent(sitemap)
-    ET.ElementTree(sitemap).write(SITE / "sitemap.xml", encoding="utf-8", xml_declaration=True)
+    (SITE / "sitemap.xml").write_bytes(ET.tostring(sitemap, encoding="utf-8", xml_declaration=True))
     (SITE / "robots.txt").write_text(
         f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8", newline="\n"
     )
