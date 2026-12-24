@@ -7,8 +7,9 @@ import requests
 
 from fetch import ROOT, read
 from prose import SLOT, article, group_name, page_text, segment_key, template, units
-from review import REV, body, check
-from upgrade import PLAN, article_hash, save_json
+from review import REV, article_hash, body, check
+from upgrade import PLAN, save_json
+from sources import ensure
 
 
 def ask(model, instruction, page, rows):
@@ -71,6 +72,7 @@ def review(model, page):
 
 
 if __name__ == '__main__':
+    ensure()
     plan = json.loads(PLAN.read_bytes())
     translator, reviewer = os.environ['TRANSLATION_MODEL'], os.environ['REVIEW_MODEL']
     if not translator or not reviewer or translator == reviewer:

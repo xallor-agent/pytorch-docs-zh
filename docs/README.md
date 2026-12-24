@@ -4,7 +4,7 @@
 
 ## 本地阅读
 
-仓库中的 `site/` 是可直接浏览的 PyTorch 2.16 中文文档。阅读无需安装 PyTorch，不需要下载原文。下载并解压[仓库 ZIP](https://github.com/xallor-agent/pytorch-docs-zh/archive/refs/heads/main.zip) 后，进入包含 `site/` 的目录，用 Python 3 启动本地站点：
+下载并解压[中文站离线包](https://github.com/xallor-agent/pytorch-docs-zh/archive/refs/heads/production.zip)，进入包含 `site/` 的目录。无需安装 PyTorch，用 Python 3 启动本地站点：
 
 ```powershell
 python -m http.server 8216 --bind 127.0.0.1 --directory site
@@ -32,29 +32,27 @@ python -m http.server 8216 --bind 127.0.0.1 --directory site
 
 | 需要做什么 | 从哪里开始 |
 | --- | --- |
-| 阅读、离线部署 | [site/](../site/) 是构建结果，可直接使用。修改正文请从译稿入手。 |
+| 阅读、离线部署 | [production 分支](https://github.com/xallor-agent/pytorch-docs-zh/tree/production/site) 保存已发布站点。修改正文请从译稿入手。 |
 | 修订译文 | [translations/pages/](../translations/pages/) 保存逐页译文，[translations/phrases/](../translations/phrases/) 保存共用短语。 |
-| 核对英文来源 | [sources/](../sources/) 保存按版本归档的教程；主文档原文由脚本下载到本地缓存。 |
+| 核对英文来源 | [sources.lock.json](../sources.lock.json) 固定每版官方主文档和教程快照的发布资产地址、大小和 SHA256。 |
 | 核对评审结论 | [reviews/](../reviews/README.md) 包含当前逐页评审和检查报告，历史版本可从 Git 查询。 |
-| 维护构建与自动化 | [scripts/](../scripts/) 包含构建、搜索、评审和升级工具；[assets/](../assets/) 保存主题与搜索资源。 |
+| 维护构建与自动化 | [scripts/](../scripts/) 包含构建、搜索、评审和升级工具；[assets/](../assets/) 保存主题、搜索、社区页、插图和配套下载。 |
 
 版本由 [VERSION](../VERSION) 指定，已验收的上游发布记录在 [upstream.json](../upstream.json)。工作流与本地工具使用同一套脚本。在仓库根目录运行 `python -m unittest discover -s scripts` 验证升级流程。
 
 ## 重建
 
-需要 Python 3.12、`lxml` 和 `requests`。首次构建需联网获取缓存，后续优先使用本地缓存。仓库已包含生成结果和离线资源。
+在 `main` 的干净检出中使用 Python 3.12。安装依赖后运行 `python scripts/sources.py ensure`，按 [sources.lock.json](../sources.lock.json) 下载并校验原文压缩包到被忽略的 `sources/` 缓存。首次构建需要联网，之后可离线重建。生成的 `site/` 不提交到源码分支。
 
 ```powershell
-python -m pip install requests lxml
-python scripts/fetch.py
+python -m pip install -r requirements.txt
+python scripts/sources.py ensure
 python scripts/build.py
-python scripts/fetch_images.py
 python scripts/search.py
-python scripts/review.py
-python scripts/review_queue.py
+python scripts/verify_site.py
 python scripts/link_check.py
 ```
 
-只重新生成一页时可运行 `python scripts/build.py generated/torch.matmul.html`，随后运行 `python scripts/review.py generated/torch.matmul.html`、`python scripts/review_queue.py` 和 `python scripts/search.py`。修改通用词条或翻译规则后需要全站重建。
+修改正文后，按[评审流程](../reviews/README.md)更新验收基线，再运行发布校验。首次导入、升级上游或干净检出后需要先完成一次全量构建；之后只重新生成一页时可运行 `python scripts/build.py generated/torch.matmul.html`，随后运行 `python scripts/review.py generated/torch.matmul.html`、`python scripts/review_queue.py` 和 `python scripts/search.py`。干净检出中只有部分页面时，搜索脚本会拒绝生成不完整的全站索引。修改通用词条或翻译规则后需要全站重建。
 
 [独立评审说明](../reviews/README.md) · [语言评审进度](../reviews/language_summary.json) · [技术检查](../reviews/summary.json) · [资源检查](../reviews/link_check.json) · [来源](../SOURCES.md)

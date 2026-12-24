@@ -8,6 +8,6 @@
 
 汇总时优先匹配当前英文页和中文页，不按文件名判断新旧。同一版本有多个独立评审且意见冲突时，保留返修意见，直至具体问题已复核处理。当前版本的人工决定优先。
 
-`python scripts/review_queue.py` 汇总两类语言结论，生成 `manual_queue.tsv` 和 `language_summary.json`。源文件按解压后的 HTML、译文按输出 HTML 计算 SHA-256，并统一换行符。任一内容不匹配，旧记录自动失效。只有显式评审才能通过；没有意见的页面仍待评审。程序检查通过不能替代独立评审。
+`python scripts/review_queue.py` 汇总两类语言结论，生成 `manual_queue.tsv` 和 `language_summary.json`。英文快照和中文产物均按 `<article>…</article>` 的原始字节计算 SHA-256，并统一换行符。导航、页头等正文外改动不影响翻译结论。任一正文不匹配，旧记录自动失效。只有显式评审才能通过；没有意见的页面仍待评审。程序检查通过不能替代独立评审。
 
-完成 `python scripts/fetch.py` 后可运行 `python scripts/review_server.py`，打开 [中英文对照工作台](http://127.0.0.1:8766/review/)。按 P 通过、R 返修、S 跳过。更改页面后先做程序检查，再更新队列。不要仅改哈希沿用旧结论。
+完成[站点重建](../docs/README.md#重建)后可运行 `python scripts/review_server.py`，打开 [中英文对照工作台](http://127.0.0.1:8766/review/)。按 P 通过、R 返修、S 跳过。更改页面后先做程序检查，再更新队列。不要仅改哈希沿用旧结论。

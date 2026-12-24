@@ -12,13 +12,14 @@ import zlib
 
 import upgrade
 import cloud_translate
-from upgrade import ROOT, article_hash, difference, segments, update_id, upstream
+from review import article_hash
+from upgrade import ROOT, difference, segments, update_id, upstream
 
 
 class UpgradeTests(unittest.TestCase):
     def test_snapshot_only_clears_review_batches_after_acceptance(self):
         source = b'<article><p>Example</p></article>'
-        sha = upgrade.digest(source)
+        sha = article_hash(source)
         page = 'tutorials/index.html'
         report = dict(page=page, source={'sha256': sha}, target={'sha256': sha},
                       program_review={'status': 'pass'})
@@ -27,7 +28,7 @@ class UpgradeTests(unittest.TestCase):
         with (tempfile.TemporaryDirectory() as tmp, patch('upgrade.REV', Path(tmp)),
               patch('upgrade.BASELINE', Path(tmp) / 'baseline.json.gz'),
               patch('upgrade.pages', return_value=[page]),
-              patch('upgrade.raw_pair', return_value=(source, source)),
+              patch('upgrade.raw_pair', return_value=(source, b'<nav>New link</nav>' + source)),
               patch('upgrade.records', return_value={page: record})):
             peer = Path(tmp) / 'peer'
             peer.mkdir()
@@ -93,7 +94,7 @@ class UpgradeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / 'scripts').mkdir()
-            for script in ('fetch', 'upgrade', 'prose', 'theme', 'build', 'review', 'review_queue'):
+            for script in ('fetch', 'upgrade', 'prose', 'theme', 'build', 'review', 'review_queue', 'sources'):
                 shutil.copy(ROOT / 'scripts' / (script + '.py'), root / 'scripts')
             for folder in ('reviews/peer', 'translations/pages', 'assets/_static/js', 'site'):
                 (root / folder).mkdir(parents=True, exist_ok=True)
@@ -127,7 +128,7 @@ class UpgradeTests(unittest.TestCase):
             translations = root / 'translations/pages/reference.json'
             translations.write_text(json.dumps(dict.fromkeys(previous, zh)))
             (root / 'site/delete.html').touch()
-            cache = root / '.cache/2.17'
+            cache = root / 'sources/2.17'
             (cache / 'en').mkdir(parents=True)
             files = {'index.html': api, 'op.html': api.replace('starting', 'minimum allowed'),
                      'example.html': api.replace('x = 1', 'x = 2'), 'new.html': '<p>New text.</p>'}

@@ -25,7 +25,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - run: python -m pip install lxml requests
+      - run: python -m pip install -r requirements.txt
       - name: Prepare one draft per published tag and commit
         id: prepare
         env:
@@ -52,8 +52,10 @@ jobs:
             git switch -c "$branch" FETCH_HEAD
           else
             git switch -c "$branch"
+            python scripts/sources.py ensure "$(cat VERSION)"
             python scripts/upgrade.py prepare "$update"
-            git add VERSION upstream.json upgrade.json translations/pages site sources
+            python scripts/sources.py publish "$(cat VERSION)" --repo "$GITHUB_REPOSITORY"
+            git add VERSION upstream.json upgrade.json translations/pages sources.lock.json
             git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Prepare PyTorch $update documentation delta"
             git push origin "$branch"
           fi
@@ -80,11 +82,13 @@ jobs:
         with:
           python-version: '3.12'
       - name: Check trusted tools and load official sources
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           git fetch origin "$GITHUB_SHA"
-          git diff --exit-code "$GITHUB_SHA" HEAD -- scripts .github
-          python -m pip install lxml requests
-          python scripts/fetch.py
+          git diff --exit-code "$GITHUB_SHA" HEAD -- scripts .github requirements.txt
+          python -m pip install -r requirements.txt
+          python scripts/sources.py ensure
       - name: Translate new segments
         env:
           TRANSLATION_API_KEY: ${{ secrets.TRANSLATION_API_KEY }}
@@ -108,7 +112,7 @@ jobs:
           if jq -e 'keys == ["pass"]' reviews/language_summary.json; then
             python scripts/upgrade.py snapshot
           fi
-          git add translations/pages reviews site
+          git add translations/pages reviews assets
           git diff --cached --check
           if ! git diff --cached --quiet; then
             git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -m "Build and review translated PyTorch changes"

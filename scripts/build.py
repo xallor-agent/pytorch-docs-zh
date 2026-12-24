@@ -10,6 +10,7 @@ from xml.etree import ElementTree as ET
 from fetch import ROOT, BASE, VERSION, INDEXES, TUTORIALS, pages, read, tutorials, tutorial_path
 from prose import translate
 from review import body as article_body
+from sources import ensure
 from theme import SITE_URL, indexable_url, localize, page_metadata
 
 SITE = ROOT / 'site'
@@ -20,7 +21,7 @@ def write_sitemap(inventory):
         if url := indexable_url(page, (SITE / page).read_bytes()):
             ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = url
     ET.indent(sitemap)
-    ET.ElementTree(sitemap).write(SITE / "sitemap.xml", encoding="utf-8", xml_declaration=True)
+    (SITE / "sitemap.xml").write_bytes(ET.tostring(sitemap, encoding="utf-8", xml_declaration=True))
     (SITE / "robots.txt").write_text(
         f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8", newline="\n"
     )
@@ -125,6 +126,7 @@ def build_page(page):
     return page, mode, stats, pending
 
 def main():
+    ensure(VERSION)
     parser = argparse.ArgumentParser()
     parser.add_argument("paths",nargs="*",help=f"Optional paths from the {VERSION} inventory")
     parser.add_argument("--jobs",type=int,default=4)
@@ -133,7 +135,9 @@ def main():
     todo = args.paths or inventory
     if not set(todo)<=set(inventory):
         raise ValueError(f"Not a {VERSION} inventory page")
-    shutil.copytree(ROOT/'assets'/'_static', SITE/'_static', dirs_exist_ok=True)
+    # search.py owns search_assets; all other static inputs mirror their public paths.
+    shutil.copytree(ROOT/'assets', SITE, dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns('search'))
     for name in ('documentation_options.js', 'js/theme.js'):
         asset = SITE / '_static' / name
         asset.write_bytes(asset.read_bytes().replace(b'__DOC_VERSION__', VERSION.encode()))
@@ -147,13 +151,17 @@ def main():
                 pending[page]=open_text
             if i%500==0:
                 print(i,flush=True)
-    if set(coverage)==set(inventory):
+    coverage_complete = set(coverage) == set(inventory)
+    if all((SITE / page).is_file() for page in inventory):
         write_sitemap(inventory)
-        manifest=f"PyTorch {VERSION} Chinese documentation\n"
-        manifest+="".join(f"{p}\tofficial-{VERSION}-{coverage[p]['mode']}\n" for p in inventory)
-        (SITE/'BUILD-MANIFEST.txt').write_text(manifest, encoding='utf8',newline='\n')
+        if coverage_complete:
+            manifest=f"PyTorch {VERSION} Chinese documentation\n"
+            manifest+="".join(f"{p}\tofficial-{VERSION}-{coverage[p]['mode']}\n" for p in inventory)
+            (SITE/'BUILD-MANIFEST.txt').write_text(manifest, encoding='utf8',newline='\n')
+    if coverage_complete:
         state.write_text(json.dumps(coverage,ensure_ascii=False,indent=2,sort_keys=True)+'\n',encoding='utf8',newline='\n')
     name = 'partial' if args.paths else 'pending'
+    (ROOT/'.cache').mkdir(exist_ok=True)
     (ROOT/'.cache'/f'{name}.json').write_text(json.dumps(pending,ensure_ascii=False),encoding='utf8')
     print(f"{len(todo)} pages built; {len(pending)} with possible untranslated text")
 
