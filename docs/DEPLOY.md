@@ -4,7 +4,7 @@
 
 ## 日常发布
 
-上游发布标签和教程提交只触发[增量更新流程](UPGRADE.md)。完成翻译、构建和逐页评审后，将原文快照清单 `sources.lock.json`、译稿、必要的静态资源和验收记录一起合入 `main`。原始快照保存在不可变 Release 资产中。
+上游发布标签和教程提交只触发[增量更新流程](UPGRADE.md)。完成翻译、构建和逐页评审后，将原文快照清单 `sources.lock.json`、译稿、必要的静态资源和验收记录一起合入 `main`。原始快照保存在按内容摘要寻址、由锁文件固定并校验的 Release 资产中。
 
 1. 面向 `main` 的 PR 只运行[工作流](../.github/workflows/deploy.yml)的只读检查 `verify`，按 `sources.lock.json` 下载并校验原文资产，从当前提交构建站点并验证正文、搜索目录、规范网址、站点地图和内部链接。PR 运行页的 `pytorch-docs-zh` 是待审站点，解压后从含 `index.html` 的目录启动 HTTP 服务。
 2. 构建输入合入 `main` 后重新构建。只改 README 不发布。`publish` 只接收本次通过验证的产物，在 `production` 上生成仅含 `site/` 的新提交。提交说明记录源码 SHA；[离线下载](https://github.com/xallor-agent/pytorch-docs-zh/archive/refs/heads/production.zip)与 ECS 来自同一分支。

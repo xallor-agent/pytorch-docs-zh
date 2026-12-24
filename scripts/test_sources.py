@@ -36,10 +36,12 @@ class SourceArchiveTests(unittest.TestCase):
             second = sources.pack("2.16", source=source, output_dir=output)
             self.assertEqual(first["sha256"], second["sha256"])
             self.assertEqual(first["size"], second["size"])
+            self.assertEqual(first["tree_sha256"], second["tree_sha256"])
             entry = {
                 "url": "https://example.invalid/sources.tar.gz",
                 "filename": first["filename"],
                 "sha256": first["sha256"],
+                "tree_sha256": first["tree_sha256"],
                 "size": first["size"],
             }
             lock = root / "sources.lock.json"
@@ -53,10 +55,14 @@ class SourceArchiveTests(unittest.TestCase):
                     patch.object(sources, "_download", side_effect=download):
                 cache = sources.ensure("2.16")
                 self.assertEqual((cache / "objects.inv").read_bytes(), b"main-inventory")
-                self.assertEqual((cache / sources.MARKER).read_text().strip(), first["sha256"])
                 with patch.object(sources, "_download") as fetch:
                     sources.ensure("2.16")
                     fetch.assert_not_called()
+                (cache / "objects.inv").write_bytes(b"tampered")
+                with patch.object(sources, "_download", side_effect=download) as fetch:
+                    sources.ensure("2.16")
+                    fetch.assert_called_once()
+                self.assertEqual((cache / "objects.inv").read_bytes(), b"main-inventory")
 
     def test_ensure_rejects_bad_size_and_checksum(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -95,6 +101,7 @@ class SourceArchiveTests(unittest.TestCase):
                     "url": f"http://127.0.0.1:{server.server_port}/{packed['filename']}",
                     "filename": packed["filename"],
                     "sha256": packed["sha256"],
+                    "tree_sha256": packed["tree_sha256"],
                     "size": packed["size"],
                 }
                 lock = root / "sources.lock.json"
@@ -102,7 +109,6 @@ class SourceArchiveTests(unittest.TestCase):
                 with patch.object(sources, "SOURCES", root / "cache"), patch.object(sources, "LOCK", lock):
                     cache = sources.ensure("2.16")
                 self.assertEqual((cache / "en" / "index.html.gz").read_bytes(), gzip.compress(b"<article>example</article>", mtime=0))
-                self.assertEqual((cache / sources.MARKER).read_text().strip(), packed["sha256"])
             finally:
                 server.shutdown()
                 server.server_close()
@@ -119,20 +125,44 @@ class SourceArchiveTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Unsafe archive member"):
                 sources._extract(archive, root / "stage", "2.16")
 
-    def test_publish_records_asset_and_marker(self):
+    def test_publish_records_verified_asset(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             source = make_snapshot(root)
             lock = root / "sources.lock.json"
-            existing = subprocess.CompletedProcess([], 0, '{"assets": []}', "")
+            preview = sources.pack("2.16", source=source, output_dir=root / "preview")
+            asset = {
+                "name": preview["filename"], "state": "uploaded",
+                "size": preview["size"], "digest": "sha256:" + preview["sha256"],
+            }
+            missing = subprocess.CompletedProcess([], 1, "", "not found")
+            created = subprocess.CompletedProcess([], 0, "", "")
+            found = subprocess.CompletedProcess([], 0, json.dumps({"assets": [asset]}), "")
             with patch.object(sources, "SOURCES", root / "cache"), \
                     patch.object(sources, "LOCK", lock), \
-                    patch.object(sources, "_gh", side_effect=[existing, existing]) as gh:
+                    patch.object(sources, "_gh", side_effect=[missing, created, found]) as gh:
                 entry = sources.publish("2.16", repo="owner/repo", source=source, output_dir=root / "output")
             self.assertEqual(entry, json.loads(lock.read_text(encoding="utf8"))["2.16"])
             self.assertIn("/releases/download/", entry["url"])
-            self.assertEqual((source / sources.MARKER).read_text().strip(), entry["sha256"])
+            self.assertEqual(entry["tree_sha256"], preview["tree_sha256"])
             self.assertEqual(gh.call_args_list[0].args[:2], ("api", "repos/owner/repo/releases/tags/" + "sources-2.16-" + entry["sha256"][:16]))
+
+    def test_publish_rejects_mismatched_existing_asset(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = make_snapshot(root)
+            lock = root / "sources.lock.json"
+            preview = sources.pack("2.16", source=source, output_dir=root / "preview")
+            asset = {
+                "name": preview["filename"], "state": "uploaded",
+                "size": preview["size"], "digest": "sha256:" + "0" * 64,
+            }
+            existing = subprocess.CompletedProcess([], 0, json.dumps({"assets": [asset]}), "")
+            with patch.object(sources, "LOCK", lock), patch.object(sources, "_gh", return_value=existing) as gh:
+                with self.assertRaisesRegex(ValueError, "metadata mismatch"):
+                    sources.publish("2.16", repo="owner/repo", source=source, output_dir=root / "output")
+            gh.assert_called_once()
+            self.assertFalse(lock.exists())
 
 
 if __name__ == "__main__":

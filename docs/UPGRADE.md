@@ -1,6 +1,6 @@
 # 跟踪官方发布并增量更新
 
-[GitHub Actions](https://github.com/xallor-agent/pytorch-docs-zh/actions/workflows/track.yml) 负责运行，不依赖个人电脑和本机 Codex。主分支保存已验收的原文快照清单 [sources.lock.json](../sources.lock.json)、译稿、静态资源和评审记录；原始快照保存在不可变 Release 资产中。只有合并候选后，主分支的 [upstream.json](../upstream.json) 才推进到新基线。
+[GitHub Actions](https://github.com/xallor-agent/pytorch-docs-zh/actions/workflows/track.yml) 负责运行，不依赖个人电脑和本机 Codex。主分支保存已验收的原文快照清单 [sources.lock.json](../sources.lock.json)、译稿、静态资源和评审记录；原始快照保存在按内容摘要寻址并由锁文件校验的 Release 资产中。只有合并候选后，主分支的 [upstream.json](../upstream.json) 才推进到新基线。
 
 ## 触发和来源
 
@@ -23,7 +23,7 @@
 使用 Git、Python 3.12、lxml、requests 和已登录 GitHub CLI。在已验收的主分支运行 `python scripts/upgrade.py check`，有更新时输出“正式标签-教程提交前缀”。下文用 UPDATE 表示这串完整输出。
 
 1. 查看 `git worktree list` 和远端候选。已有草稿时执行 `git fetch origin`，再用 `git worktree add --track -b codex/upgrade-UPDATE ../pytorch-zh-UPDATE origin/codex/upgrade-UPDATE` 接续。没有候选时才用 `git worktree add -b codex/upgrade-UPDATE ../pytorch-zh-UPDATE main` 新建。
-2. 只在未准备的干净候选工作树中运行 `python scripts/upgrade.py prepare UPDATE`。该命令重新确认上游标识并写入候选的 `VERSION`、`upstream.json`、本地 `sources/` 快照缓存和 `upgrade.json`，再运行 `python scripts/sources.py publish "$(cat VERSION)" --repo <owner>/<repo>` 上传不可变 Release 资产并更新 `sources.lock.json`。已准备的分支运行 `python scripts/sources.py ensure` 获取清单中的快照。
+2. 只在未准备的干净候选工作树中运行 `python scripts/upgrade.py prepare UPDATE`。该命令重新确认上游标识并写入候选的 `VERSION`、`upstream.json`、本地 `sources/` 快照缓存和 `upgrade.json`，再运行 `python scripts/sources.py publish "$(cat VERSION)" --repo <owner>/<repo>` 上传按内容摘要寻址的 Release 资产并更新 `sources.lock.json`。已准备的分支运行 `python scripts/sources.py ensure` 获取清单中的快照。
 
 ## 翻译与评审
 

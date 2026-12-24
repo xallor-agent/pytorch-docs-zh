@@ -20,7 +20,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from lxml import html
-from fetch import ROOT, VERSION
+from fetch import INDEXES, ROOT, VERSION, pages
 from theme import page_metadata
 
 
@@ -229,6 +229,10 @@ def main(argv: list[str] | None = None) -> int:
     site = (args.site_arg or args.site).resolve()
     if not site.is_dir():
         parser.error(f"site directory does not exist: {site}")
+    actual = {path.relative_to(site).as_posix() for path in site.rglob("*.html")}
+    missing = sorted((set(pages()) | set(INDEXES)) - actual)
+    if missing:
+        parser.error(f"site is incomplete ({len(missing)} pages missing); run a full build first")
     index_path, count = build_index(site)
     page_path = write_page(site)
     print(f"indexed {count} pages -> {index_path}")

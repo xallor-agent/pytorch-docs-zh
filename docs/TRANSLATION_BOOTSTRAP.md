@@ -16,7 +16,7 @@
 
 ## 2. 准备原文和本地预览
 
-确认抓取脚本、来源记录和官方清单声明的版本一致。按[重建说明](README.md#重建)准备环境，先运行 `python scripts/fetch.py` 获取原文，再运行 `python scripts/sources.py publish <版本号> --repo <owner>/<repo>` 将原文快照发布为不可变 Release 资产并更新 `sources.lock.json`。提交清单，不提交 `sources/`；运行 `python scripts/build.py` 生成本地预览。避免把生成的中文页面当作下次翻译的输入。
+确认抓取脚本、来源记录和官方清单声明的版本一致。按[重建说明](README.md#重建)准备环境，先运行 `python scripts/fetch.py` 获取原文，再运行 `python scripts/sources.py publish <版本号> --repo <owner>/<repo>` 将原文快照发布为按内容摘要寻址并由锁文件校验的 Release 资产，同时更新 `sources.lock.json`。提交清单，不提交 `sources/`；运行 `python scripts/build.py` 生成本地预览。避免把生成的中文页面当作下次翻译的输入。
 
 构建结果应包含：
 

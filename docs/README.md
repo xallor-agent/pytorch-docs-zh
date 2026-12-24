@@ -53,6 +53,6 @@ python scripts/verify_site.py
 python scripts/link_check.py
 ```
 
-修改正文后，按[评审流程](../reviews/README.md)更新验收基线，再运行发布校验。首次导入或升级上游时才需要下载原文和缺失资源。只重新生成一页时可运行 `python scripts/build.py generated/torch.matmul.html`，随后运行 `python scripts/review.py generated/torch.matmul.html`、`python scripts/review_queue.py` 和 `python scripts/search.py`。修改通用词条或翻译规则后需要全站重建。
+修改正文后，按[评审流程](../reviews/README.md)更新验收基线，再运行发布校验。首次导入、升级上游或干净检出后需要先完成一次全量构建；之后只重新生成一页时可运行 `python scripts/build.py generated/torch.matmul.html`，随后运行 `python scripts/review.py generated/torch.matmul.html`、`python scripts/review_queue.py` 和 `python scripts/search.py`。干净检出中只有部分页面时，搜索脚本会拒绝生成不完整的全站索引。修改通用词条或翻译规则后需要全站重建。
 
 [独立评审说明](../reviews/README.md) · [语言评审进度](../reviews/language_summary.json) · [技术检查](../reviews/summary.json) · [资源检查](../reviews/link_check.json) · [来源](../SOURCES.md)

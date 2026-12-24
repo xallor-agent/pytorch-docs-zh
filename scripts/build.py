@@ -151,11 +151,14 @@ def main():
                 pending[page]=open_text
             if i%500==0:
                 print(i,flush=True)
-    if set(coverage)==set(inventory):
+    coverage_complete = set(coverage) == set(inventory)
+    if all((SITE / page).is_file() for page in inventory):
         write_sitemap(inventory)
-        manifest=f"PyTorch {VERSION} Chinese documentation\n"
-        manifest+="".join(f"{p}\tofficial-{VERSION}-{coverage[p]['mode']}\n" for p in inventory)
-        (SITE/'BUILD-MANIFEST.txt').write_text(manifest, encoding='utf8',newline='\n')
+        if coverage_complete:
+            manifest=f"PyTorch {VERSION} Chinese documentation\n"
+            manifest+="".join(f"{p}\tofficial-{VERSION}-{coverage[p]['mode']}\n" for p in inventory)
+            (SITE/'BUILD-MANIFEST.txt').write_text(manifest, encoding='utf8',newline='\n')
+    if coverage_complete:
         state.write_text(json.dumps(coverage,ensure_ascii=False,indent=2,sort_keys=True)+'\n',encoding='utf8',newline='\n')
     name = 'partial' if args.paths else 'pending'
     (ROOT/'.cache').mkdir(exist_ok=True)

@@ -21,7 +21,6 @@ import requests
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ROOT / "sources"
 LOCK = ROOT / "sources.lock.json"
-MARKER = ".archive-sha256"
 
 
 def current_version() -> str:
@@ -58,8 +57,6 @@ def _sha256(path: Path) -> str:
 def _source_files(root: Path):
     paths = []
     for path in root.rglob("*"):
-        if path.name == MARKER:
-            continue
         if path.is_symlink():
             raise ValueError(f"Unexpected symlink in source snapshot: {path}")
         if path.is_file():
@@ -67,6 +64,18 @@ def _source_files(root: Path):
         elif not path.is_dir():
             raise ValueError(f"Unexpected file type in source snapshot: {path}")
     return sorted(paths, key=lambda path: path.relative_to(root).as_posix())
+
+
+def _tree_sha256(root: Path) -> str:
+    digest = hashlib.sha256()
+    for path in _source_files(root):
+        relative = path.relative_to(root).as_posix()
+        digest.update(relative.encode("utf8") + b"\0")
+        digest.update(str(path.stat().st_size).encode("ascii") + b"\0")
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+    return digest.hexdigest()
 
 
 def pack(version: str, *, source: Path | None = None, output_dir: Path | None = None) -> dict:
@@ -99,13 +108,17 @@ def pack(version: str, *, source: Path | None = None, output_dir: Path | None = 
                         with path.open("rb") as stream:
                             archive.addfile(info, stream)
         digest = _sha256(tmp)
+        tree = _tree_sha256(source)
         filename = f"pytorch-docs-sources-{version}-{digest[:16]}.tar.gz"
         destination = output_dir / filename
         if destination.exists():
             tmp.unlink()
         else:
             tmp.replace(destination)
-        return {"path": destination, "filename": filename, "sha256": digest, "size": destination.stat().st_size}
+        return {
+            "path": destination, "filename": filename, "sha256": digest,
+            "tree_sha256": tree, "size": destination.stat().st_size,
+        }
     finally:
         if tmp.exists():
             tmp.unlink()
@@ -175,11 +188,10 @@ def ensure(version: str | None = None, *, force: bool = False) -> Path:
     lock = load_lock()
     entry = lock.get(version)
     destination = SOURCES / version
-    marker = destination / MARKER
     if destination.is_dir() and not force:
         if entry is None:
             return destination
-        if marker.is_file() and marker.read_text(encoding="ascii").strip() == entry["sha256"]:
+        if entry.get("tree_sha256") and _tree_sha256(destination) == entry["tree_sha256"]:
             return destination
     if entry is None:
         raise FileNotFoundError(f"No pinned source archive for {version} in {LOCK}")
@@ -195,12 +207,13 @@ def ensure(version: str | None = None, *, force: bool = False) -> Path:
         stage = tmp / "extract"
         stage.mkdir()
         extracted = _extract(archive, stage, version)
+        if entry.get("tree_sha256") and _tree_sha256(extracted) != entry["tree_sha256"]:
+            raise ValueError(f"Source tree checksum mismatch for {version}")
         previous = tmp / "previous"
         if destination.exists():
             destination.replace(previous)
         try:
             extracted.replace(destination)
-            (destination / MARKER).write_bytes((entry["sha256"] + "\n").encode("ascii"))
         except Exception:
             if destination.exists():
                 shutil.rmtree(destination)
@@ -224,8 +237,21 @@ def _gh(*args: str, check: bool = True, capture: bool = False):
     return subprocess.run(["gh", *args], cwd=ROOT, text=True, check=check, capture_output=capture)
 
 
+def _release_asset(repo: str, tag: str, filename: str) -> dict | None:
+    result = _gh("api", f"repos/{repo}/releases/tags/{tag}", capture=True)
+    assets = json.loads(result.stdout).get("assets", [])
+    return next((asset for asset in assets if asset.get("name") == filename), None)
+
+
+def _verify_release_asset(asset: dict | None, packed: dict) -> None:
+    expected = f"sha256:{packed['sha256']}"
+    if (asset is None or asset.get("state") != "uploaded"
+            or asset.get("size") != packed["size"] or asset.get("digest") != expected):
+        raise ValueError(f"Release asset metadata mismatch for {packed['filename']}")
+
+
 def publish(version: str, *, repo: str | None = None, source: Path | None = None, output_dir: Path | None = None) -> dict:
-    """Upload an immutable source archive to a GitHub Release and update the lock file."""
+    """Upload a content-addressed source archive to GitHub Releases and update the lock file."""
     _check_version(version)
     repo = _repository(repo)
     source = source or SOURCES / version
@@ -236,26 +262,30 @@ def publish(version: str, *, repo: str | None = None, source: Path | None = None
     existing = _gh("api", f"repos/{repo}/releases/tags/{tag}", check=False, capture=True)
     if existing.returncode == 0:
         assets = json.loads(existing.stdout).get("assets", [])
-        if not any(asset["name"] == packed["filename"] for asset in assets):
+        asset = next((item for item in assets if item.get("name") == packed["filename"]), None)
+        if asset is None:
             _gh("release", "upload", tag, str(path), "--repo", repo)
+            asset = _release_asset(repo, tag, packed["filename"])
+        _verify_release_asset(asset, packed)
     else:
         _gh(
             "release", "create", tag, str(path),
             "--repo", repo,
             "--title", f"PyTorch {version} documentation sources",
-            "--notes", f"Immutable official documentation source archive for PyTorch {version}. SHA-256: {digest}",
+            "--notes", f"Pinned official documentation source archive for PyTorch {version}. SHA-256: {digest}",
             "--latest=false",
         )
+        _verify_release_asset(_release_asset(repo, tag, packed["filename"]), packed)
     url = f"https://github.com/{repo}/releases/download/{tag}/{packed['filename']}"
     lock = load_lock()
     lock[version] = {
         "url": url,
         "filename": packed["filename"],
         "sha256": digest,
+        "tree_sha256": packed["tree_sha256"],
         "size": packed["size"],
     }
     _write_lock(lock)
-    (source / MARKER).write_bytes((digest + "\n").encode("ascii"))
     return lock[version]
 
 
