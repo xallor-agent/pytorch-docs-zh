@@ -7,8 +7,8 @@ import requests
 
 from fetch import ROOT, read
 from prose import SLOT, article, group_name, page_text, segment_key, template, units
-from review import REV, body, check
-from upgrade import PLAN, article_hash, save_json
+from review import REV, article_hash, body, check
+from upgrade import PLAN, save_json
 
 
 def ask(model, instruction, page, rows):

@@ -12,7 +12,7 @@ import requests
 from fetch import (ROOT, VERSION, cache, download, fetch_html,
                    pages, read, tutorial_pages, tutorials)
 from prose import SLOT, segment_key, template, units
-from review import REV, body, digest, read_jsonl
+from review import REV, article_hash, body, read_jsonl
 from review_queue import current, records
 
 BASELINE = REV / 'baseline.json.gz'
@@ -96,11 +96,6 @@ def refresh_tutorials(previous, refs, target_version):
     return target, jobs
 
 
-def article_hash(raw):
-    start = raw.index(b'<article')
-    return digest(raw[start:raw.index(b'</article>', start) + len(b'</article>')])
-
-
 def segments(raw):
     """Only index a node's own words. Preserve exact inline values and API context."""
     for n in units(body(raw)):
@@ -126,14 +121,14 @@ def snapshot():
     data = {}
     for p in pages():
         en, zh = raw_pair(p)
-        source, target = digest(en), digest(zh)
+        source, target = article_hash(en), article_hash(zh)
         record = decisions.get(p)
         report = reports[p]
         if (not current(record, source, target) or record['decision'] != 'pass'
                 or report['program_review']['status'] != 'pass'
                 or report['source']['sha256'] != source or report['target']['sha256'] != target):
             raise ValueError(f'Not reviewed at current revision: {p}')
-        data[p] = dict(en=article_hash(en), zh=article_hash(zh), segments=list(segments(en)),
+        data[p] = dict(en=source, zh=target, segments=list(segments(en)),
                        reviewer=record.get('previous_reviewer', record['reviewer']), comment=record['comment'])
     raw = json.dumps(dict(version=VERSION, pages=data), ensure_ascii=False, separators=(',', ':')).encode()
     tmp = BASELINE.with_suffix('.tmp')
@@ -179,7 +174,7 @@ def prepare(update):
     version = refs['release'][1:].rsplit('.', 1)[0]
     target, jobs = refresh_tutorials(previous, refs, version)
     if refs['release'] != previous['release']:
-        download(version)
+        download(version, refresh=version == VERSION)
         target = pages(version)
         jobs = target
     else:
@@ -236,7 +231,7 @@ def inherit():
         if article_hash(en) != plan['pages'].get(p, previous)['en']:
             raise ValueError(f'Official article changed since preparation: {p}')
         if p not in plan['pages'] and article_hash(zh) == previous['zh']:
-            inherited[p] = dict(decision='pass', source_sha256=digest(en), target_sha256=digest(zh),
+            inherited[p] = dict(decision='pass', source_sha256=previous['en'], target_sha256=previous['zh'],
                                 comment=previous['comment'], inherited_from=old['version'],
                                 previous_reviewer=previous['reviewer'])
     save_json(REV / 'peer' / 'inherited.json', inherited)

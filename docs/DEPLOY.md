@@ -4,13 +4,14 @@
 
 ## 日常发布
 
-上游发布标签和教程提交只触发[增量更新流程](UPGRADE.md)。完成翻译、构建和逐页评审后，将译文、`site/` 和对应的验收记录一起合入 `main`。
+上游发布标签和教程提交只触发[增量更新流程](UPGRADE.md)。完成翻译、构建和逐页评审后，将原文快照、译稿、必要的静态资源和验收记录一起合入 `main`。
 
-1. 面向 `main` 的 PR 只运行[工作流](../.github/workflows/deploy.yml)的只读检查 `verify`，核对已验收页面、搜索目录、规范网址、站点地图和内部链接。站点变更合入 `main` 后再次检查，通过后才由 `publish` 快进 `production`。只改 README 不会发布。
-2. ECS 每 5 分钟查询一次本仓库的 `production` 提交号。仅在版本变化时下载，解出 `site/` 到新目录。服务器不执行提交中的脚本，GitHub 无需保存 ECS 登录凭证。
-3. 发布脚本原子切换 `current`，通过 HTTPS 检查提交号和两个首页。失败时切回旧目录，成功时保留上一版为 `previous`。工作流再从公网核对[线上提交号](https://pytorch.xallor.com/deployed-revision.txt)、两个首页及图标。
+1. 面向 `main` 的 PR 只运行[工作流](../.github/workflows/deploy.yml)的只读检查 `verify`，从当前提交构建站点并验证正文、搜索目录、规范网址、站点地图和内部链接。PR 运行页的 `pytorch-docs-zh` 是待审站点，解压后从含 `index.html` 的目录启动 HTTP 服务。
+2. 构建输入合入 `main` 后重新构建。只改 README 不发布。`publish` 只接收本次通过验证的产物，在 `production` 上生成仅含 `site/` 的新提交。提交说明记录源码 SHA；[离线下载](https://github.com/xallor-agent/pytorch-docs-zh/archive/refs/heads/production.zip)与 ECS 来自同一分支。
+3. ECS 每 5 分钟查询一次本仓库的 `production` 提交号。仅在版本变化时下载，解出 `site/` 到新目录。服务器不执行提交中的脚本，GitHub 无需保存 ECS 登录凭证。
+4. 发布脚本原子切换 `current`，通过 HTTPS 检查提交号和两个首页。失败时切回旧目录，成功时保留上一版为 `previous`。工作流再从公网核对[线上提交号](https://pytorch.xallor.com/deployed-revision.txt)、两个首页及图标。
 
-在 Actions 中手动运行发布工作流时选择 `main`。如果公网检查超时，先对照线上提交号与 `production`，再查 ECS 日志。公网检查失败不会自动撤回已推进的分支。
+在 Actions 中手动运行发布工作流时选择 `main`。如果公网检查超时，先对照线上提交号与 `production` 的发布提交号（不同于 `main` 的源码提交号），再查 ECS 日志。公网检查失败不会自动撤回已推进的分支。
 
 ## ECS 配置
 
