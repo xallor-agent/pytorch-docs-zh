@@ -515,6 +515,8 @@ def localize(doc: html.HtmlElement, p: str | None = None) -> html.HtmlElement:
                     for child, tail in zip(node, parts[1:] + [title]):
                         child.tail = tail
         _replace_text(node, labels)
+        if node.tag == "a" and "pst-navbar-icon" in node.classes and node.get("title") == "GitHub":
+            node.set("href", "https://github.com/xallor-agent/pytorch-docs-zh")
         if node.tag == "form" and ("search" in (node.get("class") or "") or node.get("id") == "google-search-form"):
             node.set("action", "/search.html")
             node.set("method", "get")
