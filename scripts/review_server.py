@@ -2,11 +2,13 @@
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from urllib.parse import urlparse, parse_qs, unquote
 import json, threading, time
-from review import body, canonical, digest as sha
+from review import body, canonical, article_hash as sha
 from review_queue import current, records
 from fetch import ROOT, pages, read
+from sources import ensure
 
 SITE=ROOT/"site"; REVIEWS=ROOT/"reviews"; DASHBOARD=REVIEWS/"dashboard.html"
+ensure()
 LOCK=threading.Lock(); VALID=set(pages())
 
 def queue_rows():

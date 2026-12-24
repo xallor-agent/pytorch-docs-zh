@@ -5,9 +5,14 @@ on:
   push:
     branches: [main]
     paths:
-      - 'site/**'
+      - 'scripts/**'
+      - 'assets/**'
+      - 'translations/**'
+      - 'sources.lock.json'
       - 'reviews/**'
       - 'VERSION'
+      - 'upstream.json'
+      - 'requirements.txt'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
 
@@ -20,7 +25,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
         with:
@@ -28,12 +33,27 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - name: Validate accepted pages, search and local links
+      - name: Build from the pinned source archive
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          python -m pip install lxml requests
+          python -m pip install -r requirements.txt
+          python scripts/sources.py ensure
+          python -m unittest discover -s scripts
+          python scripts/build.py
+          python scripts/search.py
+      - name: Validate accepted articles, search and local links
+        run: |
           python scripts/verify_site.py
           python scripts/link_check.py
           jq -e '.broken_references == 0 and .pages_with_broken_internal_resources == 0' reviews/link_check.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pytorch-docs-zh
+          path: site/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
 
   publish:
     needs: verify
@@ -41,27 +61,36 @@ jobs:
     permissions:
       contents: write
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
-          sparse-checkout: site/favicon.ico
-          sparse-checkout-cone-mode: false
-      - name: Fast-forward deployment pointer
-        run: git push origin "$GITHUB_SHA:refs/heads/production"
+          ref: production
+      - name: Clear the previous release in this disposable checkout
+        run: git rm -qr -- .
+      - uses: actions/download-artifact@v8
+        with:
+          name: pytorch-docs-zh
+          path: site/
+      - name: Publish only the verified site
+        run: |
+          test -s site/BUILD-MANIFEST.txt
+          git add -f -- site
+          git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit --allow-empty -m "Publish site from $GITHUB_SHA"
+          git push origin HEAD:refs/heads/production
+          echo "RELEASE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
       - name: Confirm ECS is serving the selected revision over HTTPS
         run: |
           for attempt in {1..60}; do
             live=$(curl -fsS --max-time 8 "https://pytorch.xallor.com/deployed-revision.txt?run=$GITHUB_RUN_ID" || true)
-            if [[ "$live" == "$GITHUB_SHA" ]]; then
+            if [[ "$live" == "$RELEASE_SHA" ]]; then
               curl -fsSL --max-time 15 https://pytorch.xallor.com/ | grep '欢迎阅读 PyTorch 教程' >/dev/null
               curl -fsS --max-time 15 https://pytorch.xallor.com/index.html | grep 'PyTorch 文档' >/dev/null
               curl -fsS --max-time 15 https://pytorch.xallor.com/favicon.ico | cmp - site/favicon.ico
-              echo "Published [$GITHUB_SHA](https://pytorch.xallor.com/)" >> "$GITHUB_STEP_SUMMARY"
+              echo "Published [$RELEASE_SHA](https://pytorch.xallor.com/) from $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             sleep 10
           done
-          echo "::error::Public revision did not converge to $GITHUB_SHA"
+          echo "::error::Public revision did not converge to $RELEASE_SHA"
           exit 1

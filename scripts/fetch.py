@@ -1,4 +1,4 @@
-"""Fetch one version of the official English documentation per cache directory."""
+"""Read versioned official snapshots. Only explicit imports contact upstream."""
 import concurrent.futures as cf
 import gzip
 from functools import lru_cache
@@ -49,17 +49,8 @@ def tutorial_path(url):
 
 @lru_cache(None)
 def tutorials(version=VERSION):
-    # Tutorials publishes its own Sphinx inventory at a rolling URL.
     path = ROOT / 'sources' / version / 'tutorials' / 'objects.inv'
-    if not path.exists():
-        response = requests.get(TUTORIALS + 'objects.inv', timeout=30)
-        response.raise_for_status()
-        names = tutorial_pages(response.content, version)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(response.content)
-    else:
-        names = tutorial_pages(path.read_bytes(), version)
-    return names
+    return tutorial_pages(path.read_bytes(), version)
 
 
 def tutorial_pages(data, version):
@@ -86,14 +77,7 @@ def inventory(data, version, tutorial=False):
 
 
 def pages(version=VERSION):
-    url = base_url(version)
-    path = ROOT / '.cache' / version / 'objects.inv'
-    if not path.is_file():
-        response = requests.get(url + 'objects.inv', timeout=30)
-        response.raise_for_status()
-        inventory(response.content, version)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(response.content)
+    path = ROOT / 'sources' / version / 'objects.inv'
     return sorted(inventory(path.read_bytes(), version) + list(tutorials(version)))
 
 
@@ -102,7 +86,7 @@ def cache(lang, p, version=VERSION):
         raise ValueError('Only official English source is supported')
     if p.startswith('tutorials/'):
         return ROOT / 'sources' / version / (p + '.gz')
-    return ROOT / '.cache' / version / lang / (p + '.gz')
+    return ROOT / 'sources' / version / lang / (p + '.gz')
 
 
 def verify_version(p, version, data):
@@ -136,9 +120,9 @@ def fetch_html(page, version, tutorial_base=TUTORIALS):
     return r.content
 
 
-def fetch(page, version):
+def fetch(page, version, refresh=False):
     dest = cache('en', page, version)
-    if dest.exists():
+    if dest.exists() and not refresh:
         return
     data = fetch_html(page, version)
     dest.parent.mkdir(parents=True, exist_ok=True)
@@ -147,10 +131,19 @@ def fetch(page, version):
     tmp.replace(dest)
 
 
-def download(version):
+def download(version, refresh=False):
+    root = ROOT / 'sources' / version
+    for url, path, tutorial in [(base_url(version), root / 'objects.inv', False),
+                                (TUTORIALS, root / 'tutorials' / 'objects.inv', True)]:
+        if not path.exists() or (refresh and not tutorial):
+            response = requests.get(url + 'objects.inv', timeout=30)
+            response.raise_for_status()
+            inventory(response.content, version, tutorial)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(response.content)
     jobs = pages(version) + INDEXES
     with cf.ThreadPoolExecutor(max_workers=8) as pool:
-        for i, _ in enumerate(pool.map(lambda p: fetch(p, version), jobs), 1):
+        for i, _ in enumerate(pool.map(lambda p: fetch(p, version, refresh and p not in tutorials(version)), jobs), 1):
             if i % 500 == 0:
                 print(i, flush=True)
     print(f'{version}: {len(jobs)} pages ready')
