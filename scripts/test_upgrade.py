@@ -95,16 +95,19 @@ class UpgradeTests(unittest.TestCase):
         manifest = b'# inventory\n# Project: PyTorch Tutorials\n# Version: v2.16.0\n# compressed\n' + zlib.compress(listing)
         path = 'tutorials/beginner/example.html'
         changed = b'<article><p>Changed paragraph.</p></article>'
+        def raw(path):
+            if path.endswith('objects.inv?ref=' + 'b' * 40):
+                return manifest
+            return b'<html><title>PyTorch Tutorials 2.16.0+cu132</title><body lang="en"><article>Changed</article></body></html>'
+
         with (tempfile.TemporaryDirectory() as tmp, patch('upgrade.ROOT', Path(tmp)),
-              patch('upgrade.VERSION', '2.16'), patch('upgrade.requests.get', return_value=Mock(content=manifest)),
+              patch('upgrade.VERSION', '2.16'), patch('upgrade.github_raw', side_effect=raw),
               patch('upgrade.published_tree', side_effect=[new, tree]),
               patch('upgrade.tutorials', return_value={'tutorials/' + n for n in names}),
-              patch('upgrade.cache', return_value=Path(tmp) / 'page.gz'),
-              patch('upgrade.fetch_html', return_value=changed) as fetch):
+              patch('upgrade.cache', return_value=Path(tmp) / 'page.gz')):
             _, jobs = upgrade.refresh_tutorials({'tutorials_commit': 'a'*40}, {'tutorials_commit': 'b'*40}, '2.16')
             self.assertEqual(jobs, [path])
-            fetch.assert_called_once_with(path, '2.16', 'https://raw.githubusercontent.com/pytorch/tutorials/' + 'b'*40 + '/')
-            self.assertEqual(gzip.decompress((Path(tmp) / 'page.gz').read_bytes()), changed)
+            self.assertEqual(gzip.decompress((Path(tmp) / 'page.gz').read_bytes()), raw('page'))
 
     def test_upgrade(self):
         with tempfile.TemporaryDirectory() as tmp:
