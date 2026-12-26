@@ -5,7 +5,7 @@ from hashlib import sha256
 import json, re, time, argparse
 from lxml import html
 from urllib.parse import urljoin, urlsplit
-from fetch import ROOT, pages, read, tutorial_path
+from fetch import ROOT, pages, read, tutorial_path, local_target, local_href
 from sources import ensure
 
 REV=ROOT/"reviews"
@@ -39,7 +39,25 @@ def body(data):
 def canonical(node):
     return html.tostring(node,encoding='unicode',with_tail=False)
 
+def canonical_href(n, page):
+    href=n.get("href")
+    if dest := local_target(href):
+        href = local_href(href, dest)
+    if page.startswith('tutorials/') or '/tutorials' in href:
+        href=urljoin('https://docs.pytorch.org/'+page,href)
+        if dest := tutorial_path(href):
+            href=urlsplit(href)._replace(scheme='https',netloc='docs.pytorch.org',path='/'+dest).geturl()
+    if href.startswith('/cdn-cgi/l/email-protection#') and '@' in n.text_content():
+        href='mailto:'+n.text_content().strip()
+    if href=='context_method_mixins': href='/library.html#context_method_mixins'
+    if href.endswith("py-modindex.html"):href='/py-modindex.html'
+    if href.startswith('(https://'): href=href[1:].rstrip(')')
+    return href
+
 def inspect(root, page=''):
+    for n in root.iter():
+        if isinstance(n.tag,str) and n.get("href"):
+            n.set("href", canonical_href(n, page))
     outline=[]; ids=[]; links=[]; maths=[]; sigs=[]; codes=[]; blocks=[]; numbers=[]; residual=[]
     for n in root.iter():
         if not isinstance(n.tag,str):
@@ -47,17 +65,7 @@ def inspect(root, page=''):
         outline.append((n.tag,n.get("class"),len(n)))
         if n.get("id"): ids.append(n.get("id"))
         if n.get("href"):
-            href=n.get("href")
-            if page.startswith('tutorials/') or '/tutorials' in href:
-                href=urljoin('https://docs.pytorch.org/'+page,href)
-                if dest := tutorial_path(href):
-                    href=urlsplit(href)._replace(scheme='https',netloc='docs.pytorch.org',path='/'+dest).geturl()
-            if href.startswith('/cdn-cgi/l/email-protection#') and '@' in n.text_content():
-                href='mailto:'+n.text_content().strip()
-            if href=='context_method_mixins': href='/library.html#context_method_mixins'
-            if href.endswith("py-modindex.html"):href='/py-modindex.html'
-            if href.startswith('(https://'): href=href[1:].rstrip(')')
-            links.append(href)
+            links.append(n.get("href"))
         if n.tag=="code":codes.append(canonical(n))
         if n.tag=="pre":blocks.append(canonical(n))
         if n.tag=="dt" and "sig" in n.classes:sigs.append(canonical(n))
