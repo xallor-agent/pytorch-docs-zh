@@ -6,7 +6,6 @@ import gzip
 import json
 import re
 import subprocess
-from urllib.parse import quote
 
 import requests
 
@@ -25,10 +24,6 @@ LOCK = ROOT / 'upstream.json'
 def github(path):
     """Use gh's existing credentials locally and the scoped job token in CI."""
     return json.loads(subprocess.check_output(['gh', 'api', path], timeout=90))
-
-
-def github_raw(path):
-    return subprocess.check_output(['gh', 'api', '-H', 'Accept: application/vnd.github.raw', path], timeout=90)
 
 
 def release(tag):
@@ -83,8 +78,15 @@ def refresh_tutorials(previous, refs, target_version):
     """Read the official published HTML at one immutable commit, not the moving branch."""
     sha = refs['tutorials_commit']
     root = ROOT / 'sources' / target_version / 'tutorials'
-    manifest = github_raw(f'repos/pytorch/tutorials/contents/objects.inv?ref={sha}')
-    target = tutorial_pages(manifest, target_version)
+    source = f'https://raw.githubusercontent.com/pytorch/tutorials/{sha}/'
+    marker = root / 'commit'
+    if marker.exists() and marker.read_text('utf8').strip() == sha and (root / 'objects.inv').is_file():
+        target = tutorials(target_version)
+        if all(cache('en', page, target_version).is_file() for page in target):
+            return target, []
+    manifest = requests.get(source + 'objects.inv', timeout=45)
+    manifest.raise_for_status()
+    target = tutorial_pages(manifest.content, target_version)
     after = published_tree(sha)
     before = {}
     if target_version == VERSION:
@@ -98,24 +100,17 @@ def refresh_tutorials(previous, refs, target_version):
         if p not in prior or before.get(name) != after[name]:
             jobs.append(p)
     with ThreadPoolExecutor(6) as pool:
-        blobs = list(pool.map(
-            lambda p: github_raw(f'repos/pytorch/tutorials/contents/{quote(p.removeprefix("tutorials/"))}?ref={sha}'),
-            jobs,
-        ))
-    for page, data in zip(jobs, blobs):
-        if b'<article' not in data or b'lang="en"' not in data[:500]:
-            raise ValueError(f'Not a {target_version} English page: {page}')
-        from fetch import verify_version
-        verify_version(page, target_version, data)
+        blobs = list(pool.map(lambda p: fetch_html(p, target_version, source), jobs))
     # Validate the complete batch before touching the versioned snapshots.
     root.mkdir(parents=True, exist_ok=True)
-    (root / 'objects.inv').write_bytes(manifest)
+    (root / 'objects.inv').write_bytes(manifest.content)
     for p, raw in zip(jobs, blobs):
         dest = cache('en', p, target_version)
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(gzip.compress(raw, compresslevel=2, mtime=0))
     for p in prior - target:
         cache('en', p, target_version).unlink(missing_ok=True)
+    marker.write_text(sha + '\n', encoding='utf8', newline='\n')
     tutorials.cache_clear()
     return target, jobs
 
