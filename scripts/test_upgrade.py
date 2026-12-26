@@ -70,6 +70,22 @@ class UpgradeTests(unittest.TestCase):
         self.assertEqual(check('v2.16.1', 'a')['release'], 'v2.16.1')
         self.assertNotEqual(update_id(check('v2.16.0', 'b')), update_id(refs))
 
+    def test_explicit_target_refs(self):
+        old = dict(release='v2.16.0', tutorials_commit='a' * 40)
+        with tempfile.TemporaryDirectory() as tmp:
+            lock = Path(tmp) / 'upstream.json'
+            lock.write_text(json.dumps(old), encoding='utf8')
+            with patch('upgrade.LOCK', lock):
+                previous, refs = upgrade.target_refs('v2.15.0', 'b' * 40)
+                self.assertEqual(previous, old)
+                self.assertEqual(refs, dict(release='v2.15.0', tutorials_commit='b' * 40))
+                with self.assertRaises(ValueError):
+                    upgrade.target_refs('v2.15.0')
+                with self.assertRaises(ValueError):
+                    upgrade.target_refs('v2.15.0-rc1', 'b' * 40)
+                with self.assertRaises(ValueError):
+                    upgrade.target_refs('v2.15.0', 'not-a-sha')
+
     def test_same_version_publication(self):
         # A paragraph can change while both inventory and release stay identical.
         names = ['index.html', '404.html', 'genindex.html', 'beginner/example.html']
