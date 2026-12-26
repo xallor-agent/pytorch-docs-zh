@@ -32,7 +32,7 @@ class LinkLocalizationTests(TestCase):
              'generated/torch.Tensor.to.html'),
             ('https://pytorch.org/docs/stable/nn.html?highlight=conv2d#torch.nn.Module',
              'nn.html'),
-            ('https://docs.pytorch.org/docs/2.16/tensors.html', 'tensors.html'),
+            (f'https://docs.pytorch.org/docs/{fetch.VERSION}/tensors.html', 'tensors.html'),
             ('https://docs.pytorch.org/docs/stable/', 'index.html'),
             ('https://docs.pytorch.org/docs/stable', 'index.html'),
             ('https://pytorch.org/tutorials/beginner/basics/intro.html',

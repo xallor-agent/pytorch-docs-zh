@@ -1,4 +1,4 @@
-# PyTorch 2.16 中文文档：本地阅读与维护
+# PyTorch 2.15 中文文档：本地阅读与维护
 
 [在线阅读](https://pytorch.xallor.com/) · [返回项目首页](../README.md) · [网站部署与回滚](DEPLOY.md)
 
@@ -12,13 +12,13 @@ python -m http.server 8216 --bind 127.0.0.1 --directory site
 
 保持终端运行，在浏览器中打开[教程首页](http://127.0.0.1:8216/)或[文档首页](http://127.0.0.1:8216/index.html)，按 Ctrl+K 搜索。也可查看[总索引](http://127.0.0.1:8216/genindex.html)和 [Python 模块索引](http://127.0.0.1:8216/py-modindex.html)。站外链接及部分源码入口需要联网。
 
-[中文教程首页](http://127.0.0.1:8216/tutorials/index.html) 收录 PyTorch Tutorials 2.16 官方清单中的 280 页，包含 101 页入门、62 页中级、29 页高级、55 页实用配方、22 页实验性内容以及 11 页首页、分类与运行时间等内容。另有教程索引和 404 页。可以从 [60 分钟入门](http://127.0.0.1:8216/tutorials/beginner/deep_learning_60min_blitz.html)、[学习基础知识](http://127.0.0.1:8216/tutorials/beginner/basics/intro.html) 或 [从零学习 NLP](http://127.0.0.1:8216/tutorials/intermediate/nlp_from_scratch_index.html) 开始。嵌入视频、Colab 和迁移至其他项目的教程仍需联网。
+[中文教程首页](http://127.0.0.1:8216/tutorials/index.html) 收录 PyTorch Tutorials 2.15 官方清单中的 285 页，包含 101 页入门、65 页中级、30 页高级、55 页实用配方、23 页实验性内容以及 11 页首页、分类与运行时间等内容。另有教程索引和 404 页。可以从 [60 分钟入门](http://127.0.0.1:8216/tutorials/beginner/deep_learning_60min_blitz.html)、[学习基础知识](http://127.0.0.1:8216/tutorials/beginner/basics/intro.html) 或 [从零学习 NLP](http://127.0.0.1:8216/tutorials/intermediate/nlp_from_scratch_index.html) 开始。嵌入视频、Colab 和迁移至其他项目的教程仍需联网。
 
 如需停止本地站点，在终端按 Ctrl+C。仅阅读文档时无需执行下方的重建步骤。
 
 ## 翻译原则
 
-[官方 2.16](https://docs.pytorch.org/docs/2.16/index.html) 的主文档清单加上[官方教程快照](../SOURCES.md)构成本地站点。每次构建都从对应的官方 HTML 开始，只翻译自然语言。页内签名、示例、数学公式和行内代码原样保留。翻译状态、审查意见不写入正文。
+[官方 2.15](https://docs.pytorch.org/docs/2.15/index.html) 的主文档清单加上[官方教程快照](../SOURCES.md)构成本地站点。每次构建都从对应的官方 HTML 开始，只翻译自然语言。页内签名、示例、数学公式和行内代码原样保留。翻译状态、审查意见不写入正文。
 
 译文保存在 `translations/pages/`，按页面、原文及行内元素匹配。`{0}`、`{1}` 等占位符保留原有行内元素；通用短语在 `translations/phrases/`。构建清单中的 `page` 指页内译文，`source` 指原样保留的内容，例如只包含签名的页面。每页的独立评审见 [reviews/peer/](../reviews/peer/)。
 
