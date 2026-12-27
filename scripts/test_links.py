@@ -91,6 +91,12 @@ class LinkLocalizationTests(TestCase):
             self.assertEqual(theme.canonical_url('nn.html'), 'https://pytorch.xallor.com/2.15/nn.html')
             self.assertEqual(theme.canonical_url('tutorials/index.html'), 'https://pytorch.xallor.com/2.15/tutorials/')
 
+    def test_doc_base_rejects_non_path_values(self):
+        for value in ('//evil.example/', '/2.15/?x=1', '/2.15/#frag', '/..', '/a\\b'):
+            with self.subTest(value=value), patch.dict(os.environ, {'DOC_BASE': value}):
+                with self.assertRaises(ValueError):
+                    site_path.base_path()
+
     def test_localize_points_switcher_to_local_manifest(self):
         doc = html.fromstring(
             '<html><head><title>t</title><script>'
@@ -103,7 +109,7 @@ class LinkLocalizationTests(TestCase):
         )
         theme.localize(doc, 'index.html')
         rendered = html.tostring(doc, encoding='unicode')
-        self.assertIn("DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://pytorch.xallor.com/versions.json';", rendered)
+        self.assertIn("DOCUMENTATION_OPTIONS.theme_switcher_json_url = '/versions.json';", rendered)
         self.assertIn(f"DOCUMENTATION_OPTIONS.theme_switcher_version_match = '{fetch.VERSION}';", rendered)
         self.assertIn('DOCUMENTATION_OPTIONS.show_version_warning_banner = false;', rendered)
 
