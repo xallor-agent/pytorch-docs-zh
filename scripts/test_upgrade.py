@@ -113,7 +113,7 @@ class UpgradeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / 'scripts').mkdir()
-            for script in ('fetch', 'upgrade', 'prose', 'theme', 'build', 'review', 'review_queue', 'sources'):
+            for script in ('fetch', 'upgrade', 'prose', 'theme', 'build', 'search', 'review', 'review_queue', 'sources'):
                 shutil.copy(ROOT / 'scripts' / (script + '.py'), root / 'scripts')
             for folder in ('reviews/peer', 'translations/pages', 'assets/_static/js', 'site'):
                 (root / folder).mkdir(parents=True, exist_ok=True)

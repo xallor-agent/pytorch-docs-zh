@@ -11,9 +11,24 @@ from fetch import ROOT, BASE, VERSION, INDEXES, TUTORIALS, pages, read, tutorial
 from prose import translate
 from review import body as article_body
 from sources import ensure
+from search import UTILITY_PAGES
 from theme import SITE_URL, indexable_url, localize, page_metadata
 
 SITE = ROOT / 'site'
+
+
+def prune_stale_html(inventory):
+    """Remove HTML pages that no longer belong to the current site inventory."""
+    allowed = set(inventory) | set(INDEXES) | set(UTILITY_PAGES)
+    site = SITE.resolve()
+    for path in list(SITE.rglob('*.html')):
+        rel = path.relative_to(SITE).as_posix()
+        if rel in allowed:
+            continue
+        resolved = path.resolve()
+        if not resolved.is_relative_to(site):
+            raise ValueError(f'Refusing to prune outside site: {path}')
+        resolved.unlink()
 
 def write_sitemap(inventory):
     sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
@@ -151,6 +166,8 @@ def main():
                 pending[page]=open_text
             if i%500==0:
                 print(i,flush=True)
+    if not args.paths:
+        prune_stale_html(inventory)
     coverage_complete = set(coverage) == set(inventory)
     if all((SITE / page).is_file() for page in inventory):
         write_sitemap(inventory)
