@@ -1805,7 +1805,7 @@ document.write(`
 <span class="kn">import</span><span class="w"> </span><span class="nn">torchvision.models</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">models</span>
 
 <span class="n">rn18</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torchvision-models sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html#torchvision.models.resnet18" title="torchvision.models.resnet18"><span class="n">models</span><span class="o">.</span><span class="n">resnet18</span></a><span class="p">()</span>
-<a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-method" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.eval" title="torch.nn.Module.eval"><span class="n">rn18</span><span class="o">.</span><span class="n">eval</span></a><span class="p">()</span>
+<a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-method" href="/generated/torch.nn.Module.html#torch.nn.Module.eval" title="torch.nn.Module.eval"><span class="n">rn18</span><span class="o">.</span><span class="n">eval</span></a><span class="p">()</span>
 </pre></div>
 </div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>ResNet(
@@ -1895,8 +1895,8 @@ document.write(`
 </pre></div>
 </div>
 <p>现在我们有了模型,我们想更深入地检查其性能。也就是说,对于以下调用,模型的哪些部分耗时最长?</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="nb">input</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/generated/torch.randn.html#torch.randn" title="torch.randn"><span class="n">torch</span><span class="o">.</span><span class="n">randn</span></a><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">224</span><span class="p">,</span> <span class="mi">224</span><span class="p">)</span>
-<a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">output</span></a> <span class="o">=</span> <span class="n">rn18</span><span class="p">(</span><span class="nb">input</span><span class="p">)</span>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="nb">input</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-function" href="/generated/torch.randn.html#torch.randn" title="torch.randn"><span class="n">torch</span><span class="o">.</span><span class="n">randn</span></a><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">224</span><span class="p">,</span> <span class="mi">224</span><span class="p">)</span>
+<a class="sphx-glr-backref-module-torch sphx-glr-backref-type-py-class sphx-glr-backref-instance" href="/tensors.html#torch.Tensor" title="torch.Tensor"><span class="n">output</span></a> <span class="o">=</span> <span class="n">rn18</span><span class="p">(</span><span class="nb">input</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>回答这个问题的常见方法是遍历程序源代码,在程序的各个位置添加收集时间戳的代码,并比较这些时间戳之间的差异,以查看时间戳之间的区域花费了多长时间。</p>
@@ -1904,7 +1904,7 @@ document.write(`
 <p>首先,让我们先把一些导入处理掉(稍后我们会在代码中使用所有这些导入)。</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">statistics</span><span class="o">,</span><span class="w"> </span><span class="nn">tabulate</span><span class="o">,</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">torch.fx</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-torch-fx sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/fx.html#torch.fx.Interpreter" title="torch.fx.Interpreter"><span class="n">Interpreter</span></a>
+<span class="kn">from</span><span class="w"> </span><span class="nn">torch.fx</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-torch-fx sphx-glr-backref-type-py-class" href="/fx.html#torch.fx.Interpreter" title="torch.fx.Interpreter"><span class="n">Interpreter</span></a>
 </pre></div>
 </div>
 <div class="admonition note">
@@ -1914,8 +1914,8 @@ document.write(`
 <section id="capturing-the-model-with-symbolic-tracing">
 <h2>使用符号追踪捕获模型<a class="headerlink" href="#capturing-the-model-with-symbolic-tracing" title="Link to this heading">#</a></h2>
 <p>接下来,我们将使用 FX 的符号追踪机制,以我们可以操作和检查的数据结构来捕获模型的定义。</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">traced_rn18</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-fx sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/fx.html#torch.fx.symbolic_trace" title="torch.fx.symbolic_trace"><span class="n">torch</span><span class="o">.</span><span class="n">fx</span><span class="o">.</span><span class="n">symbolic_trace</span></a><span class="p">(</span><span class="n">rn18</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><a class="sphx-glr-backref-module-torch-fx sphx-glr-backref-type-py-property" href="https://docs.pytorch.org/docs/stable/fx.html#torch.fx.GraphModule.graph" title="torch.fx.GraphModule.graph"><span class="n">traced_rn18</span><span class="o">.</span><span class="n">graph</span></a><span class="p">)</span>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">traced_rn18</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-fx sphx-glr-backref-type-py-function" href="/fx.html#torch.fx.symbolic_trace" title="torch.fx.symbolic_trace"><span class="n">torch</span><span class="o">.</span><span class="n">fx</span><span class="o">.</span><span class="n">symbolic_trace</span></a><span class="p">(</span><span class="n">rn18</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><a class="sphx-glr-backref-module-torch-fx sphx-glr-backref-type-py-property" href="/fx.html#torch.fx.GraphModule.graph" title="torch.fx.GraphModule.graph"><span class="n">traced_rn18</span><span class="o">.</span><span class="n">graph</span></a><span class="p">)</span>
 </pre></div>
 </div>
 <div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>graph():
@@ -1999,13 +1999,13 @@ document.write(`
 <p>接下来,我们将创建一个继承自 <code class="docutils literal notranslate"><span class="pre">torch.fx.Interpreter</span></code> 的类。虽然 <code class="docutils literal notranslate"><span class="pre">GraphModule</span></code>(由 <code class="docutils literal notranslate"><span class="pre">symbolic_trace</span></code> 生成)会编译出在你调用 <code class="docutils literal notranslate"><span class="pre">GraphModule</span></code> 时运行的 Python 代码,但运行 <code class="docutils literal notranslate"><span class="pre">GraphModule</span></code> 的另一种方式是逐个执行 <code class="docutils literal notranslate"><span class="pre">Node</span></code>(即 <code class="docutils literal notranslate"><span class="pre">Graph</span></code> 中的每个节点)。这正是 <code class="docutils literal notranslate"><span class="pre">Interpreter</span></code> 提供的功能:它逐节点地解释该图。</p>
 <p>通过继承 <code class="docutils literal notranslate"><span class="pre">Interpreter</span></code>，我们可以重写不同的功能，加入所需的性能分析逻辑。目标是构建一个对象，将模型传给它并调用模型 1 次或多次后，就能获得这些运行中模型整体和各部分的耗时统计。</p>
 <p>让我们定义我们的 <code class="docutils literal notranslate"><span class="pre">ProfilingInterpreter</span></code> 类:</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">ProfilingInterpreter</span><span class="p">(</span><a class="sphx-glr-backref-module-torch-fx sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/fx.html#torch.fx.Interpreter" title="torch.fx.Interpreter"><span class="n">Interpreter</span></a><span class="p">):</span>
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mod</span> <span class="p">:</span> <a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span></a><span class="p">):</span>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="k">class</span><span class="w"> </span><span class="nc">ProfilingInterpreter</span><span class="p">(</span><a class="sphx-glr-backref-module-torch-fx sphx-glr-backref-type-py-class" href="/fx.html#torch.fx.Interpreter" title="torch.fx.Interpreter"><span class="n">Interpreter</span></a><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">mod</span> <span class="p">:</span> <a class="sphx-glr-backref-module-torch-nn sphx-glr-backref-type-py-class" href="/generated/torch.nn.Module.html#torch.nn.Module" title="torch.nn.Module"><span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span></a><span class="p">):</span>
         <span class="c1"># Rather than have the user symbolically trace their model,</span>
         <span class="c1"># we're going to do it in the constructor. As a result, the</span>
         <span class="c1"># user can pass in any ``Module`` without having to worry about</span>
         <span class="c1"># symbolic tracing APIs</span>
-        <span class="n">gm</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-fx sphx-glr-backref-type-py-function" href="https://docs.pytorch.org/docs/stable/fx.html#torch.fx.symbolic_trace" title="torch.fx.symbolic_trace"><span class="n">torch</span><span class="o">.</span><span class="n">fx</span><span class="o">.</span><span class="n">symbolic_trace</span></a><span class="p">(</span><span class="n">mod</span><span class="p">)</span>
+        <span class="n">gm</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-fx sphx-glr-backref-type-py-function" href="/fx.html#torch.fx.symbolic_trace" title="torch.fx.symbolic_trace"><span class="n">torch</span><span class="o">.</span><span class="n">fx</span><span class="o">.</span><span class="n">symbolic_trace</span></a><span class="p">(</span><span class="n">mod</span><span class="p">)</span>
         <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">gm</span><span class="p">)</span>
 
         <span class="c1"># We are going to store away two things here:</span>
@@ -2017,7 +2017,7 @@ document.write(`
         <span class="c1"># 2. A map from ``Node`` to a list of times (in seconds) that</span>
         <span class="c1">#    node took to run. This can be seen as similar to (1) but</span>
         <span class="c1">#    for specific sub-parts of the model.</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">runtimes_sec</span> <span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><a class="sphx-glr-backref-module-torch-fx sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/fx.html#torch.fx.Node" title="torch.fx.Node"><span class="n">torch</span><span class="o">.</span><span class="n">fx</span><span class="o">.</span><span class="n">Node</span></a><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">runtimes_sec</span> <span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><a class="sphx-glr-backref-module-torch-fx sphx-glr-backref-type-py-class" href="/fx.html#torch.fx.Node" title="torch.fx.Node"><span class="n">torch</span><span class="o">.</span><span class="n">fx</span><span class="o">.</span><span class="n">Node</span></a><span class="p">,</span> <span class="n">List</span><span class="p">[</span><span class="nb">float</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
 
     <span class="c1">######################################################################</span>
     <span class="c1"># Next, let's override our first method: ``run()``. ``Interpreter``'s ``run``</span>
@@ -2043,7 +2043,7 @@ document.write(`
     <span class="c1"># can measure and record the time taken for each individual call in</span>
     <span class="c1"># the model.</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">run_node</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span> <span class="p">:</span> <a class="sphx-glr-backref-module-torch-fx sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/fx.html#torch.fx.Node" title="torch.fx.Node"><span class="n">torch</span><span class="o">.</span><span class="n">fx</span><span class="o">.</span><span class="n">Node</span></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">run_node</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">n</span> <span class="p">:</span> <a class="sphx-glr-backref-module-torch-fx sphx-glr-backref-type-py-class" href="/fx.html#torch.fx.Node" title="torch.fx.Node"><span class="n">torch</span><span class="o">.</span><span class="n">fx</span><span class="o">.</span><span class="n">Node</span></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
         <span class="c1"># Record the time we started running the op</span>
         <span class="n">t_start</span> <span class="o">=</span> <span class="n">time</span><span class="o">.</span><span class="n">time</span><span class="p">()</span>
         <span class="c1"># Run the op by delegating back into Interpreter.run_node()</span>
@@ -2106,8 +2106,8 @@ document.write(`
 <section id="investigating-the-performance-of-resnet18">
 <h2>研究 ResNet18 的性能<a class="headerlink" href="#investigating-the-performance-of-resnet18" title="Link to this heading">#</a></h2>
 <p>我们现在可以使用 <code class="docutils literal notranslate"><span class="pre">ProfilingInterpreter</span></code> 来检查 ResNet18 模型的性能特征;</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">interp</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-fx sphx-glr-backref-type-py-class" href="https://docs.pytorch.org/docs/stable/fx.html#torch.fx.Interpreter" title="torch.fx.Interpreter"><span class="n">ProfilingInterpreter</span></a><span class="p">(</span><span class="n">rn18</span><span class="p">)</span>
-<a class="sphx-glr-backref-module-torch-fx sphx-glr-backref-type-py-method" href="https://docs.pytorch.org/docs/stable/fx.html#torch.fx.Interpreter.run" title="torch.fx.Interpreter.run"><span class="n">interp</span><span class="o">.</span><span class="n">run</span></a><span class="p">(</span><span class="nb">input</span><span class="p">)</span>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">interp</span> <span class="o">=</span> <a class="sphx-glr-backref-module-torch-fx sphx-glr-backref-type-py-class" href="/fx.html#torch.fx.Interpreter" title="torch.fx.Interpreter"><span class="n">ProfilingInterpreter</span></a><span class="p">(</span><span class="n">rn18</span><span class="p">)</span>
+<a class="sphx-glr-backref-module-torch-fx sphx-glr-backref-type-py-method" href="/fx.html#torch.fx.Interpreter.run" title="torch.fx.Interpreter.run"><span class="n">interp</span><span class="o">.</span><span class="n">run</span></a><span class="p">(</span><span class="nb">input</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">interp</span><span class="o">.</span><span class="n">summary</span><span class="p">(</span><span class="kc">True</span><span class="p">))</span>
 </pre></div>
 </div>
@@ -2320,7 +2320,7 @@ call_function  flatten                          2.59876e-05            0.0459607
 <div class="col-md-4">
 <h2>文档</h2>
 <p>查阅全面的 PyTorch 开发者文档</p>
-<a class="with-right-arrow" href="https://docs.pytorch.org/docs/stable/index.html">查看文档</a>
+<a class="with-right-arrow" href="/index.html">查看文档</a>
 </div>
 <div class="col-md-4">
 <h2>教程</h2>

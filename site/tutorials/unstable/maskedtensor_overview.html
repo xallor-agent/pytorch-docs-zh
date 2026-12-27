@@ -2383,7 +2383,7 @@ document.write(`
 <section class="sphx-glr-example-title" id="maskedtensor-overview">
 <span id="sphx-glr-unstable-maskedtensor-overview-py"></span><h1>MaskedTensor 概述<a class="headerlink" href="#maskedtensor-overview" title="Link to this heading">#</a></h1>
 <p>本教程旨在作为使用 MaskedTensor 的入门指南，并讨论其掩码语义。</p>
-<p>MaskedTensor 是 <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a> 的扩展，为用户提供以下能力：</p>
+<p>MaskedTensor 是 <a class="reference external" href="/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a> 的扩展，为用户提供以下能力：</p>
 <ul class="simple">
 <li><p>使用任意掩码语义（例如，变长张量、nan* 算子等）</p></li>
 <li><p>区分 0 梯度与 NaN 梯度</p></li>
@@ -2405,7 +2405,7 @@ document.write(`
 <p>有几种不同的方法来构造 MaskedTensor：</p>
 <ul class="simple">
 <li><p>第一种方式是直接调用 MaskedTensor 类</p></li>
-<li><p>第二种方式（也是我们推荐的方式）是使用 <code class="xref py py-func docutils literal notranslate"><span class="pre">masked.masked_tensor()</span></code> 和 <code class="xref py py-func docutils literal notranslate"><span class="pre">masked.as_masked_tensor()</span></code> 工厂函数，它们类似于 <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.tensor.html#torch.tensor" title="(in PyTorch v2.16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.tensor()</span></code></a> 和 <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.as_tensor.html#torch.as_tensor" title="(in PyTorch v2.16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.as_tensor()</span></code></a></p></li>
+<li><p>第二种方式（也是我们推荐的方式）是使用 <code class="xref py py-func docutils literal notranslate"><span class="pre">masked.masked_tensor()</span></code> 和 <code class="xref py py-func docutils literal notranslate"><span class="pre">masked.as_masked_tensor()</span></code> 工厂函数，它们类似于 <a class="reference external" href="/generated/torch.tensor.html#torch.tensor" title="(in PyTorch v2.16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.tensor()</span></code></a> 和 <a class="reference external" href="/generated/torch.as_tensor.html#torch.as_tensor" title="(in PyTorch v2.16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.as_tensor()</span></code></a></p></li>
 </ul>
 <p>在整个教程中，我们将假定使用导入语句：<cite>from torch.masked import masked_tensor</cite>。</p>
 </section>
@@ -2420,7 +2420,7 @@ document.write(`
 </section>
 <section id="indexing-and-slicing">
 <h3>索引和切片<a class="headerlink" href="#indexing-and-slicing" title="Link to this heading">#</a></h3>
-<p><code class="xref py py-class docutils literal notranslate"><span class="pre">MaskedTensor</span></code> 是 Tensor 的子类，这意味着它继承了与 <a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a> 相同的索引和切片语义。下面是一些常见的索引和切片模式示例：</p>
+<p><code class="xref py py-class docutils literal notranslate"><span class="pre">MaskedTensor</span></code> 是 Tensor 的子类，这意味着它继承了与 <a class="reference external" href="/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a> 相同的索引和切片语义。下面是一些常见的索引和切片模式示例：</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="c1"># float is used for cleaner visualization when being printed</span>
 </pre></div>
 </div>
@@ -2432,11 +2432,11 @@ document.write(`
 <p>下面，我们将讨论当前 PyTorch 中仍未解决的一些最常见问题，并说明 <code class="xref py py-class docutils literal notranslate"><span class="pre">MaskedTensor</span></code> 如何解决这些问题。</p>
 <section id="distinguishing-between-0-and-nan-gradient">
 <h3>区分 0 梯度与 NaN 梯度<a class="headerlink" href="#distinguishing-between-0-and-nan-gradient" title="Link to this heading">#</a></h3>
-<p><a class="reference external" href="https://docs.pytorch.org/docs/stable/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a> 遇到的一个问题是无法区分未定义的梯度（NaN）与实际上为 0 的梯度。由于 PyTorch 没有一种方式将值标记为已指定/有效与未指定/无效，它被迫依赖 NaN 或 0（取决于使用场景），导致语义不可靠，因为许多操作并不打算正确处理 NaN 值。更令人困惑的是，有时根据操作顺序，梯度可能会有所不同（例如，取决于 NaN 值在操作链中多早出现）。</p>
+<p><a class="reference external" href="/tensors.html#torch.Tensor" title="(in PyTorch v2.16)"><code class="xref py py-class docutils literal notranslate"><span class="pre">torch.Tensor</span></code></a> 遇到的一个问题是无法区分未定义的梯度（NaN）与实际上为 0 的梯度。由于 PyTorch 没有一种方式将值标记为已指定/有效与未指定/无效，它被迫依赖 NaN 或 0（取决于使用场景），导致语义不可靠，因为许多操作并不打算正确处理 NaN 值。更令人困惑的是，有时根据操作顺序，梯度可能会有所不同（例如，取决于 NaN 值在操作链中多早出现）。</p>
 <p><code class="xref py py-class docutils literal notranslate"><span class="pre">MaskedTensor</span></code> 是解决此问题的完美方案！</p>
 <section id="torch-where">
 <h4>torch.where<a class="headerlink" href="#torch-where" title="Link to this heading">#</a></h4>
-<p>在 <a class="reference external" href="https://github.com/pytorch/pytorch/issues/10729">Issue 10729</a> 中，我们注意到，使用 <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.where.html#torch.where" title="(in PyTorch v2.16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.where()</span></code></a> 时，运算顺序有时会影响结果，因为很难区分 0 是实际的 0，还是来自未定义梯度的零值。因此，为保持一致，我们用掩码屏蔽这些结果：</p>
+<p>在 <a class="reference external" href="https://github.com/pytorch/pytorch/issues/10729">Issue 10729</a> 中，我们注意到，使用 <a class="reference external" href="/generated/torch.where.html#torch.where" title="(in PyTorch v2.16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.where()</span></code></a> 时，运算顺序有时会影响结果，因为很难区分 0 是实际的 0，还是来自未定义梯度的零值。因此，为保持一致，我们用掩码屏蔽这些结果：</p>
 <p>当前结果：</p>
 <p><code class="xref py py-class docutils literal notranslate"><span class="pre">MaskedTensor</span></code> 结果：</p>
 <p>此处只有选中的子集会获得梯度。实际上，这改变了 <cite>where</cite> 的梯度处理方式：用掩码屏蔽元素，而不是将它们设为零。</p>
@@ -2456,7 +2456,7 @@ document.write(`
 </section>
 </section>
 <section id="torch-nansum-and-torch-nanmean">
-<h3><a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.nansum.html#torch.nansum" title="(in PyTorch v2.16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.nansum()</span></code></a> 和 <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.nanmean.html#torch.nanmean" title="(in PyTorch v2.16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.nanmean()</span></code></a><a class="headerlink" href="#torch-nansum-and-torch-nanmean" title="Link to this heading">#</a></h3>
+<h3><a class="reference external" href="/generated/torch.nansum.html#torch.nansum" title="(in PyTorch v2.16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.nansum()</span></code></a> 和 <a class="reference external" href="/generated/torch.nanmean.html#torch.nanmean" title="(in PyTorch v2.16)"><code class="xref py py-func docutils literal notranslate"><span class="pre">torch.nanmean()</span></code></a><a class="headerlink" href="#torch-nansum-and-torch-nanmean" title="Link to this heading">#</a></h3>
 <p>在 <a class="reference external" href="https://github.com/pytorch/pytorch/issues/67180">Issue 67180</a> 中，梯度无法正确计算（一个长期存在的问题），而 <code class="xref py py-class docutils literal notranslate"><span class="pre">MaskedTensor</span></code> 能正确处理它。</p>
 <p>当前结果：</p>
 <p><code class="xref py py-class docutils literal notranslate"><span class="pre">MaskedTensor</span></code> 结果：</p>
@@ -2690,7 +2690,7 @@ document.write(`
       <div class="col-md-4">
         <h2>文档</h2>
         <p>查阅全面的 PyTorch 开发者文档</p>
-        <a class="with-right-arrow" href="https://docs.pytorch.org/docs/stable/index.html">查看文档</a>
+        <a class="with-right-arrow" href="/index.html">查看文档</a>
       </div>
 
       <div class="col-md-4">

@@ -1786,7 +1786,7 @@ document.write(`
 <div class="admonition note">
 <p class="admonition-title">注意</p>
 <p>如果模型包含 <code class="docutils literal notranslate"><span class="pre">BatchNorm</span></code> 层，就需要将这些层转换为 <code class="docutils literal notranslate"><span class="pre">SyncBatchNorm</span></code>，以便在各个副本之间同步 <code class="docutils literal notranslate"><span class="pre">BatchNorm</span></code> 层的运行统计量。</p>
-<p>使用辅助函数 <a class="reference external" href="https://pytorch.org/docs/stable/generated/torch.nn.SyncBatchNorm.html#torch.nn.SyncBatchNorm.convert_sync_batchnorm">torch.nn.SyncBatchNorm.convert_sync_batchnorm(model)</a>，将模型中的所有 <code class="docutils literal notranslate"><span class="pre">BatchNorm</span></code> 层转换为 <code class="docutils literal notranslate"><span class="pre">SyncBatchNorm</span></code>。</p>
+<p>使用辅助函数 <a class="reference external" href="/generated/torch.nn.SyncBatchNorm.html#torch.nn.SyncBatchNorm.convert_sync_batchnorm">torch.nn.SyncBatchNorm.convert_sync_batchnorm(model)</a>，将模型中的所有 <code class="docutils literal notranslate"><span class="pre">BatchNorm</span></code> 层转换为 <code class="docutils literal notranslate"><span class="pre">SyncBatchNorm</span></code>。</p>
 </div>
 <p><a class="reference external" href="https://github.com/pytorch/examples/blob/main/distributed/ddp-tutorial-series/single_gpu.py">single_gpu.py</a> 与 <a class="reference external" href="https://github.com/pytorch/examples/blob/main/distributed/ddp-tutorial-series/multigpu.py">multigpu.py</a> 的差异</p>
 <p>以下是为启用 DDP，通常需要对单 GPU 训练脚本进行的修改。</p>
@@ -1811,10 +1811,10 @@ document.write(`
 <section id="constructing-the-process-group">
 <h2>构建进程组<a class="headerlink" href="#constructing-the-process-group" title="Link to this heading">#</a></h2>
 <ul class="simple">
-<li><p>初始化进程组之前，先调用 <a class="reference external" href="https://pytorch.org/docs/stable/generated/torch.cuda.set_device.html?highlight=set_device#torch.cuda.set_device">set_device</a> 为每个进程设置默认 GPU。这对防止 <cite>GPU:0</cite> 上出现挂起或显存占用过高的问题十分重要。</p></li>
-<li><p>进程组可以通过 TCP（默认）或共享文件系统初始化。阅读更多关于<a class="reference external" href="https://pytorch.org/docs/stable/distributed.html#tcp-initialization">进程组初始化</a>的信息。</p></li>
-<li><p><a class="reference external" href="https://pytorch.org/docs/stable/distributed.html?highlight=init_process_group#torch.distributed.init_process_group">init_process_group</a> 初始化分布式进程组。</p></li>
-<li><p>阅读更多关于<a class="reference external" href="https://pytorch.org/docs/stable/distributed.html#which-backend-to-use">选择 DDP 后端</a>的信息。</p></li>
+<li><p>初始化进程组之前，先调用 <a class="reference external" href="/generated/torch.cuda.set_device.html?highlight=set_device#torch.cuda.set_device">set_device</a> 为每个进程设置默认 GPU。这对防止 <cite>GPU:0</cite> 上出现挂起或显存占用过高的问题十分重要。</p></li>
+<li><p>进程组可以通过 TCP（默认）或共享文件系统初始化。阅读更多关于<a class="reference external" href="/distributed.html#tcp-initialization">进程组初始化</a>的信息。</p></li>
+<li><p><a class="reference external" href="/distributed.html?highlight=init_process_group#torch.distributed.init_process_group">init_process_group</a> 初始化分布式进程组。</p></li>
+<li><p>阅读更多关于<a class="reference external" href="/distributed.html#which-backend-to-use">选择 DDP 后端</a>的信息。</p></li>
 </ul>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">ddp_setup</span><span class="p">(</span><span class="n">rank</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">world_size</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
 <span class="w">   </span><span class="sd">"""</span>
@@ -1882,14 +1882,14 @@ document.write(`
 </div>
 <div class="admonition warning">
 <p class="admonition-title">警告</p>
-<p><a class="reference external" href="https://pytorch.org/docs/stable/distributed.html#collective-functions">集合通信调用</a> 是在所有分布式进程上运行的函数，用于将某些状态或值收集到特定进程。集合通信调用要求所有 rank 都运行集合通信代码。在此示例中，<cite>_save_checkpoint</cite> 不应包含任何集合通信调用，因为它只在 <code class="docutils literal notranslate"><span class="pre">rank:0</span></code> 进程上运行。如果需要进行任何集合通信调用，应在 <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">self.gpu_id</span> <span class="pre">==</span> <span class="pre">0</span></code> 检查之前进行。</p>
+<p><a class="reference external" href="/distributed.html#collective-functions">集合通信调用</a> 是在所有分布式进程上运行的函数，用于将某些状态或值收集到特定进程。集合通信调用要求所有 rank 都运行集合通信代码。在此示例中，<cite>_save_checkpoint</cite> 不应包含任何集合通信调用，因为它只在 <code class="docutils literal notranslate"><span class="pre">rank:0</span></code> 进程上运行。如果需要进行任何集合通信调用，应在 <code class="docutils literal notranslate"><span class="pre">if</span> <span class="pre">self.gpu_id</span> <span class="pre">==</span> <span class="pre">0</span></code> 检查之前进行。</p>
 </div>
 </section>
 <section id="running-the-distributed-training-job">
 <h2>运行分布式训练作业<a class="headerlink" href="#running-the-distributed-training-job" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p>包括新参数 <code class="docutils literal notranslate"><span class="pre">rank</span></code>（替换 <code class="docutils literal notranslate"><span class="pre">device</span></code>）和 <code class="docutils literal notranslate"><span class="pre">world_size</span></code>。</p></li>
-<li><p><code class="docutils literal notranslate"><span class="pre">rank</span></code> 在调用 <a class="reference external" href="https://pytorch.org/docs/stable/multiprocessing.html#spawning-subprocesses">mp.spawn</a> 时由 DDP 自动分配。</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">rank</span></code> 在调用 <a class="reference external" href="/multiprocessing.html#spawning-subprocesses">mp.spawn</a> 时由 DDP 自动分配。</p></li>
 <li><p><code class="docutils literal notranslate"><span class="pre">world_size</span></code> 是整个训练作业中的进程数。对于 GPU 训练，这对应于使用中的 GPU 数量，每个进程在专用 GPU 上工作。</p></li>
 </ul>
 <div class="highlight-diff notranslate"><div class="highlight"><pre><span></span><span class="gd">- def main(device, total_epochs, save_every):</span>
@@ -1936,7 +1936,7 @@ if __name__ == "__main__":
 <li><p><a class="reference external" href="ddp_series_fault_tolerance.html">容错分布式训练</a>（本系列的下一个教程）</p></li>
 <li><p><a class="reference external" href="ddp_series_theory.html">DDP 简介</a>（本系列的上一个教程）</p></li>
 <li><p><a class="reference external" href="/tutorials/intermediate/ddp_tutorial.html">DDP 快速入门</a></p></li>
-<li><p><a class="reference external" href="https://pytorch.org/docs/stable/distributed.html#tcp-initialization">进程组初始化</a></p></li>
+<li><p><a class="reference external" href="/distributed.html#tcp-initialization">进程组初始化</a></p></li>
 </ul>
 </section>
 </section>
@@ -2026,7 +2026,7 @@ if __name__ == "__main__":
 <div class="col-md-4">
 <h2>文档</h2>
 <p>查阅全面的 PyTorch 开发者文档</p>
-<a class="with-right-arrow" href="https://docs.pytorch.org/docs/stable/index.html">查看文档</a>
+<a class="with-right-arrow" href="/index.html">查看文档</a>
 </div>
 <div class="col-md-4">
 <h2>教程</h2>

@@ -1770,7 +1770,7 @@ document.write(`
 </div>
 <section id="how-fsdp2-works">
 <h2>FSDP2 的工作原理<a class="headerlink" href="#how-fsdp2-works" title="Link to this heading">#</a></h2>
-<p>在 <a class="reference external" href="https://pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html">DistributedDataParallel</a>（DDP）训练中，每个 rank 拥有一个模型副本并处理一批数据，最后使用 all-reduce 在各个 rank 之间同步梯度。</p>
+<p>在 <a class="reference external" href="/generated/torch.nn.parallel.DistributedDataParallel.html">DistributedDataParallel</a>（DDP）训练中，每个 rank 拥有一个模型副本并处理一批数据，最后使用 all-reduce 在各个 rank 之间同步梯度。</p>
 <p>与 DDP 相比，FSDP 通过分片模型参数、梯度和优化器状态来减少 GPU 内存占用。这使得训练无法放入单个 GPU 的模型成为可能。如下图所示，</p>
 <ul class="simple">
 <li><p>在前向和反向计算之外，参数处于完全分片状态</p></li>
@@ -1899,7 +1899,7 @@ document.write(`
 <li><p>将 float32 参数转换为 bfloat16 以进行前向/反向计算，参见 <code class="docutils literal notranslate"><span class="pre">param_dtype=torch.bfloat16</span></code></p></li>
 <li><p>将梯度提升为 float32 用于 reduce-scatter，以保持精度，参见 <code class="docutils literal notranslate"><span class="pre">reduce_dtype=torch.float32</span></code></p></li>
 </ul>
-<p>与 <a class="reference external" href="https://docs.pytorch.org/docs/stable/amp.html">torch.amp</a> 相比，FSDP2 混合精度具有以下优势</p>
+<p>与 <a class="reference external" href="/amp.html">torch.amp</a> 相比，FSDP2 混合精度具有以下优势</p>
 <ul class="simple">
 <li><p><strong>高性能且灵活的参数类型转换</strong>：<code class="docutils literal notranslate"><span class="pre">FSDPModule</span></code> 内的所有参数会在模块边界处一起进行类型转换（前向/反向之前和之后）。我们可以为每一层设置不同的混合精度策略。例如，前几层可以使用 float32，而其余层可以使用 bfloat16。</p></li>
 <li><p><strong>float32 梯度归约（reduce-scatter）</strong>：梯度在 rank 之间可能差异很大。使用 float32 对梯度进行归约（reduce-scatter）对数值精度可能至关重要。</p></li>
@@ -1958,7 +1958,7 @@ document.write(`
 <li><p>第 1 次时，它为模型和优化器创建检查点</p></li>
 <li><p>第 2 次时，它从之前的检查点加载以恢复训练</p></li>
 </ul>
-<p><strong>加载状态字典</strong>：我们在 meta 设备下初始化模型，并调用 <code class="docutils literal notranslate"><span class="pre">fully_shard</span></code> 将 <code class="docutils literal notranslate"><span class="pre">model.parameters()</span></code> 从普通 <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code> 转换为 DTensor。从 torch.load 读取完整状态字典后，我们可以调用 <a class="reference external" href="https://docs.pytorch.org/docs/stable/distributed.tensor.html#torch.distributed.tensor.distribute_tensor">distribute_tensor</a> 将普通 <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code> 转换为 DTensor，使用与 <code class="docutils literal notranslate"><span class="pre">model.state_dict()</span></code> 相同的 placements 和 device mesh。最后，我们可以调用 <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.Module.html#torch.nn.Module.load_state_dict">model.load_state_dict</a> 将 DTensor 状态字典加载到模型中。</p>
+<p><strong>加载状态字典</strong>：我们在 meta 设备下初始化模型，并调用 <code class="docutils literal notranslate"><span class="pre">fully_shard</span></code> 将 <code class="docutils literal notranslate"><span class="pre">model.parameters()</span></code> 从普通 <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code> 转换为 DTensor。从 torch.load 读取完整状态字典后，我们可以调用 <a class="reference external" href="https://docs.pytorch.org/docs/stable/distributed.tensor.html#torch.distributed.tensor.distribute_tensor">distribute_tensor</a> 将普通 <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code> 转换为 DTensor，使用与 <code class="docutils literal notranslate"><span class="pre">model.state_dict()</span></code> 相同的 placements 和 device mesh。最后，我们可以调用 <a class="reference external" href="/generated/torch.nn.Module.html#torch.nn.Module.load_state_dict">model.load_state_dict</a> 将 DTensor 状态字典加载到模型中。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">torch.distributed.tensor</span><span class="w"> </span><span class="kn">import</span> <span class="n">distribute_tensor</span>
 
 <span class="c1"># mmap=True reduces CPU memory usage</span>
@@ -2222,7 +2222,7 @@ document.write(`
 <div class="col-md-4">
 <h2>文档</h2>
 <p>查阅全面的 PyTorch 开发者文档</p>
-<a class="with-right-arrow" href="https://docs.pytorch.org/docs/stable/index.html">查看文档</a>
+<a class="with-right-arrow" href="/index.html">查看文档</a>
 </div>
 <div class="col-md-4">
 <h2>教程</h2>

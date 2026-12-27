@@ -2366,13 +2366,13 @@ document.write(`
 </section>
 <section id="pytorch-cudagraph-integration">
 <h3>PyTorch CUDAGraph 集成<a class="headerlink" href="#pytorch-cudagraph-integration" title="Link to this heading">#</a></h3>
-<p>PyTorch 为 CUDAGraph 提供了一个<a class="reference external" href="https://pytorch.org/docs/stable/generated/torch.cuda.CUDAGraph.html">便捷包装器</a>，用来处理与 PyTorch 缓存分配器之间的一些棘手交互。</p>
+<p>PyTorch 为 CUDAGraph 提供了一个<a class="reference external" href="/generated/torch.cuda.CUDAGraph.html">便捷包装器</a>，用来处理与 PyTorch 缓存分配器之间的一些棘手交互。</p>
 <p>CachingAllocator 为所有新分配使用一个单独的内存池。在 CUDAGraph 录制期间，内存的记账、分配和释放与 eager 模式下完全相同。在回放时，只调用内核，分配器不做任何更改。在初始录制之后，分配器并不知道用户程序中正在活跃使用哪些内存。</p>
 <p>如果在 eager 分配和 cudagraph 分配中都分配了大量内存，那么在这两者之间使用分离的内存池可能会增加程序的内存占用。</p>
 </section>
 <section id="make-graphed-callables">
 <h3>使可调用对象图化 (Make Graphed Callables)<a class="headerlink" href="#make-graphed-callables" title="Link to this heading">#</a></h3>
-<p><a class="reference external" href="https://pytorch.org/docs/stable/generated/torch.cuda.make_graphed_callables.html">使可调用对象图化</a> 是一种 PyTorch 抽象，用于在一系列可调用对象之间共享单个内存池。图化可调用对象利用了在录制 CUDA 图时由缓存分配器对内存进行精确记账的特点，从而在不同的 CUDA 图录制之间安全地共享内存。在每次调用中，输出都作为活动内存被保留，以防止一个可调用对象覆盖另一个对象的活动内存。图化可调用对象只能按单一顺序调用；第一次运行的内存地址会固化到第二次中，以此类推。</p>
+<p><a class="reference external" href="/generated/torch.cuda.make_graphed_callables.html">使可调用对象图化</a> 是一种 PyTorch 抽象，用于在一系列可调用对象之间共享单个内存池。图化可调用对象利用了在录制 CUDA 图时由缓存分配器对内存进行精确记账的特点，从而在不同的 CUDA 图录制之间安全地共享内存。在每次调用中，输出都作为活动内存被保留，以防止一个可调用对象覆盖另一个对象的活动内存。图化可调用对象只能按单一顺序调用；第一次运行的内存地址会固化到第二次中，以此类推。</p>
 </section>
 <section id="torchdynamo-previous-cuda-graphs-integration">
 <h3>TorchDynamo 以前的 CUDA 图集成<a class="headerlink" href="#torchdynamo-previous-cuda-graphs-integration" title="Link to this heading">#</a></h3>
@@ -2519,7 +2519,7 @@ document.write(`
 <span class="n">aten</span><span class="o">.</span><span class="n">_assert_scalar</span>
 </pre></div>
 </div>
-<p>当启用 <a class="reference external" href="https://pytorch.org/docs/stable/generated/torch.are_deterministic_algorithms_enabled.html">torch.are_deterministic_algorithms_enabled()</a> 时，以下算子是不兼容的。</p>
+<p>当启用 <a class="reference external" href="/generated/torch.are_deterministic_algorithms_enabled.html">torch.are_deterministic_algorithms_enabled()</a> 时，以下算子是不兼容的。</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">aten</span><span class="o">.</span><span class="n">_fused_moving_avg_obs_fq_helper</span><span class="o">.</span><span class="n">default</span>
 <span class="n">aten</span><span class="o">.</span><span class="n">_fused_moving_avg_obs_fq_helper_functional</span><span class="o">.</span><span class="n">default</span>
 <span class="n">aten</span><span class="o">.</span><span class="n">multinomial</span><span class="o">.</span><span class="n">default</span>
@@ -2590,7 +2590,7 @@ document.write(`
 <span class="c1"># RuntimeError: Error: accessing tensor output of CUDAGraphs that has been overwritten by a subsequent run.</span>
 </pre></div>
 </div>
-<p>在独立 CUDA 图的实现中，第一次调用的输出将被第二次调用覆盖。在 CUDAGraph 树中，我们不想在迭代之间添加可能导致我们无法运行热路径的无意依赖关系，我们也不想提前释放先前调用的内存。我们的启发式算法是，在推理中，我们在每次对 torch.compile 的调用中启动一个新的迭代；在训练中，只要没有尚未被调用的待处理反向传播，我们就会执行相同的操作。如果这些启发式算法不适用，您可以使用 <a class="reference external" href="https://pytorch.org/docs/stable/generated/torch.compiler.cudagraph_mark_step_begin.html">torch.compiler.cudagraph_mark_step_begin()</a> 标记新迭代的开始，或者在开始下一次运行之前克隆先前迭代的张量（在 torch.compile 之外）。</p>
+<p>在独立 CUDA 图的实现中，第一次调用的输出将被第二次调用覆盖。在 CUDAGraph 树中，我们不想在迭代之间添加可能导致我们无法运行热路径的无意依赖关系，我们也不想提前释放先前调用的内存。我们的启发式算法是，在推理中，我们在每次对 torch.compile 的调用中启动一个新的迭代；在训练中，只要没有尚未被调用的待处理反向传播，我们就会执行相同的操作。如果这些启发式算法不适用，您可以使用 <a class="reference external" href="/generated/torch.compiler.cudagraph_mark_step_begin.html">torch.compiler.cudagraph_mark_step_begin()</a> 标记新迭代的开始，或者在开始下一次运行之前克隆先前迭代的张量（在 torch.compile 之外）。</p>
 <p>如果一个用户可见的输出必须在多次迭代之间保持活动状态，您可以选择设置 <code class="docutils literal notranslate"><span class="pre">torch._inductor.config.triton.cudagraph_trees_generation_cloning</span> <span class="pre">=</span> <span class="pre">"user_visible"</span></code>。有了这种自主选择的行为，CUDAGraph 树将在启动新生成（generation）之前，将活动的、用户可见的输出存储空间克隆到 CUDAGraph 内存池之外。这不适用于梯度、保存的激活值或其他内部张量。</p>
 </section>
 <section id="comparisons">
@@ -2825,7 +2825,7 @@ document.write(`
       <div class="col-md-4">
         <h2>Docs</h2>
         <p>Access comprehensive developer documentation for PyTorch</p>
-        <a class="with-right-arrow" href="https://docs.pytorch.org/docs/stable/index.html">View Docs</a>
+        <a class="with-right-arrow" href="/index.html">View Docs</a>
       </div>
 
       <div class="col-md-4">

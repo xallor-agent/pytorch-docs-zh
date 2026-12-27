@@ -473,9 +473,6 @@ function openGitHubIssue() {
   icon.href = "/favicon.ico?pytorch";
   document.head.appendChild(icon);
   function boot() {
-    document.querySelectorAll('a.with-right-arrow[href="https://docs.pytorch.org/docs/stable/index.html"]').forEach(function (link) {
-      link.href = "/index.html";
-    });
     const wechat = document.querySelector('.site-footer a[href="https://pytorch.org/wechat"]');
     if (wechat) {
       wechat.href = "/community/wechat.html";

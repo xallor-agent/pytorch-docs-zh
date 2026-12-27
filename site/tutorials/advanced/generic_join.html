@@ -1791,12 +1791,12 @@ document.write(`
 </section>
 <section id="what-is-join">
 <h2>什么是 <code class="docutils literal notranslate"><span class="pre">Join</span></code>？<a class="headerlink" href="#what-is-join" title="Link to this heading">#</a></h2>
-<p>在<a class="reference external" href="/tutorials/intermediate/ddp_tutorial.html#basic-use-case">分布式数据并行入门：基本用例</a>中，你已了解使用 <a class="reference external" href="https://pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html">DistributedDataParallel</a> 进行数据并行训练的基本框架。每次反向传播都会隐式地调度全规约操作，以同步各个 rank 的梯度。这类<a class="reference external" href="https://pytorch.org/docs/stable/distributed.html">集合通信</a>需要进程组中的所有 rank 参与。因此，如果某个 rank 的输入较少，其他 rank 就会挂起或报错（具体取决于后端）。更一般地说，任何在每次迭代中执行同步集合通信的类都会遇到这个问题。</p>
+<p>在<a class="reference external" href="/tutorials/intermediate/ddp_tutorial.html#basic-use-case">分布式数据并行入门：基本用例</a>中，你已了解使用 <a class="reference external" href="/generated/torch.nn.parallel.DistributedDataParallel.html">DistributedDataParallel</a> 进行数据并行训练的基本框架。每次反向传播都会隐式地调度全规约操作，以同步各个 rank 的梯度。这类<a class="reference external" href="/distributed.html">集合通信</a>需要进程组中的所有 rank 参与。因此，如果某个 rank 的输入较少，其他 rank 就会挂起或报错（具体取决于后端）。更一般地说，任何在每次迭代中执行同步集合通信的类都会遇到这个问题。</p>
 <p><code class="docutils literal notranslate"><span class="pre">Join</span></code> 是一个上下文管理器，用它包裹每个 rank 上的训练循环，可以处理各 rank 输入量不均的情况。借助该上下文管理器，提前耗尽输入（即提前 <em>加入</em>）的 rank 可以模拟尚未加入的 rank 所执行的集合通信。具体的模拟方式由钩子指定。</p>
 </section>
 <section id="using-join-with-distributeddataparallel">
 <h2>将 <code class="docutils literal notranslate"><span class="pre">Join</span></code> 与 <code class="docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code> 结合使用<a class="headerlink" href="#using-join-with-distributeddataparallel" title="Link to this heading">#</a></h2>
-<p>PyTorch 的 <a class="reference external" href="https://pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html">DistributedDataParallel</a> 与 <code class="docutils literal notranslate"><span class="pre">Join</span></code> 上下文管理器开箱即用。下面是一个示例用法：</p>
+<p>PyTorch 的 <a class="reference external" href="/generated/torch.nn.parallel.DistributedDataParallel.html">DistributedDataParallel</a> 与 <code class="docutils literal notranslate"><span class="pre">Join</span></code> 上下文管理器开箱即用。下面是一个示例用法：</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">torch.distributed</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">dist</span>
@@ -1840,7 +1840,7 @@ Rank 1 has exhausted all 6 of its inputs!
 </div>
 <div class="admonition note">
 <p class="admonition-title">注意</p>
-<p><a class="reference external" href="https://pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html">DistributedDataParallel</a> 提供了自己的 <a class="reference external" href="https://docs.pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html#torch.nn.parallel.DistributedDataParallel.join">join()</a> 上下文管理器，之后才引入这个通用 <code class="docutils literal notranslate"><span class="pre">Join</span></code> 上下文管理器。在上面的示例中，使用 <code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">Join([model]):</span></code> 等同于使用 <code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">model.join():</span></code>。现有 <code class="docutils literal notranslate"><span class="pre">DistributedDataParallel.join()</span></code> 的一个限制是它不允许有多个参与的类，例如 <code class="docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code> 与 <a class="reference external" href="https://pytorch.org/docs/stable/distributed.optim.html">ZeroRedundancyOptimizer</a> 同时使用。</p>
+<p><a class="reference external" href="/generated/torch.nn.parallel.DistributedDataParallel.html">DistributedDataParallel</a> 提供了自己的 <a class="reference external" href="/generated/torch.nn.parallel.DistributedDataParallel.html#torch.nn.parallel.DistributedDataParallel.join">join()</a> 上下文管理器，之后才引入这个通用 <code class="docutils literal notranslate"><span class="pre">Join</span></code> 上下文管理器。在上面的示例中，使用 <code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">Join([model]):</span></code> 等同于使用 <code class="docutils literal notranslate"><span class="pre">with</span> <span class="pre">model.join():</span></code>。现有 <code class="docutils literal notranslate"><span class="pre">DistributedDataParallel.join()</span></code> 的一个限制是它不允许有多个参与的类，例如 <code class="docutils literal notranslate"><span class="pre">DistributedDataParallel</span></code> 与 <a class="reference external" href="https://pytorch.org/docs/stable/distributed.optim.html">ZeroRedundancyOptimizer</a> 同时使用。</p>
 </div>
 </section>
 <section id="using-join-with-distributeddataparallel-and-zeroredundancyoptimizer">
@@ -2199,7 +2199,7 @@ Rank 1 has exhausted all 6 of its inputs!
 <div class="col-md-4">
 <h2>文档</h2>
 <p>查阅全面的 PyTorch 开发者文档</p>
-<a class="with-right-arrow" href="https://docs.pytorch.org/docs/stable/index.html">查看文档</a>
+<a class="with-right-arrow" href="/index.html">查看文档</a>
 </div>
 <div class="col-md-4">
 <h2>教程</h2>
