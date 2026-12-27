@@ -11,6 +11,8 @@ import zlib
 
 import requests
 
+from site_path import page_relative, site_url_path
+
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = (ROOT / 'VERSION').read_text().strip()
 INDEXES = ['genindex.html', 'py-modindex.html']
@@ -73,9 +75,9 @@ def local_target(url):
     return candidate if candidate in docs_pages() else None
 
 
-def local_href(url, dest):
-    """Keep an official URL's query and fragment while pointing it at a local page."""
-    return urlsplit(url)._replace(scheme='', netloc='', path='/' + dest).geturl()
+def local_href(url, dest, page='index.html'):
+    """Keep query and fragment while linking to a mirrored page relative to this page."""
+    return urlsplit(url)._replace(scheme='', netloc='', path=page_relative(page, dest)).geturl()
 
 
 def local_base(url):
@@ -83,7 +85,7 @@ def local_base(url):
     dest = local_target(url)
     if not dest or not (dest == 'index.html' or dest.endswith('/index.html')):
         return None
-    return '/' + dest[:-len('index.html')]
+    return site_url_path(dest[:-len('index.html')])
 
 
 @lru_cache(None)

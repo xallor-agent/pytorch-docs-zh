@@ -11,6 +11,7 @@ from fetch import ROOT, BASE, VERSION, INDEXES, TUTORIALS, pages, read, tutorial
 from prose import translate
 from review import body as article_body
 from sources import ensure
+from site_path import base_path, page_relative, site_url_path
 from theme import SITE_URL, indexable_url, localize, page_metadata
 
 SITE = ROOT / 'site'
@@ -23,7 +24,7 @@ def write_sitemap(inventory):
     ET.indent(sitemap)
     (SITE / "sitemap.xml").write_bytes(ET.tostring(sitemap, encoding="utf-8", xml_declaration=True))
     (SITE / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}sitemap.xml\n", encoding="utf-8", newline="\n"
+        f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}{site_url_path('sitemap.xml').lstrip('/')}\n", encoding="utf-8", newline="\n"
     )
 
 def tutorial_links(doc, page):
@@ -55,14 +56,18 @@ def tutorial_links(doc, page):
         if path == 'tutorials/_static/img/ray-data.png':
             node.set(attr, url)  # Missing upstream too; retain the official source.
         elif path.startswith('tutorials/_static/') and (ROOT/'assets'/path.removeprefix('tutorials/')).is_file():
-            node.set(attr, url.replace(TUTORIALS, '/'))
+            node.set(attr, page_relative(page, url.replace(TUTORIALS, '').lstrip('/')))
         elif path == 'tutorials/search.html':
-            node.set(attr, '/search.html')
+            node.set(attr, page_relative(page, 'search.html'))
         elif path.startswith('tutorials/') and not path.startswith(('tutorials/_static/', 'tutorials/_images/', 'tutorials/_downloads/')) and path not in tutorials():
             node.set(attr, url)
     for script in doc.xpath('//script[not(@src)]'):
         if script.text and 'logo-white.svg' in script.text:
-            script.text = re.sub(r'src="(?:\.\./)*_static/img/logo-white\.svg', 'src="/_static/img/logo-white.svg', script.text)
+            script.text = re.sub(
+                r'src="(?:\.\./)*_static/img/logo-white\.svg',
+                'src="' + site_url_path('_static/img/logo-white.svg') + '"',
+                script.text,
+            )
 
 def build_page(page):
     raw = read('en', page)
@@ -86,7 +91,7 @@ def build_page(page):
         prefix, _, ref = content.partition('url=')
         ref = ref.strip("'")
         if dest := local_target(ref):
-            meta.set('content', prefix + "url='" + local_href(ref, dest) + "'")
+            meta.set('content', prefix + "url='" + local_href(ref, dest, page) + "'")
     for script in doc.xpath('//script[starts-with(@src,"/cdn-cgi/")]'):
         script.drop_tree()
     for node in doc.xpath('//base[@href]'):
@@ -95,7 +100,7 @@ def build_page(page):
     for node in doc.xpath('//*[@href]'):
         href = node.get('href')
         if node.tag == 'a' and (dest := local_target(href)):
-            node.set('href', local_href(href, dest))
+            node.set('href', local_href(href, dest, page))
             if node.text in ('PyTorch Overview', 'Learn the Basics'):
                 node.text = 'PyTorch 概览' if node.text == 'PyTorch Overview' else '学习基础知识'
         elif href.startswith('/cdn-cgi/l/email-protection#') and '@' in node.text_content():
@@ -105,15 +110,15 @@ def build_page(page):
         elif '_sources/' in href and not href.startswith(('https:', 'http:')):
             node.set('href',BASE+'_sources/'+href.split('_sources/')[-1])
         elif href.endswith('py-modindex.html'):
-            node.set('href','/py-modindex.html')
+            node.set('href', page_relative(page, 'py-modindex.html'))
         elif href.split('#')[0]=='context_method_mixins':
-            node.set('href','/library.html#context_method_mixins')
+            node.set('href', page_relative(page, 'library.html') + '#context_method_mixins')
         elif href.startswith('(https://'):
             node.set('href',href[1:].rstrip(')'))
     for node in doc.xpath('//link[starts-with(@href, "_static/")]'):
         href = node.get('href')
         if page not in tutorials() or (ROOT/'assets'/urlsplit(href).path).is_file():
-            node.set('href','/'+href)
+            node.set('href', site_url_path(href))
     page_metadata(doc.find('head'), page, body)
     out = SITE / page
     out.parent.mkdir(exist_ok=True, parents=True)
@@ -143,7 +148,18 @@ def main():
                     ignore=shutil.ignore_patterns('search'))
     for name in ('documentation_options.js', 'js/theme.js'):
         asset = SITE / '_static' / name
-        asset.write_bytes(asset.read_bytes().replace(b'__DOC_VERSION__', VERSION.encode()))
+        asset.write_bytes(
+            asset.read_bytes()
+            .replace(b'__DOC_VERSION__', VERSION.encode())
+            .replace(b'__DOC_BASE__', base_path().encode())
+        )
+    wechat = SITE / 'community/wechat.html'
+    if wechat.is_file():
+        wechat.write_bytes(
+            wechat.read_bytes()
+            .replace(b'__DOC_PREFIX__', base_path().lstrip('/').encode())
+            .replace(b'__DOC_BASE__', base_path().encode())
+        )
     state = ROOT/'reviews'/'coverage.json'
     coverage = json.loads(state.read_text(encoding="utf8")) if args.paths and state.exists() else {}
     pending = {}
