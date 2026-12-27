@@ -45,6 +45,18 @@ def upstream():
     return old, refs
 
 
+def target_refs(release=None, tutorials_commit=None):
+    if release is None and tutorials_commit is None:
+        return upstream()
+    if not release or not tutorials_commit:
+        raise ValueError('--release and --tutorials-commit must be provided together')
+    if not re.fullmatch(r'v\d+\.\d+\.\d+', release):
+        raise ValueError(f'Expected a stable release tag, got {release!r}')
+    if not re.fullmatch('[0-9a-f]{40}', tutorials_commit):
+        raise ValueError('Invalid tutorials commit')
+    return json.loads(LOCK.read_bytes()), dict(release=release, tutorials_commit=tutorials_commit)
+
+
 def update_id(refs):
     return refs['release'] + '-' + refs['tutorials_commit'][:16]
 
@@ -67,6 +79,11 @@ def refresh_tutorials(previous, refs, target_version):
     sha = refs['tutorials_commit']
     root = ROOT / 'sources' / target_version / 'tutorials'
     source = f'https://raw.githubusercontent.com/pytorch/tutorials/{sha}/'
+    marker = root / 'commit'
+    if marker.exists() and marker.read_text('utf8').strip() == sha and (root / 'objects.inv').is_file():
+        target = tutorials(target_version)
+        if all(cache('en', page, target_version).is_file() for page in target):
+            return target, []
     manifest = requests.get(source + 'objects.inv', timeout=45)
     manifest.raise_for_status()
     target = tutorial_pages(manifest.content, target_version)
@@ -93,6 +110,7 @@ def refresh_tutorials(previous, refs, target_version):
         dest.write_bytes(gzip.compress(raw, compresslevel=2, mtime=0))
     for p in prior - target:
         cache('en', p, target_version).unlink(missing_ok=True)
+    marker.write_text(sha + '\n', encoding='utf8', newline='\n')
     tutorials.cache_clear()
     return target, jobs
 
@@ -162,17 +180,17 @@ def save_json(path, data):
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf8', newline='\n')
 
 
-def prepare(update):
+def prepare(update, release=None, tutorials_commit=None):
     old = baseline()
-    previous, refs = upstream()
+    previous, refs = target_refs(release, tutorials_commit)
     if old['version'] != VERSION or previous == refs or update_id(refs) != update:
         raise ValueError('Upstream or baseline changed. Run check again.')
+    version = refs['release'][1:].rsplit('.', 1)[0]
     branch = subprocess.check_output(['git', 'branch', '--show-current'], cwd=ROOT, text=True).strip()
-    if branch != 'codex/upgrade-' + update:
-        raise ValueError(f'Use a separate worktree on codex/upgrade-{update}')
+    if branch not in ('codex/upgrade-' + update, 'release/' + version):
+        raise ValueError(f'Use a separate worktree on codex/upgrade-{update} or release/{version}')
     if subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT):
         raise ValueError('Prepare requires a clean worktree')
-    version = refs['release'][1:].rsplit('.', 1)[0]
     target, jobs = refresh_tutorials(previous, refs, version)
     if refs['release'] != previous['release']:
         download(version, refresh=version == VERSION)
@@ -245,12 +263,15 @@ def main():
     for action in ('snapshot', 'inherit'):
         commands.add_parser(action)
     commands.add_parser('check')
-    commands.add_parser('prepare').add_argument('update')
+    prepare_parser = commands.add_parser('prepare')
+    prepare_parser.add_argument('update')
+    prepare_parser.add_argument('--release')
+    prepare_parser.add_argument('--tutorials-commit')
     args = ap.parse_args()
     if args.action != 'check':
         ensure(VERSION)
     if args.action == 'prepare':
-        prepare(args.update)
+        prepare(args.update, args.release, args.tutorials_commit)
     elif args.action == 'check':
         check()
     else:
