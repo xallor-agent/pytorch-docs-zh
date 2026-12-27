@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import threading
 import time
-from urllib.parse import quote, urlsplit
+from urllib.parse import quote, unquote, urlsplit
 import zlib
 
 import requests
@@ -30,14 +30,15 @@ def base_url(version):
 
 BASE = base_url(VERSION)
 TUTORIALS = 'https://docs.pytorch.org/tutorials/'
+OFFICIAL_HOSTS = ('docs.pytorch.org', 'pytorch.org')
 
 
 def tutorial_path(url):
     """Return the inventory path for a tutorial URL, including legacy host/extension forms."""
     ref = urlsplit(url)
-    if ref.hostname not in ('docs.pytorch.org', 'pytorch.org'):
+    if ref.hostname not in OFFICIAL_HOSTS:
         return None
-    path = ref.path.lstrip('/')
+    path = unquote(ref.path).lstrip('/')
     if path.rstrip('/') == 'tutorials':
         return 'tutorials/index.html' if 'tutorials/index.html' in tutorials() else None
     if path.startswith('tutorials/'):
@@ -51,6 +52,44 @@ def tutorial_path(url):
 def tutorials(version=VERSION):
     path = ROOT / 'sources' / version / 'tutorials' / 'objects.inv'
     return tutorial_pages(path.read_bytes(), version)
+
+
+def local_target(url):
+    """Return the local inventory path for an official docs/tutorials URL, if mirrored."""
+    if dest := tutorial_path(url):
+        return dest
+    ref = urlsplit(url)
+    if ref.scheme not in ('', 'http', 'https') or ref.hostname not in OFFICIAL_HOSTS:
+        return None
+    path = ref.path
+    if path.rstrip('/') in ('/docs/stable', f'/docs/{VERSION}'):
+        candidate = 'index.html'
+    elif path.startswith('/docs/stable/'):
+        candidate = unquote(path[len('/docs/stable/'):])
+    elif path.startswith(f'/docs/{VERSION}/'):
+        candidate = unquote(path[len(f'/docs/{VERSION}/'):])
+    else:
+        return None
+    return candidate if candidate in docs_pages() else None
+
+
+def local_href(url, dest):
+    """Keep an official URL's query and fragment while pointing it at a local page."""
+    return urlsplit(url)._replace(scheme='', netloc='', path='/' + dest).geturl()
+
+
+def local_base(url):
+    """Map an official index URL used as <base href> to its local directory."""
+    dest = local_target(url)
+    if not dest or not (dest == 'index.html' or dest.endswith('/index.html')):
+        return None
+    return '/' + dest[:-len('index.html')]
+
+
+@lru_cache(None)
+def docs_pages(version=VERSION):
+    path = ROOT / 'sources' / version / 'objects.inv'
+    return frozenset(inventory(path.read_bytes(), version))
 
 
 def tutorial_pages(data, version):
@@ -77,8 +116,7 @@ def inventory(data, version, tutorial=False):
 
 
 def pages(version=VERSION):
-    path = ROOT / 'sources' / version / 'objects.inv'
-    return sorted(inventory(path.read_bytes(), version) + list(tutorials(version)))
+    return sorted(docs_pages(version) | tutorials(version))
 
 
 def cache(lang, p, version=VERSION):

@@ -7,7 +7,7 @@ from concurrent.futures import ProcessPoolExecutor
 from lxml import html
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree as ET
-from fetch import ROOT, BASE, VERSION, INDEXES, TUTORIALS, pages, read, tutorials, tutorial_path
+from fetch import ROOT, BASE, VERSION, INDEXES, TUTORIALS, pages, read, tutorials, local_target, local_href, local_base
 from prose import translate
 from review import body as article_body
 from sources import ensure
@@ -100,14 +100,17 @@ def build_page(page):
         content = meta.get('content', '')
         prefix, _, ref = content.partition('url=')
         ref = ref.strip("'")
-        if dest := tutorial_path(ref):
-            meta.set('content', prefix + "url='" + urlsplit(ref)._replace(scheme='',netloc='',path='/'+dest).geturl() + "'")
+        if dest := local_target(ref):
+            meta.set('content', prefix + "url='" + local_href(ref, dest) + "'")
     for script in doc.xpath('//script[starts-with(@src,"/cdn-cgi/")]'):
         script.drop_tree()
+    for node in doc.xpath('//base[@href]'):
+        if base := local_base(node.get('href')):
+            node.set('href', base)
     for node in doc.xpath('//*[@href]'):
         href = node.get('href')
-        if node.tag == 'a' and '/tutorials' in href and (dest := tutorial_path(href)):
-            node.set('href', urlsplit(href)._replace(scheme='', netloc='', path='/'+dest).geturl())
+        if node.tag == 'a' and (dest := local_target(href)):
+            node.set('href', local_href(href, dest))
             if node.text in ('PyTorch Overview', 'Learn the Basics'):
                 node.text = 'PyTorch 概览' if node.text == 'PyTorch Overview' else '学习基础知识'
         elif href.startswith('/cdn-cgi/l/email-protection#') and '@' in node.text_content():
