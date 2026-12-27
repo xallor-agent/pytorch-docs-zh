@@ -6,8 +6,10 @@ import sys
 import requests
 
 from fetch import ROOT, read
+from glossary import prompt_text
 from prose import SLOT, article, group_name, page_text, segment_key, template, units
 from review import REV, article_hash, body, check
+from review_bundle import build_rows
 from upgrade import PLAN, save_json
 from sources import ensure
 
@@ -38,6 +40,7 @@ def translate(model, page, delta):
     for offset in range(0, len(keys), 32):
         batch = keys[offset:offset+32]
         values = ask(model, '逐条将 PyTorch 英文正文译成准确简体中文。每项为[原文键及上下文,待译模板]。'
+                     + prompt_text() + '\n'
                      '只译模板，严格保留行内占位符及顺序、数字、API、代码、公式、人名、文献题名。'
                      '不要添加说明。返回 {"text":[按原顺序排列的译文字符串]}',
                      page, [[key, rows[key]] for key in batch])['text']
@@ -57,10 +60,11 @@ def review(model, page):
         raise ValueError(f'Technical check failed: {page}')
     en = article(page)
     zh = body((ROOT / 'site' / page).read_bytes())
-    visible = set(units(en))
-    rows = [[segment_key(a), template(b)] for a, b in zip(en.iter(), zh.iter(), strict=True)
-            if a in visible]
-    result = ask(model, '独立评审 PyTorch 中文文档。各行是[英文原文含行内元素说明,实际中文模板]。'
+    rows = build_rows(en, zh)
+    result = ask(model, '独立评审 PyTorch 中文文档。每行包含 tag、source、source_children、'
+                 'target、target_children、source_tags、target_tags、protected_children 和 placeholders。'
+                 'protected_children 为 true 的子节点是代码、公式等保护内容，不要求翻译，也不得判为漏译。'
+                 + prompt_text() + '\n'
                  '逐句核实语义、条件、术语、版本和漏译。代码、API、人名、文献原名可保留。'
                  '返回 {"decision":"pass 或 revise","comment":"该页具体语义依据或需修正的原句与改法"}',
                  page, rows)
