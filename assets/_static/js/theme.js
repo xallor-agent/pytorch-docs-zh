@@ -463,34 +463,29 @@ function openGitHubIssue() {
 
 // Offline Chinese shell adjustments.
 (function () {
+  const docBase = "__DOC_BASE__";
   // A plain local HTTP server serves index.html at both addresses.
-  if (location.pathname === "/") {
-    location.replace("/tutorials/" + location.search + location.hash);
+  if (docBase === "/" && location.pathname === "/") {
+    location.replace(docBase + "tutorials/" + location.search + location.hash);
     return;
   }
   const icon = document.createElement("link");
   icon.rel = "icon";
-  icon.href = "/favicon.ico?pytorch";
+  icon.href = docBase + "favicon.ico?pytorch";
   document.head.appendChild(icon);
   function boot() {
     const wechat = document.querySelector('.site-footer a[href="https://pytorch.org/wechat"]');
     if (wechat) {
-      wechat.href = "/community/wechat.html";
+      wechat.href = docBase + "community/wechat.html";
       wechat.title = "PyTorch 中文社区微信";
       wechat.setAttribute("aria-label", wechat.title);
     }
-    document.querySelectorAll(".version-switcher__button").forEach(function (button) {
-      button.textContent = "__DOC_VERSION__ 中文";
-      button.removeAttribute("data-bs-toggle");
-      button.disabled = true;
-      button.setAttribute("aria-label", "当前版本：__DOC_VERSION__ 中文");
-    });
     document.querySelectorAll(".bd-links__title, .sidebar-heading").forEach(function (node) {
       const words = {"Section Navigation":"章节导航", "PyTorch Libraries":"PyTorch 库"};
       if (words[node.textContent.trim()]) node.textContent = words[node.textContent.trim()];
     });
     document.querySelectorAll("form.bd-search, form#google-search-form").forEach(function (form) {
-      form.action = "/search.html"; form.method = "get";
+      form.action = docBase + "search.html"; form.method = "get";
       var input = form.querySelector("input[type=search]");
       if (input) { input.placeholder = "搜索文档……"; input.setAttribute("aria-label", "搜索文档……"); }
     });
