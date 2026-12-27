@@ -1,7 +1,9 @@
 """Publish the queue with separately recorded technical and language decisions."""
+import argparse
 from collections import Counter
 import json
 import hashlib
+import sys
 from fetch import VERSION
 from review import REV, read_jsonl
 
@@ -29,10 +31,14 @@ def records():
 def current(record, source, target):
     return bool(record and record.get('source_sha256') == source and record.get('target_sha256') == target)
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true', help='fail unless every page is reviewed and passing')
+    args = parser.parse_args(argv)
     records_by_page = records()
     coverage = json.loads((REV / "coverage.json").read_text(encoding="utf8"))
     counts = Counter()
+    failures = []
     out = ["page\tprogram_status\tsignals\ttranslation_source\tsuggested_reviewer\tlanguage_status"]
     for report in read_jsonl(REV / "pages.jsonl"):
         page = report["page"]
@@ -44,6 +50,8 @@ def main():
         elif record:
             state = 'stale'
         counts[state] += 1
+        if tech != 'pass' or state != 'pass':
+            failures.append((page, tech, state))
         batch = int(hashlib.sha256(page.encode()).hexdigest(),16)%4+1
         signals = ",".join(s["kind"] for s in report["language_review"]["signals"])
         if coverage[page]["possible_untranslated"]:
@@ -52,6 +60,10 @@ def main():
     (REV / "manual_queue.tsv").write_text("\n".join(out)+"\n",encoding="utf8",newline="\n")
     (REV / "language_summary.json").write_text(json.dumps(counts,indent=2)+"\n",encoding="utf8",newline="\n")
     print(counts)
+    if args.check and failures:
+        for page, tech, state in failures:
+            print(f'{page}\tprogram={tech}\tlanguage={state}', file=sys.stderr)
+        raise SystemExit(1)
 
 if __name__ == "__main__":
     main()
