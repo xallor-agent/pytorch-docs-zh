@@ -1,7 +1,7 @@
 """Independent offline link and asset checker for every generated page."""
 from fetch import ROOT, local_target, local_base
 from site_path import base_path, site_url_path
-from urllib.parse import unquote, urlsplit
+from urllib.parse import urlsplit
 from posixpath import normpath, dirname
 from lxml import html
 import json, collections
@@ -16,7 +16,7 @@ localizable_by_page={}
 
 def target_for(page,url):
     parts=urlsplit(url)
-    path=unquote(parts.path)
+    path=parts.path
     if not path: return None
     if path.startswith('/'):
         target=path.lstrip('/')
