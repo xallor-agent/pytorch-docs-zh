@@ -1148,7 +1148,8 @@
     "p: Core ATen IR": "核心 ATen IR",
     "h3: Core ATen IR{0} | #": "核心 ATen IR{0}",
     "p: Compared to {0}, {1} does not capture Python control flow or data structures, unless using explicit {2}, but it supports more Python language features due to its comprehensive coverage over Python bytecodes. The resulting graphs are simpler and only have straight line control flow, except for explicit control flow operators. | torch.jit.script() | torch.export | control flow operators": "与 {0} 相比，{1} 不会捕获 Python 控制流或数据结构，除非显式使用 {2}，但由于它全面覆盖了 Python 字节码，因此支持更多 Python 语言特性。生成的图更简单，除显式控制流算子外，仅包含顺序控制流。",
-    "p: Compared to {0}, {1} is sound: it can trace code that performs integer computation on sizes and records all of the side-conditions necessary to ensure that a particular trace is valid for other inputs. | torch.jit.trace() | torch.export": "与 {0} 相比，{1} 具有健全性：它可以追踪对尺寸执行整数运算的代码，并记录确保特定追踪结果对其他输入仍然有效所需的所有附加条件。"
+    "p: Compared to {0}, {1} is sound: it can trace code that performs integer computation on sizes and records all of the side-conditions necessary to ensure that a particular trace is valid for other inputs. | torch.jit.trace() | torch.export": "与 {0} 相比，{1} 具有健全性：它可以追踪对尺寸执行整数运算的代码，并记录确保特定追踪结果对其他输入仍然有效所需的所有附加条件。",
+    "p: Created On: Jun 12, 2025 | Last Updated On: Feb 14, 2026": "创建日期：2025 年 6 月 12 日 | 更新日期：2026 年 2 月 14 日"
   },
   "user_guide/torch_compiler/export/api_reference.html": {
     "h1: torch.export API Reference{0} | #": "torch.export API 参考{0}",
@@ -1351,7 +1352,8 @@
     "p: To fix the above errors, draft-export uses {0} to guide us on how to proceed when tracing. As we trace the model with fake tensors, for every operation that happens on a fake tensor, draft-export will also run the operator on stored real tensors which come from the example inputs passed to export. This allows us to address the above errors: When we reach a guard that we cannot evaluate, like {1}, we will use the stored real tensor values to evaluate this guard. Runtime asserts will be added into the graph to ensure that the graph asserts the same guard that we assumed while tracing. If we run into a custom operator without a fake kernel, we will run the operator’s normal kernel with the stored real tensors, and return a fake tensor with the same rank but unbacked shapes. Since we have the real tensor output for every operation, we will compare this with the fake tensor output from the fake kernel. If the fake kernel is implemented incorrectly, we will then catch this behavior and generate a more correct fake kernel. | real tensor tracing | u0 >= 0": "为解决上述错误，草稿导出使用{0}来决定如何继续跟踪。用模拟张量跟踪模型时，对于模拟张量上的每个操作，草稿导出还会在保存的真实张量上运行相应的算子。这些真实张量来自传给 export 的示例输入。这样就可以处理上述错误：遇到无法求值的守卫条件（如 {1}）时，我们会使用保存的真实张量值对该条件求值。我们会在图中添加运行时断言，确保图检查的守卫条件与跟踪时假定的条件一致。如果遇到没有模拟内核的自定义算子，我们会用保存的真实张量运行算子的常规内核，并返回一个秩相同但形状没有关联具体值的模拟张量。由于每个操作都有真实张量输出，因此可以将其与模拟内核输出的模拟张量进行比较。如果模拟内核实现有误，我们就能发现这一问题并生成更准确的模拟内核。",
     "p: This runs into a “missing fake kernel” error for {0} and then a {1} because of the slicing of {2} with {3}, an unbacked symint. | mylib.foo2 | GuardOnDataDependentExpression | z | a": "这段代码会先因 {0} 缺少模拟内核而报错，随后触发 {1}，因为对 {2} 进行切片时用到了 {3}，这是一个没有关联具体值的符号整数。",
     "p: Because draft-export specializes on code paths based on the example inputs, the exported program resulting from draft-export is guaranteed to be runnable and return correct results for {0} the given example inputs. Other inputs can work, as long as they match the same guards that were taken when we were draft-exporting. | at least": "由于草稿导出会根据示例输入针对代码路径进行特化，因此可以保证导出的程序{0}能在给定的示例输入上运行并返回正确结果。只要其他输入满足草稿导出时采用的同一组守卫条件，也可以使用。",
-    "p: {0}’s profile contains only one profile, which says that for 2 input tensors of rank 2, dtype {1}, device {2}, we will return one tensor of rank 2, dtype {3}, and device {4}. Using the context manager, will then generate a fake kernel where given 2 input tensors of rank 2 (and the other tensor metadata), we will output one tensor of rank 2 (and the other tensor metadata). | mylib.foo.default | torch.float32 | cpu | torch.float32 | cpu": "{0} 的特征描述中只有一条记录。它表明，给定 2 个秩为 2、数据类型为 {1}、设备为 {2} 的输入张量，将返回一个秩为 2、数据类型为 {3}、设备为 {4} 的张量。使用上下文管理器即可生成一个模拟内核：给定 2 个秩为 2 的输入张量（以及其他张量元数据），它会输出一个秩为 2 的张量（以及其他张量元数据）。"
+    "p: {0}’s profile contains only one profile, which says that for 2 input tensors of rank 2, dtype {1}, device {2}, we will return one tensor of rank 2, dtype {3}, and device {4}. Using the context manager, will then generate a fake kernel where given 2 input tensors of rank 2 (and the other tensor metadata), we will output one tensor of rank 2 (and the other tensor metadata). | mylib.foo.default | torch.float32 | cpu | torch.float32 | cpu": "{0} 的特征描述中只有一条记录。它表明，给定 2 个秩为 2、数据类型为 {1}、设备为 {2} 的输入张量，将返回一个秩为 2、数据类型为 {3}、设备为 {4} 的张量。使用上下文管理器即可生成一个模拟内核：给定 2 个秩为 2 的输入张量（以及其他张量元数据），它会输出一个秩为 2 的张量（以及其他张量元数据）。",
+    "p: Created On: Jun 13, 2025 | Last Updated On: Dec 03, 2025": "创建日期：2025 年 6 月 13 日 | 更新日期：2025 年 12 月 03 日"
   },
   "user_guide/torch_compiler/export/ir_spec.html": {
     "h1: torch.export IR Specification{0} | #": "torch.export IR 规范{0}",
@@ -1852,7 +1854,8 @@
     "p: Uses Torch-TensorRT for inference optimizations. Requires {0} in the calling script to register backend. {1} | import torch_tensorrt | Read more": "使用 Torch-TensorRT 优化推理。需要在调用脚本中执行 {0} 来注册后端。{1}",
     "p: Uses IPEX for inference on CPU. {0} | Read more": "在 CPU 上使用 IPEX 进行推理。{0}",
     "p: Uses Apache TVM for inference optimizations. {0} | Read more": "使用 Apache TVM 优化推理。{0}",
-    "p: Uses OpenVINO for inference optimizations. {0} | Read more": "使用 OpenVINO 优化推理。{0}"
+    "p: Uses OpenVINO for inference optimizations. {0} | Read more": "使用 OpenVINO 优化推理。{0}",
+    "p: Created On: Jul 28, 2023 | Last Updated On: Sep 23, 2026": "创建日期：2023 年 7 月 28 日 | 更新日期：2026 年 9 月 23 日"
   },
   "user_guide/torch_compiler/torch.compiler_aot_compile.html": {
     "h1: Ahead-of-Time Compilation with torch.compile{0} | #": "使用 torch.compile 进行提前编译{0}",
@@ -1951,7 +1954,8 @@
     "p: {0} ({1}) – Path to the .pt2 package or extracted package directory. | path | FileLike": "{0}（{1}）– .pt2 包或解压后的包目录的路径。",
     "p: {0} ({1}) – Number of model instances available for concurrent execution. | num_runners | int": "{0}（{1}）– 可用于并发执行的模型实例数。",
     "p: {0} ({1}) – Whether each non-null device stream should retain a stable model instance. Intended for controlled multi-stream benchmarking; this may reduce host-side pipelining. | use_stream_affinity | bool": "{0}（{1}）– 是否为每个非空设备流保留固定的模型实例。此选项用于受控的多流基准测试，可能会降低主机端的流水线并行程度。",
-    "p: {0} ({1}) – Whether the model should be run without thread synchronization logic. This is useful to avoid conflicts with CUDAGraphs. | run_single_threaded | bool": "{0} ({1}) – 模型是否应该在没有线程同步逻辑的情况下运行。这对于避免与 CUDAGraphs 发生冲突非常有用。"
+    "p: {0} ({1}) – Whether the model should be run without thread synchronization logic. This is useful to avoid conflicts with CUDAGraphs. | run_single_threaded | bool": "{0} ({1}) – 模型是否应该在没有线程同步逻辑的情况下运行。这对于避免与 CUDAGraphs 发生冲突非常有用。",
+    "p: Created On: Jun 13, 2025 | Last Updated On: Sep 02, 2026": "创建日期：2025 年 6 月 13 日 | 更新日期：2026 年 9 月 02 日"
   },
   "user_guide/torch_compiler/torch.compiler_aot_inductor_debugging_guide.html": {
     "h1: AOTInductor Debugging Guide{0} | #": "AOTInductor 调试指南{0}",
@@ -2194,7 +2198,8 @@
     "p: If the hook raises, the exception propagates out of {0}; under {1}, resolution happens on the first call, so the hook fires – and a failure surfaces – from the call instead. | torch.compile() | torch.compiler.set_stance(force_backend=...)": "如果钩子引发异常，异常会从 {0} 向外传播；使用 {1} 时，解析在首次调用时进行，因此触发钩子和暴露错误都会发生在该次调用中。",
     "h3: Speedy Backend{0} | #": "Speedy 后端{0}",
     "p: Integrating a custom backend that offers superior performance is also easy and we’ll integrate a real one with {0}: | optimize_for_inference": "集成性能更优的自定义后端也很容易，我们将通过 {0} 集成一个实际的后端：",
-    "p: And then you should be able to optimize any existing code with:": "然后，您应该就能使用以下方式优化任何现有代码："
+    "p: And then you should be able to optimize any existing code with:": "然后，您应该就能使用以下方式优化任何现有代码：",
+    "p: Created On: Jun 10, 2025 | Last Updated On: Aug 19, 2026": "创建日期：2025 年 6 月 10 日 | 更新日期：2026 年 8 月 19 日"
   },
   "user_guide/torch_compiler/torch.compiler_dynamic_shapes.html": {
     "h1: Dynamic Shapes{0} | #": "动态形状{0}",
@@ -2268,7 +2273,8 @@
     "p: Entries override automatic dynamic shapes, PGO and {0}. They do not override an explicit {1}. | dynamic=True | torch._dynamo.mark_dynamic()": "列表中的条目优先于自动动态形状、PGO 和 {0}，但不会覆盖显式的 {1} 调用。",
     "p: At times, identifying the appropriate inputs to mark as dynamic can be challenging. If you are willing to accept a performance cost for the first batch, another convenient option is to use the {0} stances, which automatically determine dynamic inputs for you. For more information, see {1} and {2}. | eager_then_compile | torch.compiler.set_stance() | Dynamic Compilation Control with torch.compiler.set_stance": "有时很难确定应将哪些输入标记为动态。如果您愿意接受首个批次的性能开销，另一种便捷的选择是使用 {0} 策略，由它自动确定动态输入。更多信息请参阅 {1} 和{2}。",
     "p: PyTorch also provides advanced control options for dynamic shapes, see: {0}. | Advanced Options to Control Dynamic Behavior": "PyTorch 还为动态形状提供了高级控制选项，请参阅{0}。",
-    "p: The {0} function marks a tensor dimension as unbacked. It is unlikely to be the tool you need, but it could be useful if the specialization occurs inside a condition {1}, and if using it removes the specialization. Ensure it fixes the specialization and does not introduce a data-dependent error that converts to a graph break at or before the specialization location you are trying to avoid. It might be better to use the next option. | torch._dynamo.decorators.mark_unbacked() | guard_size_oblivious(x)": "{0} 函数将张量的某个维度标记为无支撑（unbacked）。它不太可能是你需要的工具，但如果特化发生在条件 {1} 内部，并且使用它可以消除该特化，那么它可能会有用。请确保它确实解决了特化问题，并且没有引入依赖数据的错误，导致在你试图避免的特化位置或之前发生图中断。使用下一个选项可能更好。"
+    "p: The {0} function marks a tensor dimension as unbacked. It is unlikely to be the tool you need, but it could be useful if the specialization occurs inside a condition {1}, and if using it removes the specialization. Ensure it fixes the specialization and does not introduce a data-dependent error that converts to a graph break at or before the specialization location you are trying to avoid. It might be better to use the next option. | torch._dynamo.decorators.mark_unbacked() | guard_size_oblivious(x)": "{0} 函数将张量的某个维度标记为无支撑（unbacked）。它不太可能是你需要的工具，但如果特化发生在条件 {1} 内部，并且使用它可以消除该特化，那么它可能会有用。请确保它确实解决了特化问题，并且没有引入依赖数据的错误，导致在你试图避免的特化位置或之前发生图中断。使用下一个选项可能更好。",
+    "p: Created On: May 19, 2023 | Last Updated On: Aug 18, 2026": "创建日期：2023 年 5 月 19 日 | 更新日期：2026 年 8 月 18 日"
   },
   "user_guide/torch_compiler/torch.compiler_dynamo_deepdive.html": {
     "h1: Dynamo Deep-Dive{0} | #": "Dynamo 深度探究{0}",
@@ -2680,7 +2686,8 @@
     "p: In this case, you can use {0}. In previous versions, this functionality was provided by {1}. This is now supported by the {2} flag inside {3}. | torch._dynamo.disable(recursive=False) | torch._dynamo.skip | recursive | torch._dynamo.disable": "这种情况下可以使用 {0}。早期版本由 {1} 提供这项功能。现在则通过 {2} 标志提供支持，该标志位于 {3} 中。",
     "span: torch.compile Troubleshooting": "torch.compile 故障排查",
     "p: If you enabled dynamic shapes by setting {0} then your code won’t recompile on shape changes. We’ve added support for dynamic shapes which avoids recompilations in the case when shapes vary by less than a factor of 2. This is especially useful in scenarios like varying image sizes in CV or variable sequence length in NLP. In inference scenarios it’s often not possible to know what a batch size will be beforehand because you take what you can get from different client apps. | env TORCHDYNAMO_DYNAMIC_SHAPES=1 python model.py": "如果通过设置 {0} 启用了动态形状，那么代码就不会因形状变化而重新编译。我们添加了动态形状支持，可在形状变化幅度小于 2 倍时避免重新编译。这对于计算机视觉中的图像尺寸变化或自然语言处理中的序列长度变化等场景尤其有用。在推理场景中，通常无法提前知道批大小，因为需要接收来自不同客户端应用的数据，有多少就处理多少。",
-    "p: Dynamo is still an alpha product so there’s a few sources of OOMs and if you’re seeing an OOM try disabling the following configurations in this order and then open an issue on GitHub so we can solve the root problem 1. If you’re using dynamic shapes try disabling them, we’ve disabled them by default: {0} 2. CUDA graphs with Triton are enabled by default in inductor but removing them may alleviate some OOM issues: {1}. | env TORCHDYNAMO_DYNAMIC_SHAPES=0 python model.py | torch._inductor.config.triton.cudagraphs = False": "Dynamo 仍处于 alpha 阶段，因此有几种可能导致内存不足（OOM）的情况。如果遇到 OOM，请尝试按以下顺序禁用配置，然后在 GitHub 上提交问题，以便我们解决根本原因。1. 如果正在使用动态形状，请尝试禁用它们，我们已默认禁用：{0} 2. inductor 默认启用 Triton 的 CUDA 图，但禁用它们可能缓解某些 OOM 问题：{1}。"
+    "p: Dynamo is still an alpha product so there’s a few sources of OOMs and if you’re seeing an OOM try disabling the following configurations in this order and then open an issue on GitHub so we can solve the root problem 1. If you’re using dynamic shapes try disabling them, we’ve disabled them by default: {0} 2. CUDA graphs with Triton are enabled by default in inductor but removing them may alleviate some OOM issues: {1}. | env TORCHDYNAMO_DYNAMIC_SHAPES=0 python model.py | torch._inductor.config.triton.cudagraphs = False": "Dynamo 仍处于 alpha 阶段，因此有几种可能导致内存不足（OOM）的情况。如果遇到 OOM，请尝试按以下顺序禁用配置，然后在 GitHub 上提交问题，以便我们解决根本原因。1. 如果正在使用动态形状，请尝试禁用它们，我们已默认禁用：{0} 2. inductor 默认启用 Triton 的 CUDA 图，但禁用它们可能缓解某些 OOM 问题：{1}。",
+    "p: Created On: Jun 16, 2025 | Last Updated On: Jul 08, 2026": "创建日期：2025 年 6 月 16 日 | 更新日期：2026 年 7 月 08 日"
   },
   "user_guide/torch_compiler/torch.compiler_fine_grain_apis.html": {
     "h1: TorchDynamo APIs for fine-grained tracing{0} | #": "用于细粒度追踪的 TorchDynamo API{0}",
@@ -2716,7 +2723,8 @@
     "p: {0} performs TorchDynamo tracing on the whole user model. However, it is possible that a small part of the model code cannot be handled by {1}. In this case, you might want to disable the compiler on that particular portion, while running compilation on the rest of the model. This section describe the existing APIs that use to define parts of your code in which you want to skip compilation and the relevant use cases. | torch.compile | torch.compiler": "{0} 对整个用户模型执行 TorchDynamo 跟踪。然而，模型代码中的一小部分可能无法由 {1} 处理。在这种情况下，你可能希望对该特定部分禁用编译器，同时继续编译模型的其余部分。本节介绍用于指定代码中要跳过编译的部分的现有 API 及相关用例。",
     "p: The API that you can use to define portions of the code on which you can disable compilation are listed in the following table:": "下表列出了可用于指定禁用编译的代码部分的 API：",
     "p: Disallows the marked op in the TorchDynamo graph. TorchDynamo causes graph break, and runs the op in the eager (no compile) mode.nnThis is suitable for the ops, while {0} is suitable for decorating functions. | torch.compiler.disable": "禁止在 TorchDynamo 图中使用标记的算子。TorchDynamo 会触发图中断，并在即时执行（不编译）模式下运行该算子。nn这适用于算子，而 {0} 适用于装饰函数。",
-    "p: The annotated callable goes as is in the TorchDynamo graph. For example, a black-box for TorchDynamo Dynamo.nnNote that AOT Autograd will trace through it, so the {0} is only a Dynamo-level concept. | allow_in_graph": "带有此注解的可调用对象会原样进入 TorchDynamo 图中。例如，对 TorchDynamo 而言是一个黑盒。Dynamo.nn请注意，AOT Autograd 会追踪其内部，因此 {0} 仅是 Dynamo 层面的概念。"
+    "p: The annotated callable goes as is in the TorchDynamo graph. For example, a black-box for TorchDynamo Dynamo.nnNote that AOT Autograd will trace through it, so the {0} is only a Dynamo-level concept. | allow_in_graph": "带有此注解的可调用对象会原样进入 TorchDynamo 图中。例如，对 TorchDynamo 而言是一个黑盒。Dynamo.nn请注意，AOT Autograd 会追踪其内部，因此 {0} 仅是 Dynamo 层面的概念。",
+    "p: Created On: Jul 28, 2023 | Last Updated On: Dec 03, 2025": "创建日期：2023 年 7 月 28 日 | 更新日期：2025 年 12 月 03 日"
   },
   "user_guide/torch_compiler/torch.compiler_get_started.html": {
     "h1: Getting Started{0} | #": "快速开始{0}",
