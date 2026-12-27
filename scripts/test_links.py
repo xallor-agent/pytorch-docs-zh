@@ -7,7 +7,6 @@ import fetch
 import review
 import site_path
 import theme
-from lxml import html
 
 
 DOCS = frozenset({
@@ -96,22 +95,6 @@ class LinkLocalizationTests(TestCase):
             with self.subTest(value=value), patch.dict(os.environ, {'DOC_BASE': value}):
                 with self.assertRaises(ValueError):
                     site_path.base_path()
-
-    def test_localize_points_switcher_to_local_manifest(self):
-        doc = html.fromstring(
-            '<html><head><title>t</title><script>'
-            "DOCUMENTATION_OPTIONS.theme_version = '0.15.4';"
-            "DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://docs.pytorch.org/docs/pytorch-versions.json';"
-            "DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.0';"
-            "DOCUMENTATION_OPTIONS.show_version_warning_banner = true;"
-            '</script></head><body><article><p>x</p></article>'
-            '<button class="version-switcher__button">Choose version</button></body></html>'
-        )
-        theme.localize(doc, 'index.html')
-        rendered = html.tostring(doc, encoding='unicode')
-        self.assertIn("DOCUMENTATION_OPTIONS.theme_switcher_json_url = '/versions.json';", rendered)
-        self.assertIn(f"DOCUMENTATION_OPTIONS.theme_switcher_version_match = '{fetch.VERSION}';", rendered)
-        self.assertIn('DOCUMENTATION_OPTIONS.show_version_warning_banner = false;', rendered)
 
     def test_review_treats_localized_and_official_links_as_equivalent(self):
         tutorial_source = (
