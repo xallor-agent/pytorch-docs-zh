@@ -24,6 +24,7 @@
 
 1. 查看 `git worktree list` 和远端候选。已有草稿时执行 `git fetch origin`，再用 `git worktree add --track -b codex/upgrade-UPDATE ../pytorch-zh-UPDATE origin/codex/upgrade-UPDATE` 接续。没有候选时才用 `git worktree add -b codex/upgrade-UPDATE ../pytorch-zh-UPDATE main` 新建。
 2. 只在未准备的干净候选工作树中运行 `python scripts/upgrade.py prepare UPDATE`。该命令重新确认上游标识并写入候选的 `VERSION`、`upstream.json`、本地 `sources/` 快照缓存和 `upgrade.json`，再运行 `python scripts/sources.py publish "$(cat VERSION)" --repo <owner>/<repo>` 上传按内容摘要寻址的 Release 资产并更新 `sources.lock.json`。已准备的分支运行 `python scripts/sources.py ensure` 获取清单中的快照。
+3. 需要准备历史版本或固定上游时，显式提供正式 release 和 40 位 tutorials commit：`python scripts/upgrade.py prepare UPDATE --release v2.15.0 --tutorials-commit <sha>`。`release/<version>` 分支可直接执行准备；已验证的教程快照按 commit 标记缓存，同一提交无需重复下载。
 
 ## 翻译与评审
 
