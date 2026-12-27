@@ -1,5 +1,6 @@
 """Deployment path helpers for root and versioned static builds."""
 import os
+import re
 from posixpath import dirname, relpath
 
 
@@ -11,7 +12,7 @@ def base_path():
         value = '/' + value
     if not value.endswith('/'):
         value += '/'
-    if '..' in value.split('/'):
+    if not re.fullmatch(r'/(?:[A-Za-z0-9][A-Za-z0-9._-]*/)*', value):
         raise ValueError(f'Invalid DOC_BASE: {value!r}')
     return value
 

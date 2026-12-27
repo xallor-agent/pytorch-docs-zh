@@ -5,6 +5,7 @@ import re
 import shutil
 from concurrent.futures import ProcessPoolExecutor
 from lxml import html
+from posixpath import dirname
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree as ET
 from fetch import ROOT, BASE, VERSION, INDEXES, TUTORIALS, pages, read, tutorials, local_target, local_href, local_base
@@ -96,7 +97,11 @@ def build_page(page):
         script.drop_tree()
     for node in doc.xpath('//base[@href]'):
         if base := local_base(node.get('href')):
-            node.set('href', base)
+            directory = dirname(page)
+            expected = site_url_path(directory + '/' if directory else '')
+            if base != expected:
+                raise ValueError(f'Unsupported base href on {page}: {base}')
+            node.drop_tree()
     for node in doc.xpath('//*[@href]'):
         href = node.get('href')
         if node.tag == 'a' and (dest := local_target(href)):

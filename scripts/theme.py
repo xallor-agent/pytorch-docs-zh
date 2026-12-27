@@ -468,7 +468,7 @@ def localize(doc: html.HtmlElement, p: str | None = None) -> html.HtmlElement:
         if script.text and "theme_switcher_json_url" in script.text:
             script.text = re.sub(
                 r"DOCUMENTATION_OPTIONS\.theme_switcher_json_url\s*=\s*'[^']*';",
-                f"DOCUMENTATION_OPTIONS.theme_switcher_json_url = '{SITE_URL}versions.json';",
+                "DOCUMENTATION_OPTIONS.theme_switcher_json_url = '/versions.json';",
                 script.text,
             )
             script.text = re.sub(
