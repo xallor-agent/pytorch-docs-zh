@@ -15,6 +15,7 @@ from prose import SLOT, segment_key, template, units
 from review import REV, article_hash, body, read_jsonl
 from review_queue import current, records
 from sources import ensure
+from site_path import public_path
 
 BASELINE = REV / 'baseline.json.gz'
 PLAN = ROOT / 'upgrade.json'
@@ -131,7 +132,7 @@ def segments(raw):
 
 
 def raw_pair(page):
-    return read('en', page), (ROOT / 'site' / page).read_bytes()
+    return read('en', page), (ROOT / 'site' / public_path(page)).read_bytes()
 
 
 def snapshot():
@@ -220,7 +221,7 @@ def prepare(update, release=None, tutorials_commit=None):
                     data[p].pop(key, None)
         save_json(path, data)
     for p in removed:
-        output = (ROOT / 'site' / p).resolve()
+        output = (ROOT / 'site' / public_path(p)).resolve()
         if not output.is_relative_to((ROOT / 'site').resolve()) or output.suffix != '.html':
             raise ValueError(p)
         output.unlink(missing_ok=True)

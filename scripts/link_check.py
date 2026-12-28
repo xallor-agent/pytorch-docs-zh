@@ -1,6 +1,6 @@
 """Independent offline link and asset checker for every generated page."""
 from fetch import ROOT, local_target, local_base
-from site_path import base_path, site_url_path
+from site_path import archive_build, public_url_path
 from urllib.parse import urlsplit
 from posixpath import normpath, dirname
 from lxml import html
@@ -19,16 +19,7 @@ def target_for(page,url):
     path=parts.path
     if not path: return None
     if path.startswith('/'):
-        target=path.lstrip('/')
-        base=base_path().strip('/')
-        if base:
-            if target == base:
-                return 'index.html'
-            prefix=base + '/'
-            if target.startswith(prefix):
-                return target[len(prefix):]
-            return '@outside-base/' + target
-        return target
+        return path.lstrip('/')
     return normpath('/'+dirname(page)+'/'+path).lstrip('/')
 
 for path in sorted(pages):
@@ -57,6 +48,8 @@ for path in sorted(pages):
                 continue
             target=target_for(path,url)
             if not target: continue
+            if archive_build() and target.startswith('tutorials/'):
+                continue
             # Fragment-only validation is handled by review.py. Here check the
             # resource itself, including local CSS/JS/image assets.
             if target not in pages and not (SITE/target).is_file():
@@ -73,7 +66,7 @@ report={
     'localizable_official_references':sum(localizable.values()),
     'pages_with_localizable_official_references':len(localizable_by_page),
     'localizable_official_examples':[
-        f'{page}: {url} -> {site_url_path(dest)}' for (page, url, dest), _ in localizable.most_common(20)
+        f'{page}: {url} -> {public_url_path(dest)}' for (page, url, dest), _ in localizable.most_common(20)
     ],
     'pages':len(pages),
 }

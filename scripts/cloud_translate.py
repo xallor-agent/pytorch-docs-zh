@@ -10,6 +10,7 @@ from prose import SLOT, article, group_name, page_text, segment_key, template, u
 from review import REV, article_hash, body, check
 from upgrade import PLAN, save_json
 from sources import ensure
+from site_path import public_path
 
 
 def ask(model, instruction, page, rows):
@@ -56,7 +57,7 @@ def review(model, page):
     if report['program_review']['status'] != 'pass':
         raise ValueError(f'Technical check failed: {page}')
     en = article(page)
-    zh = body((ROOT / 'site' / page).read_bytes())
+    zh = body((ROOT / 'site' / public_path(page)).read_bytes())
     visible = set(units(en))
     rows = [[segment_key(a), template(b)] for a, b in zip(en.iter(), zh.iter(), strict=True)
             if a in visible]
