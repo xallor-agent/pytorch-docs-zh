@@ -31,7 +31,7 @@ case "${1:-sync}" in
         trap 'rm -rf -- "$stage"' EXIT
         git -C "$repo" archive "$rev:site" | tar -xf - --no-same-owner -C "$stage"
         [[ -z $(find "$stage" -type l -print -quit) ]]
-        for path in index.html tutorials/index.html favicon.ico search.html search_assets/search-index.json BUILD-MANIFEST.txt; do
+        for path in index.html tutorials/index.html favicon.ico search.html search_assets/search-index.json BUILD-MANIFEST.txt versions.json; do
             test -s "$stage/$path"
         done
         printf '%s\n' "$rev" > "$stage/deployed-revision.txt"
@@ -50,7 +50,8 @@ probe() {
 switch_to "$next"
 if [[ $(probe deployed-revision.txt) != "$rev" ]] ||
    ! probe index.html | grep 'PyTorch 文档' >/dev/null ||
-   ! probe '' | grep '欢迎阅读 PyTorch 教程' >/dev/null; then
+   ! probe '' | grep '欢迎阅读 PyTorch 教程' >/dev/null ||
+   { [[ -s "$next/versions.json" ]] && ! probe versions.json | cmp -s - "$next/versions.json"; }; then
     if [[ -n $old ]]; then switch_to "$old"; fi
     echo "Failed production check: $rev; restored $old" >&2
     exit 1

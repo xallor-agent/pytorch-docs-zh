@@ -460,15 +460,28 @@ def localize(doc: html.HtmlElement, p: str | None = None) -> html.HtmlElement:
         if meta.get("name") == "llm:version":
             meta.set("content", VERSION)
 
-    # Theme configuration must not point at the online version manifest.
+    # Point the stock PyData switcher at the local manifest; keep its English
+    # warning banner disabled until that banner is localized.
     for script in _select(root, "head script"):
         if in_article(script):
             continue
         if script.text and "theme_switcher_json_url" in script.text:
+            script.text = re.sub(
+                r"DOCUMENTATION_OPTIONS\.theme_switcher_json_url\s*=\s*'[^']*';",
+                "DOCUMENTATION_OPTIONS.theme_switcher_json_url = '/versions.json';",
+                script.text,
+            )
+            script.text = re.sub(
+                r"DOCUMENTATION_OPTIONS\.theme_switcher_version_match\s*=\s*'[^']*';",
+                f"DOCUMENTATION_OPTIONS.theme_switcher_version_match = '{VERSION}';",
+                script.text,
+            )
+            if "theme_switcher_version_match" not in script.text:
+                script.text += f"\nDOCUMENTATION_OPTIONS.theme_switcher_version_match = '{VERSION}';"
             script.text = script.text.replace(
-                "DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://docs.pytorch.org/docs/pytorch-versions.json';",
-                "DOCUMENTATION_OPTIONS.theme_switcher_json_url = '';",
-            ).replace("DOCUMENTATION_OPTIONS.show_version_warning_banner = true;", "DOCUMENTATION_OPTIONS.show_version_warning_banner = false;")
+                "DOCUMENTATION_OPTIONS.show_version_warning_banner = true;",
+                "DOCUMENTATION_OPTIONS.show_version_warning_banner = false;",
+            )
 
     # Remove analytics, consent, Google search and other network-loaded code.
     for node in list(_select(root, "script, iframe")):
