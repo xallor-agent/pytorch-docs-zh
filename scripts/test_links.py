@@ -25,6 +25,11 @@ TUTORIALS = frozenset({
     'tutorials/beginner/basics/intro.html',
     'tutorials/intermediate/pinmem_nonblock.html',
 })
+CPPDOCS = frozenset({
+    'cppdocs/index.html',
+    'cppdocs/api/aten/tensor.html',
+    'cppdocs/installing.html',
+})
 
 
 class LinkLocalizationTests(TestCase):
@@ -32,6 +37,7 @@ class LinkLocalizationTests(TestCase):
         self.addCleanup(patch.stopall)
         patch.object(fetch, 'docs_pages', return_value=DOCS).start()
         patch.object(fetch, 'tutorials', return_value=TUTORIALS).start()
+        patch.object(fetch, 'cppdocs_pages', return_value=CPPDOCS).start()
         patch.dict(os.environ, {'DOC_BASE': '/docs/2.16/'}).start()
 
     def test_maps_current_docs_and_tutorial_links(self):
@@ -49,6 +55,9 @@ class LinkLocalizationTests(TestCase):
              'tutorials/beginner/basics/intro.html'),
             ('//docs.pytorch.org/docs/stable/nn.html', 'nn.html'),
             ('https://docs.pytorch.org/tutorials/', 'tutorials/index.html'),
+            ('https://docs.pytorch.org/cppdocs/', 'cppdocs/index.html'),
+            ('https://pytorch.org/cppdocs/api/aten/tensor.html#class', 'cppdocs/api/aten/tensor.html'),
+            ('https://docs.pytorch.org/cppdocs/installing.html', 'cppdocs/installing.html'),
         ]
         for url, dest in cases:
             with self.subTest(url=url):
@@ -64,6 +73,8 @@ class LinkLocalizationTests(TestCase):
             '../nn.html',
             '#section',
             'https://docs.pytorch.org/tutorials/beginner/missing.html',
+            'https://docs.pytorch.org/cppdocs/api/missing.html',
+            'https://docs.pytorch.org/cppdocs/2.16/index.html',
         ]
         for url in cases:
             with self.subTest(url=url):
@@ -81,6 +92,7 @@ class LinkLocalizationTests(TestCase):
 
     def test_local_base_maps_directory_indexes_only(self):
         self.assertEqual(fetch.local_base('https://docs.pytorch.org/tutorials/'), '/tutorials/')
+        self.assertEqual(fetch.local_base('https://docs.pytorch.org/cppdocs/'), '/cppdocs/')
         self.assertEqual(fetch.local_base('https://docs.pytorch.org/docs/stable/'), '/docs/2.16/')
         self.assertIsNone(fetch.local_base('https://docs.pytorch.org/docs/stable/nn.html'))
         self.assertIsNone(fetch.local_base('https://docs.pytorch.org/tutorials/genindex.html'))
@@ -91,10 +103,12 @@ class LinkLocalizationTests(TestCase):
             self.assertEqual(site_path.site_url_path('_static/app.js'), '/docs/2.15/_static/app.js')
             self.assertEqual(site_path.public_path('index.html'), 'docs/2.15/index.html')
             self.assertEqual(site_path.public_path('tutorials/index.html'), 'tutorials/index.html')
+            self.assertEqual(site_path.public_path('cppdocs/index.html'), 'cppdocs/index.html')
             self.assertEqual(fetch.local_base('https://docs.pytorch.org/tutorials/'), '/tutorials/')
             self.assertEqual(fetch.local_base('https://docs.pytorch.org/docs/stable/'), '/docs/2.15/')
             self.assertEqual(theme.canonical_url('nn.html'), 'https://pytorch.xallor.com/docs/2.15/nn.html')
             self.assertEqual(theme.canonical_url('tutorials/index.html'), 'https://pytorch.xallor.com/tutorials/index.html')
+            self.assertEqual(theme.canonical_url('cppdocs/index.html'), 'https://pytorch.xallor.com/cppdocs/index.html')
 
     def test_doc_base_rejects_non_path_values(self):
         for value in ('//evil.example/', '/docs/2.15/?x=1', '/docs/2.15/#frag', '/..', '/a\\b'):
@@ -134,6 +148,24 @@ class LinkLocalizationTests(TestCase):
             rendered = page.read_text(encoding='utf8')
             self.assertIn('href="../../tutorials/present.html"', rendered)
             self.assertIn('href="https://docs.pytorch.org/tutorials/missing.html#x"', rendered)
+
+    def test_finalize_archive_links_localizes_existing_cppdocs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            page = site / 'docs' / '2.15' / 'cpp_index.html'
+            page.parent.mkdir(parents=True)
+            target = site / 'cppdocs' / 'api' / 'aten' / 'tensor.html'
+            target.parent.mkdir(parents=True)
+            target.write_text('ok', encoding='utf8')
+            page.write_text(
+                '<a href="https://docs.pytorch.org/cppdocs/api/aten/tensor.html#class">ok</a>'
+                '<a href="https://pytorch.org/cppdocs/missing.html">missing</a>',
+                encoding='utf8',
+            )
+            self.assertEqual(finalize_archive_links.finalize(site), 1)
+            rendered = page.read_text(encoding='utf8')
+            self.assertIn('href="../../cppdocs/api/aten/tensor.html#class"', rendered)
+            self.assertIn('href="https://pytorch.org/cppdocs/missing.html"', rendered)
 
     def test_review_treats_localized_and_official_links_as_equivalent(self):
         tutorial_source = (

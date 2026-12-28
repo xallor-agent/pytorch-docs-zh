@@ -24,6 +24,7 @@
 | 理解循环神经网络 | [从零开始学习自然语言处理](https://pytorch.xallor.com/tutorials/intermediate/nlp_from_scratch_index.html) | 从姓名分类和生成入手，再用注意力机制把法语翻译成英语 |
 | 排查矩阵乘法的形状问题 | [torch.matmul](https://pytorch.xallor.com/docs/2.16/generated/torch.matmul.html) | 对照输入维度，判断何时做点积、矩阵乘法或批量矩阵乘法 |
 | 试用混合精度训练 | [自动混合精度](https://pytorch.xallor.com/tutorials/recipes/recipes/amp_recipe.html) | 结合示例了解 `autocast` 和 `GradScaler` 的用法 |
+| 使用 PyTorch 的 C++ 接口 | [PyTorch C++ API](https://pytorch.xallor.com/cppdocs/) | 阅读安装、C++ 前端、ATen、Autograd 和 API 参考 |
 
 ## 看一个 API 示例
 

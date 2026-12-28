@@ -1,0 +1,450 @@
+{
+  "cppdocs/api/aten/accessors.html": {
+    "decision": "pass",
+    "comment": "逐句核对无误：h1 'Tensor Accessors' 译为'张量访问器'，h2 'CPU Accessors'/'CUDA Packed Accessors' 分别译为'CPU 访问器'/'CUDA 打包访问器'，术语一致。第2行 'For element-wise operations in custom kernels, use {0} to avoid dynamic dispatch overhead.' 译为'对于自定义核函数中的逐元素操作，请使用 {0} 以避免动态分派开销。'，'dynamic dispatch' 译'动态分派'准确。第6行 'which copy metadata instead of pointing to it' 译为'它们复制元数据而不是指向元数据'，代词 it 回指 metadata 处理正确。第9行 'Use {0} and {1} for 32-bit indexing, which is faster on CUDA but may overflow for large tensors.' 译为'使用 {0} 和 {1} 进行 32 位索引，这在 CUDA 上更快，但对于大张量可能会溢出。'，条件语义（更快/可能溢出）与限定（大张量）均保留。代码标识符 PackedTensorAccessor32、packed_accessor32 作为保护内容未翻译且占位符匹配。'Tip' 译为'提示'正确。无漏译、无术语冲突。",
+    "model": "glm-5.3",
+    "source_sha256": "1174ccd63b882a26b9e8a15dd0c5eb3c8d88d5745f44d0ec2ffbc0148b3b74d0",
+    "target_sha256": "dad7727e6d3e75413dd79822fce66725f26b346b726d475dd6868b1ebe25b7df"
+  },
+  "cppdocs/api/aten/creation.html": {
+    "decision": "pass",
+    "comment": "逐句核实本页全部 53 处变更：标题（张量创建/指定大小/传递函数特定参数/使用 TensorOptions 配置属性/使用外部创建的数据/张量转换/标量与零维张量）与正文语义均与原文一致。要点核对：'The size always follows the function-specific arguments' 译为“大小始终位于函数特定参数之后”正确表达参数顺序；'does not occur in-place' 译为“不会原地进行”语义无误；'unrelated to the source tensor' 译为“与源张量无关”准确；'free function' 译为“自由函数”符合 C++ 术语；'either kStrided (dense) or kSparse' 的“要么是…要么是…”与 'kCPU, or kCUDA (with an optional device index)' 中 or 译为“或”均符合规则。所有占位符（torch::zeros、IntArrayRef、{2, 3}、TensorOptions、kFloat32、from_blob、to()、Scalar 等）与代码/类型标识符均保持原文且 match:true；strong 子节点 Defaults:/Shorthand syntax:/Implicit construction: 正确译出且未遗漏。术语表涉及词汇（rendezvous、pre-review、multi-worker、NUMA、state_dict、checkpoint）本页未出现，无混用风险。'Scalars can be implicitly constructed' 译作“Scalar 可以…隐式构造”保留了标识符形式，属可接受的风格选择，不构成语义偏差。未发现漏译、条件误译或版本问题。",
+    "model": "glm-5.3",
+    "source_sha256": "19fbb0ee69a66ad1ba9982ce5149ebd71932e01e91936f36b519229241b41f80",
+    "target_sha256": "618b0d2d9f72df5176c8edf7ee6607be9a7a7bf4f94735cc6251f5035a652c77"
+  },
+  "cppdocs/api/aten/index.html": {
+    "decision": "pass",
+    "comment": "逐行核对：标题“ATen: Tensor Library{0}”译为“ATen：张量库{0}”正确，占位符匹配；简介段“foundational tensor and mathematical operation library on which all of PyTorch is built”译为“构建整个 PyTorch 的基础张量和数学运算库”语义准确，核心 Tensor 类与“数百种作用于张量的数学运算”无误，code 子节点 Tensor 保留原文。三个使用场景条件句（底层张量操作或自定义核函数、直接访问张量数据和元数据、处理 PyTorch 内部实现或扩展 PyTorch）均完整且条件语义正确。torch:: 命名空间建议句中 protected code 子节点与两个链接译文（神经网络模块、优化器）一致，placeholders 全部匹配。头文件列表各项（主头文件、后端枚举、IValue 类型、数据类型定义、张量创建选项、标量类型、张量布局、设备上下文管理、张量形状操作、CUDA 上下文、cuDNN/MKL 描述符）均逐项对应且代码子节点（如 ATen/ATen.h、ATen/core/Tensor.h）保留原文。Note 译为“注意”，生成头文件说明句中 at::Tensor 与 TensorBody.h 均保留，“仅在构建 PyTorch 后才存在”的条件表述准确。类别链接（张量类、张量创建、张量索引、张量访问器）翻译一致。页面无 rendezvous、pre-review、multi-worker、NUMA、state_dict、checkpoint 等术语条目。无漏译、无术语错误、无占位符失配。",
+    "model": "glm-5.3",
+    "source_sha256": "8354c320b941e325f2f4ef4942b1075beb700d142661c63d135edc9ea41a9cb9",
+    "target_sha256": "3c989fc79af4ff70ea73e1b151dd0a7251466cc20002e722f7d97e9043c2a3e3"
+  },
+  "cppdocs/api/aten/indexing.html": {
+    "decision": "pass",
+    "comment": "逐行核实无误：1) 标题与段落（张量索引、索引类型、Getter/Setter 操作、切片语法、完整示例）语义准确；2) \"six types of indices\" 译为\"六种类型的索引\"与原文一致；3) \"instead of using the [] operator, ... uses index and index_put_ methods\" 正确译为\"不使用 {0} 运算符，而是使用 {1} 和 {2} 方法\"，条件与逻辑无偏差；4) \"values are added to existing values instead of replacing them\" 译为\"值会添加到现有值中，而不是替换它们\"语义准确，\"optional\" 译为\"可选的\"符合规则；5) \"Pass None for open-ended bounds\" 译为\"对于开放式边界，请传入 {0}\"正确且 None 保留原文；6) 自然语言连词 \"or\" 统一译为\"或\"；7) 类型表头 Type/Python equivalent 译为\"类型/Python 等价形式\"恰当，Ellipsis 译为\"省略号\"、Integer/Boolean/Slice/Tensor 译为整数/布尔值/切片/张量，与代码列中受保护的 Ellipsis、\"...\"、Slice()、Slice(None, None) 等原文并存且不冲突；8) 所有占位符 {0}/{1}/{2} 与 protected_children（torch::indexing、index_put_、accumulate、true、None 等）均保留原文并位置匹配，无漏译、无术语违规。",
+    "model": "glm-5.3",
+    "source_sha256": "1fd4d7f6b62c3dd6e981135a9b656f4c976a0e8fee8261e905ceaed23557d5dc",
+    "target_sha256": "b79d5e2862bc16dc6132a8ae4adbd7f24f6ec7b7ca89698a23101c27743aed7d"
+  },
+  "cppdocs/api/aten/tensor.html": {
+    "decision": "pass",
+    "comment": "逐句核实：本页为 ATen Tensor 类 C++ API 文档。所有占位符（at::Tensor、set_device、Device、DeviceGuard、OptionalDeviceGuard 等）保留原文且一一对应；标识符 dtype、device、layout、requires_grad、set_device、set_stream、std::optional<DeviceGuard>、Note [Omitted default constructor from RAII]、uint8_t/int8_t/int16_t/int32_t/int64_t/float16/bfloat16 均按规则保留原文。语义核对无误：'Default constructor. Creates an undefined tensor.'→'默认构造函数。创建一个未定义的张量'；'Copy is disallowed.'→'不允许复制'；'Move is disallowed, as DeviceGuard does not have an uninitialized state, which is required for moves on types with nontrivial destructors.'→'禁止移动，因为 DeviceGuard 没有未初始化状态，而对于具有非平凡析构函数的类型，移动需要该状态'（nontrivial 译为'非平凡'符合 C++ 术语）；RAII guard→'RAII 守卫'、析构时改回原活动设备的描述准确；'Returns true if...'各条均正确译为'如果……则返回 true'；'strides'统一译'步幅'，'contiguous'译'连续'；'Brain floating point'译'脑浮点（bfloat16）'为通行译法；emphasized 'might'→'可能'且标签保留为 em；TODO 注释句虽稍显拗口（'后者中流位于与原始设备不同的设备上并不是错误'）但语义与原文一致，不构成错误。术语表中 rendezvous/pre-review/multi-worker/NUMA/state_dict/checkpoint 本页未出现。无漏译、无占位符错位。",
+    "model": "glm-5.3",
+    "source_sha256": "241cfe36d773d91b8190a827ccd275a38ddeaaae6c3a740a4c4fb90e0f6a9fcd",
+    "target_sha256": "3afefceae2a1b8841cf3587f3fc300c2490f63ea2bb61edd038614f6ca1fd3f1"
+  },
+  "cppdocs/api/autograd/custom_functions.html": {
+    "decision": "pass",
+    "comment": "逐句核实该页全部变更行：标题、术语和占位符均正确。'in-place/inplace' 统一译为'原地'，'dispatch keys' 译为'分派键'，'kernel' 统一译为'核函数'，forward/backward/Variable/AutogradContext/save_for_backward/saved_data/std::optional<Tensor>/AutoDispatchBelowADInplaceOrView 等代码标识符均按规则保留原文。关键语义句均准确：'Use of any direct Variable arguments will be registered in the graph but no vectors/sets or any other data structures will be traversed' 译为'任何直接传入的 Variable 参数都会被注册到计算图中，但不会遍历向量/集合或任何其他数据结构'；'backward 应接受指向 AutogradContext 的指针，以及包含与 forward 输出数量相同的 Variable 列表，返回与输入数量相同的 Variable' 表述无误；'To enable compiled autograd support (torch.compile for backward) ... set MyFunction::is_traceable' 译为'启用编译 autograd 支持（用于反向的 torch.compile），可以设置 MyFunction::is_traceable' 语义正确；'Expose the Node's task_should_compute_output method ... as needs_input_grad' 译为'暴露给 C++ 自定义 autograd Function，命名为 needs_input_grad' 无误。所有 placeholders source/target 匹配，链接文本'自定义核函数教程'与正文一致，未发现漏译或术语混用。",
+    "model": "glm-5.3",
+    "source_sha256": "6f89fb2981bf35f6bf618bd184148922ec54bfa38386f837cf3849d9702397ab",
+    "target_sha256": "d261078ac4325527e888aa2958b74d5cfdf10b6e215b7c8c7d8d8e73bae9d14b"
+  },
+  "cppdocs/api/autograd/index.html": {
+    "decision": "pass",
+    "comment": "逐句核实无误：标题“Autograd：自动微分”保留标识符并正确译出术语；导语段落语义完整（计算图、反向传播、梯度计算均准确）；“何时使用 Autograd”三条列表句（训练神经网络、专用操作的自定义反向传播、细粒度控制）与原文条件语义一致；“头文件”部分四个代码路径 torch/csrc/autograd/autograd.h、function.h、grad_mode.h、torch/autograd.h 均作为 protected 子节点原样保留，其说明文字“高层 autograd API”“自定义 autograd 函数”“梯度计算模式”“C++ 前端 autograd”翻译准确；“Autograd 类别”及三个链接（梯度计算、自定义 Autograd 函数、梯度模式）与标题术语一致；所有行 placeholders 匹配，无漏译、无术语冲突（本页未涉及 rendezvous/pre-review/multi-worker/NUMA/checkpoint 等术语）。",
+    "model": "glm-5.3",
+    "source_sha256": "7b8658a92827bbbbd58d9bad8da8d9ccf0511c5b3ac18bf6b42525baf11843d8",
+    "target_sha256": "986453a605e5095309e656fe3451b8e67433f9f1ea82d6ab31fd185093750d4d"
+  },
+  "cppdocs/api/c10/device.html": {
+    "decision": "pass",
+    "comment": "逐句核实通过：1) 术语与标记规则均符合——参数说明中的 optional 译为'可选'（如'可选的设备索引'、'可选地指定设备索引'、'返回可选索引'），自然语言 or 译为'或'（'{1} 或 {2} 指定设备类型'、'类型或索引'）；代码标识符 Device、DeviceType、operator<<、c10::register_privateuse1_backend()、(cpu|cuda)[:<device-index>] 等全部保留原文。2) 占位符全部匹配（h1 的 {0}，构造函数行的 {0}/{1}，schema 行的 {0}-{3}，比较运算行的 {0}/{1}，私有后端行的 {0}）。3) 语义准确：'uniquely identified by a type...and a device index or ordinal' 译为'由类型和设备索引或序号唯一标识'；'two constraints on the value of the device index, if one is explicitly stored' 译为'如果显式存储了设备索引，则其值有两个约束'，条件从句位置调整但逻辑等价；'in its defaulted state represents (abstractly) the current device' 译为'在其默认状态下（抽象地）表示当前设备'，括号语义保留；'negative index represents the current device' 与 'device index must be zero' 两个约束条件均准确传达。4) 所有设备类型枚举（PrivateUse1、MPS、HIP、VE、XPU、IPU、XLA、MTIA、HPU、Lazy、Vulkan、Metal、MAIA、META 等）描述句式统一为'如果设备为 X 类型，则返回 true'，'supports arbitrary strides' 译为'支持任意步幅'准确。5) 无漏译、无版本或术语不一致问题。",
+    "model": "glm-5.3",
+    "source_sha256": "3b56ea27616f0eab60ffbae11999d579f8af298bf38f49f1df4baaea042cea63",
+    "target_sha256": "404c64f04606e37734281d3a72050451ab0b7905553f4fc90602f37a4a94cf52"
+  },
+  "cppdocs/api/c10/guards.html": {
+    "decision": "pass",
+    "comment": "逐句核实无误：1) 术语符合规则，类名/标识符（DeviceGuard、OptionalDeviceGuard、std::optional<DeviceGuard>、reset_device、set_device、original_device_、current_device_、impl::DeviceGuardImplInterface 等）均保留原文；'optionally applying' 译为'可选地应用'符合 optional 译'可选'的规则，'or' 译'或'。2) 关键语义准确：'does NOT have an uninitialized state; it is guaranteed to reset a device on exit' 译为'没有未初始化状态；它保证在退出时重置设备'；'Move is disallowed, as DeviceGuard does not have an uninitialized state, which is required for moves on types with nontrivial destructors' 译为'禁止移动，因为 DeviceGuard 没有未初始化状态，而对于具有非平凡析构函数的类型，移动需要该状态'，逻辑关系正确；'it restores device to its value at initialization'（强调初始化而非构造）译为'将设备恢复到初始化时的值'，保留了原文的关键区分；'do nothing' 译'不执行任何操作'语义吻合；'An uninitialized OptionalDeviceGuard is distinct from a (initialized) DeviceGuard whose original_device_ and current_device_ match' 译文条件关系正确。3) TODO 注释、Note [...] 原名、示例代码（setDevice(1) 等程序片段）均保留；占位符全部匹配，无漏译。仅有中英文之间缺空格等排版小瑕疵（如'应用DeviceGuard'），不影响语义。",
+    "model": "glm-5.3",
+    "source_sha256": "9ae2b79f7206bd86feff3da3ec6d36ab27341cd5e7ecc00e1a5f8b04e8b532e2",
+    "target_sha256": "83b810b7aedcdf967c18920b6448933de3b884629fabedf1f85470d0bfda7da9"
+  },
+  "cppdocs/api/autograd/gradient.html": {
+    "decision": "pass",
+    "comment": "逐行核实无误：标题'Gradient Computation/梯度计算'、'Gradient Functions/梯度函数'、'Tensor Gradient Methods/张量梯度方法'准确；'graph leaves'译为'图叶节点/计算图叶节点'语义一致；链式法则段落中非标量、雅可比向量积、长度匹配序列等条件表述准确，{0}{1}{2}占位符与 code 子节点(tensors/grad_tensors/torch::Tensor())一一对应；:param 块保留:param tensors:等签名原文，'this argument is optional'译为'此参数是可选的'符合 optional=>可选规则，retain_graph/create_graph/inputs 各条默认值描述与 {4}='create_graph'、{6}='false' 等占位符对应正确；torch::backward 参数表中 grad_outputs、retain_graph、create_graph、allow_unused 条目语义、默认值与括号结构（含源文末尾多余右括号）均忠实保留；at::Tensor::grad、torch::Tensor()、{} 等代码标识符未翻译；'accumulates gradients in the leaves'译为'在叶子节点中累积梯度'并保留清零提示；无术语冲突（本页不涉及 rendezvous/pre-review/multi-worker/NUMA/state_dict/checkpoint），无漏译。",
+    "model": "glm-5.3",
+    "source_sha256": "7dec23350de0df331fac87be724753991f382bd7ca1f91c2e3268a68830146a9",
+    "target_sha256": "2febdee5a7aeca81790c8ba4fa419123fc7d7ddedd7beb90f48d7279035f419d"
+  },
+  "cppdocs/api/autograd/modes.html": {
+    "decision": "pass",
+    "comment": "逐句核实无语义错误：1) 标题与各级标题（梯度模式、InferenceMode 与 NoGradMode、从 AutoNonVariableTypeMode 迁移）翻译准确，API 标识符均保留原文；2) 关键语义句均正确，如“{0} 是一个 RAII 守卫，类似于 {1}……通过禁用视图跟踪和版本计数器递增等与 autograd 相关的工作来获得更好的性能”“非视图张量是推理张量，当且仅当它是在 {0} 内分配的”“对推理张量的原地操作保证不会进行版本递增”与原文一一对应；3) 条件与逻辑关系无误：“当且仅当”“即使其输入具有 {2}”“在退出 {1} 后仍然适用的限制”“可以以不同的启用/禁用状态嵌套”；4) 推荐迁移部分“旧版 {0} 守卫……可能静默绕过安全检查并产生错误结果”“请使用 {1} 作为直接替代。它在提供正确性保证的同时保留了性能特征”忠实原文；5) 术语符合规则：or 译作“或”（启用或禁用推理模式），requires_grad=True、grad_fn、c10::InferenceMode、AutoDispatchBelowADInplaceOrView、NoGradGuard、RFC-0011-InferenceMode 等代码标识符与链接文本均未翻译；6) 无漏译，占位符全部匹配。仅有一处极小的排版不一致（“但{0}还会影响张量创建”未加空格，其他句为“但 {0}”），不构成语义或术语错误，不影响通过。",
+    "model": "glm-5.3",
+    "source_sha256": "eabee2eb5cd7722e76c8c0b08e8425af1d78080858ce7b45dc71c402c0d85031",
+    "target_sha256": "e29f4f15e3ca334c322d6c49e5f105f8da3b904bd397c5d47908fe55195756ff"
+  },
+  "cppdocs/api/c10/index.html": {
+    "decision": "pass",
+    "comment": "逐行核实无误：标题“C10：核心工具”与“C10 类别”术语准确且占位符保留；正文段落（核心库介绍、设备抽象、内存管理实用工具、常见数据结构）语义完整无漏译；“device-agnostic code”译为“设备无关代码”、“type-erased containers”译为“类型擦除容器”、“Non-owning array reference”译为“非持有数组引用”均准确；Optional 统一译为“可选”（可选数组引用、可选值包装器），符合术语规则；错误检查宏行 {1}、{2}（TORCH_CHECK、TORCH_INTERNAL_ASSERT）等受保护代码子节点均保留原文且占位符匹配；“参见 CUDA 支持”链接文本翻译正确；“设备守卫”“流”“核心类型”“实用工具”与正文及“Device 与 DeviceType”类别命名保持一致；无术语表冲突项（本页未出现 rendezvous、pre-review、multi-worker 等词），无版本或条件语义偏差。",
+    "model": "glm-5.3",
+    "source_sha256": "a76167665f52bdccf5b5ece76510a3277ee6bd1dfed473ff20f89ef63b9e8270",
+    "target_sha256": "ab6f011fdf6902b1e59473c609c7583ae13373dc6accbd827f5c1e8b5399b274"
+  },
+  "cppdocs/api/c10/types.html": {
+    "decision": "pass",
+    "comment": "逐句核对无语义错误：1) ArrayRef 描述准确，'常量引用''一个起始指针和一个长度''不拥有底层数据''生命周期超过 ArrayRef'均与原文一致；2) 'trivially copyable'译为'可平凡复制'、'apparent-type dispatch'译为'表观类型分派'符合 C++ 术语习惯；3) CTAD 段落条件正确（'在 C++23 之前无法与类模板参数推导（CTAD）配合使用'）；4) TORCH_CHECK 与 STD_TORCH_CHECK、SmallVectorTemplateCommon<T>、HeaderOnlyArrayRef 等标识符均保留原文；5) c10::optional 的 has_value/value/value_or 描述（'如果存在值则返回 true''如果为空则抛出异常''否则返回默认值'）语义无误；6) Half 类型'16 位浮点类型（IEEE 754 半精度）'正确；7) 容器部分 IValue、Dict、List、IListRef 描述（'类型擦除容器''有序哈希映射''轻量级引用类型''算子'）准确，有效键类型列表五个占位符完整；8) 所有占位符 source/target 匹配，protected_children 的代码内容（std::optional、IValue、int64_t、isTensor() 等）未翻译且未误判漏译；'None/null'保留合理。术语规则（rendezvous、pre-review 等）本页不涉及。可选优化（非必须）：'该缓冲区的生命周期超过 {0}'可补全为'超过 {0} 的生命周期'以更精确。",
+    "model": "glm-5.3",
+    "source_sha256": "3aba13a3ee5a9142a6a5f94420f242311945f8f63e224b4f192942a9ddfe9f65",
+    "target_sha256": "83914a5aee4116ff5d229e5967fe7048b65aaa9be1c1f12a29060016146b9b0e"
+  },
+  "cppdocs/api/cuda/guards.html": {
+    "decision": "pass",
+    "comment": "逐句核实无误：1) 标题\"CUDA Guards\"译为\"CUDA 守卫\"，占位符 {0} 保留且匹配；2) \"CUDA guards are RAII wrappers...\"句中 RAII、作用域、自动恢复上下文语义准确；3) \"straight line cudaSetDevice/cudaGetDevice calls\"译为\"直接的...调用\"、\"links against CUDA directly\"译为\"直接链接 CUDA 的代码\"语义正确；4) \"Move is disallowed, as {0} does not have an uninitialized state, which is required for moves on types with nontrivial destructors\"译为\"禁止移动，因为 {0} 没有未初始化状态，而对于具有非平凡析构函数的类型，移动需要该状态\"，条件关系与\"非平凡析构函数\"术语准确；5) 所有条件句\"if it is not nullopt\"/\"if the guard is uninitialized\"均正确前置为\"如果...则\"，nullopt 保留原文；6) WARNING 关于 reset_stream 不保留其他设备流、建议改用 CUDAMultiStreamGuard 的语义完整；7) set_device、reset_stream、set_index 等 protected 标识符及 Note [Omitted default constructor from RAII] 均保留原文；8) \"Public Functions\"统一译为\"公共函数\"，\"Copy is disallowed\"统一译为\"不允许复制\"，术语与句式页内一致，无漏译。",
+    "model": "glm-5.3",
+    "source_sha256": "b5137968cfddace106489fb5ee40d0e7ce4892ce6914023e5344dcb0517bd0da",
+    "target_sha256": "131dd2b5b6673bc6c196acec2d09dda22ae0ca4981c9c66cf0a49540a9567162"
+  },
+  "cppdocs/api/cuda/streams.html": {
+    "decision": "pass",
+    "comment": "逐句核对全部 41 行：术语与类型标记均符合规则（CUDAStream、Stream、Device、cudaStream_t、int64_t、setCurrentCUDAStream、CUDAStreamGuard、CUDAMultiStreamGuard、unpack() 等标识符与 API 原样保留；本页无 rendezvous/pre-review/multi-worker/NUMA/state_dict/checkpoint 相关术语）。语义均准确：如“此构造会进行检查，如果 {0} 实际上不是 CUDA 流，则会引发错误”忠实对应 will raise an error if not in fact a CUDA stream；“此前，流的数据被打包进单个 int64_t……”保留了 assumed/64 bits/violate this assumption 的条件与背景说明；“{0} 不会更改当前设备索引。它只会更改每个传入流所在设备上的流”精确表达 does not change the current device index 与 each passed-in stream's device；“命名构造函数惯用法”正确对应 named constructor idiom；round-robin 译作“轮询分配”、guards 保留 guard 均为通行译法且可理解。占位符全部匹配，受保护子节点未改动，未发现漏译、错译或版本信息问题。",
+    "model": "glm-5.3",
+    "source_sha256": "54f4af8e3b9b6b6e6805284cb4ee3f7fec4f5bfa72c2ef5643de694fded88fa7",
+    "target_sha256": "e6cfa68d8e1e74eddef8a5a9feb6d98e35db5d4e02ba08c323ed7a95fccf1330"
+  },
+  "cppdocs/api/cuda/index.html": {
+    "decision": "pass",
+    "comment": "逐句核实无误：'CUDA Support'译为'CUDA 支持'；简介句语义准确，'manage GPU devices, streams for asynchronous execution, and memory efficiently'译为'高效地管理 GPU 设备、用于异步执行的流以及内存'，三项并列关系与'efficiently'的修饰范围均正确；'When to use CUDA APIs'各条条件句（显式控制 GPU 设备、自定义 CUDA 核函数、异步流执行优化性能、多 GPU 工作负载）均无漏译且语义一致；'Header Files'译为'头文件'，四处头文件列表项中代码占位符 {0}（c10/cuda/CUDAStream.h 等保护内容）均保留原文，说明文字（流管理、设备守卫、上下文管理、张量描述符）翻译准确；'CUDA Categories'译为'CUDA 类别'；三个分类链接（CUDA 流、CUDA 守卫、CUDA 实用函数）翻译一致。所有占位符匹配，无术语违规，页面内译法统一。",
+    "model": "glm-5.3",
+    "source_sha256": "2c0ff4b1ea397fa01b61b0d15a87d9781aa1294d74dc01488ca50d46d4ceb0e0",
+    "target_sha256": "fb2bc9c8c1e6d87b87697eb8065f4fee6aba48d5aed8bc7ff59987d39d149bce"
+  },
+  "cppdocs/api/cuda/utilities.html": {
+    "decision": "pass",
+    "comment": "逐句核实通过。标题与各级小节（设备管理/设备属性/库句柄/cuDNN 描述符/流管理）翻译准确；占位符 {0}-{2} 全部匹配且代码子节点（ATen/cudnn/Descriptors.h、cudnnTensorDescriptor_t、nullptr、mut_desc()、desc() 等）均保留原文。关键语义句核对：1) 'this function has nothing to do with the current device' 译为『此函数与当前设备毫无关系』，em 子节点 nothing→毫无 嵌入后语法通顺、语义正确，且后半句『它切换所传入流所属设备的当前流』准确传达 toggles 的对象；2) cuBLAS 工作区句的条件句『除非显式启用了 ATen 工作区缓存……在释放前恢复默认工作区』与源文 unless/may temporarily/before releasing 条件关系一致；3) 流池说明『实际上并不会发生这样的创建；流是从池中预分配并以轮询方式返回』保留 no such creation actually happens 的转折，round-robin 译作轮询可接受；4) isHighPriority/device 参数说明中 true、优先级 0、默认当前 CUDA 设备等条件无误；5) 'Get a CUDAStream from a externally allocated one' 译为『从外部分配的流获取 CUDAStream』语义正确。两处轻微备注（不影响通过）：'eager（即时分配）'中括注为译者添加，eager 在 PyTorch 语境中通常指 eager 模式而非即时分配，建议后续可改为保留 eager 原词或注为『eager 模式』；'dilation'译『膨胀』与常见『扩张/空洞』并存但页面内一致。无漏译、无术语表违规。",
+    "model": "glm-5.3",
+    "source_sha256": "08a1c502b5f7d019a02388900a3a311d1f0564825e2ef71f6be1bf2f8318e28c",
+    "target_sha256": "c0a48f4ab8a246b9169f217e37e1ea8a9b88251f75ab10efa895390d0ae0da1c"
+  },
+  "cppdocs/api/data/dataloader.html": {
+    "decision": "pass",
+    "comment": "逐行核实通过：1) 术语一致：worker 统一译为“工作器”（如“工作器线程”），optional 在参数说明中译为“可选”（“等待下一批次的可选时间限制”），protected 代码子节点（DataLoader、dataset、options、sampler、batch_size、false、OutputIterator、DataLoader::end()、std::copy(...)、StatefulDataset、StatefulDataLoader、StatelessDataLoader、make_data_loader）均保留原文且占位符一一对应；2) 语义准确：迭代器说明段完整保留“可递增、可解引用、不能后退、一次前进不超过一个位置、耗尽时与哨兵迭代器比较相等、支持 range-for 与标准算法”的条件描述；StatefulDataLoader 段落“数据集在工作器线程间共享、自身负责生成批次而非依赖采样器、多工作器线程时须线程安全”与原文一致；“drop_last”语义（“如果最后一个批次包含的样本少于 batch_size 个，是否省略该批次”）、“max_jobs 默认为工作器线程数的两倍”、“enforce_ordering 不关心确定性可设为 false”的条件与因果均无误；3) 标题与结构行（Public Types/Public Functions/Creating a DataLoader/Complete Training Example）翻译规范，无漏译。",
+    "model": "glm-5.3",
+    "source_sha256": "72e9cc7208459a37682798526123d57c7cbedfb5fb34db56ef1120ed94a35a9e",
+    "target_sha256": "a69e8a7038011ce5f4e8c5c0578d3a74bb1b98e69e49e92b11df3d218704cd31"
+  },
+  "cppdocs/api/c10/streams.html": {
+    "decision": "pass",
+    "comment": "逐句核实无语义偏差：1) 'Streams' 标题译为'流'，锚点占位符保留；2) 'device-agnostic base stream class' 译为'与设备无关的基础流类'、'backend agnostic value class' 译为'与后端无关的值类'，语义准确；3) kernel 统一译为'核函数'，与'launch/schedule/queue'的搭配（启动/调度/排队）正确，'implicitly synchronized'译'隐式同步'、'serialized'译'串行化'均无误；4) 线程安全段中 ';)' 保留，'unless you synchronize host side' 的条件语义正确；5) cl_command_queue、cudaStream_t、CUDAStream、StreamGuard、StreamId、resize()、vector 等代码标识符均保留原文；6) 两处大写 NOT 译为'没有/不/并不'，强调语义保留；7) 'NB' 译'注意'恰当；8) 'Unsafely construct' 译'不安全地构造'、'default stream 与 current stream 的对比'、'non-zero StreamIds 不作保证'、'they are welcome to allocate in whatever way they like' 译'可以按自己喜欢的任何方式分配'均忠实；9) Public Types/Functions/Static Functions、Values:、Example: 等结构标题翻译规范统一；10) 占位符全部匹配，保护内容未改动，无漏译。",
+    "model": "glm-5.3",
+    "source_sha256": "6f8edb9dcb67330524eaa66445d674a2e449b7bc8028d33c8c018be1d3a4ccdd",
+    "target_sha256": "a1d27a03b4583504caee64350b9ee87566bbb07c30f85e2114b16d6e1afa9617"
+  },
+  "cppdocs/api/c10/utilities.html": {
+    "decision": "pass",
+    "comment": "逐句核实无语义错误：1) MaybeOwned 说明段中 'dynamically encodes whether a Tensor is owned or borrowed'、'avoid unnecessarily incrementing a Tensor's reference count (at a small cost in overhead from the extra indirection)' 均准确译出；2) 警告段 'extreme care' 译为占位符'格外'位置正确，'reference undercounting'/'use-after-free' 译为'引用计数不足'/'释放后使用'符合通用译法，'Claims of (non-)ownership are not statically checked' 条件关系保留；3) Use Case 段 'passthrough'/'no-op'/'borrowed'/'owned' 状态与 borrowed()/owned() 代码占位符对应无误；4) 'a borrowed Tensor must outlive any borrowing references to it' 译为'生命周期必须长于任何借用它的引用'方向正确，'leave it ownerless' 译为'使其失去所有者'准确；5) Rules of Thumb 两段的否定与条件逻辑（'don't use at all'、'unless the lifetime ... is crystal clear'）均正确重构为中文条件句；6) 错误处理部分 TORCH_CHECK 抛出 c10::Error（Python 中变为 RuntimeError）、各类型化变体与异常名、TORCH_INTERNAL_ASSERT 语义、TORCH_INTERNAL_ASSERT_DEBUG_ONLY 的 debug-build-only/热路径限定均无误；7) 所有 code/API 占位符（MaybeOwned<Tensor>、__dispatch_contiguous()、MaybeOwned.h、TensorBody.h、c10/util/Exception.h 等）保持原文且占位符一一匹配，无漏译；'抛出'与'引发'、'bug'与'缺陷'存在轻微用词不一致但不影响语义。",
+    "model": "glm-5.3",
+    "source_sha256": "f1c131770d9309bd92f6d44d0dd61285fbee90f02a6ecb5dea1f84377282d0db",
+    "target_sha256": "b5369020392086d7c9f5cf74e4cebc1e766d59dea46e763cf2c935193bcadfd6"
+  },
+  "cppdocs/api/data/index.html": {
+    "decision": "pass",
+    "comment": "逐句核对：标题“数据加载（torch::data）”、命名空间简介句完整覆盖 dataset abstractions/batching and shuffling/samplers/transforms 语义；“multiple workers”译为“多个工作器”符合术语规则；组件说明（Dataset/DataLoader/Sampler/Transform）中 protected 子节点 get()、size() 及各占位符均保留原文且匹配；DataLoader 条目“optionally shuffles/parallelizes loading”译为“可选地打乱/并行化加载”准确表达可选语义；头文件三行路径保持原文，“Dataset 类”“采样器”等表述与页面其余部分一致；导航链接“数据集/采样器/变换”与正文术语统一；无漏译、无术语混用，占位符全部匹配。",
+    "model": "glm-5.3",
+    "source_sha256": "eb37bf470ea4cfe91e55ef652fb9d1786d25f0e42c41763d9c5e28b01a9957f4",
+    "target_sha256": "15460e66d07d802cf9df5eaca6000db2b1c2396c58c5329e8370211faa833315"
+  },
+  "cppdocs/api/data/datasets.html": {
+    "decision": "pass",
+    "comment": "片段 1/2：逐行核实未见语义错误。要点：1) 术语与保护内容处理正确——Dataset/BatchDataset/StatefulDataset/get()/size()/reset()/get_batch()/optional/std::optional/MNIST/OutputArchive 等标识符均保留原文，'worker threads'译'工作器线程'、'dataloader'译'数据加载器'、'epoch'保留，与规则一致；2) 逻辑关系句均准确，如'A Dataset is a BatchDataset, because it supports random access...'译为'一个 Dataset 是一个 BatchDataset，因为它支持随机访问…'保持原文的类关系；'the type specified in the StatefulDataset specialization is automatically boxed into an optional for the dataset's BatchType'译为'在 StatefulDataset 特化中指定的类型会自动装箱为 optional，作为数据集的 BatchType'，占位符对应无误；3) 'Constructs a new SharedBatchDataset from a shared_ptr to the UnderlyingDataset'译为'构造一个新的 SharedBatchDataset，来源为 shared_ptr（指向 UnderlyingDataset）'语义等价；'should contain the content of the unzipped MNIST dataset, available from URL'译为'应包含 内容（属于解压后的 MNIST 数据集），可从…获取'，括注重构但含义完整；4) 'will only compile for stateful datasets'译'只会为有状态数据集…编译'、'seek positions'译'寻址位置'、'unsized'译'没有大小'，均可达意，属可接受的直译；5) 所有占位符与链接位置匹配，无漏译。 | 片段 2/2：逐行核实无误：'Returns true if this is the training subset of {0}.' 译为 '如果这是 {0} 的训练子集，则返回 true。'，MNIST 链接子节点保留且占位符匹配，true 为布尔字面量保持原文；'Returns all images/targets stacked into a single tensor.' 译为 '返回堆叠到单个张量中的所有图像/目标。'，语义准确；'Example Struct' 译为 'Example 结构体'，锚点占位符匹配；'An {0} from a dataset.' 中 Example 为代码标识符受保护，译文 '来自数据集的 {0}。' 正确保留；'A dataset consists of data and an associated target (label).' 译为 '数据集由数据和关联的目标（标签）组成。'，括号补充说明处理得当；Public Types/Functions/Members 译为 公共类型/公共函数/公共成员 符合文档惯例。本页无 rendezvous、multi-worker 等术语，无漏译，占位符全部匹配，代码与 API 标识符均未被翻译。",
+    "model": "glm-5.3",
+    "source_sha256": "c74d29bd55637f9e16ba7b2b32f15e886ac9ebda9c0daec745acb817d2d33bd4",
+    "target_sha256": "b0234649043f7a307f48784a0b4b259ca8c381e1d9cca5a117fa9952b4605eb0"
+  },
+  "cppdocs/api/index.html": {
+    "decision": "pass",
+    "comment": "该页为 C++ API 参考索引页。逐项核实：h1 \"C++ API Reference{0}\" 译为 \"C++ API 参考{0}\"，占位符保留；正文句 \"This section provides reference documentation for the PyTorch C++ API, organized by module.\" 译为 \"本节提供 PyTorch C++ API 的参考文档，按模块组织。\"，语义完整无漏译。技术标识符均按规则保留原文：ATen、C10、Autograd、CUDA、XPU、torch::nn、torch::optim、torch::data、torch::serialize、Torch、API 等，仅自然语言部分翻译（张量库、核心实用工具、自动微分、神经网络模块、优化器、数据加载、序列化、扩展、另请参阅等）。括号统一使用全角（如 \"神经网络模块（torch::nn）\"），冒号统一使用全角（如 \"ATen：张量库\"），格式一致。\"Header Files\"→\"头文件\"、\"Categories\"→\"类别\"、\"Support\"→\"支持\"、\"Base Class\"→\"基类\" 在全页多处重复出现且译法统一。行 31 源文为 \"Module Categories\"，译文 \"模块类别\" 与源文对应一致（源文本身措辞非译文问题）。所有 placeholders 的 source 与 target 匹配，无占位符丢失或错位；无涉及术语表条目（rendezvous/pre-review/multi-worker/NUMA/state_dict/checkpoint）的内容需要核查。未发现语义偏差、漏译或术语违规。",
+    "model": "glm-5.3",
+    "source_sha256": "c41c46001624fc9323851598b256a926bcab946bf03a1f91377c70ef7918163a",
+    "target_sha256": "f6dc91953add23dd517d25585a4c4eab27af00dea6c82285a488f99295e0f8e1"
+  },
+  "cppdocs/api/data/transforms.html": {
+    "decision": "pass",
+    "comment": "逐句核对无误：标题与正文术语统一（Transforms=>变换、batch=>批次、tensor=>张量、normalization=>归一化、functor=>函子、stack=>堆叠、broadcastable=>可广播）；类名/方法名/模板参数（Transform、BatchTransform、Normalize、Lambda、TensorLambda、BatchLambda、operator()、.map()、Example<Tensor, Tensor>、input、input_batch 等）均按规则保留原文；所有占位符与 protected 子节点一一对应且未改动；'Just like a Dataset is a BatchDataset...' 与 'The batch-level transform is implemented (by default) in terms of the example-level transform' 等条件与逻辑关系翻译准确；'Constructs the X from the given Y' 译为'构造 X，来源为给定的 Y'稍显直译但不影响语义；'example' 一词在第 5 句译作'示例'、第 6 句译作'样本'，属同义微差，语境中均指数据样本，语义无损失，未构成需强制修改的术语冲突；未发现漏译或语义偏差。",
+    "model": "glm-5.3",
+    "source_sha256": "5899381a2bb7a7a715e2a2b5b02fb361bb9243eba8cae61c0f476a46fd86742a",
+    "target_sha256": "9724cc89db936b213bde216f7242797b1c931baa997e46bd96e64f08fe40cf87"
+  },
+  "cppdocs/api/library/index.html": {
+    "decision": "pass",
+    "comment": "逐行核实无误：h1/p/strong 等标题与正文语义准确（如\"The Torch Library API provides capabilities for extending PyTorch's core library of operators with user-defined operators and data types\"译为\"提供扩展 PyTorch 核心算子库的能力，可添加用户定义的算子和数据类型\"，条件与范围无偏差）；protected_children（#、torch/library.h、torch/custom_class.h）均保持原文；所有 placeholders source/target 匹配；链接文本\"Extending TorchScript with Custom C++ Operators\"与\"Torch Stable API\"译法自然且与页面其余部分一致；\"kernels\"译作\"核函数\"、\"Library Versioning\"译作\"库版本管理\"均可接受；本页不涉及 rendezvous/pre-review/multi-worker/NUMA/state_dict/checkpoint 等规定术语，无漏译或术语不一致问题。",
+    "model": "glm-5.3",
+    "source_sha256": "9f14a20fb9f7e1c3b031820e56451ec1bd2ca2fb5fd2b6ea67779f257261a4eb",
+    "target_sha256": "08100af61def857fe30b2f4c1f3760c01b2c165f56c9c6fa6874943fa358e1a8"
+  },
+  "cppdocs/api/data/samplers.html": {
+    "decision": "pass",
+    "comment": "逐句核实无语义或术语问题：1) 标题翻译准确（Samplers=采样器、Sampler Base Class=采样器基类、Sequential/Random/Distributed/Stream Sampler 均统一）；2) 所有占位符与源一致，Sampler、DataLoader、RandomSampler、DistributedSequentialSampler、StreamSampler、BatchSize、batch_size、epoch_size、allow_duplicates、index_dtype、reset()、0...size - 1、archive 等代码标识符均按规则保留原文；3) 术语与标记规则遵守：optional 译为可选（如“可选地，在重置采样器时接受新的大小”“返回空的可选值”）、or 译为“或/或分号”、dtype、num_replicas、rank 保留；4) 语义逐句核对无误，如“此数字是所提供的 {batch_size} 与 {epoch_size} 和当前索引之间差值的最小值”准确表达 minimum of batch_size and the difference between epoch_size and the current index；“{StreamSampler} 的主要特点是它不返回特定索引，而只返回要从数据集中获取的元素数量”与原文一致；“Subclassed by”译为“被以下类继承”语义正确；5) epoch 作为训练轮次术语按惯例保留原文且全页统一；无漏译、无错译、无占位符错位。",
+    "model": "glm-5.3",
+    "source_sha256": "2edeb8f776f501e0da6dc5b266842d44c4c25d8608a8ae81eaa6d4490be1982f",
+    "target_sha256": "490fc5281631ce3e34b9c2d6c8cfe5eb62e0d862f29073bd90095fb5fae7f777"
+  },
+  "cppdocs/api/library/versioning.html": {
+    "decision": "pass",
+    "comment": "逐行核实无语义问题：h1“库版本管理”准确；第二段“提供版本号宏，用于标识正在使用的 LibTorch 版本”与原文一致；Note 注意事项“这些宏仅在 PyTorch >= 1.8.0 中可用”版本号保留无误；版本宏四行 TORCH_VERSION_MAJOR/MINOR/PATCH/TORCH_VERSION 均作为 protected code 子节点保留原文，主版本号/次版本号/补丁版本号/完整版本字符串译法准确，示例值“1.8.0”保留且括号内标点正确转为中文全角；所有占位符 source/target 匹配，无漏译、无术语冲突（本页不涉及 rendezvous/multi-worker 等规定术语）。",
+    "model": "glm-5.3",
+    "source_sha256": "d4883491450262f02358d3e5781877e3d44e43c8d52861542c47ee14b56a3886",
+    "target_sha256": "793b17c5a29956149853bcc787af3bd37efa8a519aa8ab2d0e38eb8f5cd55b70"
+  },
+  "cppdocs/api/library/custom_classes.html": {
+    "decision": "pass",
+    "comment": "逐句核实无误：标题「Custom Classes→自定义类」「class_ Template→class_ 模板」「Registering Methods→注册方法」「Using Custom Classes→使用自定义类」准确；说明段如「instantiate torch::class_ with the desired class as the template parameter…without any additional API calls needed」译为「以所需类作为模板参数实例化 torch::class_……无需任何额外的 API 调用」语义完整；「chains def() calls→链式调用 def()」「registered with a pointer to the Foo class's myMethod() method→使用指向 Foo 类的 myMethod() 方法的指针进行注册」正确；「two-argument constructor taking an int and a std::string→接受一个 int 和一个 std::string 作为参数的双参数构造函数」正确；「unsafe method registration API for custom JIT backend support→不安全的方法注册 API，用于通过自定义 C++ 类添加自定义 JIT 后端支持」正确；「convertible to IValue by the same rules for custom op/method registration→按照自定义算子/方法注册的相同规则可转换为 IValue」正确；「T1 can also be a subtype of T2…backwards compatible→T1 也可以是 T2 的子类型……向后兼容」条件语义保留。所有 code/签名（torch::class_、def_pickle()、c10::intrusive_ptr<CurClass>、__getstate__ 等）、URL、占位符均原样保留且一一对应，无漏译；本页不涉及 rendezvous/pre-review/multi-worker/checkpoint 等指定术语。",
+    "model": "glm-5.3",
+    "source_sha256": "0a708dc4dd2ad8ea24ca2a9303eb636204c563790deddfed5f4a083ac343cd43",
+    "target_sha256": "30f3e9f8b91ab4ad8cff9910680d7b55df7bef4f318220c04428f4bd82b007e9"
+  },
+  "cppdocs/api/library/registration.html": {
+    "decision": "pass",
+    "comment": "片段 1/2：逐句核实通过。关键语义均准确：1) TORCH_LIBRARY_IMPL 描述句重构后约束映射正确——'前者必须是 c10::DispatchKey 的未限定枚举成员，后者必须是有效的 C++ 标识符'与原文 dispatch key {0}/namespace {1} 的两个括注一一对应，无错位；2) 'subsequently def'ed' 译为'随后通过 def 注册'恰当；'There MUST be a DispatchKey'、'DO NOT provide a function implementation' 的强制条件语义保留（'必须'/'不要'）；3) fallback=>回退、dispatch key=>分派键、dispatcher=>调度器、boxed/unboxed=>装箱/未装箱、Friends=>友元 全页一致；4) 原文 'the constructors this function define' 系源文档笔误，译文按'此类的构造函数'处理合理；5) 所有占位符（ns、k、m、raw_schema、CppFunction(...)等）与保护代码子节点均保留且匹配，无漏译。可选润色（不影响通过）：'定义schema/算子的schema/函数schema' 建议统一为中英文间加空格（同页已有'带有 schema 的'的写法）；'Assigns items from {0} to this {1}' 中 assign 译'分配'建议改'赋值/赋给'以免与内存分配混淆；'非装箱函数'与'未装箱核函数'建议统一为'未装箱'。 | 片段 2/2：逐句核实：OrderedDict 方法说明均语义准确，如 \"one past the last item\" 译为\"最后一项之后位置的迭代器\"正确表达 end() 迭代器语义；\"Resizes internal storage to fit at least {0} items without requiring reallocation\" 译为\"调整内部存储的大小，使其至少能容纳 {0} 个项而无需重新分配\"准确；\"if exists and if it doesn't an exception is thrown\" 译为\"如果不存在则抛出异常\"正确传递条件。所有占位符（OrderedDict、nullptr、key、index、torch::kCPU 等）与源一致且处于保护状态，无漏译、无错译。术语方面：Friends 译\"友元\"符合 C++ 惯例，dispatch keys 译\"分派键\"、operators 译\"算子\"、backend 译\"后端\"、Public Functions 译\"公共函数\"均正确且页面内一致；代码标识符 def()、impl()、fallback()、find()、std::pair<Key, Value> 均保留原文。个别句式如\"（容器为 {1}）\"\"（此操作作用于该 {1}）\"为补充性表述，语义无损，不影响通过。",
+    "model": "glm-5.3",
+    "source_sha256": "1ee8703d050cccb11513bd84e419a5ef341b652a3b6f35c627111f96ec5478f3",
+    "target_sha256": "537c2f75970a73bf68080dee427d26af2fe0def746fbe7a469b6ad69f7986d2d"
+  },
+  "cppdocs/api/nn/activation.html": {
+    "decision": "pass",
+    "comment": "片段 1/4：逐句核对全部变化行：标题“激活函数”、导语（非线性、堆叠线性层坍缩为单个线性变换）、“常见选择”各条（ReLU/ELU 系列、GELU/SiLU/Mish、Sigmoid/Tanh、Softmax）语义均准确；模板句“A {0} subclass for {1}”译为“一个 {0} 的子类，用于 {1}”、“See the documentation for...”两处引用句、reset() 说明句“必须初始化所有具有引用语义的成员，最重要的是参数、缓冲区和子模块”、pretty_print 译“美化打印到给定的 stream”、options 译“构造此 Module 时使用的选项”均与原文一致且各模块间保持统一；ReLU6 描述“输出上限设为 6…常用于移动架构”、GLU 描述“沿某个维度将输入张量分成两半”、glu 应用句、PReLU 的“学习到的权重”均无误译；“公共类型/公共函数/公共成员/示例：”等结构标题统一。所有代码、URL、placeholder（{0}–{3}）位置与保护内容完整保留，无漏译、无术语违规。 | 片段 2/4：逐行核对通过：所有占位符 {0}/{1}/{2}/{3} 均一一对应且匹配；受保护的代码子节点（reset()、GLU、stream、LogSigmoidImpl、ModuleHolder、torch::nn::ELUOptions 等）与链接均保留原文；术语统一准确，如 \"Pretty prints\"=>\"美化打印\"、\"reference semantics\"=>\"引用语义\"、\"parameters, buffers and submodules\"=>\"参数、缓冲区和子模块\"、\"module storage semantics\"=>\"模块存储语义\"、\"element-wise\"=>\"逐元素\"、\"Public Functions/Members/Types\"=>\"公共函数/成员/类型\"；\"Numerically more stable than computing log and sigmoid separately\" 译为\"在数值上比分别计算 {1} 和 {2} 更稳定\"语义正确；\"构造此 {0} 时使用的选项\"准确表达 \"The options with which this {0} was constructed\"；标题 \"SiLU (Swish)\" 译为 \"SiLU（Swish）\" 保留原名正确。个别句式存在微小差异（如\"请参阅 {0} 类的文档，了解\"与\"请参阅 {0} 类的文档了解\"），但语义完全一致，不影响正确性。未发现漏译、术语错误或版本问题。 | 片段 3/4：逐句核实全部行：占位符 {0}/{1}/{2}/{3} 与源文完全对应且 match 均为 true；受保护子节点（Sigmoid、TanhImpl、torch::nn::SoftmaxOptions、reset()、stream 等）均保留原文未翻译。术语处理统一：'Public Types/Functions/Members' 统一译为'公共类型/函数/成员'；'element-wise' 统一译为'逐元素'；'Pretty prints ... into the given stream' 统一译为'美化打印到给定的 ...'；'module storage semantics' 统一译为'模块存储语义'；sigmoid、softplus 作为函数名保留原文，链接子节点（如 https://pytorch.org/docs/main/nn.html#torch.nn.Sigmoid）保持不变。语义准确：如 '{0} must perform initialization of all members with reference semantics, most importantly parameters, buffers and submodules' 译为'{0} 必须初始化所有具有引用语义的成员，最重要的是参数、缓冲区和子模块'，条件与强调关系无误；'Applies {0} over features to each spatial location in a 4D input tensor of shape {1}' 译为'将 {0} 应用于形状为 {1} 的 4D 输入张量中每个空间位置的特征'，'soft shrinkage function' 译为'软收缩函数'，均无漏译或语义偏差。本页不涉及 rendezvous、pre-review、multi-worker、checkpoint 等指定术语，无术语一致性问题。 | 片段 4/4：逐行核实无语义或术语问题：占位符与保护子节点（Module、ModuleHolder、SoftsignImpl、HardshrinkImpl、torch::nn::HardshrinkOptions 等）全部保留且一一对应；'The options with which this {0} was constructed.'→'构造此 {0} 时使用的选项。'、'{0} must perform initialization of all members with reference semantics, most importantly parameters, buffers and submodules.'→'{0} 必须初始化所有具有引用语义的成员，最重要的是参数、缓冲区和子模块。'（引用语义、参数、缓冲区、子模块译法准确）、'Pretty prints the {0} module into the given {1}.'→'将 {0} 模块美化打印到给定的 {1}。'、'hard shrinkage function element-wise'→'硬收缩函数'+'逐元素'、'constructor arguments'→'构造函数参数'、'module storage semantics'→'模块存储语义'均正确；自然语言连接词 or 统一译为'或'；HardTanh、Threshold、Softsign、Tanhshrink 等函数/模块名按规则保留原文；'Public Types/Functions/Members'、'Example:' 译法统一，无漏译。",
+    "model": "glm-5.3",
+    "source_sha256": "2b456589ad4b266f9bf22a33d5f47180d8dad5bbf807dd88b85c870a1745baa5",
+    "target_sha256": "68b3179ddb7f9e5a69bb1783f3bdfd8194115b12356c75af837e9f605eb59a32"
+  },
+  "cppdocs/api/nn/containers.html": {
+    "decision": "pass",
+    "comment": "逐句核对全部 78 行变更：占位符数量与位置全部匹配，代码/API 标识符（Sequential、ModuleHolder、SequentialImpl、AnyModule、forward()、ParameterList、ParameterDict、reset()、contains(key)、OrderedDict<std::string, torch::Tensor>::Item 等）均保留原文。语义准确的代表性译句：'按顺序串联模块，一个模块的输出馈入下一个模块'（Chain modules in order, output of one feeds into the next）；'它没有内置的 forward() 方法——你可以控制模块的调用方式'（you control how modules are called）；'构造 Sequential，使用由命名的 AnyModule 组成的花括号初始化列表'（braced-init-list 译为花括号初始化列表，符合 C++ 术语）；'键值对中的键将被丢弃，只有值会被添加到 ParameterList 中'；'返回指向 ParameterList 开头的迭代器，返回的迭代器类型为 ...'；'该参数默认设置为需要梯度'（require grad 源文虽有笔误但译文正确传达 requires_grad 语义）。大小写细节处理正确：ParameterList 处 True 按原文保留大写，ParameterDict 处 true/false 按原文保留小写。标题类词条（Public Types/公共类型、Public Functions/公共函数、Note/注意、Example/示例：）统一一致。本页未涉及 rendezvous/pre-review/multi-worker/NUMA/state_dict/checkpoint 等术语，无术语冲突，无漏译。",
+    "model": "glm-5.3",
+    "source_sha256": "602e246fbdf19a34be25236141d00f02155aa22b3619313b01daefbcc8fb7c1d",
+    "target_sha256": "a15dd8440c7da98dfa0f11e32e5119fb179188c9b7d0aa5f675c9d746c83219c"
+  },
+  "cppdocs/api/nn/convolution.html": {
+    "decision": "pass",
+    "comment": "逐行核实无误：页面所有条目语义准确，占位符全部匹配，保护性代码子节点（Conv1d/2d/3d、ConvTranspose1d/2d/3d、in_channels、out_channels、kernel_size、stride、padding、dilation、groups、ModuleHolder、*Impl、torch::nn::*Options）均保留原文。关键语义点：'transposed convolution (deconvolution)'译为'转置卷积（反卷积）'、'fractionally-strided convolution'译为'分数步长卷积'、'groups: Number of blocked connections (default: 1, use in_channels for depthwise)'译为'分组连接数（默认值：1，深度卷积时设为 {1}）'条件关系正确；'Applies convolution over a 1-D/2-D/3-D input'、'upsampling volumetric data'、'Friends'（友元）等均无漏译或语义偏差；默认值条件（默认值：1/0）逐一保留。'1 维/2 维/3 维'的数字与'维'之间的空格为全页统一排版样式，非语义错误。本页不涉及 rendezvous、pre-review、multi-worker、NUMA、state_dict、checkpoint 等术语表项。",
+    "model": "glm-5.3",
+    "source_sha256": "7374cab475e7a51081e30bae2ff99d5b304a90e8a4cddf82813ad7bbbbc1b796",
+    "target_sha256": "b2198b066a4931cdc7df3d3f9ec286dca42fba404d883f2c07777df0da7dce55"
+  },
+  "cppdocs/api/nn/dropout.html": {
+    "decision": "pass",
+    "comment": "逐句核实无语义偏差：标题 'Dropout 层'、简介 '随机将元素置零…防止过拟合…评估期间禁用并适当缩放' 与源文一致；三条要点 '用于全连接层的标准 dropout'、'将整个通道置零的空间 dropout（更适合 CNN）'、'保持自归一化特性（与 SELU 激活函数一起使用）' 均准确；'请记住在训练期间调用 model->train()，在推理期间调用 model->eval()，以正确启用/禁用 dropout 行为' 保留了保护代码；'一个 ModuleHolder 的子类，用于 XxxImpl'、'请参阅 … 类的文档，了解它提供的方法/构造函数参数/模块存储语义'、'对 1/2/3 维输入应用 dropout'、'对输入应用 Alpha Dropout'、'将模块美化打印到给定的 stream' 均语义正确；'Public Types/Functions' 译为 '公共类型/公共函数'，'Note' 译为 '注意'，'Example:' 译为 '示例：'；全部占位符与链接、代码标识符（DropoutImpl、torch::nn::DropoutOptions 等）保留原文且匹配，无漏译，术语在本页内统一，不涉及 rendezvous/pre-review/multi-worker/NUMA/checkpoint 等术语。",
+    "model": "glm-5.3",
+    "source_sha256": "bef56e6c859d3c78de01cdc93de8afbafb5a6310548a628744bb0c459f036f29",
+    "target_sha256": "9ac38b1e8cef545ce430051c8ca669e464462d5aa853029a2be081c1ddb010de"
+  },
+  "cppdocs/api/nn/embedding.html": {
+    "decision": "pass",
+    "comment": "逐句核实无误：1) 术语准确：Embedding Layers→嵌入层、embedding table→嵌入表、Public Static Functions/Functions/Members→公共静态函数/公共函数/公共成员、Friends→友元（C++ 术语正确）、optional arguments→可选参数、padding tokens→填充 token、dense vectors→稠密向量；2) 代码标识符 Embedding、EmbeddingBag、EmbeddingImpl、torch::nn::EmbeddingOptions、reset()、weight、indices 等均保留原文未翻译；3) 'Computes sums or means of \"bags\" of embeddings, without instantiating the intermediate embeddings.'→'计算嵌入“袋”的和或均值，而无需实例化中间嵌入。'语义完整且保留了 bags 的引号处理；4) 'Changes to EmbeddingOptions after construction have no effect.'→'对 EmbeddingOptions 的更改在构造后不会生效。'em 标记内 after construction→构造后语义与位置正确；5) 所有占位符 {0}-{3} 均匹配，链接 URL 保留原文；6) 未发现漏译、条件错置或版本问题；全页术语风格统一（全角冒号、token/NLP 保留惯例一致）。",
+    "model": "glm-5.3",
+    "source_sha256": "4713f613b584de021f02a6836132c3f23bc7e8e1e0438163884278e3d82b8262",
+    "target_sha256": "ab5191ba937ae6403017a7e7ca659f27e464053a7d6b3ddf369703bbb6708d76"
+  },
+  "cppdocs/api/nn/functional.html": {
+    "decision": "pass",
+    "comment": "片段 1/5：逐句核实无误：1) 标题与段落术语统一，“Functional API”译为“函数式 API”，“functional”在说明语境中译为“函数式接口”，与“模块”形成对照，语义准确；2) “Unlike module classes, functional operations do not hold learnable parameters — you pass weights explicitly”译为“与模块类不同，函数式操作不持有可学习参数——你需要显式传入权重”，条件与语义完整；3) “Use functional... when you already have weights as tensors, or for operations without parameters (e.g., relu)”虽重组为“使用……的场景是：……或用于无参数的操作（例如 relu）”，or 译为“或”，条件与举例保留，无漏译；4) “optional arguments”译为“可选参数”，符合 optional -> 可选规则；5) 所有占位符一一对应，链接（https://pytorch.org/docs/main/nn.functional.html#torch.nn.functional.*）与代码标识符（torch::nn::functional、各 *FuncOptions、torch::nn::Conv2d、relu 等）均保持原文；6) 激活、卷积、池化各节的模板句“有关此函数的确切行为，请参阅……”“有关此函数支持的可选参数，请参阅……类”“示例：”全页一致；7) 未出现 rendezvous、pre-review、multi-worker、NUMA、state_dict、checkpoint 等术语，无术语冲突。 | 片段 2/5：该页为 C++ functional API 文档，仅有三类重复句式和两个标题。逐句核实：(1) \"See the documentation for {0} class to learn what optional arguments are supported for this functional.\" 统一译为 \"有关此函数支持的可选参数，请参阅 {0} 类的文档。\"，语义完整，\"optional arguments\" 译为 \"可选参数\" 符合术语规则（optional -> 可选），{0} 处的 torch::nn::functional::*FuncOptions 代码标识符全部保留原文；(2) \"See {0} about the exact behavior of this functional.\" 统一译为 \"有关此函数的确切行为，请参阅 {0}。\"，\"exact behavior\" 译为 \"确切行为\" 准确，链接 {0} 与锚点均保留；(3) \"Example:\" 统一译为 \"示例：\"，无漏译；(4) 标题 \"Linear Functions\" -> \"线性函数\"、\"Dropout Functions\" -> \"Dropout 函数\"（Dropout 作为技术术语保留英文，符合惯例），标题内 \"#\" 锚点子节点保留。全部占位符 source/target 匹配，保护内容未被改动，同类句式译文全页一致，未发现术语混用、语义偏差或漏译。 | 片段 3/5：该页为 C++ API nn/functional 页面，改动行均为重复模板句。逐句核实：1) 'See {0} about the exact behavior of this functional.' 译为 '有关此函数的确切行为，请参阅 {0}。'，语义准确，URL 占位符完整保留；2) 'See the documentation for {0} class to learn what optional arguments are supported for this functional.' 译为 '有关此函数支持的可选参数，请参阅 {0} 类的文档。'，'optional arguments' 按规则译为 '可选参数'，类名如 EmbeddingFuncOptions、BatchNormFuncOptions 等均保留原文且与源一致；3) 'Example:' 统一译为 '示例：'；4) 标题 'Embedding Functions'→'嵌入函数'、'Normalization Functions'→'归一化函数'、'Loss Functions'→'损失函数' 术语准确且全页统一；5) 所有行占位符 {0} 均匹配，保护内容未被改动，无漏译、无术语混用。 | 片段 4/5：逐行核实：所有 'See {0} about the exact behavior of this functional.' 译为“有关此函数的确切行为，请参阅 {0}。”，链接占位符完整保留；'See the documentation for {0} class to learn what optional arguments are supported for this functional.' 译为“有关此函数支持的可选参数，请参阅 {0} 类的文档。”，语义完整且 optional 依规则译为“可选”；'Options for {0}.' 译为“{0} 的选项。”、'See the documentation for {0} class to learn what arguments are supported.' 译为“有关支持的参数，请参阅 {0} 类的文档。”均准确；'Distance Functions'→“距离函数”、'Vision Functions'→“视觉函数”、'Functional Options Structs'→“函数式选项结构体”、'Activation/Convolution Options'→“激活/卷积选项”术语一致；'p-norm distance'→“p 范数距离”、'contiguous'→“连续的”符合常用译法；'Each functional operation that takes configuration...' 中 <Operation>FuncOptions 为保护代码内容未动；所有 protected_children（代码、URL、锚点 #）保持原文，placeholders 全部匹配，无漏译或术语错误。 | 片段 5/5：该页为 torch::nn::functional C++ API 参考页，所有译文变化行均逐句核实无误：1) “{0} specialized for {1}.” 统一译为 “{0} 专用于 {1}。”（ConvFuncOptions/ConvTransposeFuncOptions 与各 conv/conv_transpose 函数），语义准确且全页一致；2) “Options for {0}.” => “{0} 的选项。”、“Options for {0} and {1}” => “{0} 和 {1} 的选项”（原文无句号处译文同样无句号，标点保持一致）；3) “See the documentation for {0} class to learn what arguments are supported.” => “有关支持的参数，请参阅 {0} 类的文档。”，条件与指代无误；4) “Pooling Options:” => “池化选项：”、“Other Options:” => “其他选项：”、“Example:” => “示例：”均正确；5) 所有 protected 子节点（ConvFuncOptions、torch::nn::functional::*、torch::nn::*Options 等代码标识符）均保持原文未译，placeholders 全部匹配，无漏译、无术语冲突（本页不涉及 rendezvous/pre-review/multi-worker/checkpoint 等规定术语）。",
+    "model": "glm-5.3",
+    "source_sha256": "5ab2f3d25a772ef92001999c51e9981c72f66d43f99d2a19e83304e73ca96aee",
+    "target_sha256": "f5aa55f33c6c67dc290ebbbfb779b67cc6d6a0c69f92d43a336c32de0d73dd9a"
+  },
+  "cppdocs/api/nn/linear.html": {
+    "decision": "pass",
+    "comment": "逐句核实：标题与概述（仿射变换、全连接网络、分类头、投影层）语义准确；Linear/Bilinear/Identity/Flatten/Unflatten 各节描述（可选偏置的线性/双线性变换、对参数不敏感的占位恒等算子、展平/反展平、直通层与跳跃连接）与原文一致。\"must perform initialization of all members with reference semantics\" 译为“必须初始化所有具有引用语义的成员，最重要的是参数、缓冲区和子模块”正确保留条件与强调。forward 描述中 \"if with_bias is true in the options\" 的条件从句均完整译出（“如果选项中 {4} 为真”），\"If bias/with_bias is false in the options, this tensor is undefined\" 译为“如果 {0} 在 {1} 中为 false，则该张量未定义”，条件与结果无遗漏。所有 protected 子节点（ModuleHolder、*Impl、torch::nn::*Options、reset()、URL）保持原文，占位符全部匹配。术语无冲突项。仅两处非阻断的小瑕疵可后续统一：Unflatten 一节将 \"exact behavior\" 译为“准确行为”，而同页其余四处均为“确切行为”，建议统一为“确切行为”；Bilinear forward 句中占位符两侧未加空格（“对{0}和{1}张量”），与 Linear 处“变换 {0} 张量”风格不一致，均不影响语义。",
+    "model": "glm-5.3",
+    "source_sha256": "335174b527ce459b88624b61609fe663ae6fd239256878c2ce47e32bf86ccc88",
+    "target_sha256": "c0ca2801b32740b9fbf1a8fd63bc04d629257cdd6064bf2795245fbe81856e0f"
+  },
+  "cppdocs/api/nn/normalization.html": {
+    "decision": "pass",
+    "comment": "片段 1/2：逐句核实无语义错误：标题及五条简介（跨批次维度归一化/独立归一化每个样本/跨特征维度归一化/通道组内归一化/受神经科学启发的侧抑制）均忠实原文；重复句式 'A {0} subclass for {1}'、'See the documentation for {0} class...'、'Public Types/Functions/Members' 等全页统一；LayerNorm/GroupNorm 描述句正确保留 '_ ' 引用标记与 {0} 占位符（'如论文 {0}_ 所述'）；'{0} must perform initialization of all members with reference semantics...' 译为 '必须初始化所有具有引用语义的成员，最重要的是参数、缓冲区和子模块'，条件与列举无误；'Initialized to zeros {0} option is set to {1} upon construction.'（源文疑似缺 if）按上下文补译为条件句 '如果构造时将 {0} 选项设置为 {1}，则初始化为全零'，与权重句 'Initialized to ones if...' 的译法保持一致，语义正确；'The mean and standard-deviation are calculated separately over the last certain number of dimensions...' 译为 '均值和标准差分别针对最后若干个维度计算，这些维度的形状必须与输入 {0} 指定的形状一致'，约束条件准确。所有代码标识符（ModuleHolder、BatchNorm1dImpl、torch::nn::*Options、normalized_shape、elementwise_affine、true、reset()、stream）及 URL 均保留原文，占位符全部匹配，无漏译。唯一可注意点：'batch' 在页内出现 '批次维度'、'小批次'（works with small batches）与 mini-batch 译 '小批量' 的混用，属常见并行译法且语义无歧义，不构成错误。 | 片段 2/2：逐句核对全部16行：构造选项、学习到的权重/偏置、示例、公共类型/函数/成员等标题翻译准确；局部响应归一化（local response normalization）术语正确；第5、6、10、13、14、16行中 ModuleHolder、LocalResponseNormImpl、torch::nn::LocalResponseNormOptions、reset()、stream、Module 等受保护代码子节点均保持原文，占位符 {0}-{3} 与源文一一对应且 match:true；'美化打印'（pretty prints）、'引用语义'（reference semantics）、'模块存储语义'（module storage semantics）语义无误，无漏译，术语表条目（rendezvous、pre-review、multi-worker、NUMA、state_dict、checkpoint）本页未涉及。",
+    "model": "glm-5.3",
+    "source_sha256": "3620ade3a326fd3fdc915f2e295117872cf34df6a12b293b28ea241f3fe8e681",
+    "target_sha256": "19153015820cb9387423c502def840adb25acf5addfcb6861cb3628dc5a572c0"
+  },
+  "cppdocs/api/nn/pooling.html": {
+    "decision": "pass",
+    "comment": "片段 1/3：逐行核实无误：标题“池化层”、概述句（聚合局部区域值、平移不变性、降低深层计算成本）语义完整；MaxPool/AvgPool/AdaptivePool/FractionalMaxPool/MaxUnpool/LPPool 六条功能描述均准确，如“使用存储的索引计算 MaxPool 的部分逆运算”“幂平均池化（平均池化/最大池化的推广）”无语义偏差；ModuleHolder 子类句、构造函数参数说明、“公共类型/公共函数”、“返回输出及最大值的索引”、“稍后可用于 {torch::nn::MaxUnpoolXd}”等均忠实原文；所有 code 链接占位符与 URL（如 torch::nn::MaxPool1dOptions、pytorch.org/docs/main/nn.html#torch.nn.MaxPool2d）保持原文且占位符匹配；本页不涉及 rendezvous/pre-review/multi-worker/NUMA/state_dict/checkpoint 等术语，无术语不一致，无漏译。 | 片段 2/3：逐句核对全部变更行，语义均忠实于原文：'See the documentation for {0} class...'（请参阅 {0} 类的文档，了解它提供的方法，以及如何将 {1} 与 {2} 一起使用的示例。请参阅 {3} 的文档，了解 PyTorch 的模块存储语义。）、'A {0} subclass for {1}'（一个 {0} 的子类，用于 {1}。）、'Applies adaptive avgpool/maxpool/fractional maxpool/maxunpool over a N-D input'（对 N 维输入应用自适应平均池化/自适应最大池化/分数最大池化/最大反池化）术语全页一致；'Computes a partial inverse of {0}, using the indices of the maximum values computed during pooling to place values back into unpooled positions.'（计算 {0} 的部分逆，使用池化期间计算的最大值索引将值放回未池化的位置。）语义准确；'reset() must perform initialization of all members with reference semantics...'（{0} 必须初始化所有具有引用语义的成员，最重要的是参数、缓冲区和子模块。）、'Pretty prints the {0} module into the given {1}.'（将 {0} 模块美化打印到给定的 {1}。）、'The options with which this {0} was constructed.'（构造此 {0} 时使用的选项。）、'Returns the indices along with the outputs.'（返回索引以及输出。）、'Useful to pass to {0}.'（可用于传递给 {0}。）、'Useful for {0} later.'（稍后可用于 {0}。）均无漏译或误译；'Public Types/Functions/Members'→'公共类型/函数/成员'、'Friends'→'友元'、'Example:'→'示例：'翻译正确。所有占位符 {0}-{3} 与源一致，protected_children（AdaptiveAvgPool3dImpl、torch::nn::*Options、reset()、stream、ModuleHolder 等）均保留原文，链接 URL 未改动。 | 片段 3/3：逐句核实所有变更行：占位符 {0}-{3} 均保留且顺序一致；'See {0} to learn about the exact behavior' 译为'请参阅 {0} 了解此模块的确切行为'、'constructor arguments' 译为'构造函数参数'、'module storage semantics' 译为'模块存储语义'，语义准确无漏译；'Public Functions/Friends/Public Types' 分别译为'公共函数/友元/公共类型'，符合 C++ 术语惯例；'Applies maxunpool over a 3-D input' 译为'对 3 维输入应用最大反池化'，'Applies the {0} function element-wise' 译为'逐元素应用 {0} 函数'，准确；受保护的代码子节点（ModuleHolder、*Impl、torch::nn::*Options 等）与链接均原样保留；页面不涉及 rendezvous/pre-review/multi-worker/NUMA/state_dict/checkpoint 等术语，无术语一致性问题。",
+    "model": "glm-5.3",
+    "source_sha256": "2161ef72fb5c0a744a61790e16e67e3ed54240a8365b7b5122f838b47663a21b",
+    "target_sha256": "11ee91736359bfcbf37c8cdde492edbe304d61efbc09657b5cacba64818f1be5"
+  },
+  "cppdocs/api/nn/loss.html": {
+    "decision": "pass",
+    "comment": "片段 1/4：逐句核对全部译文：标题、概述、各损失类别说明（MAE 与 MSE、对离群值稳健、多类分类、负对数似然、二分类、无需对齐的序列到序列、度量学习、余弦距离相似度学习）语义准确；各损失类（L1Loss/MSELoss/CrossEntropyLoss/NLLLoss/BCELoss/BCEWithLogitsLoss）的 ModuleHolder 子类说明、公共类型/函数/成员（reset() 引用语义初始化、美化打印、构造选项、手动重缩放权重）均与原文语义一致；'mean absolute error (MAE)'→'平均绝对误差（MAE）'、'mean squared error (squared L2 norm)'→'均方误差（平方 L2 范数）'、'Binary Cross Entropy'→'二元交叉熵'、'criterion'→'准则'等术语准确且页面内统一；所有 code 子节点（类名、Options、reset()、stream）、math 表达式（x、y）和 URL 占位符均原样保留，占位符一一对应，无漏译或术语混用。 | 片段 2/4：逐句核对全部变更行：占位符与保护子节点（Sigmoid、BCELoss、torch::nn::*Options、ModuleHolder、reset()、stream、:math:x1/x2/y、链接 URL）均与源文一一对应且保留原文；语义准确，如 'log-sum-exp 技巧来提高数值稳定性'、'delta-scaled L1 1 项'译为'按 delta 缩放的 L1 项'、'Connectionist Temporal Classification'译为'连接时序分类'、'Negative log likelihood loss with Poisson distribution of target'译为'目标服从泊松分布的负对数似然损失'、MarginRankingLoss 描述中'两个 1 维小批量 Tensors 与标签张量（包含 1 或 -1）'条件完整；'outliers'译'离群值'、'exploding gradients'译'梯度爆炸'、人名 Ross Girshick 保留；KLDivLoss 源句缺少标点，译文补句号合理；未出现 rendezvous/pre-review/multi-worker/NUMA/checkpoint 等需统一术语，无漏译或术语不一致问题。 | 片段 3/4：逐句核对全部变更行：标题类（公共成员/公共类型/公共函数/示例）翻译准确；HingeEmbeddingLoss、CosineEmbeddingLoss、MultiMarginLoss、MultiLabelMarginLoss、MultiLabelSoftMarginLoss、SoftMarginLoss、TripletMarginLoss 各节的模板句（构造选项、ModuleHolder 子类说明、参见文档、reset() 引用语义初始化、pretty print 到 stream）均与原文语义一致且占位符完整匹配。关键术语核查：hinge loss 译为“合页损失”为标准译法；margin-based loss 译为“基于边距的损失”页内前后一致；one-versus-all 译为“一对多”、max-entropy 译为“最大熵”、two-class classification 译为“二分类”、logistic loss 译为“逻辑损失”均正确；MultiLabelSoftMarginLoss 一句将“基于最大熵的多标签一对多损失”提前定语化，语义无损。所有 :math: 公式（如 0 ≤ y ≤ x.size(1)-1）、Tensor/ModuleHolder/Options 类名等代码子节点均按 protected 规则保留原文，无漏译、无占位符错位，页内无 rendezvous/pre-review/multi-worker/NUMA 等受限术语。 | 片段 4/4：逐句核实无语义偏差：1) 两个类的描述句（\"See the documentation for...\"、\"A ModuleHolder subclass for...\"、\"The options with which this Module was constructed\" 等）占位符 {0}-{3} 与保护子节点（TripletMarginLossImpl、TripletMarginWithDistanceLossOptions、ModuleHolder 等）全部保留且顺序一致；2) \"criterion\"译\"准则\"、\"triplet loss\"译\"三元组损失\"、\"anchor/positive/negative examples\"译\"锚点/正例/负例\"、\"positive distance/negative distance\"译\"正距离/负距离\"、\"distance function\"译\"距离函数\"、\"reference semantics\"译\"引用语义\"、\"buffers\"译\"缓冲区\"、\"module storage semantics\"译\"模块存储语义\"，术语准确且同页统一；3) 条件语义正确：\"a margin with a value greater than :math:{3}\"译为\"值大于 :math:{3} 的边距\"，\"a nonnegative, real-valued function\"译为\"非负实值函数\"，\"The shapes of all input tensors should be (N, D)\"译为\"所有输入张量的形状应为 (N, D)\"，均无遗漏或条件翻转；4) 保护内容（代码、math 表达式、URL）未翻译未改动，符合规则；无 API 名误译、无漏译句。",
+    "model": "glm-5.3",
+    "source_sha256": "09643d5a9dc2a210b78c12e19ab553b54d940a36cc3cbbea64e943188f369271",
+    "target_sha256": "a9273d340314185a23e366820d0944f1ffaf2705c17962d054f06ecdae25201b"
+  },
+  "cppdocs/api/nn/recurrent.html": {
+    "decision": "pass",
+    "comment": "逐行核实无语义问题：标题\"Recurrent Layers\"译为\"循环层\"准确；简介中 hidden state/时间步/语言建模/语音识别/时间序列预测均忠实原文；关键参数条目（input_size=输入的特征数、hidden_size=隐藏状态的特征数、num_layers=堆叠循环层数、batch_first=如果为 true 输入形状为 [batch, seq, features]、bidirectional=双向处理序列）语义与条件均正确；RNN/LSTM/GRU 及 Cell 变体描述（Elman RNN 使用 Tanh 或 ReLU 激活、长短期记忆（LSTM）模块、门控循环单元（GRU）模块、长短期记忆（LSTM）单元、GRUCell 的\"一个 GRU 门控循环单元\"虽语序调整但语义等价且避免了\"单元单元\"重复）均无误；\"Friends\"译为 C++ 术语\"友元\"、Public Types/Functions/Members 译为公共类型/函数/成员并全页统一；所有代码标识符（RNNImpl、torch::nn::RNNOptions、ModuleHolder 等）、API 名称与 URL 均按保护规则保留，占位符全部匹配，无漏译，本页不涉及 rendezvous/pre-review/multi-worker/checkpoint 等术语。",
+    "model": "glm-5.3",
+    "source_sha256": "ef17b0e74ac3a1deb5dcd59221c6b5532a5b21f8337432919c1ca320c3dfbcbc",
+    "target_sha256": "3712ff4d7560171a95817e287c9651671b46ec7c6294e094dba1ecb0055358fc"
+  },
+  "cppdocs/api/optim/adaptive.html": {
+    "decision": "pass",
+    "comment": "逐句核实无语义偏差：1）标题与术语翻译准确，如 Adam（自适应矩估计）、AdamW（带解耦权重衰减的 Adam）、RMSprop（均方根传播）、Adagrad（自适应梯度），优化器名称 Adam/AdamW/RMSprop/SGD 均保留原文；2）关键语义句均忠实：'weight decay is coupled with the gradient update, which can lead to suboptimal regularization' 译为「权重衰减与梯度更新耦合在一起，这可能导致正则化效果欠佳」，'decouples weight decay, applying it directly to the weights as in SGD' 译为「将权重衰减解耦，像 SGD 一样直接将其应用于权重」，条件与因果链完整；3）Adagrad 限制说明「学习率单调递减，这可能导致训练过早停止。对于长时间训练，请考虑使用 Adam 或 RMSprop」与原文一致，建议 Adam/RMSprop 未丢失；4）参数说明中 'Optional momentum term' 译为「可选的动量项」，optional 按自然语言译为「可选」，符合标记规则；lr/betas/eps/weight_decay/alpha/momentum/centered/archive 等代码标识符及数值（1e-3 到 1e-4、0.99、1e-8、{0.9, 0.999}）均保留原文且占位符匹配；5）公式代码块 'weight = weight - lr * ...' 两行受保护内容未改动；6）'Serializes/Deserializes the optimizer state into/from the given archive' 分别译为「序列化到给定的 archive 中」「从给定的 archive 反序列化」，方向正确；7）无本页适用的强制术语（rendezvous、pre-review、multi-worker、NUMA、state_dict、checkpoint），无需核查一致性问题；8）未发现漏译或添加内容。",
+    "model": "glm-5.3",
+    "source_sha256": "bb9e6f38ad01b9be605e4d844971f9a93cddeedf08c7b0d036f2363372311734",
+    "target_sha256": "0e830aa8141768d435257ffdd38d1b956f341e208175b79d381d387636ac87d3"
+  },
+  "cppdocs/api/nn/transformer.html": {
+    "decision": "pass",
+    "comment": "片段 1/2：逐句核实无误：1) 所有占位符（{0}-{7}）源/目标一致，代码子节点如 TransformerImpl、torch::nn::TransformerOptions、(S, N, E)、-inf、reset()、True/False 均保留原文且 match:true；2) 术语合规：optional 译为'可选'（'（可选）''可选的归一化模块'），or 译为'或'（'独立的编码器或解码器堆栈'），无混用；3) 语义准确：'Note: [src/tgt/memory]_mask ensures that position i is allowed to attend the unmasked positions' 译为'确保位置 i 可以关注未掩码的位置'，条件分支（ByteTensor/BoolTensor/FloatTensor）逻辑完整；'If a FloatTensor is provided, it will be added to the attention weight' 译为'会将其加到注意力权重上'正确；IEEE754 段的'用最小浮点数填充掩码而不是 -inf，同时会弹出一次性警告'与源文一致；4) 'Due to the multi-head attention architecture...output sequence length of a transformer is same as the input sequence (i.e. target) length of the decode' 译为'输出序列长度与解码的输入序列（即目标）长度相同'语义无偏差；5) 文献引用（Vaswani et al. 2017, NIPS pages 6000-6010）按规则保留原名；6) 源文自身将 torch::nn::Transformer 描述为 'this encoder layer model' 属原文措辞，译文忠实保留为'此编码器层模型'，非译错；7) 'Friends' 译'友元'、'Public Static Functions' 译'公共静态函数'符合 C++ 术语。未发现漏译或术语违规。 | 片段 2/2：逐句核对全部变更行：占位符均完整保留且匹配（如“{0} 必须初始化所有具有引用语义的成员，最重要的是参数、缓冲区和子模块。”“构造此 {0} 时使用的选项。”）；代码标识符 reset()、TransformerEncoderLayer、ModuleHolder、MultiheadAttentionImpl、torch::nn::MultiheadAttentionOptions、Module 及超链接均未翻译，符合保护规则；“Public Members/Types/Functions→公共成员/类型/函数”“Friends→友元”“Warning→警告”为 C++ 文档标准译法；“pre/post feedforward, normalization/dropout layer→前馈前/后归一化层、前馈前/后 dropout 层”语义方向正确（pre feedforward 指位于前馈之前）；“Single decoder layer with self-attention, cross-attention, and feedforward network.”与“Scaled dot-product attention with multiple parallel heads.”译文忠实；本页未涉及 rendezvous/pre-review/multi-worker/NUMA/state_dict/checkpoint 等约定术语，无术语混用，无漏译。",
+    "model": "glm-5.3",
+    "source_sha256": "565fd63d3d9045e49af589fd66d140c3881017a38d6083fb2456743d8e58cdb4",
+    "target_sha256": "fe5486b9524bdab2b0bd3c70de1594666ba375c79e4e278a7c50a1fcd09e7992"
+  },
+  "cppdocs/api/optim/gradient_descent.html": {
+    "decision": "pass",
+    "comment": "逐句核实无误：标题\"Gradient Descent Optimizers{0}\"译为\"梯度下降优化器{0}\"，锚点与占位符保留；\"optional enhancements like momentum\"译为\"可选地加入动量等增强功能\"，optional 按自然语言译为可选，语义正确；\"SGD with momentum is often the best choice...when properly tuned\"与\"While requiring more careful learning rate selection than adaptive methods, it frequently achieves the best final accuracy\"的条件与让步关系均准确传达；\"warmup, cosine annealing\"译为\"预热、余弦退火\"符合惯例；参数说明中 lr、momentum、weight_decay、nesterov、archive 等代码子节点均保持原文且占位符匹配；\"Nesterov\"作为专有名词保留合理；\"Serializes/Deserializes the optimizer state\"两句译文语义完整；本页未涉及 rendezvous、pre-review、multi-worker、NUMA、state_dict、checkpoint 等术语，无混用问题；未发现漏译或语义偏差。",
+    "model": "glm-5.3",
+    "source_sha256": "59d97a21b7498a7cf2c4b334adaaa1516b7dfc78fa89137e4e80fefdca4f9b36",
+    "target_sha256": "515cb5bf40d4855e7f609e6ec6468dc68fe37f8acea16c6e2a95d1f756aa32f8"
+  },
+  "cppdocs/api/optim/index.html": {
+    "decision": "pass",
+    "comment": "逐行核对：所有占位符（{0}~{5}）与受保护子节点（torch::optim、头文件路径、Optimizer、archive、OptimizerOptions、类名链接）均原样保留且一一对应。语义核实无误：如 'Subclassed by' 译为'被以下类继承：'并完整保留 6 个类名；'Provides a const reference' 与非 const 版本分别译为'const 引用'与'引用'，区分准确；'Zeros out the gradients' 译为'梯度清零'；'Serializes/Deserializes' 译为'序列化到给定的 archive 中/从给定的 archive 反序列化'方向正确；'AdamW preferred with weight decay' 译为'配合权重衰减时首选 AdamW'条件语义正确；'non-stationary objectives' 译为'非平稳目标'、'infrequent features' 译为'不频繁的特征'符合 Adagrad 语境。param_group/param_groups/state_dict 类标识符、SGD/Adam/AdamW/RMSprop/LBFGS 名称、CNN/RNN/NLP 缩写均按规则保留。本页不涉及 rendezvous/pre-review/multi-worker/NUMA/checkpoint 等特定术语。未发现漏译、术语不一致或语义偏差。",
+    "model": "glm-5.3",
+    "source_sha256": "76c9a39ab4d55200264d473c48461c55750f5a7ce0b75c9039213aa9c5b71ce7",
+    "target_sha256": "6feb6ff6f1464201bb676779657acf9ed6d8f572ef92fbbabb3d39927f242800"
+  },
+  "cppdocs/api/optim/second_order.html": {
+    "decision": "pass",
+    "comment": "逐句核实全部行：标题“二阶优化器”、导语“使用曲率信息（Hessian 或其近似）……计算成本更高且更占用内存”与原文语义一致；LBFGS 小节中“拟牛顿法”“近似逆 Hessian”“平滑、类凸的损失曲面”表述准确；适用场景四条（小型模型、微调、凸或近似凸、全批量非小批量）与参数说明（lr 学习率通常 1.0、max_iter 每步最大迭代次数、history_size 存储的过去梯度数量）均无语义偏差；Important 译为“重要：”且闭包函数说明完整；Public Functions 译为“公共函数”；serialize/deserialize 到给定 archive 的两句语义正确且保留代码标识符 archive。所有占位符 source/target 匹配，code 子节点（lr、max_iter、history_size、archive）均保留原文，无漏译、无术语违规（本页不涉及 rendezvous/pre-review/multi-worker 等术语）。",
+    "model": "glm-5.3",
+    "source_sha256": "95e9a8061e1b302df0bad5b8c768e6453fced59be6f094079199df42c1e0e84f",
+    "target_sha256": "585cee44b25a9bfc672b9b8842824782e582c8003794efb1965f63fb4d740329"
+  },
+  "cppdocs/api/optim/schedulers.html": {
+    "decision": "pass",
+    "comment": "逐行核对无误：标题与术语翻译准确（Learning Rate Schedulers→学习率调度器、Step decay→阶梯衰减、Exponential decay→指数衰减、Cosine annealing→余弦退火、Warmup→预热），与主流中文 ML 文档一致；'Subclassed by torch::optim::StepLR'→'被以下类继承：torch::optim::StepLR' 语义正确且代码标识符保留原文；'Decays the learning rate by gamma every step_size epochs'→'按 gamma 衰减学习率，每 step_size 个 epoch 一次' 虽语序调整但衰减因子与周期条件均无误；'Reduce LR by a factor'→'按一定因子衰减学习率'、'stopped improving'→'停止改善'、'respond to validation loss rather than follow a fixed schedule'→'响应验证损失而不是遵循固定计划' 语义完整；Public Functions/Types→公共函数/公共类型、Example:→示例：、Values:→值： 统一且无漏译；LR 展开为'学习率'、epoch/gamma 作为技术词保留原文符合惯例；所有占位符 source/target 匹配，protected 子节点（#锚点、gamma、step_size、torch::optim::StepLR）均未改动；本页不涉及 rendezvous/pre-review/multi-worker/checkpoint 等术语约束项。",
+    "model": "glm-5.3",
+    "source_sha256": "7efe652d6fd63e066a6da2d1897250d249203eac5a584ceaa04f1c0b583fb7ef",
+    "target_sha256": "b0e0f6e63629fe714adc5396f29d68f7b347694d015d59219dfd80d086c977a9"
+  },
+  "cppdocs/api/serialize/archives.html": {
+    "decision": "pass",
+    "comment": "逐句核对 cppdocs/api/serialize/archives.html 全部变更行，语义均准确：1) 'Writes a (key, tensor) pair ... marks it as being or not being a buffer (non-differentiable tensor)' 译为'标记为缓冲区（不可微张量）或非缓冲区'，正确保留了'是/不是缓冲区'的双重条件；2) 'If there is no IValue associated with the key, this returns false, otherwise true' 的条件判断（返回 false/true）与 is_buffer 必须为 true 的约束均无误译；3) 'Storage are remapped using device option... loaded to the original device' 译为'使用 device 选项重新映射存储……加载到原始设备'，条件语义正确，device 作为参数概念保留原文可接受；4) 所有占位符（IValue、OutputArchive、InputArchive、torch::load、write()/read()、operator()、filename、stream、is_buffer、true 等 protected 子节点）均保持原文且位置对应，placeholders 全部 match；5) 'Forwards all arguments to' 与 'Useful for generic code... (where operator() forwards to read()/write())' 的转发关系未颠倒。仅有两处非阻断性小瑕疵：a) 'non-differentiable' 在第 5 行译'不可微'、在 InputArchive read 段译'不可微分'，同一页面内建议统一（源文亦分别为 non-differentiable tensor / not differentiable，非语义错误）；b) '将 {0} 从存储在 {1} 处文件中的序列化表示加载' 中'处文件'宜作'处的文件'，属行文欠顺而非语义偏差。均不影响技术准确性，判定通过。",
+    "model": "glm-5.3",
+    "source_sha256": "d1b723b8a5c889539c98bcf28712a2ce4c2701a50743f617e4cbe4f2f50ecdc9",
+    "target_sha256": "29130eeb58a0e6c3e2556df34d84e780d9d4a228f243448cc2f9de76482e7da9"
+  },
+  "cppdocs/api/serialize/index.html": {
+    "decision": "pass",
+    "comment": "逐行核实无误：1) 标题“序列化（torch::serialize）”保留技术标识符；2) 首段完整译出 saving/loading model weights, tensors, and optimizer state 及 checkpointing during training and deployment，“检查点保存”符合 checkpoint 译法规则；3) “When to use torch::serialize:”各条目（保存到磁盘、实现训练检查点、加载预训练权重、在 C++ 和 Python 之间传输模型）均语义准确、无漏译，且 torch::serialize 保留原文；4) 头文件列表四条（主头文件/归档类/输入归档/输出归档）占位符与路径子节点完全保留；5) “序列化类别”及三个链接（保存与加载/归档/检查点）翻译一致，Checkpoints 译为“检查点”符合术语规则。所有 protected_children 与 placeholders 匹配，未发现术语混用或语义偏差。",
+    "model": "glm-5.3",
+    "source_sha256": "951c8103b4fe6fc6703b91d397cfbcb8a625b25ad3574c0cb175a4e48253c1af",
+    "target_sha256": "2db84aa1ff6c6647e89f204fb2f4dc6b9bed6549a8d8c85683698d078e119717"
+  },
+  "cppdocs/api/serialize/checkpoints.html": {
+    "decision": "pass",
+    "comment": "逐句核实无语义或术语问题：标题'Checkpoints{0}'译'检查点{0}'符合 checkpoint=>检查点规则且占位符匹配；首段'检查点保存完整的训练状态，以便在中断后恢复训练。检查点通常包括：'与原文语义一致；列表项'模型参数''优化器状态（动量缓冲区、学习率）''当前 epoch 编号''最佳验证损失/准确率'均准确，epoch 作技术名词保留可接受；四个 h2 标题'创建检查点''加载检查点''完整检查点示例''最佳实践'与原文对应；最佳实践各条中'so you can resume/以尽量减少工作损失''保留最近几个检查点，以防最新的检查点损坏或代表较差的模型状态''包括学习率调度器状态（如果使用）''偶尔验证检查点能否正确加载'语义、条件（in case/if using one）均无误译；strong 子节点'Save periodically=>定期保存''Keep multiple checkpoints=>保留多个检查点''Include all state=>包含所有状态''Verify checkpoints=>验证检查点'与 p 行译文一致；所有 placeholders 匹配，无漏译，无保护内容被改动。",
+    "model": "glm-5.3",
+    "source_sha256": "b38a4d6fe580e7e14aeecef3e0f4642d3aa6c2fa681fe6ad9645aa1a339c81b6",
+    "target_sha256": "3892f9b117076816d6513f386135ec9293f8925796b79009e503ec971edf19e1"
+  },
+  "cppdocs/api/serialize/save_load.html": {
+    "decision": "pass",
+    "comment": "逐行核实无误：标题\"Saving and Loading\"译为\"保存与加载\"，\"Save/Load Functions\"译为\"保存/加载函数\"均正确。代码标识符 torch::save、torch::load、serialize::OutputArchive、serialize::InputArchive、operator<<、operator>>、save_to、load_from、ostream、istream、std::vector<torch::Tensor>、Value 全部保留原文，占位符一一对应。\"well-formed\"译为\"良构\"符合 C++ 术语习惯。加载部分的 \"To perform the serialization...\" 译为\"要执行反序列化\"是结合上下文（InputArchive、load_from、torch::load）的合理处理，语义更准确。代码注释翻译正确：\"0.9 is learning rate\"->\"0.9 是学习率\"；跨行注释拼接后为\"注意，同一个流不能在多个 torch::save(…) 调用中使用，否则文件头将被损坏\"，与原文语义一致，\"header\"指序列化文件头，译为\"文件头\"恰当。两处重复段落译文一致，无漏译，无术语违规（本页不涉及 rendezvous/pre-review/multi-worker/NUMA/state_dict/checkpoint 等术语）。仅存极小的风格差异（标题一处用\"与\"、两处用\"和\"），不构成语义错误，不要求修改。",
+    "model": "glm-5.3",
+    "source_sha256": "cc70db461c2b4e950652c7bd2b4ea69c1ff619d3cc2f1500450d8d9e98d5a570",
+    "target_sha256": "d202ae43e3b8215a055b15475116df3ea8488420205f50ff89e3e8106a02d042"
+  },
+  "cppdocs/api/stable/index.html": {
+    "decision": "pass",
+    "comment": "逐行核实无语义偏差：标题'Torch Stable API'译为'Torch 稳定 API'恰当；导言段'binary-compatible interface'→'二进制兼容接口'、'guaranteed to remain stable across PyTorch versions'→'保证在 PyTorch 各版本之间保持稳定'、'ahead-of-time compiled extensions...don't need recompilation'→'提前编译的扩展...无需重新编译'语义完整；'When to use'四个条件句均准确（跨版本工作的扩展、预编译二进制文件、二进制兼容性优先、生产部署自定义算子）；头文件列表中'算子/张量结构/设备结构/随机数生成器句柄/符号整数/线程局部梯度模式查询与守卫/推理模式守卫/加速器支持/类型化 CPU 能力查询/稳定 API 宏'与源文一一对应且代码路径占位符{0}均保留；'Stable API Categories'→'稳定 API 类别'、'Library Registration Macros'→'库注册宏'、'Python Object Interop'→'Python 对象互操作'、'See Also'→'另请参阅'、'standard (non-stable) operator registration'→'标准（非稳定）算子注册'均正确；operator 统一译为'算子'，链接文本'Stable ABI notes'→'稳定 ABI 说明'与正文一致，所有占位符匹配，受保护子节点未改动，无漏译。",
+    "model": "glm-5.3",
+    "source_sha256": "4dc1ef484b1edd2fc4fa4b40f530de29e1eb57035e2cb5e4055b3a94edcea695",
+    "target_sha256": "7f67f2ffee7c267ef5b371dbc47abcba898ff9b827656f63f88bcc5c34797644"
+  },
+  "cppdocs/api/stable/registration.html": {
+    "decision": "pass",
+    "comment": "逐句核实无语义错误：1) 术语统一且正确——stable ABI 均译\"稳定 ABI\"，boxed/unboxed 译\"装箱/未装箱\"，dispatch key 译\"分派键\"，translation units 译\"翻译单元\"，kernel functions 译\"核函数\"，StableLibrary、TORCH_LIBRARY、TORCH_LIBRARY_IMPL、TORCH_BOX、CPU、CUDA、:param ns/k/m/func 等标识符均保留原文。2) 语义与条件准确：\"Only one {1} block can exist per namespace; use {2} for additional definitions in the same namespace from different translation units\" 译为\"每个命名空间只能存在一个 {1} 块；对于来自不同翻译单元的同一命名空间中的额外定义，请使用 {2}\"，限制条件与使用场景无误；\"Only one ... per namespace\" 未被改成\"每个命名空间至少一个\"等反向含义。3) 版本信息\"Minimum compatible version: PyTorch 2.9\" 四处均译\"最低兼容版本：PyTorch 2.9\"，无篡改。4) 无漏译：全部占位符 {0}-{2} 在译文中原位保留且一一对应（placeholders match 均为 true）；protected_children 的代码内容未译也未被要求翻译。5) 仅一处微小标点风格差异（dispatch key 行\"（例如，{0}, {1}）\"用半角逗号，而其他行用\"、\"），不构成语义或术语错误，可保留。",
+    "model": "glm-5.3",
+    "source_sha256": "1c209ccbb411c511049bb0c553b683f0321e487284cad7899777c330572118fe",
+    "target_sha256": "f79ebb7099690b27478afe135877c32f6740727b9a4e6d4a96505ed2171a339c"
+  },
+  "cppdocs/api/nn/utilities.html": {
+    "decision": "pass",
+    "comment": "片段 1/3：逐句核实该页（cppdocs/api/nn/utilities.html）译文：1) 标题与概述：'Utilities'→'实用工具'、'parameter initialization, module cloning, type-erased containers, padding layers, and vision utilities'→'参数初始化、模块克隆、类型擦除容器、填充层和视觉工具'，语义完整。2) CRTP/clone() 段落：'{0} must either be called from within the subclass, or from a base class that has knowledge of the concrete type'→'必须从子类内部调用，或从知道具体类型的基类调用'，连接词'或'译法正确；'storing a module would always require templatizing it'→'存储模块将始终需要将其模板化'准确。3) AnyModule 部分：'type erasure for polymorphism'→'类型擦除来实现多态'、'type checking of arguments is moved to runtime'→'参数的类型检查被移至运行时'、隐式转换限制（float/double 示例）与模板参数控制返回类型的描述均与原文一致；'to circumvent the explicit constructor'→'以绕过显式构造函数'正确。4) 'Constructs an {0} from a {1} to concrete module object'（原文缺'pointer'）译为'使用指向具体模块对象的 {1}'，补足原意且未引入错误。5) Functional 部分：'at construction time'→'构造时'（em 标签）、'evaluated eagerly and stored a single time'→'急切求值并仅存储一次'、'overloads the call operator (operator())'→'重载了调用算子'均准确。6) ModuleHolder 部分：'constructors are only compiled when actually used'→'仅在实际使用时才会被编译'、'until a value is assigned'→'在赋值之前，不允许访问底层模块'正确。所有占位符一一对应，code 子节点（torch::nn::init、AnyModule、forward()、std::shared_ptr、.get<T>() 等）均保留原文，'Public Functions/Types'→'公共函数/公共类型'全页统一，无漏译或术语不一致。 | 片段 2/3：逐行核实无误：所有占位符 {0}/{1} 等在译文中完整保留且位置语义正确（如“从指向所包含类型的指针构造 {0}”、“如果 {0} 包含模块，则返回 true；如果它是 {1}，则返回 false”）；代码标识符 ModuleHolder、nullptr、forward()、batch_sizes、torch::nn::utils::rnn::pack_padded_sequence 等均保持原文；true/false、const、std::forward、VS2017、错误码 C2872 按规则保留；C2872 注释句“注意：对 std::forward 进行限定，以防止 VS2017 发出错误 C2872：‘std’：不明确的符号”语义准确；PackedSequence 相关描述（“保存打包序列的数据和 {0} 列表。所有 RNN 模块都接受打包序列作为输入”、“返回用于按长度（降序）对序列进行排序的索引”、“返回用于恢复原始序列顺序的索引”）与原文条件与含义一致；标题 Padding Layers/Vision Layers 译为“填充层/视觉层”并保留锚点 {0}；Public Types/Public Functions 统一译为“公共类型/公共函数”；PixelShuffle 的“提高空间分辨率的因子”准确对应 upscale_factor 含义；本页未涉及 rendezvous/pre-review/multi-worker/NUMA/state_dict/checkpoint 等术语，术语一致性无冲突；无漏译。 | 片段 3/3：逐行核实：所有占位符（{0}-{3}）与保护子节点（PixelUnshuffleImpl、ModuleHolder、torch::nn::UpsampleOptions 等代码标识符、:attr:{0} 角色）均完整保留且顺序一致。语义核对无误：'Factor to decrease spatial resolution by'→'降低空间分辨率的因子'；'align_corners' 描述中 “True”/“False” 及 'linear'/'bilinear'/'bicubic'/'trilinear' 作为取值保留原文，'or' 译为 '或'；'à trous 算法' 名称保留；'controls the amount of implicit zero-paddings on both sides for padding number of points for each dimension before reshaping'→'控制重塑前每个维度两侧隐式零填充的点数' 语义等价；'e.g., with stride > 0'→'（例如 stride > 0）' 中 stride 作为参数名保留合理；'Public Types/Functions'、'Example:'、模块存储语义说明等均准确，无漏译，无术语冲突。",
+    "model": "glm-5.3",
+    "source_sha256": "8d16865452f6e7d9ee1c372c5a3f077a115f76b11cd35df147f744e873f7f297",
+    "target_sha256": "1e603f76b6454d88359050e48097992257982622cde7524812d7ed7e1adb01b7"
+  },
+  "cppdocs/api/xpu/streams.html": {
+    "decision": "pass",
+    "comment": "逐句核实通过：标题'XPU Streams'译'XPU 流'、'Acquiring XPU Streams'译'获取 XPU 流'、'Stream Synchronization'译'流同步'均准确；概述段'排队到同一流的操作按顺序执行，而不同流上的操作可以并发执行'与原文条件语义一致；带检查构造的说明'如果 {0} 实际上不是 XPU 流，则会引发错误'与无检查版本'不进行错误检查'区分正确；sycl::queue&/sycl::queue*、int64_t、StreamId、isHighPriority、unpack3()/pack3()、{0}=XPUStream/{1}=Stream 等标识符和占位符全部保留且匹配；'数字越小表示优先级越高'准确表达反向关系；'返回 {0} 的优先级范围'与 strong 子节点'PyTorch 支持'组合语义完整（返回 PyTorch 支持的优先级范围）；获取当前流一段的条件'如果未传入设备索引，则用于当前设备'未漏译；'round-robin'译'轮询'、'阻塞设备上流池中所有已创建的 SYCL 队列，并等待其同步'语义无误；占位符 source/target 全部 match，无术语冲突（本页不涉及 rendezvous/multi-worker 等术语）。",
+    "model": "glm-5.3",
+    "source_sha256": "726f4790eaf6a54478176632772ddfe07224017f0a5bb5a4b3b85ed321d67d7f",
+    "target_sha256": "0ce8c0f108282cb843d5116447a282bea643359b9984eacaf9da051205852697"
+  },
+  "cppdocs/frontend.html": {
+    "decision": "pass",
+    "comment": "逐行核对：标题与各级标题（C++ 前端/描述/端到端示例/设计理念/安装）翻译准确，占位符与锚点链接均匹配。组件表格各行（自动可微分张量、可组合模块、SGD/Adam/RMSprop 优化算法、数据管道与异步数据加载器、模型检查点序列化 API、Python 绑定粘合层、TorchScript JIT 纯 C++ 访问）语义完整无漏译，checkpoint 按规则译为“检查点”。设计理念段落中 “Closely model the Python frontend in its design, naming, conventions and functionality” 重组为“在设计上紧密仿照 Python 前端，并在命名、约定和功能方面与其保持一致”，语义等价且中文通顺；“translating language features”译为“翻译语言特性”准确嵌入占位符。“A word of warning”长段关于 Python 与 C++ 性能对比的论述（调用 C++ 执行数值运算、多线程/延迟/部署要求、相辅相成且不无条件取代）条件与结论均无误。安装段落“可通过此链接找到”与 {0} 链接文本“此”对应正确。未发现术语不一致、漏译或占位符错位。",
+    "model": "glm-5.3",
+    "source_sha256": "2966dcad791604a464aaf6281238da366d5220e3af58e06ae675a46a5fcf717d",
+    "target_sha256": "0be5413db69933c4eff9d454f7e6f022938f5728500497e52457560f564be0e9"
+  },
+  "cppdocs/api/xpu/utilities.html": {
+    "decision": "pass",
+    "comment": "逐句核对全部 11 行：标题 'XPU Utility Functions'→'XPU 实用函数'、'Device Management'→'设备管理'、'Random Number Generation'→'随机数生成' 均准确；正文 'High-level utility functions for querying and managing XPU devices.'→'用于查询和管理 XPU 设备的高级实用函数。'、'Returns the number of XPU devices available.'→'返回可用的 XPU 设备数量。'、'Returns true if at least one XPU device is available.'→'如果至少有一个 XPU 设备可用，则返回 true。'（布尔返回值 true 保留原文符合规则）、'Waits for all kernels in all streams on a XPU device to complete.'→'等待 XPU 设备上所有流中的所有核函数完成。'（kernels→核函数、streams→流）、'Sets the seed for the current/all available GPUs.'→'为当前/所有可用的 GPU 设置种子。' 语义完整；'Example:'→'示例：' 统一。所有占位符 {0} 与锚点标签匹配，无漏译、无术语冲突，本页不涉及 rendezvous/pre-review/multi-worker/NUMA/state_dict/checkpoint 等术语。",
+    "model": "glm-5.3",
+    "source_sha256": "6ed9201e55f7ee6ce8e1111f57c94d60bc63ca846664ab3348ca65c6cab55061",
+    "target_sha256": "264624cf845e0f0d597564e62e04b63fe78c9fec380c905ecc08ce1f43b9ea1c"
+  },
+  "cppdocs/faq.html": {
+    "decision": "pass",
+    "comment": "逐句核实无语义偏差：所有标题与段落翻译准确（如“来自 PyTorch/ATen 的未定义符号错误”“未定义引用导致的链接器错误”“预热模型：在基准测试前运行几次推理，以便 JIT 编译和内存分配完成”）；Problem/Fix 分别统一译为“问题/修复”，at:: 与 torch:: 工厂函数对比句（“它们会创建张量……将创建变量”）语义无误；代码与行内标识符（ImportError、import torch、at::ones、torch::NoGradGuard、optimize_for_inference、register_module()、torch::data::datasets::Dataset、CMAKE_PREFIX_PATH、Torch_DIR、TorchConfig.cmake 等）均保留原文；占位符全部匹配，无漏译，术语表术语在本页未涉及。",
+    "model": "glm-5.3",
+    "source_sha256": "ab100668f977974fd2803f7aba1b14281c566a3e913914e3be7ce90205ed9780",
+    "target_sha256": "f02b62dc6c9bb28f6b391aab86a5098efcde3f180ec2f7bbd624e6b3cec7f608"
+  },
+  "cppdocs/api/xpu/index.html": {
+    "decision": "pass",
+    "comment": "逐句核对：1) 'XPU Support{0}'=>'XPU 支持{0}'，占位符保留正确；2) 介绍段语义完整，'streams for asynchronous execution'=>'用于异步执行的流'准确；3) 'When to use XPU APIs'=>'何时使用 XPU API'，中文不标复数，可接受；4) 产品名 Data Center GPU Max、Arc 保留原文，符合规范；5) 'custom XPU kernels'=>'自定义 XPU 核函数'为通用译法；6) 'device-portable code alongside CUDA'=>'与 CUDA 一起编写设备可移植代码'语义正确；7) 'Header Files{0}'=>'头文件{0}'、'XPU Categories{0}'=>'XPU 类别{0}'正确；8) 头文件说明行 torch/xpu.h、c10/xpu/XPUStream.h 为受保护代码子节点且占位符匹配，'seeding'=>'随机种子设置'、'High-level XPU utilities'=>'高层 XPU 实用工具'语义准确；9) 链接文本 'XPU Streams'=>'XPU 流'、'XPU Utility Functions'=>'XPU 实用函数'与正文术语一致。全页无术语规则冲突（未涉及 rendezvous、pre-review、multi-worker、NUMA、state_dict、checkpoint 等项），无漏译、无代码/API 误译。",
+    "model": "glm-5.3",
+    "source_sha256": "fba316c93be256e6c5a117c994d430561d6ec00038d1f06c0b84a6eefe74cfca",
+    "target_sha256": "c56213a9e963f4b9bf335ef1d9145f158aa924ec5ba780bda4a84e1d75e4e9a9"
+  },
+  "cppdocs/index.html": {
+    "decision": "pass",
+    "comment": "逐句核对无误：五个组成部分（ATen、Autograd、C++ 前端、TorchScript、C++ 扩展）的描述均忠实翻译；'C++ Frontend'→'C++ 前端'、'C++ Extensions'→'C++ 扩展' 在正文、标题与目录链接中保持一致；'checkpoint'→'检查点'（第22行 'checkpoints of a training session'→'训练会话检查点'）符合术语规则；代码与类型标识符 at::、torch::、at::ones、torch::ones、torch::jit::compile、backwards()、torch::nn/optim/data/serialize/python 等全部保留原文且占位符匹配；'autograd graph'→'autograd 图'、'reverse mode differentiation'→'反向模式微分'、'leaf variable'→'叶变量'、'dynamically dispatch'→'动态分派'、'Just-in-time compilation'→'即时编译' 语义准确；第36行 'no-Python inference'→'无 Python 推理'、第39行 'vanilla PyTorch setups'→'原生 PyTorch 设置' 均可接受；第22行源文本将序列化格式的示例链接写作 torch.utils.data.DataLoader 系英文原文自身问题，译文忠实保留占位符，非翻译错误；目录条目如 'Contents'→'目录'、'Indices and tables'→'索引与表格'、'Acknowledgements'→'致谢'、'Build and Compilation'→'构建与编译' 均为规范译法，无漏译或术语不一致。",
+    "model": "glm-5.3",
+    "source_sha256": "efb442e242f569a44beae6353a10d1f5b4f12837a9f050c5df80b85762b9ef76",
+    "target_sha256": "882109d5156b5f90ce334fed000a07f6211652a6ccac8c2b1c3a99d34610d8d1"
+  },
+  "cppdocs/api/stable/python-interop.html": {
+    "decision": "pass",
+    "comment": "逐句核实通过。版本号与原文一致（Tensor Conversions 为 2.14，Tensor Probe/Dtypes/Devices 为 2.15，Layout/Memory Format、Scalars、Strings、Generators 均为 2.16）。关键语义准确：'borrowed/owning' 统一译为'借用/拥有所有权（拥有型）'；'default route' 统一译为'默认路径'；'Non-tensors return false... is an error, not false' 正确译为'非张量返回 false，但空指针或缺少 Python 后端是错误，而不是 false'，保留了字面 false；'optional' 译为'可选'，nullptr/void*/PyObject*/std::string_view/torch.dtype 等标识符保留原文；'lone surrogate' 译为'孤立代理项'，'preserving signed zero, infinities and NaN' 译为'保留有符号零、无穷大和 NaN'；contiguous/preserve/channels-last 等格式标识符未翻译；所有占位符 {0}-{n} 与源文一一对应，保护性代码子节点（如 <torch/csrc/stable/pyobject.h>、__class__、__index__、\\\"\\\\ud800\\\"）均保持原样；术语（参数/返回值/前置条件/注意）全页统一，无漏译。",
+    "model": "glm-5.3",
+    "source_sha256": "0cbc8668104abc0c3dc88001384fd986300d99a0a66b101c514550e42cdff6c4",
+    "target_sha256": "aac40c034a49dce021221012f5cb8b8cff71aca6dad6877d2dfb4567b79644f9"
+  },
+  "cppdocs/installing.html": {
+    "decision": "pass",
+    "comment": "逐行核实通过：1) 占位符全部匹配，代码/标识符（torch::Tensor、torch/torch.h、CMakeLists.txt、CMAKE_PREFIX_PATH、torch.utils.cmake_prefix_path、cmake --build .、example-app/ 等）均保留原文。2) 语义准确：\"CPU-only libtorch\"→\"仅支持 CPU 的 libtorch\"、\"debug and release builds are not ABI-compatible\"→\"调试构建和发布构建在 ABI 上不兼容\"、\"absolute (!) path\"→\"绝对（！）路径\"、\"GLIBC 2.29 or newer for cxx11 ABI version\"→\"cxx11 ABI 版本需要 GLIBC 2.29 或更高版本\"均正确保留条件与语气；\"blessed build system\"→\"受认可的构建系统\"、\"most sure-proof way\"→\"最稳妥的方式\"、\"merrily print\"→\"顺利打印\"为合理的风格化意译。3) 链接文本 our website→我们的网站、forum→论坛、GitHub issues→GitHub 问题、demo video→演示视频、LibTorch Project Template→LibTorch 项目模板均恰当且与正文引用一致。4) 无漏译、无术语冲突（本页不涉及 rendezvous/pre-review/multi-worker 等指定术语）。",
+    "model": "glm-5.3",
+    "source_sha256": "c5f73a00ec3612e88e9218a9e87b4cf1773af1a7ac9894af931e4e7505172834",
+    "target_sha256": "372bb0fb38335b2a2ed5a1be7f1353cbc451302537186913e4e8941f287148df"
+  },
+  "cppdocs/api/nn/index.html": {
+    "decision": "pass",
+    "comment": "片段 1/3：逐句核对通过：1) 所有占位符 source/target 一致，受保护代码子节点（torch::nn、torch/nn.h、Module、register_module()、parameters()、Module::to()、module->to(torch::kCUDA)、clone()、Cloneable、Module&、const Module& 等）均保留原文，未被翻译。2) em 术语 Parameters/Buffers 译为\"参数\"/\"缓冲区\"，与后文\"已注册的参数\"\"缓冲区通过 register_buffer 单独注册\"等表述一致。3) 跨行拆分句重组连贯：\"尝试调用 {0} 方法（继承自基类 {1}，即此处记录的那个类）将会失败。要获得实际 {0} 实现，必须继承 {1}。{2} 以具体模块类型为模板参数……\"语义完整；\"you must subclass Cloneable\"译为\"必须继承 Cloneable\"准确。4) PIMPL（指向实现的指针）、RTTI（运行时类型信息）扩展正确；\"Subclassed by\"列表译为\"被以下类继承\"且全部链接子节点原样保留。5) clone()/to() 说明中条件句（\"如果未提供设备，则每个参数和缓冲区都将被移动到其源所在的设备\"）、\"首次调用 .name() 时通过 RTTI（如果可能）推断\"均无语义偏差，无漏译。仅有一处可选润色：\"{0} - 基类 Module\"与标题\"Module 基类\"语序不统一，属风格问题，不影响语义，不构成修改依据。 | 片段 2/3：逐句核实无语义错误：1) apply/parameters/buffers/modules 系列说明中条件（recurse/include_self 为 true）、递归范围（“整个子模块层次结构”对 entire submodule hierarchy）与 shared_ptr “指向此模块”的解释均准确；跨段断裂句（“Only pass...stored in a”/“{0}! Otherwise...”/“this method with...”/“stored in a {0}.”）通过“存储在以下对象中：{0}！…（如果你的 {1} 不是…存储在 {0} 中）。”的括号重组方式语义完整且无歧义。2) 训练/评估模式段落：training/evaluation 为 em 标签（非 protected），译为“训练/评估”符合规则，{2}模式（通过{3}设置）与{4}（推理）模式对应正确，is_training/BatchNorm/Dropout 等代码占位符保留。3) to()/to(device)/zero_grad() 段：pinned memory 译“固定内存”、“相对于主机异步执行”、“参数不起作用”、“{0} 值置零”均正确。4) 序列化/反序列化/pretty print/register_parameter/register_buffer/register_module/register_module(ModuleHolder)/replace_module 各条语义与原文一致，代码如 module->submodule_ = module->replace_module(\"linear\", ...) 原样保留，“仅当该名称的模块已经注册时才有效”条件正确。5) 所有 placeholders source/target 完全匹配，代码、类型表达式（const std::string&、const Module&、const std::shared_ptr<Module>&、OrderedDict、ModuleHolder 等）与 True/false 均保持原文，无漏译。仅有极轻微风格不一致（如“将{0}应用于{1}”与“将 {0} 序列化”的空格差异），不影响语义，不需修改。 | 片段 3/3：逐行核实：\"Unregisters a submodule from this {0}\" 译为\"从该 {0} 中注销一个子模块\"准确，占位符 Module 保留原文；\"If there is no such module with {0} an exception is thrown\" 译为\"如果不存在名称为 {0} 的此类模块，则会抛出异常\"语义正确；\"finetuning\"译为\"微调\"符合惯例；\"running mean\"译为\"运行均值\"准确；\"to()\" 描述中 dtype 保留原文符合标识符规则；各功能描述如\"注册可学习参数\"\"序列化和反序列化模块状态\"\"切换训练/评估模式\"均无漏译且语义一致；标题类条目\"卷积层\"\"池化层\"\"归一化层\"\"循环层\"\"Dropout 层\"\"Transformer 层\"\"函数式 API\"\"实用工具\"均为标准译法，Dropout/Transformer 保留原文合理；所有占位符（{0}/{1}）数量与位置匹配，代码子节点均未翻译。术语使用统一，无术语冲突，无版本或条件语义偏差。",
+    "model": "glm-5.3",
+    "source_sha256": "8ecd76449f17ca2dfcaa827f69259ab29364e6dc0b20e1373358ce26f360e215",
+    "target_sha256": "7c6a823a47f5279f70731eea9269c4a8c039ad7c3ed5d5dc9cd51e96afd1d08e"
+  },
+  "cppdocs/api/stable/utilities.html": {
+    "decision": "pass",
+    "comment": "片段 1/3：逐行核实该页译文：标题与章节（实用工具、DeviceGuard 类、Generator 类、SymInt 类、梯度模式）翻译准确；调度器调用段落中装箱/拆箱、所有权转移、栈替换为 boxed returns（ret0 位于索引 0 等）、失败时部分已消费输入可能泄漏等语义与原文一致；TORCH_TARGET_VERSION 段落的版本映射（>=2.16 调 torch_call_dispatcher_v2、2.10-2.15 调 v1、2.9 调 aoti_torch_call_dispatcher）及 V2/v1/AOTI 接收元数据的差异表述无误，API 名称与版本号（2.9/2.13/2.16/2.17）均保留原文；参数与返回值说明（限定算子名称 aten::add、重载名称、stack 装箱参数/返回值、AOTITorchError 与 STABLE_TORCH_ERROR_CODE_CHECK、device_index 等）语义完整无漏译；SymInt 部分关于 maybe_as_int()、guard_int(__FILE__, __LINE__)、raw_word()、release()、reclaim()、from(sym) 与 from(sym.raw_word()) 的所有权/借用语义（不添加守卫、显式物化、借用的位作为整数装箱不会获取引用、-2^62 以下拥有新常量节点、incref/释放被替换引用）均翻译准确；技术标识符（schema、libtorch、RAII、RNG、AD、StableIValues、AtenGeneratorHandle、std::nullopt、torch_decref_symint()）保留原文，占位符一一对应，无术语或条件错误。 | 片段 2/3：逐句核实该页 C++ 稳定 ABI 工具文档译文：1) 版本信息全部准确保留（最低兼容版本 2.9/2.17、2.17/2.17、2.16/2.16、2.10、2.9/2.16，PyTorch 2.13+、2.9-2.12、2.10 到 2.15 均与原文一致）；2) 所有占位符与保护子节点（cudaStream_t、TORCH_ERROR_CODE_CHECK、nativeHandle()、at::cuda::getCurrentCUDABlasHandle、THO_DISPATCH_V2 等）位置与匹配均正确，如 setup=true/setup=false 两个占位符未互换；3) 关键语义准确：'The end of the iteration range (exclusive)' 译为'结束位置（不包含）'正确表达开区间端点；'give the dtype a reduction over T should accumulate into' 译为'归约在 T 上应累积到的 dtype'语义无误；'Subclassed by' 译为'被以下类继承'方向正确；'borrowed BLAS handle...PyTorch owns the handle' 的所有权语义保留；4) 术语统一：反向模式 AD/前向模式 AD、推理模式、公共函数/公共成员/公共静态函数、仅头文件等全页一致，自然语言 'or' 均译'或'，代码标识符均保留原文；5) 未发现漏译或条件表述偏差。仅有极轻微风格差异（如两次出现 'the thread that created them' 分别译为'创建守卫的线程'和'创建它们的线程'），不影响语义，无需修改。 | 片段 3/3：逐句核实：'Provides a stable interface to at::get_num_threads' 译为'为 at::get_num_threads 提供稳定的接口'，标识符保留且语义准确；'CPU Capability Queries' 译为'CPU 能力查询'，标题锚点占位符保留；'Looks up a key in the CPU capabilities reported by at::cpu::get_cpu_capabilities()' 中函数名保留、语义正确；'keeping the map and IValue types behind the ABI' 译为'将映射和 IValue 类型隐藏在 ABI 背后'，准确表达不透过 ABI 暴露这些类型之意；'T must be int64_t, bool, or std::string. A missing key returns std::nullopt...' 中类型名与 std::nullopt 保留，'or' 译为'或'，条件与错误行为描述无误；版本信息 2.10 与 2.16 均正确对应；占位符全部匹配，无漏译，术语无冲突。",
+    "model": "glm-5.3",
+    "source_sha256": "1d5af2a7d50bb9d439a9da76d4eae2800c256df2e3c30604f066fedb851bf283",
+    "target_sha256": "692637e3d17bca6a6c3f9d96111f5c2b75230f8cfe967194bc248085d5d60079"
+  },
+  "cppdocs/api/stable/operators.html": {
+    "decision": "pass",
+    "comment": "片段 1/11：逐句核实无误：标题“稳定算子”“Tensor 类”处理得当；术语全页统一——strides 译为“步幅”、sizes 译为“大小（形状）”、borrowed reference 译为“借用引用”、rank 译为“秩”、Steals ownership 译为“接管……所有权”；版本信息逐条对照（is_contiguous/sizes/strides 等为 2.9，mutable/const data_ptr 及 set_requires_grad 为 2.10）均正确保留；“true if the tensor is contiguous, false otherwise.”按规则保留小写 true/false；“Must not be const-qualified.”译为“不能带 const 限定”语义准确；T*、const T*、AtenTensorHandle、shared_ptr、IntHeaderOnlyArrayRef、TensorBase 等标识符均保留原文；所有占位符 {0}/{1} 与源文匹配，无漏译或语义偏差。 | 片段 2/11：逐句核实全部行：版本号均与原文一致（2.9、2.10、2.14、2.16）；'Returns'/'Parameters' 译为'返回值'/'参数'，占位符 {0} 及子节点一致；true/false、DeviceIndex (int32_t)、ScalarType、Layout、Strided/Sparse、DeviceType::CPU/DeviceType::CUDA、c10::Device、stable::Device 等类型与标识符均按规则保留原文；条件句'true if …, false otherwise'译为'如果……则为 true，否则为 false'语义准确；'(cpu|cuda|…)[:<device-index>]' 模式串原样保留；'negative bit' 统一译为'负号位'，'conjugate bit' 为'共轭位'，'inference tensor' 为'推理张量'，术语一致；storage offset、element size in bytes 等描述均无漏译或语义偏差；占位符 source/target 完全匹配，保护内容未被改动。 | 片段 3/11：逐句核对无误：版本句\"Minimum compatible version: PyTorch 2.9/2.10. Build time minimum version: PyTorch 2.16\"均准确译为\"最低兼容版本：PyTorch 2.9/2.10。构建时最低版本：PyTorch 2.16\"，数字无误；算子名 empty.memory_format、empty_strided、empty_like、new_empty、new_zeros 及参数标识符 device、dtype、layout、pin_memory、memory_format、self、kwargs、TORCH_TARGET_VERSION、strided、sparse 均保留原文；true/false、-1、DeviceType 按规则未译；\"optional\"统一译为\"可选\"，\"or\"在\"or -1 if no specific index is set\"中按自然语言处理为\"如果未设置特定索引，则为 -1\"；\"pinned memory\"译为\"固定内存\"、\"boxed dispatch\"译为\"装箱调度\"、\"typed C shim\"保留 shim，语义正确；条件句如\"true if type or index differ, false otherwise\"译为\"如果类型或索引不同则为 true，否则为 false\"、\"Targets from 2.10 through 2.15 use boxed dispatch\"译为\"2.10 到 2.15 的目标使用装箱调度\"边界准确；\"For versions < 2.10, a simpler overload that only takes dtype is available\"译为\"对于 < 2.10 的版本，提供仅接受 dtype 的更简单重载\"无漏译；\"whose properties may be inherited if kwargs are not provided\"补出\"新张量\"符合原意。仅有一处风格差异（\"for this op\"译为\"对于此操作\"而他处\"op\"译为\"算子\"），不构成语义或术语错误，不影响通过。 | 片段 4/11：逐句核对全部变更行，语义、术语和格式均准确：Parameters/Returns 译为“参数/返回值”；full.default、from_file、clone、contiguous、reshape、view 等 op 名与 at::from_file、const std::string&、std::string_view、strided/sparse/Strided、CPU、CUDA、memory_format、kwargs、fill_value 等标识符均按要求保留原文；“Stable version of the ... op”统一译为“…… 算子的稳定版本”；版本号（PyTorch 2.9/2.10/2.15）与“最低兼容版本/构建时最低版本”表述一致无误；条件语义均正确，如 contiguous 的“如果输入张量在指定的内存格式下已经连续，则返回输入张量”、reshape 的“在可能的情况下，返回的张量将是输入的视图”、from_file 各参数的“对于此操作必须为 strided/CPU/false”约束均忠实传达；zeros_like 一行“输入张量；未提供 kwargs 时，新张量可能继承其属性”虽补出“新张量”作为继承主语，但为上下文隐含信息，语义无损；“The fill_value parameter is typed C shim API uses double for the Scalar parameter”原文本身语法残缺，译文按分号断句处理为“fill_value 参数已类型化；C shim API 对 Scalar 参数使用 double”是合理解读；所有占位符 source/target 匹配，无漏译、无术语不一致。 | 片段 5/11：逐句核对：1) 术语一致，op 统一译作“算子”且 view.dtype/permute/flip/flatten.using_ints/squeeze.dim/unsqueeze/transpose.int/select.int/index_select 等标识符保留原文；2) 版本号逐一核对无误（view.dtype/permute/index_select 为 2.10/2.14，flip 为 2.10/2.15，其余为 2.9），无篡改；3) 语义准确，如 'The returned tensor shares the same underlying data with the input' 译为“返回的张量与输入共享相同的底层数据”，'shares storage' 译为“共享存储”，'Negative dimensions are wrapped' 译为“负维度会被回绕处理”，均正确；4) 参数名 self/size/dtype/dims/start_dim/end_dim/dim/dim0/dim1/index 作为子节点保留，占位符匹配；5) 三处英文源文本本身残缺（'The dimension to squeeze. the tensor is returned unchanged.'、'The index at which to insert values are supported.'、'The index parameter is typed header-only.'），译文按上下文合理还原核心语义（squeeze 不满足条件时原样返回、unsqueeze 的插入位置索引、index 参数强类型且该重载仅头文件提供），未引入错误信息；6) 'or' 译作“或”符合规则。个别措辞如“将数据重新解释为的 dtype”略显生硬但语义无误，不构成修改依据。 | 片段 6/11：逐行核实无语义错误：narrow/slice/pad/roll/repeat_interleave 各算子描述与参数说明均忠实于原文；self、dim、start、end、step、pad、mode、value、shifts、dims、repeats、output_size 等标识符及 narrow.default、slice.Tensor 等算子名均保留原文；模式字符串 \"constant\"/\"reflect\"/\"replicate\"/\"circular\" 作为字面值保留且 or 译为“或”符合规则；optional 译为“可选”（如“可选输出大小”“可选的总输出大小”）；版本号 PyTorch 2.9/2.10/2.16 无改动；“装箱调度”“主机端调用开销”“类型化 C shim”表述准确；原文本身有语法瑕疵的两句（The start and length parameters is not yet header-only / The pad parameter is typed not yet header-only）译文合理还原为“尚未实现为仅头文件”“已类型化，但尚未实现为仅头文件”；inclusive/exclusive 正确译为（包含）/（不包含）；占位符全部匹配，无漏译。 | 片段 7/11：逐行核实无语义或术语错误：1) 算子名 expand、nonzero、to.dtype_layout、is_pinned、fill_.Scalar、zero_、copy_ 均保留原文并统一译为\"X 算子的稳定版本\"；2) 参数标识符 dim、output_size、self、size、implicit、dtype、layout、device、pin_memory、non_blocking、copy、memory_format、value、src 及占位符 {0} 全部保留且匹配一致；3) 版本信息逐条核对无误（expand/nonzero 2.10/2.16，to 系列仅 2.10，is_pinned 2.10/2.14，fill_ 2.9，zero_ 2.9/2.9，copy_ 2.9/2.10）；4) \"Targeting PyTorch 2.16 or later via TORCH_TARGET_VERSION reduces host-side call overhead by using a typed C shim. Targets from 2.10 through 2.15 use boxed dispatch.\" 译文\"通过 TORCH_TARGET_VERSION 以 PyTorch 2.16 或更高版本为目标，可使用类型化 C shim 减少主机端调用开销。2.10 到 2.15 的目标使用装箱调度。\"条件区间（2.10–2.15 与 2.16+）准确，TORCH_TARGET_VERSION、C shim 保留；5) \"pinned memory\"统一译为\"固定内存\"，True/False/false 保留原文；6) \"true if the tensor is pinned, false otherwise\"译为\"如果张量的存储分配在固定内存中则为 true，否则为 false\"，虽较原文略展开但与本节前文 is_pinned 的描述一致，语义无误；7) 标题\"Device and Type Conversion\"→\"设备与类型转换\"、\"In-place Operations\"→\"原地操作\"准确；8) 无漏译，全部占位符 match 为 true，保护子节点未译属正常。 | 片段 8/11：逐句核实本页（stable 算子文档）译文均语义准确：1) non_blocking 说明\"如果为 true，则复制操作可能相对于主机异步执行。默认为 false.\"准确保留条件与默认值；2) TORCH_TARGET_VERSION 注意事项中\"以 PyTorch 2.16 或更高版本为目标，可使用类型化 C shim 减少主机端调用开销。2.10 到 2.15 的目标使用装箱调度\"正确传达版本区间 2.10–2.15 与 boxed dispatch 语义；3) 原文\"The value parameter is typed as double API uses double for the Scalar parameter\"本身缺少标点，译文\"value 参数已类型化为 double；API 对 Scalar 参数使用 double\"按最合理断句翻译，未增删语义；4) 版本号逐一核对无误（2.10/2.16、2.16/2.16、2.9、2.10/2.15）；5) amax 说明中\"输出张量与输入具有相同的维度数，其中被归约的维度大小为 1。否则，移除被归约的维度\"准确区分\"维度数\"与\"被归约维度\"；6) mm.dtype_out/bmm.dtype_out 的\"以 out_dtype 计算……这是与不带 out_dtype 参数的 mm_out/bmm_out 不同的重载\"条件与指代正确；7) self、mat2、out、out_dtype、keepdim、index_fill_.int_Tensor、index_fill_.int_Scalar、matmul、mm.out、bmm.out 等标识符均按要求保留原文；8) 参数说明如\"零维张量\"\"实数填充值\"\"形状为 的 3-D 输入张量\"无漏译，占位符全部匹配。未发现术语不一致或语义偏差。 | 片段 9/11：逐句核实无误：版本信息（PyTorch 2.9/2.10/2.14/2.16）与“最低兼容版本/构建时最低版本”对应准确；参数与返回值描述语义完整，如 keepdim 逻辑（“如果 keepdim 为 true，则输出张量与输入具有相同的维度数……否则，移除被归约的维度”）无误译；术语统一：tensor=张量、op=算子、dimension=维度、reduce=归约、element-wise=逐元素、bitwise AND/OR=按位与/或；代码标识符 self、other、dim、dims、dtype、out、alpha、at::add、amax.default、sum.dim_IntList、sum.IntList_out、add.Tensor、subtract.Tensor、bitwise_and.Tensor、bitwise_or.Tensor、bitwise_left_shift.Tensor、true/false、double、Scalar 均按规则保留原文；Optional 译为“可选（的）”符合术语表。两处原文本身残缺的句子（“The dims parameter is typed is not yet header-only.”与“The alpha parameter is typed as double API uses double...”）译文在未虚构事实的前提下作了合理连贯化处理（“dims 参数已类型化，但尚未实现为仅头文件”“alpha 参数的类型为 double，API 对 Scalar 参数使用 double”），语义未超出原文可推断范围。截断行“Whether to retain/是否保留”源译一致，不构成漏译。未发现术语混用、条件颠倒或版本号错误。 | 片段 10/11：逐行核实无语义偏差：bitwise_right_shift 的『移位量张量』『按位右移的结果』、floor_divide 的『被除数张量/除数张量』『逐元素向下取整除法』、sort/sort.stable 的『沿 dim 排序，返回排序后的值及其索引』及『与不带 stable 参数的 sort 算子不同的重载』、masked_select 的『mask 为 true 的元素』『可与 self 广播的布尔张量』、all 系列的『测试…是否都求值为 true』『要归约的维度』『Nullopt 会归约每个维度』、equal 的『相同的形状和元素』均与原文语义一致。版本号逐项核对无误（右移 2.14；floor_divide/sort/sort.stable/masked_select 2.15；all/all.dim/all.dims/equal 2.16，兼容版本均为 2.10）。TORCH_TARGET_VERSION 注记中『类型化 C shim』『装箱调度（boxed dispatch）』表述准确，标识符 self、other、dim、keepdim、descending、stable、mask、TORCH_TARGET_VERSION、1-D 及算子名均保留原文。占位符全部匹配，无漏译。 | 片段 11/11：逐句核实无问题：'Targeting PyTorch 2.16 or later via TORCH_TARGET_VERSION reduces host-side call overhead by using a typed C shim. Targets from 2.10 through 2.15 use boxed dispatch.' 译为‘通过 TORCH_TARGET_VERSION 以 PyTorch 2.16 或更高版本为目标，可使用类型化 C shim 减少主机端调用开销。2.10 到 2.15 的目标使用装箱调度。’版本号、条件（2.16 或更高 / 2.10 到 2.15）与 boxed dispatch（装箱调度）语义准确且多处重复出现保持一致；'Minimum compatible version: PyTorch 2.10. Build time minimum version: PyTorch 2.16.' 译为‘最低兼容版本：PyTorch 2.10。构建时最低版本：PyTorch 2.16。’版本对应正确；参数说明如 'keepdim – Whether to retain the reduced dimension. Defaults to false.' 译为‘是否保留被归约的维度。默认为 false。’其中 false、self、median.dim、TORCH_TARGET_VERSION 等标识符均按规则保留原文；‘输入张量’‘要与 self 比较的张量’‘中位数值及其索引’‘沿某一维度计算中位数’等句义与原文一致，无漏译、无术语冲突。",
+    "model": "glm-5.3",
+    "source_sha256": "1f130c098a60e8cebb55e87fb9f4e587e8be9cef88e18dc52354b3ded2943e2b",
+    "target_sha256": "650438093ccfc1d078fc8171aff81fd04b52fe6e90b325cd8b15636b14f3d3c5"
+  }
+}

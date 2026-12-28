@@ -12,7 +12,7 @@ from urllib.parse import quote
 
 from lxml import etree, html
 from fetch import VERSION
-from site_path import base_path, public_path, site_url_path
+from site_path import base_path, public_path, public_url_path, site_url_path
 
 
 SITE_URL = "https://pytorch.xallor.com/"
@@ -57,7 +57,8 @@ def page_metadata(head, page, article=None):
     for node in head.xpath('title[position()>1] | link[@hreflang] | meta[@name="description" or @name="robots"]'):
         head.remove(node)
     for meta in head.xpath('meta[@name="llm:sitemap"]'):
-        meta.set("content", SITE_URL + base_path().lstrip('/') + "sitemap.xml")
+        sitemap = "cppdocs/sitemap.xml" if page.startswith("cppdocs/") else base_path().lstrip('/') + "sitemap.xml"
+        meta.set("content", SITE_URL + sitemap)
 
     url = canonical_url(page)
     links = head.xpath('link[@rel="canonical"]')
@@ -392,6 +393,47 @@ _TUTORIAL_TEXT = {
 }
 
 
+_CPPDOCS_TEXT = {
+    **_TUTORIAL_TEXT,
+    "Installing C++ Distributions of PyTorch": "安装 PyTorch C++ 发行版",
+    "The C++ Frontend": "C++ 前端",
+    "C++ API Reference": "C++ API 参考",
+    "ATen: Tensor Library": "ATen：张量库",
+    "C10: Core Utilities": "C10：核心工具",
+    "Autograd: Automatic Differentiation": "Autograd：自动微分",
+    "CUDA Support": "CUDA 支持",
+    "XPU Support": "XPU 支持",
+    "Neural Network Modules (torch::nn)": "神经网络模块（torch::nn）",
+    "Optimizers (torch::optim)": "优化器（torch::optim）",
+    "Data Loading (torch::data)": "数据加载（torch::data）",
+    "Serialization (torch::serialize)": "序列化（torch::serialize）",
+    "Torch Library API": "Torch 库 API",
+    "Torch Stable API": "Torch 稳定 API",
+    "FAQ": "常见问题",
+    "C++ Extensions": "C++ 扩展",
+    "System Requirements": "系统要求",
+    "Visual Studio Extension": "Visual Studio 扩展",
+    "Support": "支持",
+    "Minimal Example": "最小示例",
+    "Description": "说明",
+    "End-to-end example": "端到端示例",
+    "Philosophy": "设计理念",
+    "Installation": "安装",
+    "Contents": "目录",
+    "Indices and tables": "索引和表格",
+    "Index": "索引",
+    "Module Index": "模块索引",
+    "Search Page": "搜索页",
+    "Acknowledgements": "致谢",
+    "Symbols": "符号",
+    "Neural Network Modules": "神经网络模块",
+    "Data Loading": "数据加载",
+    "Serialization": "序列化",
+    "Build and Compilation": "构建与编译",
+    "© Copyright PyTorch Contributors.": "© PyTorch 贡献者版权所有。",
+}
+
+
 def _replace_text(node, labels):
     # Only short shell labels are translated.  Replacing whole text nodes
     # prevents accidental changes to prose containing one of these phrases.
@@ -449,14 +491,15 @@ def localize(doc: html.HtmlElement, p: str | None = None) -> html.HtmlElement:
     if title:
         headings = root.xpath("//article//h1")
         heading = headings[0].text_content().rstrip("# ").strip() if headings else ""
-        title[0].text = (heading or (p or "PyTorch").split("/")[-1].removesuffix(".html")) + f" — PyTorch {VERSION} 中文文档"
+        suffix = "PyTorch C++ API 中文文档" if p and p.startswith("cppdocs/") else f"PyTorch {VERSION} 中文文档"
+        title[0].text = (heading or (p or "PyTorch").split("/")[-1].removesuffix(".html")) + f" — {suffix}"
     for meta in _select(root, "head meta"):
         if meta.get("name") in {"docsearch:language", "llm:language"}:
             meta.set("content", "zh")
         if meta.get("name") == "llm:description":
-            meta.set("content", f"PyTorch {VERSION} 中文文档")
+            meta.set("content", "PyTorch C++ API 中文文档" if p and p.startswith("cppdocs/") else f"PyTorch {VERSION} 中文文档")
         if meta.get("name") == "llm:version":
-            meta.set("content", VERSION)
+            meta.set("content", "main" if p and p.startswith("cppdocs/") else VERSION)
 
     # Point the stock PyData switcher at the local manifest; keep its English
     # warning banner disabled until that banner is localized.
@@ -510,7 +553,8 @@ def localize(doc: html.HtmlElement, p: str | None = None) -> html.HtmlElement:
         for href in ("_static/fonts/fonts.css", "_static/css/offline-zh.css"):
             if not _select(root, f'link[href="{href}"]'):
                 head[0].append(html.Element("link", rel="stylesheet", href=href))
-    labels = _TUTORIAL_TEXT if p and p.startswith("tutorials/") else _TEXT
+    labels = (_TUTORIAL_TEXT if p and p.startswith("tutorials/") else
+              _CPPDOCS_TEXT if p and p.startswith("cppdocs/") else _TEXT)
     for node in _outside_article(root):
         # The sidebar and previous/next links wrap API names in <code>, while
         # the dropdown uses plain text. Share the title without moving markup.
@@ -531,7 +575,8 @@ def localize(doc: html.HtmlElement, p: str | None = None) -> html.HtmlElement:
         if node.tag == "a" and "pst-navbar-icon" in node.classes and node.get("title") == "GitHub":
             node.set("href", "https://github.com/xallor-agent/pytorch-docs-zh")
         if node.tag == "form" and ("search" in (node.get("class") or "") or node.get("id") == "google-search-form"):
-            node.set("action", site_url_path("search.html"))
+            action = public_url_path("cppdocs/search.html") if p and p.startswith("cppdocs/") else site_url_path("search.html")
+            node.set("action", action)
             node.set("method", "get")
         if node.tag == "input" and node.get("name") == "q":
             node.set("placeholder", "搜索文档……")

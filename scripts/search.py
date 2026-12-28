@@ -21,7 +21,7 @@ from pathlib import Path
 from posixpath import relpath
 
 from lxml import html
-from fetch import INDEXES, ROOT, VERSION, docs_pages, pages
+from fetch import INDEXES, ROOT, VERSION, cppdocs_indexes, cppdocs_pages, docs_pages, pages
 from site_path import archive_build, base_path, public_path
 from theme import page_metadata
 
@@ -29,6 +29,13 @@ from theme import page_metadata
 ASSET_DIR = ROOT / "assets/search"
 UTILITY_PAGES = {"search.html", "community/wechat.html"}
 MAX_PAGE_BYTES = 1 * 1024 * 1024
+
+
+def utility_pages():
+    pages = set(UTILITY_PAGES)
+    if not archive_build() and cppdocs_pages():
+        pages.update({"cppdocs/search.html", "cppdocs/community/wechat.html"})
+    return pages
 
 
 class _PageParser(HTMLParser):
@@ -123,7 +130,7 @@ def build_index(site: Path) -> tuple[Path, int]:
     """Build the compact document array consumed by search.js."""
     records: list[dict[str, object]] = []
     docs_prefix = base_path().strip('/')
-    utility = {public_path(p) for p in UTILITY_PAGES}
+    utility = {public_path(p) for p in utility_pages()}
     for path in sorted(site.rglob("*.html")):
         rel = path.relative_to(site).as_posix()
         if rel in utility:
@@ -131,7 +138,7 @@ def build_index(site: Path) -> tuple[Path, int]:
         title, body, headings = _read_page(path)
         if not body and not title:
             continue
-        records.append({"p": relpath(rel, docs_prefix), "t": title, "x": body, "h": headings})
+        records.append({"p": relpath(rel, docs_prefix), "u": rel, "t": title, "x": body, "h": headings})
 
     asset_dir = site / docs_prefix / "search_assets"
     asset_dir.mkdir(parents=True, exist_ok=True)
@@ -187,20 +194,7 @@ def _remove_secondary(template: str) -> str:
     return template[: marker.start()] + template[end:] if end else template
 
 
-def write_page(site: Path) -> Path:
-    docs_root = site / base_path().strip('/')
-    template_path = docs_root / "index.html"
-    if not template_path.exists():
-        raise FileNotFoundError(f"missing template: {template_path}")
-    template = _remove_secondary(template_path.read_text(encoding="utf-8", errors="replace"))
-    start, end = template.index("<head>"), template.index("</head>") + len("</head>")
-    head = html.document_fromstring(template[start:end]).find("head")
-    head.find("title").text = f"搜索 — PyTorch {VERSION} 中文文档"
-    page_metadata(head, "search.html")
-    for link in head.xpath('link[@rel="search"]'):
-        head.remove(link)
-    template = template[:start] + html.tostring(head, encoding="unicode") + template[end:]
-    body = """<main id="main-content" class="bd-main" role="main">
+SEARCH_BODY = """<main id="main-content" class="bd-main" role="main">
   <div class="bd-content"><div class="bd-article-container">
     <article class="bd-article search-article">
       <h1>搜索 PyTorch 中文文档</h1>
@@ -216,14 +210,56 @@ def write_page(site: Path) -> Path:
     </article>
   </div></div>
 </main>"""
-    page = _replace_main(template, body)
-    assets = '<link rel="stylesheet" href="search_assets/search.css"><script defer src="search_assets/search.js"></script>'
+
+
+def write_search_page(site: Path, template_page: str, out_page: str, metadata_page: str,
+                      title: str, heading: str, index_url: str, root_prefix: str) -> Path:
+    template_path = site / template_page
+    if not template_path.exists():
+        raise FileNotFoundError(f"missing template: {template_path}")
+    template = _remove_secondary(template_path.read_text(encoding="utf-8", errors="replace"))
+    start, end = template.index("<head>"), template.index("</head>") + len("</head>")
+    head = html.document_fromstring(template[start:end]).find("head")
+    head.find("title").text = title
+    page_metadata(head, metadata_page)
+    for link in head.xpath('link[@rel="search"]'):
+        head.remove(link)
+    template = template[:start] + html.tostring(head, encoding="unicode") + template[end:]
+    page = _replace_main(template, SEARCH_BODY.replace('搜索 PyTorch 中文文档', heading, 1))
+    assets = (
+        '<link rel="stylesheet" href="search_assets/search.css">'
+        f'<script defer src="search_assets/search.js" data-index="{index_url}" data-root="{root_prefix}"></script>'
+    )
     page, replaced = re.subn(r"</body>", assets + "</body>", page, count=1, flags=re.I)
     if not replaced:
         page += assets
-    out = docs_root / "search.html"
+    out = site / out_page
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8", newline="\n")
     return out
+
+
+def write_pages(site: Path) -> list[Path]:
+    docs_prefix = base_path().strip('/')
+    root_prefix = relpath('.', docs_prefix) + '/'
+    written = [write_search_page(
+        site, docs_prefix + '/index.html', docs_prefix + '/search.html',
+        'search.html', f"搜索 — PyTorch {VERSION} 中文文档",
+        '搜索 PyTorch 中文文档', 'search_assets/search-index.json', root_prefix,
+    )]
+    if not archive_build() and cppdocs_pages():
+        cpp_root = site / 'cppdocs'
+        asset_dir = cpp_root / 'search_assets'
+        asset_dir.mkdir(parents=True, exist_ok=True)
+        for name in ('search.js', 'search.css'):
+            shutil.copy2(ASSET_DIR / name, asset_dir / name)
+        index_url = relpath(f'{docs_prefix}/search_assets/search-index.json', 'cppdocs')
+        written.append(write_search_page(
+            site, 'cppdocs/index.html', 'cppdocs/search.html',
+            'cppdocs/search.html', '搜索 — PyTorch C++ API 中文文档',
+            '搜索 PyTorch C++ API 中文文档', index_url, '../',
+        ))
+    return written
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -236,13 +272,17 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(f"site directory does not exist: {site}")
     actual = {path.relative_to(site).as_posix() for path in site.rglob("*.html")}
     source_pages = docs_pages() if archive_build() else pages()
-    missing = sorted({public_path(p) for p in set(source_pages) | set(INDEXES)} - actual)
+    indexes = set(INDEXES)
+    if not archive_build():
+        indexes.update(cppdocs_indexes())
+    missing = sorted({public_path(p) for p in set(source_pages) | indexes} - actual)
     if missing:
         parser.error(f"site is incomplete ({len(missing)} pages missing); run a full build first")
     index_path, count = build_index(site)
-    page_path = write_page(site)
+    page_paths = write_pages(site)
     print(f"indexed {count} pages -> {index_path}")
-    print(f"wrote {page_path}")
+    for page_path in page_paths:
+        print(f"wrote {page_path}")
     return 0
 
 

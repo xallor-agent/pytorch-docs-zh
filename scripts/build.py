@@ -8,12 +8,14 @@ from lxml import html
 from posixpath import dirname
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree as ET
-from fetch import ROOT, BASE, VERSION, INDEXES, TUTORIALS, docs_pages, pages, read, tutorials, local_target, local_href, local_base
+from fetch import (CPPDOCS, ROOT, BASE, VERSION, INDEXES, TUTORIALS, cppdocs_indexes,
+                   cppdocs_pages, docs_pages, pages, read, tutorials,
+                   local_target, local_href, local_base)
 from prose import translate
 from review import body as article_body
 from sources import ensure
-from search import UTILITY_PAGES
-from site_path import archive_build, base_path, page_relative, public_path, public_url_path, site_url_path
+from search import utility_pages
+from site_path import archive_build, base_path, cppdocs_base, page_relative, public_path, public_url_path, site_url_path
 from theme import SITE_URL, indexable_url, localize, page_metadata
 
 SITE = ROOT / 'site'
@@ -21,7 +23,10 @@ SITE = ROOT / 'site'
 
 def prune_stale_html(inventory):
     """Remove HTML pages that no longer belong to the current site inventory."""
-    allowed = {public_path(p) for p in set(inventory) | set(INDEXES) | set(UTILITY_PAGES)}
+    indexes = set(INDEXES)
+    if not archive_build():
+        indexes.update(cppdocs_indexes())
+    allowed = {public_path(p) for p in set(inventory) | indexes | set(utility_pages())}
     site = SITE.resolve()
     for path in list(SITE.rglob('*.html')):
         rel = path.relative_to(SITE).as_posix()
@@ -42,13 +47,17 @@ def write_sitemap(inventory):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(ET.tostring(sitemap, encoding="utf-8", xml_declaration=True))
 
-    docs = [p for p in inventory if not p.startswith('tutorials/')]
+    docs = [p for p in inventory if not p.startswith(('tutorials/', 'cppdocs/'))]
     tutorials = [p for p in inventory if p.startswith('tutorials/')]
+    cppdocs = [p for p in inventory if p.startswith('cppdocs/')]
     write(SITE / base_path().strip('/') / 'sitemap.xml', docs)
     lines = [f"Sitemap: {SITE_URL}{base_path().lstrip('/')}sitemap.xml"]
     if tutorials:
         write(SITE / 'tutorials' / 'sitemap.xml', tutorials)
         lines.append(f"Sitemap: {SITE_URL}tutorials/sitemap.xml")
+    if cppdocs:
+        write(SITE / 'cppdocs' / 'sitemap.xml', cppdocs)
+        lines.append(f"Sitemap: {SITE_URL}cppdocs/sitemap.xml")
     (SITE / 'robots.txt').write_text(
         "User-agent: *\nAllow: /\n\n" + "\n".join(lines) + "\n", encoding="utf-8", newline="\n"
     )
@@ -95,6 +104,32 @@ def tutorial_links(doc, page):
                 script.text,
             )
 
+
+def cppdocs_links(doc, page):
+    """Keep local C++ API links relative and preserve missing upstream targets."""
+    known = set(cppdocs_pages()) | set(cppdocs_indexes()) | {'cppdocs/search.html'}
+    base = CPPDOCS + page.removeprefix('cppdocs/')
+    for node in doc.xpath('//*[@href or @src]'):
+        attr = 'href' if node.get('href') else 'src'
+        ref = node.get(attr)
+        if not ref or ref.startswith(('#', '//', 'http:', 'https:', 'data:', 'mailto:', 'javascript:', '(', '_sources/')):
+            continue
+        url = urljoin(base, ref)
+        path = urlsplit(url).path.lstrip('/')
+        if not path.startswith('cppdocs/'):
+            continue
+        rel = path[len('cppdocs/'):]
+        if rel.startswith(('_static/', '_images/', '_downloads/')):
+            if not (ROOT / 'assets' / rel).is_file():
+                node.set(attr, url)
+            continue
+        dest = 'cppdocs/' + rel
+        if dest in known:
+            node.set(attr, local_href(url, dest, page))
+        else:
+            node.set(attr, url)
+
+
 def build_page(page):
     raw = read('en', page)
     source = raw.decode('utf8')
@@ -112,6 +147,8 @@ def build_page(page):
     localize(doc, page)
     if page in tutorials():
         tutorial_links(doc, page)
+    if page.startswith('cppdocs/'):
+        cppdocs_links(doc, page)
     for meta in doc.xpath('//meta[@http-equiv="Refresh"]'):
         content = meta.get('content', '')
         prefix, _, ref = content.partition('url=')
@@ -139,16 +176,20 @@ def build_page(page):
         elif href.startswith('/cdn-cgi/l/email-protection#') and page in tutorials():
             node.set('href', urljoin(TUTORIALS, href))
         elif '_sources/' in href and not href.startswith(('https:', 'http:')):
-            node.set('href',BASE+'_sources/'+href.split('_sources/')[-1])
-        elif href.endswith('py-modindex.html'):
+            prefix = CPPDOCS if page.startswith('cppdocs/') else BASE
+            node.set('href', prefix + '_sources/' + href.split('_sources/')[-1])
+        elif href.endswith('py-modindex.html') and not page.startswith('cppdocs/'):
             node.set('href', page_relative(page, 'py-modindex.html'))
-        elif href.split('#')[0]=='context_method_mixins':
+        elif href.split('#')[0]=='context_method_mixins' and not page.startswith('cppdocs/'):
             node.set('href', page_relative(page, 'library.html') + '#context_method_mixins')
         elif href.startswith('(https://'):
             node.set('href',href[1:].rstrip(')'))
     for link in doc.xpath('//link[@rel="search" and @href]'):
-        link.set('href', page_relative(page, 'search.html'))
+        search = 'cppdocs/search.html' if page.startswith('cppdocs/') else 'search.html'
+        link.set('href', page_relative(page, search))
     for node in doc.xpath('//link[starts-with(@href, "_static/")]'):
+        if page.startswith('cppdocs/'):
+            continue
         href = node.get('href')
         if page not in tutorials() or (ROOT/'assets'/urlsplit(href).path).is_file():
             node.set('href', site_url_path(href))
@@ -166,6 +207,33 @@ def build_page(page):
     mode = "page" if stats["page"] else "phrases" if stats["direct"] else "source"
     return page, mode, stats, pending
 
+def copy_assets(target_root, doc_base, doc_version):
+    target_root.mkdir(parents=True, exist_ok=True)
+    for entry in (ROOT / 'assets').iterdir():
+        if entry.name in {'search', 'tutorials'}:
+            continue
+        dest = target_root / entry.name
+        if entry.is_dir():
+            shutil.copytree(entry, dest, dirs_exist_ok=True)
+        else:
+            shutil.copy2(entry, dest)
+    for name in ('documentation_options.js', 'js/theme.js'):
+        asset = target_root / '_static' / name
+        asset.write_bytes(
+            asset.read_bytes()
+            .replace(b'__DOC_VERSION__', doc_version.encode())
+            .replace(b'__DOC_BASE__', doc_base.encode())
+        )
+    wechat = target_root / 'community/wechat.html'
+    if wechat.is_file():
+        wechat.write_bytes(
+            wechat.read_bytes()
+            .replace(b'__DOC_PREFIX__', doc_base.lstrip('/').encode())
+            .replace(b'__DOC_BASE__', doc_base.encode())
+            .replace(b'__TUTORIAL_BASE__', public_url_path('tutorials/index.html')[:-len('index.html')].encode())
+        )
+
+
 def main():
     ensure(VERSION)
     parser = argparse.ArgumentParser()
@@ -173,38 +241,19 @@ def main():
     parser.add_argument("--jobs",type=int,default=4)
     args = parser.parse_args()
     inventory = (sorted(docs_pages()) if archive_build() else pages()) + INDEXES
+    if not archive_build():
+        inventory += cppdocs_indexes()
     todo = args.paths or inventory
     if not set(todo)<=set(inventory):
         raise ValueError(f"Not a {VERSION} inventory page")
     # Docs assets live beside the versioned docs; tutorial assets stay unversioned.
     docs_root = SITE / base_path().strip('/')
-    docs_root.mkdir(parents=True, exist_ok=True)
-    for entry in (ROOT / 'assets').iterdir():
-        if entry.name in {'search', 'tutorials'}:
-            continue
-        dest = docs_root / entry.name
-        if entry.is_dir():
-            shutil.copytree(entry, dest, dirs_exist_ok=True)
-        else:
-            shutil.copy2(entry, dest)
+    copy_assets(docs_root, base_path(), VERSION)
     if not archive_build():
         tutorial_root = SITE / public_path('tutorials/index.html').rsplit('/', 1)[0]
         shutil.copytree(ROOT / 'assets' / 'tutorials', tutorial_root, dirs_exist_ok=True)
-    for name in ('documentation_options.js', 'js/theme.js'):
-        asset = docs_root / '_static' / name
-        asset.write_bytes(
-            asset.read_bytes()
-            .replace(b'__DOC_VERSION__', VERSION.encode())
-            .replace(b'__DOC_BASE__', base_path().encode())
-        )
-    wechat = docs_root / 'community/wechat.html'
-    if wechat.is_file():
-        wechat.write_bytes(
-            wechat.read_bytes()
-            .replace(b'__DOC_PREFIX__', base_path().lstrip('/').encode())
-            .replace(b'__DOC_BASE__', base_path().encode())
-            .replace(b'__TUTORIAL_BASE__', public_url_path('tutorials/index.html')[:-len('index.html')].encode())
-        )
+        if cppdocs_pages():
+            copy_assets(SITE / cppdocs_base().strip('/'), cppdocs_base(), 'main')
     state = ROOT/'reviews'/'coverage.json'
     coverage = json.loads(state.read_text(encoding="utf8")) if args.paths and state.exists() else {}
     pending = {}
@@ -222,7 +271,10 @@ def main():
         write_sitemap(inventory)
         if coverage_complete:
             manifest=f"PyTorch {VERSION} Chinese documentation\n"
-            manifest+="".join(f"{p}\tofficial-{VERSION}-{coverage[p]['mode']}\n" for p in inventory)
+            manifest+="".join(
+                f"{p}\tofficial-{'cppdocs' if p.startswith('cppdocs/') else VERSION}-{coverage[p]['mode']}\n"
+                for p in inventory
+            )
             (SITE/'BUILD-MANIFEST.txt').write_text(manifest, encoding='utf8',newline='\n')
     if coverage_complete:
         state.write_text(json.dumps(coverage,ensure_ascii=False,indent=2,sort_keys=True)+'\n',encoding='utf8',newline='\n')

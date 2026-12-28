@@ -31,7 +31,7 @@ case "${1:-sync}" in
         trap 'rm -rf -- "$stage"' EXIT
         git -C "$repo" archive "$rev:site" | tar -xf - --no-same-owner -C "$stage"
         [[ -z $(find "$stage" -type l -print -quit) ]]
-        for path in tutorials/index.html tutorials/sitemap.xml BUILD-MANIFEST.txt versions.json; do
+        for path in tutorials/index.html tutorials/sitemap.xml cppdocs/index.html cppdocs/search.html cppdocs/sitemap.xml BUILD-MANIFEST.txt versions.json; do
             test -s "$stage/$path"
         done
         docs=("$stage"/docs/*/)
@@ -57,6 +57,8 @@ probe() {
 check_site() {
     [[ $(probe deployed-revision.txt) == "$rev" ]] || return 1
     probe tutorials/index.html | grep '欢迎阅读 PyTorch 教程' >/dev/null || return 1
+    probe cppdocs/index.html | grep 'PyTorch C++ API 中文文档' >/dev/null || return 1
+    probe cppdocs/search.html | grep '搜索 PyTorch' >/dev/null || return 1
     probe versions.json | cmp -s - "$next/versions.json" || return 1
     for dir in "$next"/docs/*/; do
         [[ -d $dir ]] || return 1
