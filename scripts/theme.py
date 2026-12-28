@@ -12,16 +12,14 @@ from urllib.parse import quote
 
 from lxml import etree, html
 from fetch import VERSION
-from site_path import base_path, site_url_path
+from site_path import base_path, public_path, site_url_path
 
 
 SITE_URL = "https://pytorch.xallor.com/"
 
 
 def canonical_url(page):
-    # Only the tutorials home has a directory URL. / redirects there, not to index.html.
-    prefix = base_path().lstrip('/')
-    return SITE_URL + prefix + ("tutorials/" if page == "tutorials/index.html" else quote(page))
+    return SITE_URL + quote(public_path(page))
 
 
 def indexable_url(page, data):

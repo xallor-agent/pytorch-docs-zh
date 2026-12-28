@@ -8,24 +8,49 @@ from lxml import html
 from posixpath import dirname
 from urllib.parse import urljoin, urlsplit
 from xml.etree import ElementTree as ET
-from fetch import ROOT, BASE, VERSION, INDEXES, TUTORIALS, pages, read, tutorials, local_target, local_href, local_base
+from fetch import ROOT, BASE, VERSION, INDEXES, TUTORIALS, docs_pages, pages, read, tutorials, local_target, local_href, local_base
 from prose import translate
 from review import body as article_body
 from sources import ensure
-from site_path import base_path, page_relative, site_url_path
+from search import UTILITY_PAGES
+from site_path import archive_build, base_path, page_relative, public_path, public_url_path, site_url_path
 from theme import SITE_URL, indexable_url, localize, page_metadata
 
 SITE = ROOT / 'site'
 
+
+def prune_stale_html(inventory):
+    """Remove HTML pages that no longer belong to the current site inventory."""
+    allowed = {public_path(p) for p in set(inventory) | set(INDEXES) | set(UTILITY_PAGES)}
+    site = SITE.resolve()
+    for path in list(SITE.rglob('*.html')):
+        rel = path.relative_to(SITE).as_posix()
+        if rel in allowed:
+            continue
+        resolved = path.resolve()
+        if not resolved.is_relative_to(site):
+            raise ValueError(f'Refusing to prune outside site: {path}')
+        resolved.unlink()
+
 def write_sitemap(inventory):
-    sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
-    for page in sorted(inventory):
-        if url := indexable_url(page, (SITE / page).read_bytes()):
-            ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = url
-    ET.indent(sitemap)
-    (SITE / "sitemap.xml").write_bytes(ET.tostring(sitemap, encoding="utf-8", xml_declaration=True))
-    (SITE / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}{site_url_path('sitemap.xml').lstrip('/')}\n", encoding="utf-8", newline="\n"
+    def write(path, selected):
+        sitemap = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+        for page in sorted(selected):
+            if url := indexable_url(page, (SITE / public_path(page)).read_bytes()):
+                ET.SubElement(ET.SubElement(sitemap, "url"), "loc").text = url
+        ET.indent(sitemap)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(ET.tostring(sitemap, encoding="utf-8", xml_declaration=True))
+
+    docs = [p for p in inventory if not p.startswith('tutorials/')]
+    tutorials = [p for p in inventory if p.startswith('tutorials/')]
+    write(SITE / base_path().strip('/') / 'sitemap.xml', docs)
+    lines = [f"Sitemap: {SITE_URL}{base_path().lstrip('/')}sitemap.xml"]
+    if tutorials:
+        write(SITE / 'tutorials' / 'sitemap.xml', tutorials)
+        lines.append(f"Sitemap: {SITE_URL}tutorials/sitemap.xml")
+    (SITE / 'robots.txt').write_text(
+        "User-agent: *\nAllow: /\n\n" + "\n".join(lines) + "\n", encoding="utf-8", newline="\n"
     )
 
 def tutorial_links(doc, page):
@@ -98,7 +123,8 @@ def build_page(page):
     for node in doc.xpath('//base[@href]'):
         if base := local_base(node.get('href')):
             directory = dirname(page)
-            expected = site_url_path(directory + '/' if directory else '')
+            marker = directory + '/index.html' if directory else 'index.html'
+            expected = public_url_path(marker)[:-len('index.html')]
             if base != expected:
                 raise ValueError(f'Unsupported base href on {page}: {base}')
             node.drop_tree()
@@ -120,12 +146,14 @@ def build_page(page):
             node.set('href', page_relative(page, 'library.html') + '#context_method_mixins')
         elif href.startswith('(https://'):
             node.set('href',href[1:].rstrip(')'))
+    for link in doc.xpath('//link[@rel="search" and @href]'):
+        link.set('href', page_relative(page, 'search.html'))
     for node in doc.xpath('//link[starts-with(@href, "_static/")]'):
         href = node.get('href')
         if page not in tutorials() or (ROOT/'assets'/urlsplit(href).path).is_file():
             node.set('href', site_url_path(href))
     page_metadata(doc.find('head'), page, body)
-    out = SITE / page
+    out = SITE / public_path(page)
     out.parent.mkdir(exist_ok=True, parents=True)
     data = html.tostring(doc, encoding="utf-8", doctype="<!DOCTYPE html>")
     if page in tutorials():
@@ -144,26 +172,38 @@ def main():
     parser.add_argument("paths",nargs="*",help=f"Optional paths from the {VERSION} inventory")
     parser.add_argument("--jobs",type=int,default=4)
     args = parser.parse_args()
-    inventory = pages() + INDEXES
+    inventory = (sorted(docs_pages()) if archive_build() else pages()) + INDEXES
     todo = args.paths or inventory
     if not set(todo)<=set(inventory):
         raise ValueError(f"Not a {VERSION} inventory page")
-    # search.py owns search_assets; all other static inputs mirror their public paths.
-    shutil.copytree(ROOT/'assets', SITE, dirs_exist_ok=True,
-                    ignore=shutil.ignore_patterns('search'))
+    # Docs assets live beside the versioned docs; tutorial assets stay unversioned.
+    docs_root = SITE / base_path().strip('/')
+    docs_root.mkdir(parents=True, exist_ok=True)
+    for entry in (ROOT / 'assets').iterdir():
+        if entry.name in {'search', 'tutorials'}:
+            continue
+        dest = docs_root / entry.name
+        if entry.is_dir():
+            shutil.copytree(entry, dest, dirs_exist_ok=True)
+        else:
+            shutil.copy2(entry, dest)
+    if not archive_build():
+        tutorial_root = SITE / public_path('tutorials/index.html').rsplit('/', 1)[0]
+        shutil.copytree(ROOT / 'assets' / 'tutorials', tutorial_root, dirs_exist_ok=True)
     for name in ('documentation_options.js', 'js/theme.js'):
-        asset = SITE / '_static' / name
+        asset = docs_root / '_static' / name
         asset.write_bytes(
             asset.read_bytes()
             .replace(b'__DOC_VERSION__', VERSION.encode())
             .replace(b'__DOC_BASE__', base_path().encode())
         )
-    wechat = SITE / 'community/wechat.html'
+    wechat = docs_root / 'community/wechat.html'
     if wechat.is_file():
         wechat.write_bytes(
             wechat.read_bytes()
             .replace(b'__DOC_PREFIX__', base_path().lstrip('/').encode())
             .replace(b'__DOC_BASE__', base_path().encode())
+            .replace(b'__TUTORIAL_BASE__', public_url_path('tutorials/index.html')[:-len('index.html')].encode())
         )
     state = ROOT/'reviews'/'coverage.json'
     coverage = json.loads(state.read_text(encoding="utf8")) if args.paths and state.exists() else {}
@@ -175,8 +215,10 @@ def main():
                 pending[page]=open_text
             if i%500==0:
                 print(i,flush=True)
+    if not args.paths:
+        prune_stale_html(inventory)
     coverage_complete = set(coverage) == set(inventory)
-    if all((SITE / page).is_file() for page in inventory):
+    if all((SITE / public_path(page)).is_file() for page in inventory):
         write_sitemap(inventory)
         if coverage_complete:
             manifest=f"PyTorch {VERSION} Chinese documentation\n"

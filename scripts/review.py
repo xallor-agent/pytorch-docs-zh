@@ -6,7 +6,7 @@ import json, re, time, argparse
 from lxml import html
 from urllib.parse import urljoin, urlsplit
 from fetch import ROOT, pages, read, tutorial_path, local_target, local_href
-from site_path import page_relative
+from site_path import page_relative, public_path
 from sources import ensure
 
 REV=ROOT/"reviews"
@@ -87,7 +87,7 @@ def inspect(root, page=''):
 
 def check(page):
     en=read('en',page)
-    zh=(ROOT/'site'/page).read_bytes()
+    zh=(ROOT/'site'/public_path(page)).read_bytes()
     src,_=inspect(body(en),page)
     dst,residual=inspect(body(zh),page)
     checks={}
