@@ -1,8 +1,11 @@
 """Tests for shared official-link localization and review normalization."""
 import os
+import tempfile
+from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 
+import finalize_archive_links
 import fetch
 import review
 import site_path
@@ -114,6 +117,23 @@ class LinkLocalizationTests(TestCase):
         self.assertIn("DOCUMENTATION_OPTIONS.theme_switcher_json_url = '/versions.json';", rendered)
         self.assertIn(f"DOCUMENTATION_OPTIONS.theme_switcher_version_match = '{fetch.VERSION}';", rendered)
         self.assertIn('DOCUMENTATION_OPTIONS.show_version_warning_banner = false;', rendered)
+
+    def test_finalize_archive_links_falls_back_only_for_missing_tutorials(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            page = site / 'docs' / '2.15' / 'rpc.html'
+            page.parent.mkdir(parents=True)
+            (site / 'tutorials').mkdir()
+            (site / 'tutorials' / 'present.html').write_text('ok', encoding='utf8')
+            page.write_text(
+                '<a href="../../tutorials/present.html">ok</a>'
+                '<a href="../../tutorials/missing.html#x">missing</a>',
+                encoding='utf8',
+            )
+            self.assertEqual(finalize_archive_links.finalize(site), 1)
+            rendered = page.read_text(encoding='utf8')
+            self.assertIn('href="../../tutorials/present.html"', rendered)
+            self.assertIn('href="https://docs.pytorch.org/tutorials/missing.html#x"', rendered)
 
     def test_review_treats_localized_and_official_links_as_equivalent(self):
         tutorial_source = (

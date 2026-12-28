@@ -103,6 +103,11 @@ jobs:
           done
           python scripts/versions.py manifest --site site
           python scripts/versions.py verify --site site
+      - name: Validate assembled multi-version links
+        run: |
+          python scripts/finalize_archive_links.py --site site
+          python scripts/link_check.py
+          jq -e '.broken_references == 0 and .pages_with_broken_internal_resources == 0 and .localizable_official_references == 0' reviews/link_check.json
       - uses: actions/upload-artifact@v7
         with:
           name: pytorch-docs-zh-multiversion
@@ -146,6 +151,13 @@ jobs:
             if [[ "$live" == "$RELEASE_SHA" ]]; then
               current=$(jq -r '.[] | select(.preferred == true) | .version' site/versions.json)
               curl -fsSL --max-time 15 https://pytorch.xallor.com/ | grep 'PyTorch 文档' >/dev/null
+              for path in '' docs docs/; do
+                effective=$(curl -fsSL -o /dev/null -w '%{url_effective}' --max-time 15 "https://pytorch.xallor.com/$path")
+                if [[ "$effective" != "https://pytorch.xallor.com/docs/$current/" ]]; then
+                  echo "::error::Expected /$path to resolve to /docs/$current/, got $effective"
+                  exit 1
+                fi
+              done
               curl -fsS --max-time 15 https://pytorch.xallor.com/tutorials/index.html | grep '欢迎阅读 PyTorch 教程' >/dev/null
               curl -fsS --max-time 15 "https://pytorch.xallor.com/docs/$current/index.html" | grep 'PyTorch 文档' >/dev/null
               curl -fsS --max-time 15 "https://pytorch.xallor.com/docs/$current/favicon.ico" | cmp - "site/docs/$current/favicon.ico"

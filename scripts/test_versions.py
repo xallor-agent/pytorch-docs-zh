@@ -7,7 +7,7 @@ from pathlib import Path
 import versions
 
 
-SHA = '239df5037a0fd5715ab868ecef856a2ed7a1082b'
+SHA = '02f5057fcbb9f7d85605bac0f16386305cbef2bc'
 
 
 def entries():
