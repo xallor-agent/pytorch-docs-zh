@@ -117,6 +117,7 @@ class UpgradeTests(unittest.TestCase):
                 shutil.copy(ROOT / 'scripts' / (script + '.py'), root / 'scripts')
             for folder in ('reviews/peer', 'translations/pages', 'assets/_static/js', 'site'):
                 (root / folder).mkdir(parents=True, exist_ok=True)
+            (root / 'assets/tutorials').mkdir(parents=True, exist_ok=True)
             for asset in ('js/theme.js', 'documentation_options.js'):
                 shutil.copy(ROOT / 'assets/_static' / asset, root / 'assets/_static' / asset)
             (root / 'VERSION').write_text('2.16')
@@ -146,7 +147,8 @@ class UpgradeTests(unittest.TestCase):
             zh = {'p: Returns a value.': '返回一个值。', 'p: The starting value.': '起始值。'}
             translations = root / 'translations/pages/reference.json'
             translations.write_text(json.dumps(dict.fromkeys(previous, zh)))
-            (root / 'site/delete.html').touch()
+            (root / 'site/docs/2.16').mkdir(parents=True, exist_ok=True)
+            (root / 'site/docs/2.16/delete.html').touch()
             cache = root / 'sources/2.17'
             (cache / 'en').mkdir(parents=True)
             files = {'index.html': api, 'op.html': api.replace('starting', 'minimum allowed'),
@@ -181,17 +183,17 @@ with (patch('upgrade.upstream',return_value=(json.loads(upgrade.LOCK.read_bytes(
             plan = json.loads((root / 'upgrade.json').read_bytes())
             self.assertEqual(plan['summary'], dict(added=4, deleted=1, changed=2, unchanged=1, segments=5))
             self.assertIn('tutorials/index.html', plan['pages'])
-            self.assertFalse((root / 'site/delete.html').exists())
+            self.assertFalse((root / 'site/docs/2.16/delete.html').exists())
             self.assertNotIn('delete.html', json.loads(translations.read_bytes()))
             cli('build.py')
-            rendered = (root / 'site/op.html').read_text('utf8')
+            rendered = (root / 'site/docs/2.17/op.html').read_text('utf8')
             self.assertIn('返回一个值。', rendered)
             self.assertIn('minimum allowed', rendered)
             self.assertNotIn('起始值', rendered)
-            self.assertIn('2.17', (root / 'site/_static/documentation_options.js').read_text('utf8'))
+            self.assertIn('2.17', (root / 'site/docs/2.17/_static/documentation_options.js').read_text('utf8'))
             cli('upgrade.py', 'inherit')
             evidence = root / 'reviews/peer/inherited.json'
             self.assertEqual(list(json.loads(evidence.read_bytes())), ['index.html'])
-            (root / 'site/index.html').write_bytes(raw('modified translation'))
+            (root / 'site/docs/2.17/index.html').write_bytes(raw('modified translation'))
             cli('upgrade.py', 'inherit')
             self.assertEqual(json.loads(evidence.read_bytes()), {})

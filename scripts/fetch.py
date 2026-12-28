@@ -11,7 +11,7 @@ import zlib
 
 import requests
 
-from site_path import page_relative, site_url_path
+from site_path import page_relative, public_url_path
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = (ROOT / 'VERSION').read_text().strip()
@@ -85,7 +85,7 @@ def local_base(url):
     dest = local_target(url)
     if not dest or not (dest == 'index.html' or dest.endswith('/index.html')):
         return None
-    return site_url_path(dest[:-len('index.html')])
+    return public_url_path(dest[:-len('index.html')])
 
 
 @lru_cache(None)

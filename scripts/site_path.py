@@ -1,13 +1,21 @@
-"""Deployment path helpers for root and versioned static builds."""
+"""Deployment path helpers for official docs and tutorial URLs."""
 import os
 import re
+from pathlib import Path
 from posixpath import dirname, relpath
 
 
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def version():
+    return (ROOT / 'VERSION').read_text(encoding='utf8').strip()
+
+
 def base_path():
-    value = (os.environ.get('DOC_BASE') or '/').strip()
+    value = (os.environ.get('DOC_BASE') or f'/docs/{version()}/').strip()
     if not value:
-        value = '/'
+        value = f'/docs/{version()}/'
     if not value.startswith('/'):
         value = '/' + value
     if not value.endswith('/'):
@@ -18,10 +26,30 @@ def base_path():
 
 
 def site_url_path(path):
-    """Return a root-relative site path under the configured deployment base."""
+    """Return a root-relative docs path under the configured deployment base."""
     return base_path() + path.lstrip('/')
 
 
+def tutorial_base():
+    return '/tutorials/'
+
+
+def public_path(path):
+    """Return a site-root-relative output path for an inventory path."""
+    path = path.lstrip('/')
+    if path.startswith('tutorials/'):
+        return path
+    return base_path().lstrip('/') + path
+
+
+def public_url_path(path):
+    return '/' + public_path(path)
+
+
 def page_relative(page, destination):
-    """Return a relative link from a page to a site-root inventory path."""
-    return relpath(destination, dirname(page) or '.')
+    """Return a relative link from a page to another inventory path's output."""
+    return relpath(public_path(destination), dirname(public_path(page)) or '.')
+
+
+def archive_build():
+    return os.environ.get('DOC_ARCHIVE') == '1'

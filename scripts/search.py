@@ -18,9 +18,11 @@ import shutil
 import unicodedata
 from html.parser import HTMLParser
 from pathlib import Path
+from posixpath import relpath
 
 from lxml import html
-from fetch import INDEXES, ROOT, VERSION, pages
+from fetch import INDEXES, ROOT, VERSION, docs_pages, pages
+from site_path import archive_build, base_path, public_path
 from theme import page_metadata
 
 
@@ -120,16 +122,18 @@ def _read_page(path: Path) -> tuple[str, str, list[str]]:
 def build_index(site: Path) -> tuple[Path, int]:
     """Build the compact document array consumed by search.js."""
     records: list[dict[str, object]] = []
+    docs_prefix = base_path().strip('/')
+    utility = {public_path(p) for p in UTILITY_PAGES}
     for path in sorted(site.rglob("*.html")):
         rel = path.relative_to(site).as_posix()
-        if rel in UTILITY_PAGES or rel.startswith("search_assets/"):
+        if rel in utility:
             continue
         title, body, headings = _read_page(path)
         if not body and not title:
             continue
-        records.append({"p": rel, "t": title, "x": body, "h": headings})
+        records.append({"p": relpath(rel, docs_prefix), "t": title, "x": body, "h": headings})
 
-    asset_dir = site / "search_assets"
+    asset_dir = site / docs_prefix / "search_assets"
     asset_dir.mkdir(parents=True, exist_ok=True)
     index_path = asset_dir / "search-index.json"
     # UTF-8 is important here: Chinese text remains searchable when served as
@@ -162,10 +166,10 @@ def _replace_main(template: str, body: str) -> str:
     if not main:
         main = re.search(r"<main\b[^>]*>", template, re.I)
     if not main:
-        raise ValueError("site/index.html has no <main> element")
+        raise ValueError("docs index.html has no <main> element")
     end = _balanced_end(template, main.start(), "main")
     if end is None:
-        raise ValueError("site/index.html has an unclosed <main> element")
+        raise ValueError("docs index.html has an unclosed <main> element")
     return template[: main.start()] + body + template[end:]
 
 
@@ -184,7 +188,8 @@ def _remove_secondary(template: str) -> str:
 
 
 def write_page(site: Path) -> Path:
-    template_path = site / "index.html"
+    docs_root = site / base_path().strip('/')
+    template_path = docs_root / "index.html"
     if not template_path.exists():
         raise FileNotFoundError(f"missing template: {template_path}")
     template = _remove_secondary(template_path.read_text(encoding="utf-8", errors="replace"))
@@ -216,7 +221,7 @@ def write_page(site: Path) -> Path:
     page, replaced = re.subn(r"</body>", assets + "</body>", page, count=1, flags=re.I)
     if not replaced:
         page += assets
-    out = site / "search.html"
+    out = docs_root / "search.html"
     out.write_text(page, encoding="utf-8", newline="\n")
     return out
 
@@ -230,7 +235,8 @@ def main(argv: list[str] | None = None) -> int:
     if not site.is_dir():
         parser.error(f"site directory does not exist: {site}")
     actual = {path.relative_to(site).as_posix() for path in site.rglob("*.html")}
-    missing = sorted((set(pages()) | set(INDEXES)) - actual)
+    source_pages = docs_pages() if archive_build() else pages()
+    missing = sorted({public_path(p) for p in set(source_pages) | set(INDEXES)} - actual)
     if missing:
         parser.error(f"site is incomplete ({len(missing)} pages missing); run a full build first")
     index_path, count = build_index(site)
