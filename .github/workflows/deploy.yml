@@ -12,6 +12,7 @@ on:
       - 'reviews/**'
       - 'VERSION'
       - 'upstream.json'
+      - 'versions.json'
       - 'requirements.txt'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
@@ -40,6 +41,7 @@ jobs:
           python -m pip install -r requirements.txt
           python scripts/sources.py ensure
           python -m unittest discover -s scripts
+          python scripts/versions.py check-current
           python scripts/build.py
           python scripts/search.py
       - name: Validate accepted articles, search and local links
@@ -56,8 +58,60 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
-  publish:
+  archive:
     needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v8
+        with:
+          name: pytorch-docs-zh
+          path: site/
+      - name: Build archived documentation versions
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python scripts/versions.py list-archives | while IFS=$'\t' read -r ref path version; do
+            worktree="$RUNNER_TEMP/archive-$version"
+            venv="$RUNNER_TEMP/venv-$version"
+            git fetch --no-tags origin "$ref"
+            test "$(git rev-parse FETCH_HEAD)" = "$ref"
+            git worktree add --detach "$worktree" FETCH_HEAD
+            python -m venv "$venv"
+            "$venv/bin/python" -m pip install --disable-pip-version-check -r "$worktree/requirements.txt"
+            (
+              cd "$worktree"
+              "$venv/bin/python" scripts/sources.py ensure
+              DOC_BASE="/$path" "$venv/bin/python" scripts/build.py
+              DOC_BASE="/$path" "$venv/bin/python" scripts/search.py
+              DOC_BASE="/$path" "$venv/bin/python" scripts/verify_site.py
+              DOC_BASE="/$path" "$venv/bin/python" scripts/link_check.py
+              jq -e '.broken_references == 0 and .pages_with_broken_internal_resources == 0 and .localizable_official_references == 0' reviews/link_check.json
+            )
+            mkdir -p "site/$path"
+            cp -a "$worktree/site/." "site/$path/"
+            git worktree remove --force "$worktree"
+          done
+          python scripts/versions.py manifest --site site
+          python scripts/versions.py verify --site site
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pytorch-docs-zh-multiversion
+          path: site/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: archive
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     permissions:
       contents: write
@@ -71,11 +125,12 @@ jobs:
         run: git rm -qr -- .
       - uses: actions/download-artifact@v8
         with:
-          name: pytorch-docs-zh
+          name: pytorch-docs-zh-multiversion
           path: site/
       - name: Publish only the verified site
         run: |
           test -s site/BUILD-MANIFEST.txt
+          test -s site/versions.json
           git add -f -- site
           git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit --allow-empty -m "Publish site from $GITHUB_SHA"
           git push origin HEAD:refs/heads/production
@@ -88,6 +143,11 @@ jobs:
               curl -fsSL --max-time 15 https://pytorch.xallor.com/ | grep '欢迎阅读 PyTorch 教程' >/dev/null
               curl -fsS --max-time 15 https://pytorch.xallor.com/index.html | grep 'PyTorch 文档' >/dev/null
               curl -fsS --max-time 15 https://pytorch.xallor.com/favicon.ico | cmp - site/favicon.ico
+              curl -fsS --max-time 15 https://pytorch.xallor.com/versions.json | cmp - site/versions.json
+              for version in $(jq -r '.[] | select(.preferred != true) | .version' site/versions.json); do
+                curl -fsS --max-time 15 "https://pytorch.xallor.com/$version/index.html" | cmp - "site/$version/index.html"
+                curl -fsS --max-time 15 "https://pytorch.xallor.com/$version/search.html" | cmp - "site/$version/search.html"
+              done
               echo "Published [$RELEASE_SHA](https://pytorch.xallor.com/) from $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi

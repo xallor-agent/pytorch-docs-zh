@@ -11,7 +11,11 @@
 3. ECS 每 5 分钟查询一次本仓库的 `production` 提交号。仅在版本变化时下载，解出 `site/` 到新目录。服务器不执行提交中的脚本，GitHub 无需保存 ECS 登录凭证。
 4. 发布脚本原子切换 `current`，通过 HTTPS 检查提交号和两个首页。失败时切回旧目录，成功时保留上一版为 `previous`。工作流再从公网核对[线上提交号](https://pytorch.xallor.com/deployed-revision.txt)、两个首页及图标。
 
-在 Actions 中手动运行发布工作流时选择 `main`。如果公网检查超时，先对照线上提交号与 `production` 的发布提交号（不同于 `main` 的源码提交号），再查 ECS 日志。公网检查失败不会自动撤回已推进的分支。
+## 多版本站点
+
+当前稳定版继续位于站点根目录，归档版本由根目录 [versions.json](../versions.json) 声明并构建到 `site/<version>/`。发布工作流在 PR 和 `main` 上验证当前版本与全部归档版本，只有 `main` 的验证结果才会写入 `production`。归档条目必须用 40 位提交号固定在 `ref`，工作流按该提交号构建每个归档并使用该提交自己的 `requirements.txt`，最后生成对浏览器公开的站点根 `versions.json`。根目录和归档目录共享现有 ECS/Nginx 单根目录部署方式；每个版本目录自包含，切换器按 PyData 主题逻辑保留当前页面路径并在目标缺页时回退版本首页。归档版本会增加 `production` 树的体积，后续如需降低传输成本再拆分为独立版本发布分支。
+
+更新归档时，先在对应 `release/<version>` 分支完成翻译和验收，再在 `main` 更新 [versions.json](../versions.json) 中的固定提交号并运行发布工作流；release 分支的普通提交不会自动改变线上归档。在 Actions 中手动运行发布工作流时同样选择 `main`。如果公网检查超时，先对照线上提交号与 `production` 的发布提交号（不同于 `main` 的源码提交号），再查 ECS 日志。公网检查失败不会自动撤回已推进的分支。
 
 ## ECS 配置
 
