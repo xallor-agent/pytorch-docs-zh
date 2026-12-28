@@ -6,6 +6,7 @@ import json, re, time, argparse
 from lxml import html
 from urllib.parse import urljoin, urlsplit
 from fetch import ROOT, pages, read, tutorial_path, local_target, local_href
+from site_path import page_relative
 from sources import ensure
 
 REV=ROOT/"reviews"
@@ -42,15 +43,15 @@ def canonical(node):
 def canonical_href(n, page):
     href=n.get("href")
     if dest := local_target(href):
-        href = local_href(href, dest)
+        href = local_href(href, dest, page)
     if page.startswith('tutorials/') or '/tutorials' in href:
         href=urljoin('https://docs.pytorch.org/'+page,href)
         if dest := tutorial_path(href):
             href=urlsplit(href)._replace(scheme='https',netloc='docs.pytorch.org',path='/'+dest).geturl()
     if href.startswith('/cdn-cgi/l/email-protection#') and '@' in n.text_content():
         href='mailto:'+n.text_content().strip()
-    if href=='context_method_mixins': href='/library.html#context_method_mixins'
-    if href.endswith("py-modindex.html"):href='/py-modindex.html'
+    if href=='context_method_mixins': href=page_relative(page, 'library.html') + '#context_method_mixins'
+    if href.endswith("py-modindex.html"): href=page_relative(page, 'py-modindex.html')
     if href.startswith('(https://'): href=href[1:].rstrip(')')
     return href
 

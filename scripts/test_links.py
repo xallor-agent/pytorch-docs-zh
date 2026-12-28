@@ -1,9 +1,13 @@
 """Tests for shared official-link localization and review normalization."""
+import os
 from unittest import TestCase
 from unittest.mock import patch
 
 import fetch
 import review
+import site_path
+import theme
+from lxml import html
 
 
 DOCS = frozenset({
@@ -25,6 +29,7 @@ class LinkLocalizationTests(TestCase):
         self.addCleanup(patch.stopall)
         patch.object(fetch, 'docs_pages', return_value=DOCS).start()
         patch.object(fetch, 'tutorials', return_value=TUTORIALS).start()
+        patch.dict(os.environ, {'DOC_BASE': '/'}).start()
 
     def test_maps_current_docs_and_tutorial_links(self):
         cases = [
@@ -63,12 +68,12 @@ class LinkLocalizationTests(TestCase):
 
     def test_local_href_keeps_query_and_fragment(self):
         self.assertEqual(
-            fetch.local_href('https://pytorch.org/docs/stable/nn.html?highlight=conv2d#torch.nn.Module', 'nn.html'),
-            '/nn.html?highlight=conv2d#torch.nn.Module',
+            fetch.local_href('https://pytorch.org/docs/stable/nn.html?highlight=conv2d#torch.nn.Module', 'nn.html', 'index.html'),
+            'nn.html?highlight=conv2d#torch.nn.Module',
         )
         self.assertEqual(
-            fetch.local_href('https://docs.pytorch.org/docs/stable/nn.html#torch.nn.Module', 'nn.html'),
-            '/nn.html#torch.nn.Module',
+            fetch.local_href('https://docs.pytorch.org/docs/stable/nn.html#torch.nn.Module', 'nn.html', 'generated/torch.nn.Module.html'),
+            '../nn.html#torch.nn.Module',
         )
 
     def test_local_base_maps_directory_indexes_only(self):
@@ -76,6 +81,37 @@ class LinkLocalizationTests(TestCase):
         self.assertEqual(fetch.local_base('https://docs.pytorch.org/docs/stable/'), '/')
         self.assertIsNone(fetch.local_base('https://docs.pytorch.org/docs/stable/nn.html'))
         self.assertIsNone(fetch.local_base('https://docs.pytorch.org/tutorials/genindex.html'))
+
+    def test_doc_base_prefixes_shell_urls(self):
+        with patch.dict(os.environ, {'DOC_BASE': '2.15'}):
+            self.assertEqual(site_path.base_path(), '/2.15/')
+            self.assertEqual(site_path.site_url_path('_static/app.js'), '/2.15/_static/app.js')
+            self.assertEqual(fetch.local_base('https://docs.pytorch.org/tutorials/'), '/2.15/tutorials/')
+            self.assertEqual(fetch.local_base('https://docs.pytorch.org/docs/stable/'), '/2.15/')
+            self.assertEqual(theme.canonical_url('nn.html'), 'https://pytorch.xallor.com/2.15/nn.html')
+            self.assertEqual(theme.canonical_url('tutorials/index.html'), 'https://pytorch.xallor.com/2.15/tutorials/')
+
+    def test_doc_base_rejects_non_path_values(self):
+        for value in ('//evil.example/', '/2.15/?x=1', '/2.15/#frag', '/..', '/a\\b'):
+            with self.subTest(value=value), patch.dict(os.environ, {'DOC_BASE': value}):
+                with self.assertRaises(ValueError):
+                    site_path.base_path()
+
+    def test_localize_points_switcher_to_local_manifest(self):
+        doc = html.fromstring(
+            '<html><head><title>t</title><script>'
+            "DOCUMENTATION_OPTIONS.theme_version = '0.15.4';"
+            "DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://docs.pytorch.org/docs/pytorch-versions.json';"
+            "DOCUMENTATION_OPTIONS.theme_switcher_version_match = '2.0';"
+            "DOCUMENTATION_OPTIONS.show_version_warning_banner = true;"
+            '</script></head><body><article><p>x</p></article>'
+            '<button class="version-switcher__button">Choose version</button></body></html>'
+        )
+        theme.localize(doc, 'index.html')
+        rendered = html.tostring(doc, encoding='unicode')
+        self.assertIn("DOCUMENTATION_OPTIONS.theme_switcher_json_url = '/versions.json';", rendered)
+        self.assertIn(f"DOCUMENTATION_OPTIONS.theme_switcher_version_match = '{fetch.VERSION}';", rendered)
+        self.assertIn('DOCUMENTATION_OPTIONS.show_version_warning_banner = false;', rendered)
 
     def test_review_treats_localized_and_official_links_as_equivalent(self):
         tutorial_source = (
@@ -85,8 +121,8 @@ class LinkLocalizationTests(TestCase):
             b'torch.Tensor.to.html#torch.Tensor.to">torch</a></pre></article>'
         )
         tutorial_target = (
-            b'<article><p><a href="/generated/torch.Tensor.to.html#torch.Tensor.to">to()</a></p>'
-            b'<pre><a href="/generated/torch.Tensor.to.html#torch.Tensor.to">torch</a></pre></article>'
+            b'<article><p><a href="../../generated/torch.Tensor.to.html#torch.Tensor.to">to()</a></p>'
+            b'<pre><a href="../../generated/torch.Tensor.to.html#torch.Tensor.to">torch</a></pre></article>'
         )
         page = 'tutorials/intermediate/pinmem_nonblock.html'
         source, _ = review.inspect(review.body(tutorial_source), page)
@@ -100,7 +136,7 @@ class LinkLocalizationTests(TestCase):
             b'Module</a></p></article>'
         )
         docs_target = (
-            b'<article><p><a href="/nn.html?highlight=x#torch.nn.Module">Module</a></p></article>'
+            b'<article><p><a href="../nn.html?highlight=x#torch.nn.Module">Module</a></p></article>'
         )
         page = 'generated/torch.nn.Module.html'
         source, _ = review.inspect(review.body(docs_source), page)

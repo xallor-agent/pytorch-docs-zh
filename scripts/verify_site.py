@@ -7,6 +7,7 @@ from review import REV, article_hash, read_jsonl
 from review_queue import current, records
 from search import UTILITY_PAGES
 from sources import ensure
+from site_path import base_path
 from theme import SITE_URL, indexable_url
 from upgrade import baseline
 
@@ -45,7 +46,8 @@ def verify():
     locations = ET.parse(site / 'sitemap.xml').findall('{*}url/{*}loc')
     if sorted(loc.text for loc in locations) != sorted(urls):
         raise ValueError('Sitemap does not match indexable Chinese pages')
-    if f'Sitemap: {SITE_URL}sitemap.xml' not in (site / 'robots.txt').read_text('utf8').splitlines():
+    sitemap_line = f'Sitemap: {SITE_URL}{base_path().lstrip("/")}sitemap.xml'
+    if sitemap_line not in (site / 'robots.txt').read_text('utf8').splitlines():
         raise ValueError('Missing sitemap in robots.txt')
     print(f'PyTorch {VERSION}: {len(pages)} accepted pages, {len(index)} search entries, {len(urls)} sitemap URLs')
 

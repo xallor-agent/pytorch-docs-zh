@@ -12,6 +12,7 @@ from urllib.parse import quote
 
 from lxml import etree, html
 from fetch import VERSION
+from site_path import base_path, site_url_path
 
 
 SITE_URL = "https://pytorch.xallor.com/"
@@ -19,7 +20,8 @@ SITE_URL = "https://pytorch.xallor.com/"
 
 def canonical_url(page):
     # Only the tutorials home has a directory URL. / redirects there, not to index.html.
-    return SITE_URL + ("tutorials/" if page == "tutorials/index.html" else quote(page))
+    prefix = base_path().lstrip('/')
+    return SITE_URL + prefix + ("tutorials/" if page == "tutorials/index.html" else quote(page))
 
 
 def indexable_url(page, data):
@@ -57,7 +59,7 @@ def page_metadata(head, page, article=None):
     for node in head.xpath('title[position()>1] | link[@hreflang] | meta[@name="description" or @name="robots"]'):
         head.remove(node)
     for meta in head.xpath('meta[@name="llm:sitemap"]'):
-        meta.set("content", SITE_URL + "sitemap.xml")
+        meta.set("content", SITE_URL + base_path().lstrip('/') + "sitemap.xml")
 
     url = canonical_url(page)
     links = head.xpath('link[@rel="canonical"]')
@@ -458,15 +460,28 @@ def localize(doc: html.HtmlElement, p: str | None = None) -> html.HtmlElement:
         if meta.get("name") == "llm:version":
             meta.set("content", VERSION)
 
-    # Theme configuration must not point at the online version manifest.
+    # Point the stock PyData switcher at the local manifest; keep its English
+    # warning banner disabled until that banner is localized.
     for script in _select(root, "head script"):
         if in_article(script):
             continue
         if script.text and "theme_switcher_json_url" in script.text:
+            script.text = re.sub(
+                r"DOCUMENTATION_OPTIONS\.theme_switcher_json_url\s*=\s*'[^']*';",
+                "DOCUMENTATION_OPTIONS.theme_switcher_json_url = '/versions.json';",
+                script.text,
+            )
+            script.text = re.sub(
+                r"DOCUMENTATION_OPTIONS\.theme_switcher_version_match\s*=\s*'[^']*';",
+                f"DOCUMENTATION_OPTIONS.theme_switcher_version_match = '{VERSION}';",
+                script.text,
+            )
+            if "theme_switcher_version_match" not in script.text:
+                script.text += f"\nDOCUMENTATION_OPTIONS.theme_switcher_version_match = '{VERSION}';"
             script.text = script.text.replace(
-                "DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://docs.pytorch.org/docs/pytorch-versions.json';",
-                "DOCUMENTATION_OPTIONS.theme_switcher_json_url = '';",
-            ).replace("DOCUMENTATION_OPTIONS.show_version_warning_banner = true;", "DOCUMENTATION_OPTIONS.show_version_warning_banner = false;")
+                "DOCUMENTATION_OPTIONS.show_version_warning_banner = true;",
+                "DOCUMENTATION_OPTIONS.show_version_warning_banner = false;",
+            )
 
     # Remove analytics, consent, Google search and other network-loaded code.
     for node in list(_select(root, "script, iframe")):
@@ -518,7 +533,7 @@ def localize(doc: html.HtmlElement, p: str | None = None) -> html.HtmlElement:
         if node.tag == "a" and "pst-navbar-icon" in node.classes and node.get("title") == "GitHub":
             node.set("href", "https://github.com/xallor-agent/pytorch-docs-zh")
         if node.tag == "form" and ("search" in (node.get("class") or "") or node.get("id") == "google-search-form"):
-            node.set("action", "/search.html")
+            node.set("action", site_url_path("search.html"))
             node.set("method", "get")
         if node.tag == "input" and node.get("name") == "q":
             node.set("placeholder", "搜索文档……")

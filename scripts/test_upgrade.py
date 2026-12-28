@@ -113,7 +113,7 @@ class UpgradeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / 'scripts').mkdir()
-            for script in ('fetch', 'upgrade', 'prose', 'theme', 'build', 'review', 'review_queue', 'sources'):
+            for script in ('fetch', 'upgrade', 'prose', 'theme', 'build', 'review', 'review_queue', 'sources', 'site_path'):
                 shutil.copy(ROOT / 'scripts' / (script + '.py'), root / 'scripts')
             for folder in ('reviews/peer', 'translations/pages', 'assets/_static/js', 'site'):
                 (root / folder).mkdir(parents=True, exist_ok=True)
@@ -188,7 +188,7 @@ with (patch('upgrade.upstream',return_value=(json.loads(upgrade.LOCK.read_bytes(
             self.assertIn('返回一个值。', rendered)
             self.assertIn('minimum allowed', rendered)
             self.assertNotIn('起始值', rendered)
-            self.assertIn('2.17', (root / 'site/_static/js/theme.js').read_text('utf8'))
+            self.assertIn('2.17', (root / 'site/_static/documentation_options.js').read_text('utf8'))
             cli('upgrade.py', 'inherit')
             evidence = root / 'reviews/peer/inherited.json'
             self.assertEqual(list(json.loads(evidence.read_bytes())), ['index.html'])
