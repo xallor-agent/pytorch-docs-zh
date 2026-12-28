@@ -104,8 +104,11 @@ jobs:
           python scripts/versions.py manifest --site site
           python scripts/versions.py verify --site site
       - name: Validate assembled multi-version links
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           python -m pip install --disable-pip-version-check -r requirements.txt
+          python scripts/sources.py ensure
           python scripts/finalize_archive_links.py --site site
           python scripts/link_check.py
           jq -e '.broken_references == 0 and .pages_with_broken_internal_resources == 0 and .localizable_official_references == 0' reviews/link_check.json
