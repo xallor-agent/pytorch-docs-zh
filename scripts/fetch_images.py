@@ -3,6 +3,7 @@ from fetch import ROOT, BASE, TUTORIALS
 from urllib.parse import urljoin, urlsplit
 from lxml import html
 import concurrent.futures as cf, requests
+from site_path import public_path
 
 SITE=ROOT/'site'
 ASSETS=ROOT/'assets'
@@ -17,11 +18,14 @@ for p in SITE.rglob('*.html'):
         src=el.get('src') or el.get('href','')
         if src.startswith(('#','http:', 'https:', '//','data:')): continue
         rel=urlsplit(urljoin(page,src)).path.lstrip('/')
+        if rel.startswith('docs/'):
+            parts=rel.split('/',2)
+            if len(parts)==3: rel=parts[2]
         if rel.startswith(('_images/', '_static/img/', '_downloads/', 'tutorials/_images/',
                            'tutorials/_downloads/', 'tutorials/_static/')):
             if not (ASSETS/rel).exists(): missing.add(rel)
 def one(rel):
-    out=SITE/rel; out.parent.mkdir(parents=True,exist_ok=True)
+    out=SITE/public_path(rel); out.parent.mkdir(parents=True,exist_ok=True)
     try:
         url=TUTORIALS+rel.removeprefix('tutorials/') if rel.startswith('tutorials/') else BASE+rel
         r=requests.get(url,timeout=20)

@@ -464,11 +464,6 @@ function openGitHubIssue() {
 // Offline Chinese shell adjustments.
 (function () {
   const docBase = "__DOC_BASE__";
-  // A plain local HTTP server serves index.html at both addresses.
-  if (docBase === "/" && location.pathname === "/") {
-    location.replace(docBase + "tutorials/" + location.search + location.hash);
-    return;
-  }
   const icon = document.createElement("link");
   icon.rel = "icon";
   icon.href = docBase + "favicon.ico?pytorch";

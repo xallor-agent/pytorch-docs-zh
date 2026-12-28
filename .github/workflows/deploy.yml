@@ -77,6 +77,7 @@ jobs:
       - name: Build archived documentation versions
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          DOC_ARCHIVE: '1'
         run: |
           set -euo pipefail
           python scripts/versions.py list-archives | while IFS=$'\t' read -r ref path version; do
@@ -97,7 +98,7 @@ jobs:
               jq -e '.broken_references == 0 and .pages_with_broken_internal_resources == 0 and .localizable_official_references == 0' reviews/link_check.json
             )
             mkdir -p "site/$path"
-            cp -a "$worktree/site/." "site/$path/"
+            cp -a "$worktree/site/$path/." "site/$path/"
             git worktree remove --force "$worktree"
           done
           python scripts/versions.py manifest --site site
@@ -131,6 +132,9 @@ jobs:
         run: |
           test -s site/BUILD-MANIFEST.txt
           test -s site/versions.json
+          current=$(jq -r '.[] | select(.preferred == true) | .version' site/versions.json)
+          test -s "site/docs/$current/index.html"
+          test -s site/tutorials/index.html
           git add -f -- site
           git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit --allow-empty -m "Publish site from $GITHUB_SHA"
           git push origin HEAD:refs/heads/production
@@ -140,13 +144,15 @@ jobs:
           for attempt in {1..60}; do
             live=$(curl -fsS --max-time 8 "https://pytorch.xallor.com/deployed-revision.txt?run=$GITHUB_RUN_ID" || true)
             if [[ "$live" == "$RELEASE_SHA" ]]; then
-              curl -fsSL --max-time 15 https://pytorch.xallor.com/ | grep '欢迎阅读 PyTorch 教程' >/dev/null
-              curl -fsS --max-time 15 https://pytorch.xallor.com/index.html | grep 'PyTorch 文档' >/dev/null
-              curl -fsS --max-time 15 https://pytorch.xallor.com/favicon.ico | cmp - site/favicon.ico
+              current=$(jq -r '.[] | select(.preferred == true) | .version' site/versions.json)
+              curl -fsSL --max-time 15 https://pytorch.xallor.com/ | grep 'PyTorch 文档' >/dev/null
+              curl -fsS --max-time 15 https://pytorch.xallor.com/tutorials/index.html | grep '欢迎阅读 PyTorch 教程' >/dev/null
+              curl -fsS --max-time 15 "https://pytorch.xallor.com/docs/$current/index.html" | grep 'PyTorch 文档' >/dev/null
+              curl -fsS --max-time 15 "https://pytorch.xallor.com/docs/$current/favicon.ico" | cmp - "site/docs/$current/favicon.ico"
               curl -fsS --max-time 15 https://pytorch.xallor.com/versions.json | cmp - site/versions.json
               for version in $(jq -r '.[] | select(.preferred != true) | .version' site/versions.json); do
-                curl -fsS --max-time 15 "https://pytorch.xallor.com/$version/index.html" | cmp - "site/$version/index.html"
-                curl -fsS --max-time 15 "https://pytorch.xallor.com/$version/search.html" | cmp - "site/$version/search.html"
+                curl -fsS --max-time 15 "https://pytorch.xallor.com/docs/$version/index.html" | cmp - "site/docs/$version/index.html"
+                curl -fsS --max-time 15 "https://pytorch.xallor.com/docs/$version/search.html" | cmp - "site/docs/$version/search.html"
               done
               echo "Published [$RELEASE_SHA](https://pytorch.xallor.com/) from $GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
               exit 0

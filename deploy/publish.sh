@@ -15,7 +15,7 @@ switch_to() {
 case "${1:-sync}" in
   rollback)
     next=$(readlink previous)
-    [[ $next =~ ^releases/[0-9a-f]{40}$ && -s $next/index.html ]]
+    [[ $next =~ ^releases/[0-9a-f]{40}$ && -s $next/versions.json ]]
     rev=${next#releases/}
     ;;
   sync)
@@ -31,8 +31,15 @@ case "${1:-sync}" in
         trap 'rm -rf -- "$stage"' EXIT
         git -C "$repo" archive "$rev:site" | tar -xf - --no-same-owner -C "$stage"
         [[ -z $(find "$stage" -type l -print -quit) ]]
-        for path in index.html tutorials/index.html favicon.ico search.html search_assets/search-index.json BUILD-MANIFEST.txt versions.json; do
+        for path in tutorials/index.html tutorials/sitemap.xml BUILD-MANIFEST.txt versions.json; do
             test -s "$stage/$path"
+        done
+        docs=("$stage"/docs/*/)
+        [[ -d ${docs[0]} ]]
+        for dir in "${docs[@]}"; do
+            test -s "$dir/index.html"
+            test -s "$dir/search.html"
+            test -s "$dir/sitemap.xml"
         done
         printf '%s\n' "$rev" > "$stage/deployed-revision.txt"
         chmod 755 "$stage"
@@ -47,11 +54,19 @@ probe() {
     curl --resolve pytorch.xallor.com:443:127.0.0.1 --fail --silent --show-error \
         --location --max-redirs 1 --max-time 15 "https://pytorch.xallor.com/$1"
 }
+check_site() {
+    [[ $(probe deployed-revision.txt) == "$rev" ]] || return 1
+    probe tutorials/index.html | grep '欢迎阅读 PyTorch 教程' >/dev/null || return 1
+    probe versions.json | cmp -s - "$next/versions.json" || return 1
+    for dir in "$next"/docs/*/; do
+        [[ -d $dir ]] || return 1
+        name=${dir%/}
+        name=${name##*/}
+        probe "docs/$name/index.html" | grep 'PyTorch 文档' >/dev/null || return 1
+    done
+}
 switch_to "$next"
-if [[ $(probe deployed-revision.txt) != "$rev" ]] ||
-   ! probe index.html | grep 'PyTorch 文档' >/dev/null ||
-   ! probe '' | grep '欢迎阅读 PyTorch 教程' >/dev/null ||
-   { [[ -s "$next/versions.json" ]] && ! probe versions.json | cmp -s - "$next/versions.json"; }; then
+if ! check_site; then
     if [[ -n $old ]]; then switch_to "$old"; fi
     echo "Failed production check: $rev; restored $old" >&2
     exit 1

@@ -12,6 +12,7 @@ from review import REV, article_hash, body, check
 from review_bundle import build_rows
 from upgrade import PLAN, save_json
 from sources import ensure
+from site_path import public_path
 
 
 def ask(model, instruction, page, rows):
@@ -59,7 +60,7 @@ def review(model, page):
     if report['program_review']['status'] != 'pass':
         raise ValueError(f'Technical check failed: {page}')
     en = article(page)
-    zh = body((ROOT / 'site' / page).read_bytes())
+    zh = body((ROOT / 'site' / public_path(page)).read_bytes())
     rows = build_rows(en, zh)
     result = ask(model, '独立评审 PyTorch 中文文档。每行包含 tag、source、source_children、'
                  'target、target_children、source_tags、target_tags、protected_children 和 placeholders。'

@@ -29,7 +29,7 @@ class LinkLocalizationTests(TestCase):
         self.addCleanup(patch.stopall)
         patch.object(fetch, 'docs_pages', return_value=DOCS).start()
         patch.object(fetch, 'tutorials', return_value=TUTORIALS).start()
-        patch.dict(os.environ, {'DOC_BASE': '/'}).start()
+        patch.dict(os.environ, {'DOC_BASE': '/docs/2.16/'}).start()
 
     def test_maps_current_docs_and_tutorial_links(self):
         cases = [
@@ -78,21 +78,23 @@ class LinkLocalizationTests(TestCase):
 
     def test_local_base_maps_directory_indexes_only(self):
         self.assertEqual(fetch.local_base('https://docs.pytorch.org/tutorials/'), '/tutorials/')
-        self.assertEqual(fetch.local_base('https://docs.pytorch.org/docs/stable/'), '/')
+        self.assertEqual(fetch.local_base('https://docs.pytorch.org/docs/stable/'), '/docs/2.16/')
         self.assertIsNone(fetch.local_base('https://docs.pytorch.org/docs/stable/nn.html'))
         self.assertIsNone(fetch.local_base('https://docs.pytorch.org/tutorials/genindex.html'))
 
     def test_doc_base_prefixes_shell_urls(self):
-        with patch.dict(os.environ, {'DOC_BASE': '2.15'}):
-            self.assertEqual(site_path.base_path(), '/2.15/')
-            self.assertEqual(site_path.site_url_path('_static/app.js'), '/2.15/_static/app.js')
-            self.assertEqual(fetch.local_base('https://docs.pytorch.org/tutorials/'), '/2.15/tutorials/')
-            self.assertEqual(fetch.local_base('https://docs.pytorch.org/docs/stable/'), '/2.15/')
-            self.assertEqual(theme.canonical_url('nn.html'), 'https://pytorch.xallor.com/2.15/nn.html')
-            self.assertEqual(theme.canonical_url('tutorials/index.html'), 'https://pytorch.xallor.com/2.15/tutorials/')
+        with patch.dict(os.environ, {'DOC_BASE': '/docs/2.15/'}):
+            self.assertEqual(site_path.base_path(), '/docs/2.15/')
+            self.assertEqual(site_path.site_url_path('_static/app.js'), '/docs/2.15/_static/app.js')
+            self.assertEqual(site_path.public_path('index.html'), 'docs/2.15/index.html')
+            self.assertEqual(site_path.public_path('tutorials/index.html'), 'tutorials/index.html')
+            self.assertEqual(fetch.local_base('https://docs.pytorch.org/tutorials/'), '/tutorials/')
+            self.assertEqual(fetch.local_base('https://docs.pytorch.org/docs/stable/'), '/docs/2.15/')
+            self.assertEqual(theme.canonical_url('nn.html'), 'https://pytorch.xallor.com/docs/2.15/nn.html')
+            self.assertEqual(theme.canonical_url('tutorials/index.html'), 'https://pytorch.xallor.com/tutorials/index.html')
 
     def test_doc_base_rejects_non_path_values(self):
-        for value in ('//evil.example/', '/2.15/?x=1', '/2.15/#frag', '/..', '/a\\b'):
+        for value in ('//evil.example/', '/docs/2.15/?x=1', '/docs/2.15/#frag', '/..', '/a\\b'):
             with self.subTest(value=value), patch.dict(os.environ, {'DOC_BASE': value}):
                 with self.assertRaises(ValueError):
                     site_path.base_path()
@@ -121,8 +123,8 @@ class LinkLocalizationTests(TestCase):
             b'torch.Tensor.to.html#torch.Tensor.to">torch</a></pre></article>'
         )
         tutorial_target = (
-            b'<article><p><a href="../../generated/torch.Tensor.to.html#torch.Tensor.to">to()</a></p>'
-            b'<pre><a href="../../generated/torch.Tensor.to.html#torch.Tensor.to">torch</a></pre></article>'
+            b'<article><p><a href="../../docs/2.16/generated/torch.Tensor.to.html#torch.Tensor.to">to()</a></p>'
+            b'<pre><a href="../../docs/2.16/generated/torch.Tensor.to.html#torch.Tensor.to">torch</a></pre></article>'
         )
         page = 'tutorials/intermediate/pinmem_nonblock.html'
         source, _ = review.inspect(review.body(tutorial_source), page)

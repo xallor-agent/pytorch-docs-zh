@@ -20,7 +20,7 @@ def validate(entries):
     if not isinstance(entries, list) or not entries:
         raise ValueError('versions.json must be a non-empty list')
     seen = set()
-    roots = []
+    preferred = []
     for entry in entries:
         if not isinstance(entry, dict):
             raise ValueError('Each version entry must be an object')
@@ -36,29 +36,24 @@ def validate(entries):
             raise ValueError(f'Duplicate version: {version}')
         seen.add(version)
         path = entry['path']
-        if path and path != version + '/':
-            raise ValueError(f'Archive path must be {version}/: {path!r}')
-        if path and not re.fullmatch(r'[0-9a-f]{40}', entry['ref']):
+        expected = f'docs/{version}/'
+        if path != expected:
+            raise ValueError(f'Version path must be {expected}: {path!r}')
+        is_preferred = entry.get('preferred', False)
+        if not isinstance(is_preferred, bool):
+            raise ValueError('preferred must be a boolean')
+        if is_preferred:
+            preferred.append(entry)
+        elif not re.fullmatch(r'[0-9a-f]{40}', entry['ref']):
             raise ValueError(f'Archive ref must be a full commit SHA: {entry["ref"]!r}')
-        if not path:
-            roots.append(entry)
         url = entry['url']
         parts = urlsplit(url)
         if parts.scheme != 'https' or parts.netloc.lower() != SITE_HOST or parts.username or parts.password or parts.query or parts.fragment:
             raise ValueError(f'Version URL must use https://{SITE_HOST}: {url!r}')
         if parts.path != '/' + path:
             raise ValueError(f'Version URL path must be /{path}: {url!r}')
-    if len(roots) != 1:
-        raise ValueError('Exactly one root version is required')
-    preferred = []
-    for entry in entries:
-        value = entry.get('preferred', False)
-        if not isinstance(value, bool):
-            raise ValueError('preferred must be a boolean')
-        if value:
-            preferred.append(entry)
-    if len(preferred) != 1 or preferred[0] is not roots[0]:
-        raise ValueError('The root version must be the only preferred version')
+    if len(preferred) != 1:
+        raise ValueError('Exactly one preferred version is required')
     return entries
 
 
@@ -77,28 +72,28 @@ def public_manifest(entries):
 
 
 def archives(entries):
-    return [entry for entry in entries if entry['path']]
+    return [entry for entry in entries if not entry.get('preferred')]
 
 
 def check_current(entries, version):
-    root = next(entry for entry in entries if not entry['path'])
+    root = next(entry for entry in entries if entry.get('preferred'))
     if root['version'] != version:
         raise ValueError(f'Root version mismatch: versions.json has {root["version"]}, VERSION has {version}')
-    if not root.get('preferred'):
-        raise ValueError('Root version must be preferred')
 
 
 def version_dir(site, entry):
-    site = Path(site)
-    return site if not entry['path'] else site / entry['path'].rstrip('/')
+    return Path(site) / entry['path'].rstrip('/')
 
 
 def verify_layout(entries, site, version):
     check_current(entries, version)
     site = Path(site)
+    for required in ('tutorials/index.html', 'tutorials/sitemap.xml'):
+        if not (site / required).is_file():
+            raise ValueError(f'Missing tutorials file: {site / required}')
     for entry in entries:
         directory = version_dir(site, entry)
-        for required in ('index.html', 'tutorials/index.html', 'search.html'):
+        for required in ('index.html', 'search.html', 'sitemap.xml', 'search_assets/search-index.json'):
             if not (directory / required).is_file():
                 raise ValueError(f'Missing {entry["version"]} file: {directory / required}')
         index = (directory / 'index.html').read_text(encoding='utf8')
