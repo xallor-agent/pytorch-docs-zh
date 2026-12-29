@@ -2371,7 +2371,7 @@ document.write(`
 <li><p>torch/csrc/stable/pyobject.h：提供 Python 对象与其对应的 <code class="docutils literal notranslate"><span class="pre">torch::stable</span></code> 对象之间的转换，例如 <code class="docutils literal notranslate"><span class="pre">tensor_from_pyobject</span></code> / <code class="docutils literal notranslate"><span class="pre">tensor_to_pyobject</span></code> 用于转换 Python 的 <code class="docutils literal notranslate"><span class="pre">torch.Tensor</span></code>。要访问这些 API，仍然只需链接 <code class="docutils literal notranslate"><span class="pre">libtorch</span></code>，但必须在运行时加载 <code class="docutils literal notranslate"><span class="pre">libtorch_python</span></code>；请参阅下文的 Python 互操作适配层部分。</p></li>
 </ul>
 <p>我们正在继续改进 <code class="docutils literal notranslate"><span class="pre">torch/csrc/stable</span></code> API 的覆盖范围。如果您希望在自定义扩展中看到对特定 API 的支持，请提交 issue。</p>
-<p>有关稳定算子的完整 API 文档，请参阅 <a class="reference external" href="https://docs.pytorch.org/cppdocs/api/stable/index.html">Torch Stable API cpp 文档</a>。</p>
+<p>有关稳定算子的完整 API 文档，请参阅 <a class="reference external" href="../../../cppdocs/api/stable/index.html">Torch Stable API cpp 文档</a>。</p>
 <div class="admonition note" id="shim-overhead">
 <p class="admonition-title">注意</p>
 <p>与直接调用等效的 <code class="docutils literal notranslate"><span class="pre">at::</span></code>/<code class="docutils literal notranslate"><span class="pre">c10::</span></code> API 相比，通过稳定包装器和 C 适配层调用 libtorch 会带来少量开销。<code class="docutils literal notranslate"><span class="pre">torch/csrc/stable/ops.h</span></code> 中的部分操作（如 <code class="docutils literal notranslate"><span class="pre">torch::stable::matmul</span></code>）在内部通过 <a class="reference internal" href="#stack-based-apis"><span class="std std-ref"><code class="docutils literal notranslate"><span class="pre">torch::stable::call_dispatcher</span></code></span></a> 调用，其他操作则直接使用 C 适配层。通过分发器调用时，按名称查找算子以及在参数、返回值与对应的稳定类型之间进行打包和解包都会增加开销。</p>
@@ -2412,7 +2412,7 @@ document.write(`
 <p>与稳定 ABI 的其他部分一样，使用这些辅助函数的扩展只需链接 <code class="docutils literal notranslate"><span class="pre">libtorch</span></code>。</p>
 <p>这些辅助函数以 C++ 异常的形式报告失败。如果失败源于 CPython 本身（例如某个 <code class="docutils literal notranslate"><span class="pre">int</span></code> 大到无法用 <code class="docutils literal notranslate"><span class="pre">double</span></code> 表示），相应的 Python 异常也会保持已设置状态，因此面向 Python 的函数可以通过返回 <code class="docutils literal notranslate"><span class="pre">NULL</span></code> 来传播该异常；如果改为处理 C++ 异常，请调用 <code class="docutils literal notranslate"><span class="pre">PyErr_Clear()</span></code>。</p>
 <p>与稳定 ABI 的其他部分不同，它们要求在运行时加载 <code class="docutils literal notranslate"><span class="pre">libtorch_python</span></code>，且必须在持有 GIL（全局解释器锁）的情况下调用。如果您从可能不带 GIL 运行的上下文中调用它们（例如，打包的 <code class="docutils literal notranslate"><span class="pre">STABLE_TORCH_LIBRARY</span></code> 内核），请先获取 GIL。</p>
-<p>有关详细的转换约定，请参阅 <a class="reference external" href="https://docs.pytorch.org/cppdocs/api/stable/python-interop.html">C++ 与 Python 对象互操作参考</a>。<!-- @lint-ignore: added in #205955; awaiting the next nightly docs publication --></p>
+<p>有关详细的转换约定，请参阅 <a class="reference external" href="../../../cppdocs/api/stable/python-interop.html">C++ 与 Python 对象互操作参考</a>。<!-- @lint-ignore: added in #205955; awaiting the next nightly docs publication --></p>
 </section>
 <section id="performance-overhead">
 <h3>性能开销<a class="headerlink" href="#performance-overhead" title="Link to this heading">#</a></h3>

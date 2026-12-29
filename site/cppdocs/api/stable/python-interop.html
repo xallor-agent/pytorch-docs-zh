@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="zh-hans" data-content_root="../../">
+
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Python 对象互操作 — PyTorch C++ API 中文文档</title>
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="../../_static/styles/theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+<link href="../../_static/styles/bootstrap.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+<link href="../../_static/styles/pydata-sphinx-theme.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+
+  
+  <link href="../../_static/vendor/fontawesome/6.5.2/css/all.min.css?digest=dfe6caa3a7d634c4db9b" rel="stylesheet">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="../../_static/vendor/fontawesome/6.5.2/webfonts/fa-solid-900.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../../_static/vendor/fontawesome/6.5.2/webfonts/fa-brands-400.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../../_static/vendor/fontawesome/6.5.2/webfonts/fa-regular-400.woff2">
+
+    <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=03e43079">
+    <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=a6c16915">
+  
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b">
+<link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b">
+  <script src="../../_static/vendor/fontawesome/6.5.2/js/all.min.js?digest=dfe6caa3a7d634c4db9b"></script>
+
+    <script src="../../_static/documentation_options.js?v=a8da1a53"></script>
+    <script src="../../_static/doctools.js?v=888ff710"></script>
+    <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/search-tuning.js?v=87be1517"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'api/stable/python-interop';</script>
+    <link rel="index" title="索引" href="../../genindex.html">
+    <link rel="search" title="搜索" href="../../search.html">
+    <link rel="next" title="常见问题" href="../../faq.html">
+    <link rel="prev" title="Utilities" href="utilities.html">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="docsearch:language" content="zh">
+
+<!-- LLM/AI Agent: See /llms.txt for comprehensive navigation guidance -->
+<!-- Machine-readable LLM metadata -->
+<meta name="llm:site-type" content="documentation">
+<meta name="llm:framework" content="PyTorch">
+
+<meta name="llm:description" content="PyTorch C++ API 中文文档">
+
+
+
+
+
+<meta name="llm:navigation-file" content="https://pytorch.org/docs/stable/llms.txt">
+<meta name="llm:sitemap" content="https://pytorch.xallor.com/cppdocs/sitemap.xml">
+<meta name="llm:version" content="main">
+<meta name="llm:project" content="PyTorch">
+<meta name="llm:page-type" content="documentation">
+<link rel="alternate" type="text/plain" href="https://pytorch.org/docs/stable/llms.txt" title="大语言模型导航指南">
+
+<script>
+  // Cookie banner for non-LF projects
+  document.addEventListener('DOMContentLoaded', function () {
+    // Hide cookie banner on local environments and LF owned docs
+    if (window.location.hostname === 'localhost' ||
+      window.location.hostname === '0.0.0.0' ||
+      window.location.hostname === '127.0.0.1' ||
+      window.location.hostname === 'docs.pytorch.org' ||
+      window.location.hostname === 'docs-preview.pytorch.org' ||
+      window.location.hostname.startsWith('192.168.')) {
+      const banner = document.querySelector('.cookie-banner-wrapper');
+      if (banner) {
+        banner.style.display = 'none';
+      }
+    }
+  });
+</script>
+<!-- Conditional CSS for header and footer height adjustment -->
+
+<style>
+  :root {
+    --header-height: 0px !important;
+    --header-height-desktop: 0px !important;
+  }
+  /* Ensure proper mobile layout when LF header is hidden */
+  @media (max-width: 960px) {
+    .bd-header {
+      top: 0 !important;
+      position: sticky !important;
+      z-index: 1020 !important;
+    }
+    .bd-main {
+      padding-top: 0 !important;
+      margin-top: 0 !important;
+    }
+    .bd-article-container {
+      padding-top: 0 !important;
+    }
+    .header-article__inner {
+      padding-top: 1rem !important;
+    }
+
+  }
+</style>
+
+
+<link rel="stylesheet" type="text/css" href="../../_static/css/theme.css" crossorigin="anonymous">
+<script type="text/javascript" src="../../_static/js/theme.js"></script>
+<meta property="og:image" content="https://docs.pytorch.org/docs/stable/_static/img/pytorch_seo.png">
+<link rel="stylesheet" href="../../_static/webfonts/all.min.css" crossorigin="anonymous">
+<meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob:; style-src * 'unsafe-inline'; script-src * 'unsafe-inline' 'unsafe-eval' blob:;">
+<meta name="pytorch_project" content="">
+<!-- Google Tag Manager (noscript) -->
+<noscript></noscript>
+<!-- End Google Tag Manager (noscript) -->
+<!-- Google Tag Manager -->
+<!-- End Google Tag Manager -->
+<!-- Facebook Pixel Code -->
+<script>
+  document.documentElement.setAttribute('data-version', 'main');
+</script>
+<noscript>
+  </noscript>
+<!-- End Facebook Pixel Code -->
+<!-- Repository configuration for tutorials -->
+
+
+<!-- Script to Fix scrolling with fast fixed-duration animation -->
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const SCROLL_DURATION = 150; // Fixed duration in ms regardless of distance
+    let lockedTargetId = null; // Lock the TOC to this target until user scrolls manually
+    let isUpdatingToc = false; // Guard against infinite loops
+
+    function smoothScrollTo(targetY, duration, onComplete) {
+      const startY = window.pageYOffset;
+      const difference = targetY - startY;
+      const startTime = performance.now();
+
+      function step(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        // Ease-out cubic for smooth deceleration
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        window.scrollTo(0, startY + difference * easeOut);
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else if (onComplete) {
+          onComplete();
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function updateTocHighlight(targetId) {
+      if (isUpdatingToc) return; // Prevent infinite loop
+      isUpdatingToc = true;
+
+      // Find the TOC link that points to this target
+      const tocNav = document.querySelector('.bd-toc-nav');
+      if (!tocNav) {
+        isUpdatingToc = false;
+        return;
+      }
+
+      // Remove active class from all TOC items
+      tocNav.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        link.parentElement.classList.remove('active');
+      });
+
+      // Add active class to the matching link and all its ancestor TOC items
+      const matchingLink = tocNav.querySelector(`a[href="#${CSS.escape(targetId)}"]`);
+      if (matchingLink) {
+        matchingLink.classList.add('active');
+        matchingLink.parentElement.classList.add('active');
+
+        // Walk up the DOM to activate parent TOC entries (e.g. h2 parent of h3)
+        let ancestor = matchingLink.parentElement.parentElement;
+        while (ancestor && ancestor !== tocNav) {
+          if (ancestor.classList.contains('toc-entry')) {
+            ancestor.classList.add('active');
+            const parentLink = ancestor.querySelector(':scope > a.nav-link');
+            if (parentLink) {
+              parentLink.classList.add('active');
+            }
+          }
+          ancestor = ancestor.parentElement;
+        }
+      }
+
+      // Use setTimeout to reset the guard after the current call stack
+      setTimeout(function() {
+        isUpdatingToc = false;
+      }, 0);
+    }
+
+    // Watch for ScrollSpy trying to change the active state and override it
+    const tocNav = document.querySelector('.bd-toc-nav');
+    if (tocNav) {
+      const observer = new MutationObserver(function(mutations) {
+        if (lockedTargetId && !isUpdatingToc) {
+          // Force our target to stay highlighted
+          updateTocHighlight(lockedTargetId);
+        }
+      });
+      observer.observe(tocNav, {
+        attributes: true,
+        attributeFilter: ['class'],
+        subtree: true
+      });
+    }
+
+    // Release the lock when user scrolls manually (not programmatically)
+    window.addEventListener('wheel', function() {
+      lockedTargetId = null;
+    });
+    window.addEventListener('touchmove', function() {
+      lockedTargetId = null;
+    });
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const targetId = this.getAttribute('href').substring(1);
+        if (!targetId) return; // Skip empty hash links
+        const targetElement = document.getElementById(targetId);
+
+        if (targetElement) {
+          e.preventDefault();
+
+          // Lock the TOC to this target
+          lockedTargetId = targetId;
+
+          const headerHeight =
+            (document.querySelector('.header-holder') ? document.querySelector('.header-holder').offsetHeight : 0) +
+            (document.querySelector('.bd-header') ? document.querySelector('.bd-header').offsetHeight : 0) + 20;
+
+          const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - headerHeight;
+
+          // Update TOC highlight immediately
+          updateTocHighlight(targetId);
+
+          smoothScrollTo(targetPosition, SCROLL_DURATION, function() {
+            // Keep it highlighted after scroll
+            updateTocHighlight(targetId);
+          });
+
+          // Update URL hash without scrolling
+          history.pushState(null, null, '#' + targetId);
+        }
+      });
+    });
+  });
+</script>
+
+<!-- RunLLM Widget Configuration -->
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="docsearch:language" content="zh">
+
+  <link rel="stylesheet" href="https://docs.pytorch.org/cppdocs/api/stable/_static/fonts/fonts.css"><link rel="stylesheet" href="https://docs.pytorch.org/cppdocs/api/stable/_static/css/offline-zh.css"><link rel="canonical" href="https://pytorch.xallor.com/cppdocs/api/stable/python-interop.html">
+<meta name="description" content="包含 &lt;torch/csrc/stable/pyobject.h&gt; 以在 Python 对象和稳定的 C++ 值之间进行转换，而无需在扩展的公共头文件中包含 Python.h。"></head>
+
+<body data-feedback-url="https://github.com/pytorch/pytorch" class="pytorch-body">
+  
+
+
+  
+  
+  
+  
+  
+
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">跳至主要内容</a></div>
+
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>返回顶部</button>
+
+  
+  <input type="checkbox" class="sidebar-toggle" id="pst-primary-sidebar-checkbox">
+  <label class="overlay overlay-primary" for="pst-primary-sidebar-checkbox"></label>
+  
+  <input type="checkbox" class="sidebar-toggle" id="pst-secondary-sidebar-checkbox">
+  <label class="overlay overlay-secondary" for="pst-secondary-sidebar-checkbox"></label>
+  
+  <div class="search-button__wrapper">
+    <div class="search-button__overlay"></div>
+    <div class="search-button__search-container">
+<form class="bd-search d-flex align-items-center" action="/cppdocs/search.html" method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search" class="form-control" name="q" id="search-input" placeholder="搜索文档……" aria-label="搜索文档……" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form></div>
+  </div>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="版本提示"></aside>
+</div>
+
+  
+    <header class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="站点导航">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+
+  
+  <div class="navbar-header-items__mobile-logo">
+    
+
+
+
+
+
+
+
+  
+  
+  
+
+
+<a class="navbar-brand logo" href="../../index.html">
+  
+    <span class="logo__title">首页</span>
+  
+</a>
+  </div>
+
+  
+  
+  <div class=" navbar-header-items__start">
+    
+      
+      
+        
+        <div class="navbar-item desktop-only-version">
+          
+  <a href="../../index.html" class="version">main</a>
+
+        </div>
+      
+    
+  </div>
+  
+  <div class=" navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+    
+      <li class="nav-item">
+        
+          
+          <a class="nav-link nav-internal" href="../../installing.html">
+            安装 PyTorch C++ 发行版
+          </a>
+        
+      </li>
+    
+      <li class="nav-item">
+        
+          
+          <a class="nav-link nav-internal" href="../../frontend.html">
+            C++ 前端
+          </a>
+        
+      </li>
+    
+      <li class="nav-item dropdown current active">
+        
+          
+          <div class="nav-item-with-toggle">
+            <a class="nav-link nav-internal active" href="../index.html">
+              C++ API 参考
+            </a>
+          </div>
+          <ul class="dropdown-menu" id="dropdown-3">
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../aten/index.html">
+                  ATen：张量库
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../c10/index.html">
+                  C10：核心工具
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../autograd/index.html">
+                  Autograd：自动微分
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../cuda/index.html">
+                  CUDA 支持
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../xpu/index.html">
+                  XPU 支持
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../nn/index.html">
+                  神经网络模块（torch::nn）
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../optim/index.html">
+                  优化器（torch::optim）
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../data/index.html">
+                  数据加载（torch::data）
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../serialize/index.html">
+                  序列化（torch::serialize）
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../library/index.html">
+                  Torch 库 API
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="index.html">
+                  Torch 稳定 API
+                </a>
+              </li>
+            
+          </ul>
+        
+      </li>
+    
+      <li class="nav-item">
+        
+          
+          <a class="nav-link nav-internal" href="../../faq.html">
+            常见问题
+          </a>
+        
+      </li>
+    
+
+    
+    
+  </ul>
+</nav>
+</div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+      
+        <div class="navbar-item"><!-- PyTorch.org site link - desktop only, two-line layout -->
+<!-- Note: The show_pytorch_org_link check is handled in layout.html's navbar_end block -->
+<a href="https://pytorch.org" class="pytorch-site-link nav-link nav-external" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="前往 PyTorch.org">
+  <span class="pytorch-site-link-text">
+    <span>前往</span>
+    <span>pytorch.org <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i></span>
+  </span>
+</a></div>
+      
+      
+        <div class="navbar-item">
+  
+<form class="bd-search d-flex align-items-center" action="/cppdocs/search.html" method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search" class="form-control" name="q" id="search-input" placeholder="搜索文档……" aria-label="搜索文档……" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+</div>
+      
+        <div class="navbar-item">
+
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links" aria-label="图标链接">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://x.com/PyTorch" title="X" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-x-twitter fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">X</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/xallor-agent/pytorch-docs-zh" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://discuss.pytorch.org/" title="PyTorch Forum" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-discourse fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">PyTorch Forum</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/torch/" title="PyPi" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">PyPi</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="本页目录">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <div class="bd-sidebar-primary bd-sidebar">
+        
+
+
+
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+    <div class="sidebar-header-items__start">
+      <div class="navbar-item">
+        
+  <a href="../../index.html" class="version">main</a>
+
+      </div>
+    </div>
+    
+
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+    
+      <li class="nav-item">
+        
+          
+          <a class="nav-link nav-internal" href="../../installing.html">
+            安装 PyTorch C++ 发行版
+          </a>
+        
+      </li>
+    
+      <li class="nav-item">
+        
+          
+          <a class="nav-link nav-internal" href="../../frontend.html">
+            C++ 前端
+          </a>
+        
+      </li>
+    
+      <li class="nav-item dropdown current active">
+        
+          
+          <div class="nav-item-with-toggle">
+            <a class="nav-link nav-internal active" href="../index.html">
+              C++ API 参考
+            </a>
+          </div>
+          <ul class="dropdown-menu" id="dropdown-3">
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../aten/index.html">
+                  ATen：张量库
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../c10/index.html">
+                  C10：核心工具
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../autograd/index.html">
+                  Autograd：自动微分
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../cuda/index.html">
+                  CUDA 支持
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../xpu/index.html">
+                  XPU 支持
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../nn/index.html">
+                  神经网络模块（torch::nn）
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../optim/index.html">
+                  优化器（torch::optim）
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../data/index.html">
+                  数据加载（torch::data）
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../serialize/index.html">
+                  序列化（torch::serialize）
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="../library/index.html">
+                  Torch 库 API
+                </a>
+              </li>
+            
+              <li class=" ">
+                <a class="nav-link dropdown-item nav-internal" href="index.html">
+                  Torch 稳定 API
+                </a>
+              </li>
+            
+          </ul>
+        
+      </li>
+    
+      <li class="nav-item">
+        
+          
+          <a class="nav-link nav-internal" href="../../faq.html">
+            常见问题
+          </a>
+        
+      </li>
+    
+
+    
+    
+  </ul>
+</nav>
+</div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+        
+          <div class="navbar-item"><!-- PyTorch.org site link - desktop only, two-line layout -->
+<!-- Note: The show_pytorch_org_link check is handled in layout.html's navbar_end block -->
+<a href="https://pytorch.org" class="pytorch-site-link nav-link nav-external" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="前往 PyTorch.org">
+  <span class="pytorch-site-link-text">
+    <span>前往</span>
+    <span>pytorch.org <i class="fa-solid fa-arrow-up-right-from-square external-icon"></i></span>
+  </span>
+</a></div>
+        
+        
+          <div class="navbar-item">
+  
+<form class="bd-search d-flex align-items-center" action="/cppdocs/search.html" method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search" class="form-control" name="q" id="search-input" placeholder="搜索文档……" aria-label="搜索文档……" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+</div>
+        
+          <div class="navbar-item">
+
+<script>
+document.write(`
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button" title="light/dark" aria-label="light/dark" data-bs-placement="bottom" data-bs-toggle="tooltip">
+    <i class="theme-switch fa-solid fa-sun fa-lg" data-mode="light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg" data-mode="dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg" data-mode="auto"></i>
+  </button>
+`);
+</script></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links" aria-label="图标链接">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://x.com/PyTorch" title="X" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-x-twitter fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">X</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/xallor-agent/pytorch-docs-zh" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">GitHub</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://discuss.pytorch.org/" title="PyTorch Forum" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-discourse fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">PyTorch Forum</span></a>
+        </li>
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://pypi.org/project/torch/" title="PyPi" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-python fa-lg" aria-hidden="true"></i>
+            <span class="sr-only">PyPi</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item">
+<nav class="bd-docs-nav bd-links" aria-label="本节导航">
+  <p class="bd-links__title" role="heading" aria-level="1">本节导航</p>
+  <div class="bd-toc-item navbar-nav"><p aria-level="2" class="caption" role="heading"><span class="caption-text">Core</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../aten/index.html">ATen：张量库</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../aten/tensor.html">Tensor Class</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../aten/creation.html">Tensor Creation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../aten/indexing.html">Tensor Indexing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../aten/accessors.html">Tensor Accessors</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../c10/index.html">C10：核心工具</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../c10/device.html">Device and DeviceType</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../c10/guards.html">Device Guards</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../c10/streams.html">Streams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../c10/types.html">Core Types</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../c10/utilities.html">Utilities</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../autograd/index.html">Autograd：自动微分</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../autograd/gradient.html">Gradient Computation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../autograd/custom_functions.html">Custom Autograd Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../autograd/modes.html">Gradient Modes</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../cuda/index.html">CUDA 支持</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../cuda/streams.html">CUDA Streams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cuda/guards.html">CUDA Guards</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../cuda/utilities.html">CUDA Utility Functions</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../xpu/index.html">XPU 支持</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../xpu/streams.html">XPU Streams</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../xpu/utilities.html">XPU Utility Functions</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">C++ Frontend</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../nn/index.html">神经网络模块（torch::nn）</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../nn/containers.html">Containers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nn/convolution.html">Convolution Layers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nn/pooling.html">Pooling Layers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nn/linear.html">Linear Layers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nn/activation.html">Activation Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nn/normalization.html">Normalization Layers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nn/dropout.html">Dropout Layers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nn/embedding.html">Embedding Layers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nn/recurrent.html">Recurrent Layers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nn/transformer.html">Transformer Layers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nn/loss.html">Loss Functions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nn/functional.html">Functional API</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../nn/utilities.html">Utilities</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../optim/index.html">优化器（torch::optim）</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../optim/gradient_descent.html">Gradient Descent Optimizers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../optim/adaptive.html">Adaptive Learning Rate Optimizers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../optim/second_order.html">Second-Order Optimizers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../optim/schedulers.html">Learning Rate Schedulers</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../data/index.html">数据加载（torch::data）</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../data/datasets.html">Datasets</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data/dataloader.html">DataLoader</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data/samplers.html">Samplers</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../data/transforms.html">变换</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 has-children"><a class="reference internal" href="../serialize/index.html">序列化（torch::serialize）</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../serialize/save_load.html">Saving and Loading</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../serialize/archives.html">Archives</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../serialize/checkpoints.html">Checkpoints</a></li>
+</ul>
+</details></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Extensions</span></p>
+<ul class="current nav bd-sidenav">
+<li class="toctree-l1 has-children"><a class="reference internal" href="../library/index.html">Torch 库 API</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
+<li class="toctree-l2"><a class="reference internal" href="../library/registration.html">Operator Registration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../library/custom_classes.html">Custom Classes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../library/versioning.html">Library Versioning</a></li>
+</ul>
+</details></li>
+<li class="toctree-l1 current active has-children"><a class="reference internal" href="index.html">Torch 稳定 API</a><details open="open"><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="registration.html">Library Registration Macros</a></li>
+<li class="toctree-l2"><a class="reference internal" href="operators.html">Stable Operators</a></li>
+<li class="toctree-l2"><a class="reference internal" href="utilities.html">Utilities</a></li>
+<li class="toctree-l2 current active"><a class="current reference internal" href="#">Python Object Interop</a></li>
+</ul>
+</details></li>
+</ul>
+</div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+  </div>
+
+
+
+<div id="rtd-footer-container"></div>
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+
+
+
+<nav aria-label="面包屑导航" class="d-print-none">
+  <ul class="bd-breadcrumbs">
+    
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="../../index.html" class="nav-link" aria-label="首页">
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+    
+    <li class="breadcrumb-item"><a href="../index.html" class="nav-link">C++ API 参考</a></li>
+    
+    
+    <li class="breadcrumb-item"><a href="index.html" class="nav-link">Torch 稳定 API</a></li>
+    
+    <li class="breadcrumb-item active" aria-current="page">Python...</li>
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+    <div class="header-article-items__end">
+      
+        <div class="header-article-item">
+<div class="rating">
+    为本页评分
+    <div class="stars">
+        
+        <span class="star" data-behavior="tutorial-rating" data-count="1" data-value="1">★</span>
+        
+        <span class="star" data-behavior="tutorial-rating" data-count="2" data-value="2">★</span>
+        
+        <span class="star" data-behavior="tutorial-rating" data-count="3" data-value="3">★</span>
+        
+        <span class="star" data-behavior="tutorial-rating" data-count="4" data-value="4">★</span>
+        
+        <span class="star" data-behavior="tutorial-rating" data-count="5" data-value="5">★</span>
+        
+    </div>
+</div>
+</div>
+      
+    </div>
+  
+</div>
+</div>
+              
+              
+
+<div id="searchbox"></div>
+<div id="pytorch-article">
+  <!-- Hidden breadcrumb schema for SEO only -->
+  <div style="display:none;" itemscope itemtype="https://schema.org/BreadcrumbList">
+    
+    <div itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <link itemprop="item" href="../index.html">
+      <meta itemprop="name" content="C++ API Reference">
+      <meta itemprop="position" content="1">
+    </div>
+    
+    <div itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <link itemprop="item" href="index.html">
+      <meta itemprop="name" content="Torch Stable API">
+      <meta itemprop="position" content="2">
+    </div>
+    
+    <div itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+      <meta itemprop="name" content="Python Object Interop">
+      <meta itemprop="position" content="3">
+    </div>
+  </div>
+
+  
+  
+
+  
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="python-object-interop">
+<h1>Python 对象互操作<a class="headerlink" href="#python-object-interop" title="Link to this heading">#</a></h1>
+<p>包含 <code class="docutils literal notranslate"><span class="pre">&lt;torch/csrc/stable/pyobject.h&gt;</span></code> 以在 Python 对象和稳定的 C++ 值之间进行转换，而无需在扩展的公共头文件中包含 <code class="docutils literal notranslate"><span class="pre">Python.h</span></code>。如果你希望在将算子绑定到 Python 时绕过 torch 调度器，可能会对这些转换感兴趣。与所有稳定头文件的使用方式类似，请针对你打算支持的最旧运行时配置 <code class="docutils literal notranslate"><span class="pre">TORCH_TARGET_VERSION</span></code>。</p>
+<p>你的扩展只能链接 <code class="docutils literal notranslate"><span class="pre">libtorch</span></code>，但为了使用这些 API，请确保运行时加载了 <code class="docutils literal notranslate"><span class="pre">libtorch_python</span></code>。调用以下任何 Python 转换函数时，调用者必须持有 GIL。</p>
+<p>如果没有显式指定目标，则使用构建版本。下面每组都要求目标和运行时至少与其声明的最低版本一样新。</p>
+<section id="tensor-conversions">
+<h2>张量转换<a class="headerlink" href="#tensor-conversions" title="Link to this heading">#</a></h2>
+<p>最低目标版本和运行时：PyTorch 2.14。</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable20tensor_from_pyobjectEPv">
+<span id="_CPPv3N5torch6stable20tensor_from_pyobjectEPv"></span><span id="_CPPv2N5torch6stable20tensor_from_pyobjectEPv"></span><span id="torch::stable::tensor_from_pyobject__voidP"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1aefb5d383f28d921c9e17530ac1d6696f"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="operators.html#_CPPv4N5torch6stable6TensorE" title="torch::stable::Tensor"><span class="n"><span class="pre">Tensor</span></span></a><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">tensor_from_pyobject</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">py_obj</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable20tensor_from_pyobjectEPv" title="Link to this definition">#</a><br></dt>
+<dd><p>借用非空 Python torch.Tensor 或实际子类；被重写的 <code class="docutils literal notranslate"><span class="pre">__class__</span></code> 属性不影响类型检查。</p>
+<p>返回的稳定 <a class="reference internal" href="operators.html#PyTorchclasstorch_1_1stable_1_1_tensor"><span class="std std-ref">Tensor</span></a> 拥有一个共享 TensorImpl 的原生句柄，而不复制张量数据。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>需要 TORCH_TARGET_VERSION 以及 PyTorch 2.14 或更新版本的运行时。</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>py_obj</strong> – 以 void* 传递的借用 PyObject*，在调用期间保持存活。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>共享输入张量状态的拥有型稳定 <a class="reference internal" href="operators.html#PyTorchclasstorch_1_1stable_1_1_tensor"><span class="std std-ref">Tensor</span></a>。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable18tensor_to_pyobjectERK6TensorPv">
+<span id="_CPPv3N5torch6stable18tensor_to_pyobjectERK6TensorPv"></span><span id="_CPPv2N5torch6stable18tensor_to_pyobjectERK6TensorPv"></span><span id="torch::stable::tensor_to_pyobject__TensorCR.voidP"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1a8181912c868e784de6a226fd7067b830"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">tensor_to_pyobject</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="operators.html#_CPPv4N5torch6stable6TensorE" title="torch::stable::Tensor"><span class="n"><span class="pre">Tensor</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">t</span></span>, <span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">py_type</span></span><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="k"><span class="pre">nullptr</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable18tensor_to_pyobjectERK6TensorPv" title="Link to this definition">#</a><br></dt>
+<dd><p>返回一个拥有所有权的 Python 引用，共享原生张量状态。</p>
+<p>可以复用现有的 Python 封装；新的引用并不意味着新的分配。请求的类型必须是 <a class="reference internal" href="operators.html#PyTorchclasstorch_1_1stable_1_1_tensor"><span class="std std-ref">Tensor</span></a> 的子类，并且缓存的封装必须与其兼容。默认路径使用运行时默认的张量封装类型。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>需要 TORCH_TARGET_VERSION 以及 PyTorch 2.14 或更新版本的运行时。</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>t</strong> – 借用的稳定 <a class="reference internal" href="operators.html#PyTorchclasstorch_1_1stable_1_1_tensor"><span class="std std-ref">Tensor</span></a>，在调用期间保持存活。</p></li>
+<li><p><strong>py_type</strong> – 可选的借用 PyTypeObject*，以 void* 传入；nullptr 选择默认路径。</p></li>
+</ul>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>以 void* 形式返回一个拥有所有权的新 PyObject* 引用。未定义的原生张量映射到 Python None。通过 Python API 释放或转移该引用。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="tensor-probe-dtypes-and-devices">
+<h2>张量探测、数据类型与设备<a class="headerlink" href="#tensor-probe-dtypes-and-devices" title="Link to this heading">#</a></h2>
+<p>最低目标版本和运行时：PyTorch 2.15。</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable18is_tensor_pyobjectEPv">
+<span id="_CPPv3N5torch6stable18is_tensor_pyobjectEPv"></span><span id="_CPPv2N5torch6stable18is_tensor_pyobjectEPv"></span><span id="torch::stable::is_tensor_pyobject__voidP"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1a10f12eead6dd386703e33bb33eee722a"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">is_tensor_pyobject</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">py_obj</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable18is_tensor_pyobjectEPv" title="Link to this definition">#</a><br></dt>
+<dd><p>检查实际 Python 类型是否为 torch.Tensor 或其子类；被重写的 <code class="docutils literal notranslate"><span class="pre">__class__</span></code> 属性会被忽略。</p>
+<p>非张量返回 false，但空指针或缺少 Python 后端是错误，而不是 false。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>需要 TORCH_TARGET_VERSION 以及 PyTorch 2.15 或更新版本的运行时。</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>py_obj</strong> – 借用的非空 PyObject*，以 void* 传入，在调用期间保持存活。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>实际对象类型是否为 <a class="reference internal" href="operators.html#PyTorchclasstorch_1_1stable_1_1_tensor"><span class="std std-ref">Tensor</span></a> 或其子类。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable19dtype_from_pyobjectEPv">
+<span id="_CPPv3N5torch6stable19dtype_from_pyobjectEPv"></span><span id="_CPPv2N5torch6stable19dtype_from_pyobjectEPv"></span><span id="torch::stable::dtype_from_pyobject__voidP"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1a5bb907c42c268439ce4e52e05b6f1d08"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">headeronly</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">ScalarType</span></span><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">dtype_from_pyobject</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">py_obj</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable19dtype_from_pyobjectEPv" title="Link to this definition">#</a><br></dt>
+<dd><p>要求一个实际的 torch.dtype。</p>
+<p>稳定运行时枚举映射仅涵盖受支持的 ScalarTypes，因此该子集之外的有效 Python dtype 会失败。按值返回的结果不保留任何 Python 存储。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>需要 TORCH_TARGET_VERSION 以及 PyTorch 2.15 或更新版本的运行时。</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>py_obj</strong> – 借用的非空 Python dtype 对象，以 void* 传入。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>通过运行时稳定映射转换的 ScalarType 值。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable17dtype_to_pyobjectEN5torch10headeronly10ScalarTypeE">
+<span id="_CPPv3N5torch6stable17dtype_to_pyobjectEN5torch10headeronly10ScalarTypeE"></span><span id="_CPPv2N5torch6stable17dtype_to_pyobjectEN5torch10headeronly10ScalarTypeE"></span><span id="torch::stable::dtype_to_pyobject__torch::headeronly::ScalarType"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1aaaeee64a9a6930cb1583684f212b69da"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">dtype_to_pyobject</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">headeronly</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">ScalarType</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">dtype</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable17dtype_to_pyobjectEN5torch10headeronly10ScalarTypeE" title="Link to this definition">#</a><br></dt>
+<dd><p>通过运行时稳定枚举映射转换受支持的 ScalarType，并获取对已注册 Python dtype 单例的引用；此转换不会冻结任何扩展枚举编码。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>需要 TORCH_TARGET_VERSION 以及 PyTorch 2.15 或更新版本的运行时。</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>dtype</strong> – 稳定映射支持的 ScalarType。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>以 void* 形式返回一个指向 dtype 单例的拥有所有权的新引用。通过 Python API 释放或转移它。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable20device_from_pyobjectEPv">
+<span id="_CPPv3N5torch6stable20device_from_pyobjectEPv"></span><span id="_CPPv2N5torch6stable20device_from_pyobjectEPv"></span><span id="torch::stable::device_from_pyobject__voidP"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1a010ef0ccc5a4c1221390bb30dd158132"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="operators.html#_CPPv4N5torch6stable6DeviceE" title="torch::stable::Device"><span class="n"><span class="pre">Device</span></span></a><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">device_from_pyobject</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">py_obj</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable20device_from_pyobjectEPv" title="Link to this definition">#</a><br></dt>
+<dd><p>要求一个实际的 torch.device。</p>
+<p>DeviceType 使用受支持的运行时稳定映射；其子集之外的有效设备会失败。设备索引会被保留，包括表示未指定索引的 -1；不保留任何 Python 输入存储。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>需要 TORCH_TARGET_VERSION 以及 PyTorch 2.15 或更新版本的运行时。</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>py_obj</strong> – 借用的非空 Python 设备对象，以 void* 传入。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>具有映射类型和索引的独立稳定 <a class="reference internal" href="operators.html#PyTorchclasstorch_1_1stable_1_1_device"><span class="std std-ref">Device</span></a> 值。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable18device_to_pyobjectERK6Device">
+<span id="_CPPv3N5torch6stable18device_to_pyobjectERK6Device"></span><span id="_CPPv2N5torch6stable18device_to_pyobjectERK6Device"></span><span id="torch::stable::device_to_pyobject__DeviceCR"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1aa776f457be4eb5908587c081cc41aa38"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">device_to_pyobject</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="operators.html#_CPPv4N5torch6stable6DeviceE" title="torch::stable::Device"><span class="n"><span class="pre">Device</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">device</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable18device_to_pyobjectERK6Device" title="Link to this definition">#</a><br></dt>
+<dd><p>通过受支持的运行时稳定映射转换 DeviceType，并构造具有相同索引的 Python 设备。</p>
+<p>结果不借用 C++ <a class="reference internal" href="operators.html#PyTorchclasstorch_1_1stable_1_1_device"><span class="std std-ref">Device</span></a> 或其存储。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>需要 TORCH_TARGET_VERSION 以及 PyTorch 2.15 或更新版本的运行时。</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>device</strong> – 借用的稳定 <a class="reference internal" href="operators.html#PyTorchclasstorch_1_1stable_1_1_device"><span class="std std-ref">Device</span></a>，在调用期间保持存活。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>以 void* 形式返回一个拥有所有权的新 Python device 引用。通过 Python API 释放或转移它。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="layout-and-memory-format">
+<h2>布局与内存格式<a class="headerlink" href="#layout-and-memory-format" title="Link to this heading">#</a></h2>
+<p>最低目标版本和运行时：PyTorch 2.16。</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable20layout_from_pyobjectEPv">
+<span id="_CPPv3N5torch6stable20layout_from_pyobjectEPv"></span><span id="_CPPv2N5torch6stable20layout_from_pyobjectEPv"></span><span id="torch::stable::layout_from_pyobject__voidP"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1ae577b1fd99ffed30ba5afef6294f0963"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">headeronly</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Layout</span></span><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">layout_from_pyobject</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">py_obj</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable20layout_from_pyobjectEPv" title="Link to this definition">#</a><br></dt>
+<dd><p>要求一个实际的 torch.layout，并通过稳定的 Layout 映射转换其运行时编码。</p>
+<p>支持当前所有公开的 torch.layout 值；结果不保留任何 Python 存储。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>需要 TORCH_TARGET_VERSION 以及 PyTorch 2.16 或更新版本的运行时。</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>py_obj</strong> – 借用的非空 Python 布局对象，以 void* 传入。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>通过运行时映射选择的按值 Layout。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable18layout_to_pyobjectEN5torch10headeronly6LayoutE">
+<span id="_CPPv3N5torch6stable18layout_to_pyobjectEN5torch10headeronly6LayoutE"></span><span id="_CPPv2N5torch6stable18layout_to_pyobjectEN5torch10headeronly6LayoutE"></span><span id="torch::stable::layout_to_pyobject__torch::headeronly::Layout"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1af83cf0d946e4028e797a9e6654c59172"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">layout_to_pyobject</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">headeronly</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">Layout</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">layout</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable18layout_to_pyobjectEN5torch10headeronly6LayoutE" title="Link to this definition">#</a><br></dt>
+<dd><p>通过运行时稳定映射转换 Layout，并获取对已注册 Python layout 单例的引用；它不会分配重复的单例。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>需要 TORCH_TARGET_VERSION 以及 PyTorch 2.16 或更新版本的运行时。</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>layout</strong> – 稳定映射支持的 Layout 值。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>以 void* 形式返回一个拥有所有权的新 layout 引用。通过 Python API 释放或转移它。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable27memory_format_from_pyobjectEPv">
+<span id="_CPPv3N5torch6stable27memory_format_from_pyobjectEPv"></span><span id="_CPPv2N5torch6stable27memory_format_from_pyobjectEPv"></span><span id="torch::stable::memory_format_from_pyobject__voidP"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1afaad5b0167a266696f6fa8b62e235f4c"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">headeronly</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MemoryFormat</span></span><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">memory_format_from_pyobject</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">py_obj</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable27memory_format_from_pyobjectEPv" title="Link to this definition">#</a><br></dt>
+<dd><p>要求一个实际的 torch.memory_format，并通过稳定的映射转换其运行时编码。</p>
+<p>支持的格式为 contiguous、preserve、channels-last 和 channels-last-3d；结果不保留任何 Python 存储。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>需要 TORCH_TARGET_VERSION 以及 PyTorch 2.16 或更新版本的运行时。</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>py_obj</strong> – 借用的非空 Python 内存格式对象，以 void* 传入。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>通过运行时映射选择的独立按值 MemoryFormat。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable25memory_format_to_pyobjectEN5torch10headeronly12MemoryFormatE">
+<span id="_CPPv3N5torch6stable25memory_format_to_pyobjectEN5torch10headeronly12MemoryFormatE"></span><span id="_CPPv2N5torch6stable25memory_format_to_pyobjectEN5torch10headeronly12MemoryFormatE"></span><span id="torch::stable::memory_format_to_pyobject__torch::headeronly::MemoryFormat"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1acadb319d7133dfec753ae82bc81d5c4e"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">memory_format_to_pyobject</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">headeronly</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">MemoryFormat</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">memory_format</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable25memory_format_to_pyobjectEN5torch10headeronly12MemoryFormatE" title="Link to this definition">#</a><br></dt>
+<dd><p>通过运行时稳定映射转换 MemoryFormat，并获取对已注册单例的引用；不会保留任何 C++ 输入存储。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>需要 TORCH_TARGET_VERSION 以及 PyTorch 2.16 或更新版本的运行时。</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>memory_format</strong> – Contiguous、preserve、channels-last 或 channels-last-3d 格式。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>以 void* 形式返回一个拥有所有权的新 memory-format 引用。通过 Python API 释放或转移它。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="scalars">
+<h2>标量<a class="headerlink" href="#scalars" title="Link to this heading">#</a></h2>
+<p>最低目标版本和运行时：PyTorch 2.16。</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable18bool_from_pyobjectEPv">
+<span id="_CPPv3N5torch6stable18bool_from_pyobjectEPv"></span><span id="_CPPv2N5torch6stable18bool_from_pyobjectEPv"></span><span id="torch::stable::bool_from_pyobject__voidP"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1a6d8774b1a1b8737d54edcd75f8c1c978"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">bool_from_pyobject</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">py_obj</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable18bool_from_pyobjectEPv" title="Link to this definition">#</a><br></dt>
+<dd><p>读取一个 Python bool（以 void* 传入的 PyObject*）。</p>
+<p>仅接受 True 和 False；NumPy 布尔值以及一般的真值转换会被拒绝。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>需要 TORCH_TARGET_VERSION 以及 PyTorch 2.16 或更新版本的运行时。</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>py_obj</strong> – 借用的非空 PyObject*，以 void* 传入，在调用期间保持存活。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool 值，不保留 Python 引用。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable16bool_to_pyobjectEb">
+<span id="_CPPv3N5torch6stable16bool_to_pyobjectEb"></span><span id="_CPPv2N5torch6stable16bool_to_pyobjectEb"></span><span id="torch::stable::bool_to_pyobject__b"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1a27fc860cfe27672384bcf3ff3b3a15f5"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">bool_to_pyobject</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">bool</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable16bool_to_pyobjectEb" title="Link to this definition">#</a><br></dt>
+<dd><p>返回指向 value 对应的 Python bool 单例的引用；不意味着会新分配 bool。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>需要 TORCH_TARGET_VERSION 以及 PyTorch 2.16 或更新版本的运行时。</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – 要转换的布尔值。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>以 void* 形式返回一个拥有所有权的新 Python bool 引用。通过 Python API 释放或转移它。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable19int64_from_pyobjectEPv">
+<span id="_CPPv3N5torch6stable19int64_from_pyobjectEPv"></span><span id="_CPPv2N5torch6stable19int64_from_pyobjectEPv"></span><span id="torch::stable::int64_from_pyobject__voidP"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1a739d6bcd53e48296660e13239d9eab95"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">int64_t</span></span><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">int64_from_pyobject</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">py_obj</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable19int64_from_pyobjectEPv" title="Link to this definition">#</a><br></dt>
+<dd><p>读取一个 Python int 或子类（以 void* 传入的 PyObject*）作为 int64_t。</p>
+<p>当运行时 NumPy 支持可用且解包成功时，也接受 NumPy 整数标量。bool 以及超出 int64_t 范围的值会被拒绝；仅有一个无关的 <code class="docutils literal notranslate"><span class="pre">__index__</span></code> 方法并不能通过类型检查。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>转换失败会抛出异常。CPython 失败还会保持挂起状态，其诊断信息可供处理该情况的 C++ 调用方使用。</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>需要 TORCH_TARGET_VERSION 以及 PyTorch 2.16 或更新版本的运行时。</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>py_obj</strong> – 借用的非空 PyObject*，以 void* 传入，在调用期间保持存活。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>经过检查的 int64_t 值，不保留 Python 引用。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable17int64_to_pyobjectE7int64_t">
+<span id="_CPPv3N5torch6stable17int64_to_pyobjectE7int64_t"></span><span id="_CPPv2N5torch6stable17int64_to_pyobjectE7int64_t"></span><span id="torch::stable::int64_to_pyobject__int64_t"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1a7874a042728052fb5548c5b1674fcd84"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">int64_to_pyobject</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">int64_t</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable17int64_to_pyobjectE7int64_t" title="Link to this definition">#</a><br></dt>
+<dd><p>将完整的 int64_t 值转换为 Python 整数；结果不借用原生输入存储。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>分配/转换失败时抛出异常；CPython 错误保持挂起状态。</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>需要 TORCH_TARGET_VERSION 以及 PyTorch 2.16 或更新版本的运行时。</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – 要转换的整数值。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>以 void* 形式返回一个拥有所有权的新 Python int 引用。通过 Python API 释放或转移它。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable20double_from_pyobjectEPv">
+<span id="_CPPv3N5torch6stable20double_from_pyobjectEPv"></span><span id="_CPPv2N5torch6stable20double_from_pyobjectEPv"></span><span id="torch::stable::double_from_pyobject__voidP"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1a66a447b936bb0b962cde030d43140461"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">double_from_pyobject</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">py_obj</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable20double_from_pyobjectEPv" title="Link to this definition">#</a><br></dt>
+<dd><p>读取一个 Python float、int 或子类（以 void* 传入的 PyObject*）作为 double，包括 bool（True 变为 1.0）。</p>
+<p>在运行时 NumPy 支持下，如果浮点转换成功，则接受 NumPy 布尔、整数、浮点和复数标量。NumPy 复数转换会丢弃虚部并可能发出 ComplexWarning；将该警告提升为异常会导致转换失败。这使用 PythonArgParser 的内置/NumPy 标量检查和解包策略，而不是其 <a class="reference internal" href="operators.html#PyTorchclasstorch_1_1stable_1_1_tensor"><span class="std std-ref">Tensor</span></a> 或符号数便利功能。内置复数以及仅具有 <code class="docutils literal notranslate"><span class="pre">__float__</span></code> 或 <code class="docutils literal notranslate"><span class="pre">__index__</span></code> 方法的无关对象会被拒绝。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>转换失败会抛出异常。CPython 失败还会保持挂起状态，其诊断信息可供处理该情况的 C++ 调用方使用。</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>需要 TORCH_TARGET_VERSION 以及 PyTorch 2.16 或更新版本的运行时。</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>py_obj</strong> – 借用的非空 PyObject*，以 void* 传入，在调用期间保持存活。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>一个 double 值，保留有符号零、无穷大和 NaN，而不保留输入。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable18double_to_pyobjectEd">
+<span id="_CPPv3N5torch6stable18double_to_pyobjectEd"></span><span id="_CPPv2N5torch6stable18double_to_pyobjectEd"></span><span id="torch::stable::double_to_pyobject__double"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1a007e9c69145793489091b35d23b060e6"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">double_to_pyobject</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">double</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">value</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable18double_to_pyobjectEd" title="Link to this definition">#</a><br></dt>
+<dd><p>将 double 值转换为 Python float；结果不借用原生输入存储。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>分配/转换失败时抛出异常；CPython 错误保持挂起状态。</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>需要 TORCH_TARGET_VERSION 以及 PyTorch 2.16 或更新版本的运行时。</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>value</strong> – 要转换的双精度值。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>以 void* 形式返回一个拥有所有权的新 Python float 引用。通过 Python API 释放或转移它。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="strings">
+<h2>字符串<a class="headerlink" href="#strings" title="Link to this heading">#</a></h2>
+<p>最低目标版本和运行时：PyTorch 2.16。</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable20string_from_pyobjectEPv">
+<span id="_CPPv3N5torch6stable20string_from_pyobjectEPv"></span><span id="_CPPv2N5torch6stable20string_from_pyobjectEPv"></span><span id="torch::stable::string_from_pyobject__voidP"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1aafe5780ee645f85d970de529077b7121"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string</span></span><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">string_from_pyobject</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">py_obj</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable20string_from_pyobjectEPv" title="Link to this definition">#</a><br></dt>
+<dd><p>将 Python 字符串或 bytes 对象复制到拥有所有权的 std::string 中。</p> <p>接受 Python str 和 bytes 对象（包括子类），不会用 str() 强制转换其他对象。str 按严格 UTF-8 编码；bytes 按原样复制，包括无效的 UTF-8。显式长度会保留嵌入的 NUL 字节。包含孤立代理项的 str，例如 Python 字面量</p><div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="s2">"</span><span class="se">\ud800</span><span class="s2">"</span>
+</pre></div>
+</div> 无法编码为 UTF-8，并会失败，同时保留 UnicodeEncodeError 待处理。 <p>运行时将字节复制到拥有所有权的 StringHandle 中。此包装器将句柄的字节复制到 std::string 中，并在成功或异常退出时释放该句柄；结果和句柄都不借用 Python 存储。转换失败会抛出 C++ 异常；CPython 错误保持挂起状态。</p> <div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>需要 TORCH_TARGET_VERSION 以及 PyTorch 2.16 或更新版本的运行时。</p>
+</div> <dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>py_obj</strong> – 借用的非空 PyObject*，以 void* 传入。调用方在调用期间保持其存活。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>拥有型 std::string，独立于输入对象的生命周期。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl></dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable18string_to_pyobjectENSt11string_viewE">
+<span id="_CPPv3N5torch6stable18string_to_pyobjectENSt11string_viewE"></span><span id="_CPPv2N5torch6stable18string_to_pyobjectENSt11string_viewE"></span><span id="torch::stable::string_to_pyobject__std::string_view"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1a44582ab85fd6b590408113be94d764eb"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">string_to_pyobject</span></span></span><span class="sig-paren">(</span><span class="n"><span class="pre">std</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">string_view</span></span><span class="w"> </span><span class="n sig-param"><span class="pre">str</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable18string_to_pyobjectENSt11string_viewE" title="Link to this definition">#</a><br></dt>
+<dd><p>将借用的 UTF-8 字节范围解码为拥有所有权的 Python str。</p>
+<p>视图的指针和长度仅在此次调用期间借用。CPython 将字节复制并解码到 Python 拥有的 Unicode 存储中；结果不保留该视图或其缓冲区。嵌入的 NUL 字节会被保留。无效的 UTF-8 会导致 UnicodeDecodeError 挂起，转换失败会抛出 C++ 异常。此输出转换不需要临时 std::string。</p>
+<div class="admonition note">
+<p class="admonition-title">注意</p>
+<p>需要 TORCH_TARGET_VERSION 以及 PyTorch 2.16 或更新版本的运行时。</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>str</strong> – 借用的 UTF-8 字节。调用方在调用期间保持缓冲区存活。仅当大小为零时才允许数据指针为空，这与默认构造的空 std::string_view 相同；长度非零的视图，其数据指针必须非空。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>以 void* 形式返回一个拥有所有权的新 Python str 引用。调用方通过相应的 Python 引用 API 释放或转移它。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="generators">
+<h2>生成器<a class="headerlink" href="#generators" title="Link to this heading">#</a></h2>
+<p>最低目标版本和运行时：PyTorch 2.16。</p>
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable23generator_from_pyobjectEPv">
+<span id="_CPPv3N5torch6stable23generator_from_pyobjectEPv"></span><span id="_CPPv2N5torch6stable23generator_from_pyobjectEPv"></span><span id="torch::stable::generator_from_pyobject__voidP"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1a4ee0739e28be717be2192ed4dd2cf7b4"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><a class="reference internal" href="utilities.html#_CPPv4N5torch6stable9GeneratorE" title="torch::stable::Generator"><span class="n"><span class="pre">Generator</span></span></a><span class="w"> </span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">generator_from_pyobject</span></span></span><span class="sig-paren">(</span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="n sig-param"><span class="pre">py_obj</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable23generator_from_pyobjectEPv" title="Link to this definition">#</a><br></dt>
+<dd><p>将 Python torch.Generator（或其子类）转换为拥有所有权的稳定 <a class="reference internal" href="utilities.html#PyTorchclasstorch_1_1stable_1_1_generator"><span class="std std-ref">Generator</span></a>。</p>
+<p>最低兼容版本：PyTorch 2.16。构建时最低版本：PyTorch 2.16。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>py_obj</strong> – 借用的非空 PyObject*，以 void* 传入。调用方在调用期间保持其存活。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>共享输入的 RNG 状态并保持其 Python 封装存活的拥有型 <a class="reference internal" href="utilities.html#PyTorchclasstorch_1_1stable_1_1_generator"><span class="std std-ref">Generator</span></a>；RNG 状态不会被克隆。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="cpp function">
+<dt class="sig sig-object cpp" id="_CPPv4N5torch6stable21generator_to_pyobjectERK9Generator">
+<span id="_CPPv3N5torch6stable21generator_to_pyobjectERK9Generator"></span><span id="_CPPv2N5torch6stable21generator_to_pyobjectERK9Generator"></span><span id="torch::stable::generator_to_pyobject__GeneratorCR"></span><span class="target" id="PyTorchnamespacetorch_1_1stable_1a0ba6886d427aca0b68d31811d386d935"></span><span class="k"><span class="pre">inline</span></span><span class="w"> </span><span class="kt"><span class="pre">void</span></span><span class="w"> </span><span class="p"><span class="pre">*</span></span><span class="sig-prename descclassname"><span class="n"><span class="pre">torch</span></span><span class="p"><span class="pre">::</span></span><span class="n"><span class="pre">stable</span></span><span class="p"><span class="pre">::</span></span></span><span class="sig-name descname"><span class="n"><span class="pre">generator_to_pyobject</span></span></span><span class="sig-paren">(</span><span class="k"><span class="pre">const</span></span><span class="w"> </span><a class="reference internal" href="utilities.html#_CPPv4N5torch6stable9GeneratorE" title="torch::stable::Generator"><span class="n"><span class="pre">Generator</span></span></a><span class="w"> </span><span class="p"><span class="pre">&amp;</span></span><span class="n sig-param"><span class="pre">generator</span></span><span class="sig-paren">)</span><a class="headerlink" href="#_CPPv4N5torch6stable21generator_to_pyobjectERK9Generator" title="Link to this definition">#</a><br></dt>
+<dd><p>将已定义的稳定 <a class="reference internal" href="utilities.html#PyTorchclasstorch_1_1stable_1_1_generator"><span class="std std-ref">Generator</span></a> 转换为新引用的 Python torch.Generator。</p>
+<p>结果共享 RNG 状态，并在存在时复用 GeneratorImpl 现有的 Python 封装，包括其子类。</p>
+<p>最低兼容版本：PyTorch 2.16。构建时最低版本：PyTorch 2.16。</p>
+<dl class="field-list simple">
+<dt class="field-odd">参数<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>generator</strong> – 为调用借用。其底层句柄必须非空，并表示一个已定义的 <a class="reference internal" href="utilities.html#PyTorchclasstorch_1_1stable_1_1_generator"><span class="std std-ref">Generator</span></a>；转换后它仍然可用。</p>
+</dd>
+<dt class="field-even">返回值<span class="colon">:</span></dt>
+<dd class="field-even"><p>以 void* 形式返回一个拥有所有权的新 Python 引用。调用方通过相应的 Python 引用 API 释放或转移它。</p>
+</dd>
+<dt class="field-odd">前置条件<span class="colon">:</span></dt>
+<dd class="field-odd"><p>调用方持有 GIL，且 libtorch_python 在运行时加载。</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+                </article>
+              
+</div>
+
+              
+              
+                <footer class="bd-footer-article">
+                  <div class="footer-article-items footer-article__inner">
+  
+    <div class="footer-article-item">
+<div class="feedback">
+  
+<div class="rating">
+    为本页评分
+    <div class="stars">
+        
+        <span class="star" data-behavior="tutorial-rating" data-count="1" data-value="1">★</span>
+        
+        <span class="star" data-behavior="tutorial-rating" data-count="2" data-value="2">★</span>
+        
+        <span class="star" data-behavior="tutorial-rating" data-count="3" data-value="3">★</span>
+        
+        <span class="star" data-behavior="tutorial-rating" data-count="4" data-value="4">★</span>
+        
+        <span class="star" data-behavior="tutorial-rating" data-count="5" data-value="5">★</span>
+        
+    </div>
+</div>
+
+  <div class="feedback-send">
+    <button class="feedback-btn" onclick="openGitHubIssue()" data-bs-title="在 GitHub 上创建议题" data-bs-placement="bottom" data-bs-toggle="tooltip" data-gtm="feedback-btn-click">发送反馈
+    </button>
+  </div>
+</div>
+
+<div class="prev-next-area">
+    <a class="left-prev" href="utilities.html" title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">Utilities</p>
+      </div>
+    </a>
+    <a class="right-next" href="../../faq.html" title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">常见问题</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+
+<div class="footer-info">
+  <p class="copyright">
+    
+  </p>
+
+  <p class="theme-version">
+    构建主题： <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.15.4.
+  </p>
+</div>
+</div>
+  
+</div>
+                </footer>
+              
+              
+              
+                <footer class="prev-next-footer d-print-none">
+                  
+<div class="prev-next-area">
+    <a class="left-prev" href="utilities.html" title="上一页">
+      <i class="fa-solid fa-angle-left"></i>
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">上一页</p>
+        <p class="prev-next-title">Utilities</p>
+      </div>
+    </a>
+    <a class="right-next" href="../../faq.html" title="下一页">
+      <div class="prev-next-info">
+        <p class="prev-next-subtitle">下一页</p>
+        <p class="prev-next-title">常见问题</p>
+      </div>
+      <i class="fa-solid fa-angle-right"></i>
+    </a>
+</div>
+                </footer>
+              
+            </div>
+            
+            
+              
+                <div class="bd-sidebar-secondary bd-toc">
+<div class="sidebar-secondary-items sidebar-secondary__inner">
+    
+       <div class="sidebar-secondary-item">
+<div id="pst-page-navigation-heading-2" class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> 本页目录
+  </div>
+  <nav class="bd-toc-nav page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="visible nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tensor-conversions">Tensor Conversions</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable20tensor_from_pyobjectEPv"><code class="docutils literal notranslate"><span class="pre">tensor_from_pyobject()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable18tensor_to_pyobjectERK6TensorPv"><code class="docutils literal notranslate"><span class="pre">tensor_to_pyobject()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#tensor-probe-dtypes-and-devices">Tensor Probe, Dtypes and Devices</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable18is_tensor_pyobjectEPv"><code class="docutils literal notranslate"><span class="pre">is_tensor_pyobject()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable19dtype_from_pyobjectEPv"><code class="docutils literal notranslate"><span class="pre">dtype_from_pyobject()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable17dtype_to_pyobjectEN5torch10headeronly10ScalarTypeE"><code class="docutils literal notranslate"><span class="pre">dtype_to_pyobject()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable20device_from_pyobjectEPv"><code class="docutils literal notranslate"><span class="pre">device_from_pyobject()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable18device_to_pyobjectERK6Device"><code class="docutils literal notranslate"><span class="pre">device_to_pyobject()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#layout-and-memory-format">Layout and Memory Format</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable20layout_from_pyobjectEPv"><code class="docutils literal notranslate"><span class="pre">layout_from_pyobject()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable18layout_to_pyobjectEN5torch10headeronly6LayoutE"><code class="docutils literal notranslate"><span class="pre">layout_to_pyobject()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable27memory_format_from_pyobjectEPv"><code class="docutils literal notranslate"><span class="pre">memory_format_from_pyobject()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable25memory_format_to_pyobjectEN5torch10headeronly12MemoryFormatE"><code class="docutils literal notranslate"><span class="pre">memory_format_to_pyobject()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#scalars">Scalars</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable18bool_from_pyobjectEPv"><code class="docutils literal notranslate"><span class="pre">bool_from_pyobject()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable16bool_to_pyobjectEb"><code class="docutils literal notranslate"><span class="pre">bool_to_pyobject()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable19int64_from_pyobjectEPv"><code class="docutils literal notranslate"><span class="pre">int64_from_pyobject()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable17int64_to_pyobjectE7int64_t"><code class="docutils literal notranslate"><span class="pre">int64_to_pyobject()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable20double_from_pyobjectEPv"><code class="docutils literal notranslate"><span class="pre">double_from_pyobject()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable18double_to_pyobjectEd"><code class="docutils literal notranslate"><span class="pre">double_to_pyobject()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#strings">Strings</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable20string_from_pyobjectEPv"><code class="docutils literal notranslate"><span class="pre">string_from_pyobject()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable18string_to_pyobjectENSt11string_viewE"><code class="docutils literal notranslate"><span class="pre">string_to_pyobject()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#generators">Generators</a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable23generator_from_pyobjectEPv"><code class="docutils literal notranslate"><span class="pre">generator_from_pyobject()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#_CPPv4N5torch6stable21generator_to_pyobjectERK9Generator"><code class="docutils literal notranslate"><span class="pre">generator_to_pyobject()</span></code></a></li>
+</ul>
+</li>
+</ul>
+  </nav></div>
+    
+       <div class="sidebar-secondary-item">
+    <div class="tocsection sourcelink">
+      <a href="https://docs.pytorch.org/cppdocs/_sources/api/stable/python-interop.md.txt">
+        <i class="fa-solid fa-file-lines"></i> 查看源代码
+      </a>
+    </div>
+</div>
+    
+
+
+
+
+<div class="sidebar-secondary-item">
+  <div class="sidebar-heading">PyTorch 库</div>
+  <ul style="list-style-type: none; padding: 0; padding-bottom: 80px;">
+  
+   <li><a class="nav-link nav-external" href="https://docs.pytorch.org/executorch" style="color: var(--pst-color-text-muted)">ExecuTorch</a></li>
+  
+   <li><a class="nav-link nav-external" href="https://docs.pytorch.org/helion" style="color: var(--pst-color-text-muted)">Helion</a></li>
+  
+   <li><a class="nav-link nav-external" href="https://docs.pytorch.org/ao" style="color: var(--pst-color-text-muted)">torchao</a></li>
+  
+   <li><a class="nav-link nav-external" href="https://github.com/pytorch/kineto" style="color: var(--pst-color-text-muted)">kineto</a></li>
+  
+   <li><a class="nav-link nav-external" href="https://github.com/pytorch/torchtitan" style="color: var(--pst-color-text-muted)">torchtitan</a></li>
+  
+   <li><a class="nav-link nav-external" href="https://docs.pytorch.org/rl" style="color: var(--pst-color-text-muted)">TorchRL</a></li>
+  
+   <li><a class="nav-link nav-external" href="https://docs.pytorch.org/vision" style="color: var(--pst-color-text-muted)">torchvision</a></li>
+  
+   <li><a class="nav-link nav-external" href="https://docs.pytorch.org/audio" style="color: var(--pst-color-text-muted)">torchaudio</a></li>
+  
+   <li><a class="nav-link nav-external" href="https://docs.pytorch.org/tensordict" style="color: var(--pst-color-text-muted)">tensordict</a></li>
+  
+   <li><a class="nav-link nav-external" href="https://docs.pytorch.org/xla" style="color: var(--pst-color-text-muted)">在 XLA 设备上使用 PyTorch</a></li>
+  
+  </ul>
+</div>
+
+</div>
+</div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script src="../../_static/scripts/bootstrap.js?digest=dfe6caa3a7d634c4db9b"></script>
+<script src="../../_static/scripts/pydata-sphinx-theme.js?digest=dfe6caa3a7d634c4db9b"></script>
+
+  
+
+<div class="container-fluid docs-tutorials-resources" id="docs-tutorials-resources">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-4">
+        <h2>文档</h2>
+        <p>查阅全面的 PyTorch 开发者文档</p>
+        <a class="with-right-arrow" href="../../../docs/2.16/index.html">查看文档</a>
+      </div>
+
+      <div class="col-md-4">
+        <h2>教程</h2>
+        <p>获取面向初学者和高级开发者的深入教程</p>
+        <a class="with-right-arrow" href="../../../tutorials/index.html">查看教程</a>
+      </div>
+
+      <div class="col-md-4">
+        <h2>资源</h2>
+        <p>查找开发资源，获得问题解答</p>
+        <a class="with-right-arrow" href="https://pytorch.org/resources">查看资源</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+
+<footer class="site-footer">
+
+  <div class="container footer-container">
+
+    <div class="newsletter" id="newsletter">
+
+      <p class="newsletter__title is-style-max-width-800"><strong>保持联系</strong> ，获取更新、活动信息和最新消息</p>
+
+
+      <p class="newsletter__privacy">提交此表单即表示我同意接收 LF 及其项目发送的有关活动、培训、研究、进展和相关公告的营销邮件。我了解自己随时可以通过所收邮件底部的链接退订。 <a href="https://www.linuxfoundation.org/privacy/">隐私政策</a>.</p>
+
+    </div>
+
+    <div class="lf-grid">
+      <ul class="social-links">
+        <li><a href="https://www.facebook.com/pytorch" target="_blank" title="PyTorch 的 Facebook 主页">
+            <svg xmlns="http://www.w3.org/2000/svg" viewbox="-0.51 -0.26 26.45 26.45" aria-label="Facebook">
+              <path fill="currentColor" d="M25.497 13.075c0-2.45-.698-4.848-2.011-6.911a12.765 12.765 0 0 0-5.398-4.73A12.671 12.671 0 0 0 11.008.38a12.705 12.705 0 0 0-6.529 2.95A12.827 12.827 0 0 0 .563 9.358a12.896 12.896 0 0 0-.07 7.201 12.831 12.831 0 0 0 3.801 6.103 12.709 12.709 0 0 0 6.471 3.078v-8.957H7.53v-3.708h3.235v-2.824c0-3.213 1.903-4.988 4.813-4.988.956.014 1.909.097 2.852.25V8.67h-1.607a1.83 1.83 0 0 0-1.518.497 1.854 1.854 0 0 0-.561 1.505v2.404h3.535l-.563 3.708h-2.97v8.957a12.725 12.725 0 0 0 7.697-4.337 12.87 12.87 0 0 0 3.054-8.328z"></path>
+            </svg>
+          </a></li>
+        <li><a href="https://twitter.com/pytorch" target="_blank" title="PyTorch 的 X 主页">
+            <svg xmlns="http://www.w3.org/2000/svg" viewbox="0 0 300 300" aria-label="X">
+              <path fill="currentColor" d="M178.57 127.15 290.27 0h-26.46l-97.03 110.38L89.34 0H0l117.13 166.93L0 300.25h26.46l102.4-116.59 81.8 116.59h89.34M36.01 19.54H76.66l187.13 262.13h-40.66"></path>
+            </svg>
+          </a></li>
+        <li><a href="https://www.youtube.com/pytorch" target="_blank" title="PyTorch 的 YouTube 频道">
+            <svg xmlns="http://www.w3.org/2000/svg" viewbox="0.21 0.27 34.45 25.07" aria-label="YouTube">
+              <path fill="currentColor" d="M33.729 6.084s-.327-2.33-1.317-3.356a4.691 4.691 0 0 0-3.32-1.432c-4.634-.34-11.589-.34-11.589-.34h-.014s-6.954 0-11.59.342a4.692 4.692 0 0 0-3.32 1.432c-.993 1.025-1.315 3.354-1.315 3.354a52.189 52.189 0 0 0-.331 5.473v2.566c.014 1.829.125 3.656.331 5.472 0 0 .322 2.33 1.316 3.36 1.26 1.345 2.916 1.3 3.653 1.445 2.65.26 11.263.34 11.263.34s6.96-.01 11.597-.353a4.691 4.691 0 0 0 3.32-1.432c.993-1.026 1.316-3.356 1.316-3.356.206-1.817.316-3.644.33-5.473v-2.57a52.26 52.26 0 0 0-.33-5.472zM14.076 17.232V7.729l8.951 4.768-8.95 4.735z"></path>
+            </svg>
+          </a></li>
+        <li><a href="https://www.linkedin.com/company/pytorch" target="_blank" title="PyTorch 的 LinkedIn 主页">
+            <svg xmlns="http://www.w3.org/2000/svg" viewbox="-10.23 -10.23 531.96 531.96" aria-label="LinkedIn">
+              <rect width="512" height="512" rx="0" fill="currentColor"></rect>
+              <circle fill="#000" cx="142" cy="138" r="37"></circle>
+              <path stroke="#000" stroke-width="66" d="M244 194v198M142 194v198"></path>
+              <path fill="#000" d="M276 282c0-20 13-40 36-40 24 0 33 18 33 45v105h66V279c0-61-32-89-76-89-34 0-51 19-59 32"></path>
+            </svg>
+          </a></li>
+        <li><a href="https://pytorch.slack.com" target="_blank" title="PyTorch 的 Slack 频道">
+            <svg xmlns="http://www.w3.org/2000/svg" viewbox="0.16 -0.03 21.19 21.19" aria-label="Slack">
+              <path fill="currentColor" d="M4.896 13.27a2.147 2.147 0 0 1-2.141 2.142A2.147 2.147 0 0 1 .613 13.27c0-1.178.963-2.141 2.142-2.141h2.141v2.141zm1.08 0c0-1.178.962-2.141 2.141-2.141s2.142.963 2.142 2.141v5.363a2.147 2.147 0 0 1-2.142 2.141 2.147 2.147 0 0 1-2.141-2.142V13.27zm2.141-8.6a2.147 2.147 0 0 1-2.141-2.14c0-1.18.962-2.142 2.141-2.142s2.142.963 2.142 2.141v2.142H8.117zm0 1.08c1.179 0 2.141.962 2.141 2.141a2.147 2.147 0 0 1-2.141 2.142H2.755A2.147 2.147 0 0 1 .613 7.89c0-1.179.963-2.141 2.142-2.141h5.362zm8.599 2.141c0-1.179.963-2.141 2.141-2.141 1.179 0 2.143.962 2.143 2.14a2.147 2.147 0 0 1-2.142 2.142h-2.141V7.89zm-1.08 0a2.147 2.147 0 0 1-2.141 2.142 2.147 2.147 0 0 1-2.141-2.142V2.53c0-1.178.962-2.141 2.141-2.141s2.142.963 2.142 2.141v5.362zm-2.141 8.6c1.179 0 2.142.962 2.142 2.14a2.147 2.147 0 0 1-2.142 2.142 2.147 2.147 0 0 1-2.141-2.141V16.49h2.141zm0-1.08a2.147 2.147 0 0 1-2.141-2.141c0-1.179.962-2.142 2.141-2.142h5.362c1.179 0 2.142.963 2.142 2.142a2.147 2.147 0 0 1-2.142 2.142h-5.362z">
+              </path>
+            </svg>
+          </a></li>
+        <li><a href="https://pytorch.org/wechat" title="PyTorch 的微信账号">
+            <svg xmlns="http://www.w3.org/2000/svg" viewbox="0.14 -0.17 38.02 33.02" aria-label="微信">
+              <path fill="currentColor" d="M26.289 10.976a12.972 12.972 0 0 0-8.742 3.53 10.386 10.386 0 0 0-3.224 8.795c-1.326-.164-2.535-.345-3.75-.448a2.332 2.332 0 0 0-1.273.216c-1.18.666-2.311 1.418-3.652 2.255.246-1.112.405-2.087.687-3.024a1.15 1.15 0 0 0-.523-1.52C1.737 17.902.02 13.601 1.307 9.165c1.189-4.1 4.11-6.587 8.077-7.884A13.54 13.54 0 0 1 24.18 5.617a10.135 10.135 0 0 1 2.109 5.359zM10.668 9.594a1.564 1.564 0 0 0-2.095-1.472 1.52 1.52 0 0 0-.895 1.964 1.502 1.502 0 0 0 1.391.966 1.545 1.545 0 0 0 1.598-1.46v.002zm8.15-1.566a1.567 1.567 0 0 0-1.528 1.543 1.528 1.528 0 0 0 1.571 1.492 1.52 1.52 0 0 0 1.375-2.117 1.518 1.518 0 0 0-1.415-.919l-.003.001z">
+              </path>
+              <path fill="currentColor" d="M33.914 32.137c-1.075-.478-2.062-1.196-3.11-1.306-1.049-.11-2.145.494-3.24.605a10.821 10.821 0 0 1-8.781-2.864c-4.682-4.33-4.013-10.97 1.403-14.518 4.811-3.154 11.874-2.102 15.268 2.273a8.671 8.671 0 0 1-1.002 12.095c-1.046.929-1.422 1.693-.751 2.917.102.257.174.525.213.798zM21.68 20.292a1.264 1.264 0 1 0 .01-2.528 1.264 1.264 0 0 0-.01 2.528zm7.887-2.526a1.266 1.266 0 0 0-1.256 1.21 1.247 1.247 0 1 0 1.256-1.21z">
+              </path>
+            </svg>
+          </a></li>
+      </ul>
+    </div>
+    
+    <div class="privacy-policy">
+      <div class="copyright">
+      
+        <p>
+          © PyTorch。版权所有 © The Linux Foundation®。保留所有权利。The Linux Foundation 持有注册商标并使用商标。有关使用条款、隐私政策和商标使用等更多信息，请参阅我们的 <a href="https://www.linuxfoundation.org/legal/policies">政策</a> 页面。 <a href="https://www.linuxfoundation.org/trademark-usage">商标使用</a>. <a href="http://www.linuxfoundation.org/privacy">隐私政策</a>.
+        </p>
+        
+      </div>
+    </div>
+
+
+  </div>
+</footer>
+
+<div class="cookie-banner-wrapper" data-nosnippet>
+  <div class="container">
+    <p class="gdpr-notice">为分析流量并优化您的体验，本站使用 Cookie。点击或浏览即表示您同意我们使用 Cookie。本站目前由 Facebook 维护，适用 Facebook 的 Cookie 政策。了解更多信息，包括可用的控制选项： <a href="https://opensource.fb.com/legal/cookie-policy">Cookie 政策</a>.</p>
+    <button class="close-button" aria-label="关闭 Cookie 横幅"></button>
+  </div>
+</div>
+  
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © PyTorch 贡献者版权所有。
+      <br>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    生成工具： <a href="https://www.sphinx-doc.org/">Sphinx</a> 7.2.6.
+    <br>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<p class="theme-version">
+  构建主题： <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.15.4.
+</p></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  <script type="application/ld+json">
+    {
+       "@context": "https://schema.org",
+       "@type": "Article",
+       "name": "Python Object Interop",
+       "headline": "Python Object Interop",
+       "description": "PyTorch Documentation. Explore PyTorch, an open-source machine learning library that accelerates the path from research prototyping to production deployment.",
+       "url": "/api/stable/python-interop.html",
+       "articleBody": "Python Object Interop# Include \u003ctorch/csrc/stable/pyobject.h\u003e to convert between Python objects and stable C++ values without including Python.h in the extension\u2019s public headers. You may be interested in these conversions if you\u2019d like to bypass the torch dispatcher when binding ops to Python. Similar to all stable header usage, configure TORCH_TARGET_VERSION for the oldest runtime you intend to support. Your extension can link only libtorch, but in order to use these APIs, please ensure libtorch_python is loaded at runtime. When calling any of the Python conversion functions below, the caller must hold the GIL. Without an explicit target, the build version is used. Each group below requires both a target and runtime at least as new as its stated minimum. Tensor Conversions# Minimum target and runtime: PyTorch 2.14. inline Tensor torch::stable::tensor_from_pyobject(void *py_obj)# Borrow a non-null Python torch.Tensor or actual subclass; overridden __class__ attributes do not affect the type check. The returned stable Tensor owns a native handle sharing TensorImpl, without copying tensor data. Note Requires a TORCH_TARGET_VERSION and runtime of PyTorch 2.14 or newer. Parameters: py_obj \u2013 Borrowed PyObject* passed as void*, kept alive for the call. Returns: An owning stable Tensor sharing the input tensor state. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. inline void *torch::stable::tensor_to_pyobject(const Tensor \u0026t, void *py_type = nullptr)# Return an owning Python reference sharing the native tensor state. An existing Python wrapper may be reused; a new reference does not imply a new allocation. A requested type must be a Tensor subclass, and a cached wrapper must be compatible with it. The default route uses the runtime default tensor wrapper type. Note Requires a TORCH_TARGET_VERSION and runtime of PyTorch 2.14 or newer. Parameters: t \u2013 Borrowed stable Tensor, kept alive for the call. py_type \u2013 Optional borrowed PyTypeObject* passed as void*; nullptr selects the default route. Returns: A new owning PyObject* reference passed as void*. An undefined native tensor maps to Python None. Release or transfer the reference through Python APIs. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. Tensor Probe, Dtypes and Devices# Minimum target and runtime: PyTorch 2.15. inline bool torch::stable::is_tensor_pyobject(void *py_obj)# Check the actual Python type against torch.Tensor or its subclasses; overridden __class__ attributes are ignored. Non-tensors return false, but a null pointer or missing Python backend is an error, not false. Note Requires a TORCH_TARGET_VERSION and runtime of PyTorch 2.15 or newer. Parameters: py_obj \u2013 Borrowed, non-null PyObject* passed as void*, kept alive for the call. Returns: Whether the actual object type is a Tensor or subclass. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. inline torch::headeronly::ScalarType torch::stable::dtype_from_pyobject(void *py_obj)# Require an actual torch.dtype. The stable runtime enum mapping covers only supported ScalarTypes, so a valid Python dtype outside that subset fails. The by-value result retains no Python storage. Note Requires a TORCH_TARGET_VERSION and runtime of PyTorch 2.15 or newer. Parameters: py_obj \u2013 Borrowed, non-null Python dtype object passed as void*. Returns: A ScalarType value translated through the runtime stable mapping. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. inline void *torch::stable::dtype_to_pyobject(torch::headeronly::ScalarType dtype)# Translate a supported ScalarType through the runtime stable enum mapping and acquire a reference to the registered Python dtype singleton; no extension enum encoding is frozen by this conversion. Note Requires a TORCH_TARGET_VERSION and runtime of PyTorch 2.15 or newer. Parameters: dtype \u2013 ScalarType supported by the stable mapping. Returns: A new owning reference to the dtype singleton, passed as void*. Release or transfer it through Python APIs. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. inline Device torch::stable::device_from_pyobject(void *py_obj)# Require an actual torch.device. DeviceType uses the supported runtime stable mapping; valid devices outside its subset fail. The device index is preserved, including -1 for an unspecified index; no Python input storage is retained. Note Requires a TORCH_TARGET_VERSION and runtime of PyTorch 2.15 or newer. Parameters: py_obj \u2013 Borrowed, non-null Python device object passed as void*. Returns: An independent stable Device value with the mapped type and index. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. inline void *torch::stable::device_to_pyobject(const Device \u0026device)# Translate the DeviceType through the supported runtime stable mapping and construct a Python device with the same index. The result does not borrow the C++ Device or its storage. Note Requires a TORCH_TARGET_VERSION and runtime of PyTorch 2.15 or newer. Parameters: device \u2013 Borrowed stable Device, kept alive for the call. Returns: A new owning Python device reference passed as void*. Release or transfer it through Python APIs. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. Layout and Memory Format# Minimum target and runtime: PyTorch 2.16. inline torch::headeronly::Layout torch::stable::layout_from_pyobject(void *py_obj)# Require an actual torch.layout and translate its runtime code through the stable Layout mapping. All currently exposed torch.layout values are supported; the result retains no Python storage. Note Requires a TORCH_TARGET_VERSION and runtime of PyTorch 2.16 or newer. Parameters: py_obj \u2013 Borrowed, non-null Python layout object passed as void*. Returns: A by-value Layout selected through the runtime mapping. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. inline void *torch::stable::layout_to_pyobject(torch::headeronly::Layout layout)# Translate Layout through the runtime stable mapping and acquire a reference to the registered Python layout singleton; it does not allocate a duplicate singleton. Note Requires a TORCH_TARGET_VERSION and runtime of PyTorch 2.16 or newer. Parameters: layout \u2013 Layout value supported by the stable mapping. Returns: A new owning layout reference passed as void*. Release or transfer it through Python APIs. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. inline torch::headeronly::MemoryFormat torch::stable::memory_format_from_pyobject(void *py_obj)# Require an actual torch.memory_format and translate its runtime code through the stable mapping. The supported formats are contiguous, preserve, channels-last and channels-last-3d; the result retains no Python storage. Note Requires a TORCH_TARGET_VERSION and runtime of PyTorch 2.16 or newer. Parameters: py_obj \u2013 Borrowed, non-null Python memory-format object passed as void*. Returns: An independent by-value MemoryFormat selected through the runtime mapping. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. inline void *torch::stable::memory_format_to_pyobject(torch::headeronly::MemoryFormat memory_format)# Translate MemoryFormat through the runtime stable mapping and acquire a reference to the registered singleton; no C++ input storage is retained. Note Requires a TORCH_TARGET_VERSION and runtime of PyTorch 2.16 or newer. Parameters: memory_format \u2013 Contiguous, preserve, channels-last or channels-last-3d format. Returns: A new owning memory-format reference passed as void*. Release or transfer it through Python APIs. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. Scalars# Minimum target and runtime: PyTorch 2.16. inline bool torch::stable::bool_from_pyobject(void *py_obj)# Read a Python bool (PyObject* passed as void*). Only True and False are accepted; NumPy booleans and general truthiness conversions are rejected. Note Requires a TORCH_TARGET_VERSION and runtime of PyTorch 2.16 or newer. Parameters: py_obj \u2013 Borrowed, non-null PyObject* passed as void*, kept alive for the call. Returns: The bool value, with no retained Python reference. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. inline void *torch::stable::bool_to_pyobject(bool value)# Return a reference to the Python bool singleton for value; no new bool allocation is implied. Note Requires a TORCH_TARGET_VERSION and runtime of PyTorch 2.16 or newer. Parameters: value \u2013 Bool value to convert. Returns: A new owning Python bool reference passed as void*. Release or transfer it through Python APIs. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. inline int64_t torch::stable::int64_from_pyobject(void *py_obj)# Read a Python int or subclass (PyObject* passed as void*) as an int64_t. NumPy integer scalars are also accepted when runtime NumPy support is available and unpacking succeeds. bool and values outside the int64_t range are rejected; an unrelated __index__ method alone does not pass the type gate. Note Conversion failures throw. CPython failures additionally remain pending, and their diagnostic is available to a handling C++ caller. Note Requires a TORCH_TARGET_VERSION and runtime of PyTorch 2.16 or newer. Parameters: py_obj \u2013 Borrowed, non-null PyObject* passed as void*, kept alive for the call. Returns: The checked int64_t value, with no retained Python reference. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. inline void *torch::stable::int64_to_pyobject(int64_t value)# Convert the full int64_t value into a Python integer; the result does not borrow native input storage. Note Allocation/conversion failures throw; a CPython error remains pending. Note Requires a TORCH_TARGET_VERSION and runtime of PyTorch 2.16 or newer. Parameters: value \u2013 Integer value to convert. Returns: A new owning Python int reference passed as void*. Release or transfer it through Python APIs. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. inline double torch::stable::double_from_pyobject(void *py_obj)# Read a Python float, int or subclass (PyObject* passed as void*) as a double, including bool (True becomes 1.0). With runtime NumPy support, NumPy boolean, integer, floating and complex scalars are accepted if float conversion succeeds. NumPy complex conversion discards the imaginary part and can emit ComplexWarning; promoting that warning to an exception makes conversion fail. This uses PythonArgParser\u2019s builtin/NumPy scalar check-and-unpack policy, not its Tensor or symbolic-number conveniences. Builtin complex and unrelated objects with only __float__ or __index__ methods are rejected. Note Conversion failures throw. CPython failures additionally remain pending, and their diagnostic is available to a handling C++ caller. Note Requires a TORCH_TARGET_VERSION and runtime of PyTorch 2.16 or newer. Parameters: py_obj \u2013 Borrowed, non-null PyObject* passed as void*, kept alive for the call. Returns: A double value, preserving signed zero, infinities and NaN without retaining the input. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. inline void *torch::stable::double_to_pyobject(double value)# Convert the double value into a Python float; the result does not borrow native input storage. Note Allocation/conversion failures throw; a CPython error remains pending. Note Requires a TORCH_TARGET_VERSION and runtime of PyTorch 2.16 or newer. Parameters: value \u2013 Double value to convert. Returns: A new owning Python float reference passed as void*. Release or transfer it through Python APIs. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. Strings# Minimum target and runtime: PyTorch 2.16. inline std::string torch::stable::string_from_pyobject(void *py_obj)# Copy a Python string or bytes object into an owned std::string. Python str and bytes objects, including subclasses, are accepted without coercing other objects with str(). A str is encoded as strict UTF-8; bytes are copied as-is, including invalid UTF-8. Explicit lengths preserve embedded NUL bytes. A str containing a lone surrogate, such as the Python literal \"\\ud800\" cannot be encoded as UTF-8 and fails with UnicodeEncodeError pending. The runtime copies the bytes into an owning StringHandle. This wrapper copies the handle\u2019s bytes into std::string and releases the handle on success or exceptional exit; neither the result nor the handle borrows Python storage. Conversion failures throw a C++ exception; CPython errors remain pending. Note Requires a TORCH_TARGET_VERSION and runtime of PyTorch 2.16 or newer. Parameters: py_obj \u2013 Borrowed, non-null PyObject* passed as void*. The caller keeps it alive for the call. Returns: An owning std::string, independent of the input object\u2019s lifetime. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. inline void *torch::stable::string_to_pyobject(std::string_view str)# Decode a borrowed UTF-8 byte range into an owned Python str. The view\u2019s pointer and length are borrowed only for this call. CPython copies and decodes the bytes into Python-owned Unicode storage; the result does not retain the view or its buffer. Embedded NUL bytes are preserved. Invalid UTF-8 fails with UnicodeDecodeError pending, and conversion failures throw a C++ exception. No temporary std::string is needed for this output conversion. Note Requires a TORCH_TARGET_VERSION and runtime of PyTorch 2.16 or newer. Parameters: str \u2013 Borrowed UTF-8 bytes. The caller keeps the buffer alive for the call. A null data pointer is allowed only when the size is zero, as with a default-constructed empty std::string_view; nonempty views must be non-null. Returns: A new owning reference to Python str, passed as void*. The caller releases or transfers it through the appropriate Python reference API. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. Generators# Minimum target and runtime: PyTorch 2.16. inline Generator torch::stable::generator_from_pyobject(void *py_obj)# Convert a Python torch.Generator (or subclass) to an owning stable Generator. Minimum compatible version: PyTorch 2.16. Build time minimum version: PyTorch 2.16. Parameters: py_obj \u2013 Borrowed, non-null PyObject* passed as void*. The caller keeps it alive for the call. Returns: An owning Generator that shares the input\u2019s RNG state and keeps its Python wrapper alive; the RNG state is not cloned. Pre: The caller holds the GIL and libtorch_python is loaded at runtime. inline void *torch::stable::generator_to_pyobject(const Generator \u0026generator)# Convert a defined stable Generator to a new-reference Python torch.Generator. The result shares the RNG state and reuses the GeneratorImpl\u2019s existing Python wrapper, including its subclass, when one exists. Minimum compatible version: PyTorch 2.16. Build time minimum version: PyTorch 2.16. Parameters: generator \u2013 Borrowed for the call. Its underlying handle must be non-null and represent a defined Generator; it remains usable after conversion. Returns: A new owning Python reference, passed as void*. The caller releases or transfers it through the appropriate Python reference API. Pre: The caller holds the GIL and libtorch_python is loaded at runtime.",
+       "author": {
+         "@type": "Organization",
+         "name": "PyTorch Contributors",
+         "url": "https://pytorch.org"
+       },
+       "image": "https://pytorch.org/docs/stable/_static/img/pytorch_seo.png",
+       "mainEntityOfPage": {
+         "@type": "WebPage",
+         "@id": "/api/stable/python-interop.html"
+       },
+       "datePublished": "2023-01-01T00:00:00Z",
+       "dateModified": "2023-01-01T00:00:00Z"
+     }
+ </script>
+  </body></html>
