@@ -6,6 +6,7 @@
 
 - 主库使用 [pytorch/pytorch 的正式 Release](https://github.com/pytorch/pytorch/releases/latest) 的标签，按主、次、补丁版本比较，排除草稿和预发布。主文档使用标签对应的官方固定版本目录，补丁发布也重新比对。官方只有主次版本目录，不能据此还原历史补丁版本的网页。
 - 教程跟踪 [pytorch/tutorials 的 gh-pages 发布分支](https://github.com/pytorch/tutorials/commits/gh-pages/)，不依赖主库发版。即使教程目录不变，也对比两次发布的 Git 文件树，按完整提交号读取该次官方发布的清单和变更 HTML。新增、删除与正文修改分别记录。只有模板变动或代码、公式变化的页面无需重复翻译正文，但技术内容仍须核对。
+- C++ API 文档跟踪 [pytorch/cppdocs 的 master 提交](https://github.com/pytorch/cppdocs/commits/master/)。它是官方独立发布的非版本化文档树，按提交号读取 `searchindex.js`、`objects.inv` 和全部 HTML，与教程一样输出到共享的 `/cppdocs/`；官方没有 `/cppdocs/<version>/` 路径。
 - 默认分支每天北京时间 08:17 检查，亦可在 Actions 手动运行。若已有可信的上游事件转发服务，可向此库发送类型为 `pytorch-published` 的 `repository_dispatch`。事件仅唤醒检查；不采用事件载荷指定的版本、提交或命令。未接入转发时以定时检查为准。
 - 无变化时不写仓库。版本尚未对齐、下载不完整或上游在准备期间再次变化时，任务会失败，主分支不受影响，下一次从已验收记录重新检查。
 - 公开仓库连续 60 天没有活动时，[GitHub 会停用定时工作流](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)。在 Actions 中重新启用后手动执行一次，即可从已验收的版本记录补查。
@@ -20,11 +21,11 @@
 
 ## 本地复现或人工接管
 
-使用 Git、Python 3.12、lxml、requests 和已登录 GitHub CLI。在已验收的主分支运行 `python scripts/upgrade.py check`，有更新时输出“正式标签-教程提交前缀”。下文用 UPDATE 表示这串完整输出。
+使用 Git、Python 3.12、lxml、requests 和已登录 GitHub CLI。在已验收的主分支运行 `python scripts/upgrade.py check`，有更新时输出“正式标签-教程提交前缀-C++ 文档提交前缀”。下文用 UPDATE 表示这串完整输出。
 
 1. 查看 `git worktree list` 和远端候选。已有草稿时执行 `git fetch origin`，再用 `git worktree add --track -b codex/upgrade-UPDATE ../pytorch-zh-UPDATE origin/codex/upgrade-UPDATE` 接续。没有候选时才用 `git worktree add -b codex/upgrade-UPDATE ../pytorch-zh-UPDATE main` 新建。
 2. 只在未准备的干净候选工作树中运行 `python scripts/upgrade.py prepare UPDATE`。该命令重新确认上游标识并写入候选的 `VERSION`、`upstream.json`、本地 `sources/` 快照缓存和 `upgrade.json`，再运行 `python scripts/sources.py publish "$(cat VERSION)" --repo <owner>/<repo>` 上传按内容摘要寻址的 Release 资产并更新 `sources.lock.json`。已准备的分支运行 `python scripts/sources.py ensure` 获取清单中的快照。
-3. 需要准备历史版本或固定上游时，显式提供正式 release 和 40 位 tutorials commit：`python scripts/upgrade.py prepare UPDATE --release v2.15.0 --tutorials-commit <sha>`。`release/<version>` 分支可直接执行准备；已验证的教程快照按 commit 标记缓存，同一提交无需重复下载。
+3. 需要准备历史版本或固定上游时，显式提供正式 release、40 位 tutorials commit 和可选的 40 位 cppdocs commit：`python scripts/upgrade.py prepare UPDATE --release v2.15.0 --tutorials-commit <sha> --cppdocs-commit <sha>`。`release/<version>` 分支可直接执行准备；已验证的教程和 cppdocs 快照按 commit 标记缓存，同一提交无需重复下载。
 
 ## 翻译与评审
 
@@ -33,6 +34,6 @@
 - 翻译与评审提示共用 [translations/glossary.json](../translations/glossary.json) 中的版本化术语和类型标记规则；评审行必须带源/目标子文本、子节点标签和保护节点标记，程序先校验占位符与保护节点，再交给独立模型判断译意。
 - 执行 `python scripts/build.py`、`python scripts/fetch_images.py`、`python scripts/search.py`、`python scripts/review.py`、`python scripts/upgrade.py inherit`、`python scripts/review_queue.py`。核对新版本使用的静态资源及本地导航。如上游原文在准备后变化，先重新对齐基线，不能手改哈希。
 - PR 和发布前验证还会执行 `python scripts/review_queue.py --check`；存在任何 `pending`、`stale`、`revise` 页面或程序检查未通过时会返回非零。
-- 只在英、中两份正文都与已验收快照完全一致时继承旧评语。其他每一页交给未参与翻译的独立评审代理，按 [评审说明](../reviews/README.md) 阅读两份实际正文。在 `reviews/peer/` 以新文件记录逐页评语和 `review.check(page)` 给出的源页、译页哈希。返修后重建并复审。不能用脚本通过语言评审。
+- 只在英、中两份正文都与已验收快照完全一致时继承旧评语。其他每一页交给未参与翻译的独立评审代理，按 [评审说明](../reviews/README.md) 阅读两份实际正文。在 `reviews/peer/` 以新文件记录逐页评语和 `review.check(page)` 给出的源页、译页哈希。`cppdocs/` 页面必须由至少 3 个独立评审在当前哈希上全部通过，CI 才会接受。返修后重建并复审。不能用脚本通过语言评审。
 - 最后重新生成搜索、逐页检查和评审汇总，运行 `python scripts/link_check.py`。验收要求：无未评或返修、技术检查全部通过、无本地断链，并在浏览器抽查新页面和中文搜索。运行 `python scripts/upgrade.py snapshot` 固化新基线；任何未通过或已过期的页面都会使快照失败。完成快照后不再对本次任务执行 inherit。
 - 核对完整差异，按版本更新来源说明，将 `sources.lock.json`、译稿、`assets/` 中补齐的资源和评审记录提交到候选分支，不提交 `sources/` 或 `site/`。云端工作流会自动上传候选的原文资产并提交清单。有已授权的远端时，推送该分支并更新已有草稿 PR；若没有 PR，用 `gh pr create --draft` 创建一次。无远端时保留本地候选。在用户验收合并后，从合并提交保留 `release/X.Y` 和 `docs-vX.Y`，不移动旧标签。

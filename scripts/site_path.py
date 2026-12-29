@@ -1,4 +1,4 @@
-"""Deployment path helpers for official docs and tutorial URLs."""
+"""Deployment path helpers for official docs, tutorial, and C++ API URLs."""
 import os
 import re
 from pathlib import Path
@@ -34,10 +34,14 @@ def tutorial_base():
     return '/tutorials/'
 
 
+def cppdocs_base():
+    return '/cppdocs/'
+
+
 def public_path(path):
     """Return a site-root-relative output path for an inventory path."""
     path = path.lstrip('/')
-    if path.startswith('tutorials/'):
+    if path.startswith(('tutorials/', 'cppdocs/')):
         return path
     return base_path().lstrip('/') + path
 

@@ -88,9 +88,10 @@ def version_dir(site, entry):
 def verify_layout(entries, site, version):
     check_current(entries, version)
     site = Path(site)
-    for required in ('tutorials/index.html', 'tutorials/sitemap.xml'):
+    for required in ('tutorials/index.html', 'tutorials/sitemap.xml',
+                     'cppdocs/index.html', 'cppdocs/search.html', 'cppdocs/sitemap.xml'):
         if not (site / required).is_file():
-            raise ValueError(f'Missing tutorials file: {site / required}')
+            raise ValueError(f'Missing shared file: {site / required}')
     for entry in entries:
         directory = version_dir(site, entry)
         for required in ('index.html', 'search.html', 'sitemap.xml', 'search_assets/search-index.json'):

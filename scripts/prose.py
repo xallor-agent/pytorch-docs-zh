@@ -110,6 +110,8 @@ WORDS.update({
     "CI Integration":"持续集成（CI）接入","NOT":"不","after":"之后","link":"链接","here":"此处",
     "Quickstart":"快速入门","Train script":"训练脚本","Metrics":"指标","Control Plane":"控制平面",
     "Subprocess Handling":"子进程处理","Utilities":"实用工具","Rendezvous":"会合",
+    "Public Functions":"公共函数","Public Types":"公共类型","Public Members":"公共成员",
+    "Friends":"友元","Pre":"前置条件","Symbols":"符号",
 })
 
 @lru_cache(None)

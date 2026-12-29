@@ -5,6 +5,9 @@
   const results = document.getElementById("local-search-results");
   const status = document.getElementById("local-search-status");
   if (!input || !form || !results || !status) return;
+  const script = document.currentScript;
+  const indexUrl = (script && script.dataset.index) || "search_assets/search-index.json";
+  const rootPrefix = (script && script.dataset.root) || "";
 
   const normalize = value => (value || "").normalize("NFKC").toLocaleLowerCase();
   const escape = value => String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", "\"":"&quot;", "'":"&#39;"}[ch]));
@@ -49,7 +52,7 @@
       const doc = item.doc;
       const link = document.createElement("a");
       link.className = "local-search-result";
-      link.href = encodeURI(doc.p);
+      link.href = encodeURI(rootPrefix + (doc.u || doc.p));
       link.innerHTML = `<strong>${escape(doc.t || doc.p)}</strong><span class="local-search-path">${escape(doc.p)}</span><span>${escape(snippet(doc.x, query))}</span>`;
       results.append(link);
     }
@@ -75,5 +78,5 @@
       links[selected].focus();
     }
   });
-  fetch("search_assets/search-index.json").then(response => { if (!response.ok) throw new Error("index"); return response.json(); }).then(data => { docs = data; search(params.get("q") || ""); }).catch(() => { status.textContent = "搜索暂时不可用。请刷新页面，或通过顶部导航浏览文档。"; });
+  fetch(indexUrl).then(response => { if (!response.ok) throw new Error("index"); return response.json(); }).then(data => { docs = data; search(params.get("q") || ""); }).catch(() => { status.textContent = "搜索暂时不可用。请刷新页面，或通过顶部导航浏览文档。"; });
 })();

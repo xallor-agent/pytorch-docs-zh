@@ -59,16 +59,18 @@ class UpgradeTests(unittest.TestCase):
     @patch('upgrade.github')
     @patch('upgrade.LOCK')
     def test_follow_published_refs(self, lock, api):
-        refs = dict(release='v2.16.0', tutorials_commit='a'*40)
+        refs = dict(release='v2.16.0', tutorials_commit='a'*40, cppdocs_commit='c'*40)
         lock.read_bytes.return_value = json.dumps(refs)
-        def check(tag, sha, prerelease=False):
+        def check(tag, sha, prerelease=False, cppdocs='c'):
             api.side_effect = [dict(tag_name=tag, draft=False, prerelease=prerelease),
-                               {'object': {'sha': sha * 40}}]
+                               {'object': {'sha': sha * 40}},
+                               {'sha': cppdocs * 40}]
             return upstream()[1]
         self.assertEqual(check('v2.17.0-rc1', 'a', True), refs)
         self.assertEqual(check('v2.15.9', 'a'), refs)
         self.assertEqual(check('v2.16.1', 'a')['release'], 'v2.16.1')
         self.assertNotEqual(update_id(check('v2.16.0', 'b')), update_id(refs))
+        self.assertNotEqual(update_id(check('v2.16.0', 'a', cppdocs='d')), update_id(refs))
 
     def test_explicit_target_refs(self):
         old = dict(release='v2.16.0', tutorials_commit='a' * 40)
@@ -79,6 +81,9 @@ class UpgradeTests(unittest.TestCase):
                 previous, refs = upgrade.target_refs('v2.15.0', 'b' * 40)
                 self.assertEqual(previous, old)
                 self.assertEqual(refs, dict(release='v2.15.0', tutorials_commit='b' * 40))
+                _, explicit = upgrade.target_refs('v2.15.0', 'b' * 40, 'c' * 40)
+                self.assertEqual(explicit, dict(release='v2.15.0', tutorials_commit='b' * 40,
+                                               cppdocs_commit='c' * 40))
                 with self.assertRaises(ValueError):
                     upgrade.target_refs('v2.15.0')
                 with self.assertRaises(ValueError):

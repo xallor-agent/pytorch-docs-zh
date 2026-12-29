@@ -48,7 +48,7 @@ for path in sorted(pages):
                 continue
             target=target_for(path,url)
             if not target: continue
-            if archive_build() and target.startswith('tutorials/'):
+            if archive_build() and target.startswith(('tutorials/', 'cppdocs/')):
                 continue
             # Fragment-only validation is handled by review.py. Here check the
             # resource itself, including local CSS/JS/image assets.

@@ -144,6 +144,9 @@ jobs:
           current=$(jq -r '.[] | select(.preferred == true) | .version' site/versions.json)
           test -s "site/docs/$current/index.html"
           test -s site/tutorials/index.html
+          test -s site/cppdocs/index.html
+          test -s site/cppdocs/search.html
+          test -s site/cppdocs/sitemap.xml
           git add -f -- site
           git -c user.name=github-actions[bot] -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit --allow-empty -m "Publish site from $GITHUB_SHA"
           git push origin HEAD:refs/heads/production
@@ -163,6 +166,8 @@ jobs:
                 fi
               done
               curl -fsS --max-time 15 https://pytorch.xallor.com/tutorials/index.html | grep '欢迎阅读 PyTorch 教程' >/dev/null
+              curl -fsS --max-time 15 https://pytorch.xallor.com/cppdocs/index.html | grep 'PyTorch C++ API 中文文档' >/dev/null
+              curl -fsS --max-time 15 https://pytorch.xallor.com/cppdocs/search.html | grep '搜索 PyTorch' >/dev/null
               curl -fsS --max-time 15 "https://pytorch.xallor.com/docs/$current/index.html" | grep 'PyTorch 文档' >/dev/null
               curl -fsS --max-time 15 "https://pytorch.xallor.com/docs/$current/favicon.ico" | cmp - "site/docs/$current/favicon.ico"
               curl -fsS --max-time 15 https://pytorch.xallor.com/versions.json | cmp - site/versions.json

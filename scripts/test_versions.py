@@ -35,6 +35,11 @@ def write_page(site, version, match=None):
     tutorials.mkdir(exist_ok=True)
     (tutorials / 'index.html').write_text('tutorials', encoding='utf8')
     (tutorials / 'sitemap.xml').write_text('<urlset/>', encoding='utf8')
+    cppdocs = site / 'cppdocs'
+    cppdocs.mkdir(exist_ok=True)
+    (cppdocs / 'index.html').write_text('cppdocs', encoding='utf8')
+    (cppdocs / 'search.html').write_text('search', encoding='utf8')
+    (cppdocs / 'sitemap.xml').write_text('<urlset/>', encoding='utf8')
 
 
 class VersionManifestTests(unittest.TestCase):

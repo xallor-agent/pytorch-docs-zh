@@ -12,18 +12,53 @@ def records():
     # Filenames do not tell us which revision was reviewed.
     hashes = {r['page']: (r['source']['sha256'], r['target']['sha256'])
               for r in read_jsonl(REV / 'pages.jsonl')}
+    peers = {}
     for path in sorted((REV / 'peer').glob('*.json')):
         for page, record in json.loads(path.read_text(encoding='utf8')).items():
             if page not in hashes or record.get("superseded") or not record.get("comment"):
                 continue
             candidate = {"reviewer": "AI："+path.stem, **record}
-            previous = results.get(page)
-            if previous is None or (current(candidate, *hashes[page]) and (
-                not current(previous, *hashes[page]) or candidate['decision'] == 'revise'
+            peers.setdefault(page, []).append((path.stem, candidate))
+    for page, items in peers.items():
+        source, target = hashes[page]
+        if page.startswith('cppdocs/'):
+            active = [(key, item) for key, item in items if current(item, source, target)]
+            revise = next((item for _, item in active if item.get('decision') == 'revise'), None)
+            if revise is not None:
+                results[page] = revise
+                continue
+            passes = [(key, item) for key, item in active if item.get('decision') == 'pass']
+            reviewers = {key for key, _ in passes}
+            if len(reviewers) >= 3:
+                chosen = dict(passes[-1][1])
+                chosen['reviewer'] = ' | '.join(
+                    item.get('reviewer') or ('AI：' + key) for key, item in passes
+                )
+                chosen['comment'] = ' | '.join(
+                    f"{item.get('reviewer') or ('AI：' + key)}：{item['comment']}"
+                    for key, item in passes
+                )
+                results[page] = chosen
+            elif active:
+                chosen = dict(active[-1][1])
+                chosen['decision'] = 'pending'
+                chosen['comment'] = f'需要 3 个独立评审，当前有效通过数：{len(reviewers)}'
+                results[page] = chosen
+            elif items:
+                results[page] = items[-1][1]
+            continue
+        chosen = None
+        for _, candidate in items:
+            if chosen is None or (current(candidate, source, target) and (
+                not current(chosen, source, target) or candidate.get('decision') == 'revise'
             )):
-                results[page] = candidate
+                chosen = candidate
+        if chosen is not None:
+            results[page] = chosen
     for item in read_jsonl(REV / "human_decisions.jsonl"):
         page = item["page"]
+        if page.startswith('cppdocs/'):
+            continue
         if page in hashes and (page not in results or current(item, *hashes[page])):
             results[page] = item
     return results
